@@ -6,7 +6,7 @@ var failed := 0
 
 func _initialize() -> void:
 	for t: String in ["test_economy", "test_pay_once", "test_clues_once", "test_haunting_flow", "test_reload_no_duplicates",
-			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops", "test_dialogue_graph", "test_vivienne_cadence", "test_calendar_seasons", "test_festival_days", "test_candidate_defs_valid", "test_porter_after_refactor", "test_migration_v2_v3", "test_visit_collision", "test_season_end_pull", "test_seasonal_date_once", "test_wing_restore_once", "test_piano_parts", "test_piano_memory_once", "test_ballroom_event_once_per_day", "test_adrian_intro_and_cadence", "test_adrian_routes", "test_letter_delivery_once", "test_commit_gate", "test_commit_not_yet_and_as_we_are", "test_commit_flow_marriage", "test_commit_exclusive", "test_commit_reload", "test_commit_gate_friend_never", "test_ceremony_reschedule", "test_review_not_romance_adrian", "test_stars_never_affinity", "test_staff_rules", "test_concierge_holds_candidates", "test_second_arrival", "test_spirit_choice", "test_endgame_gate", "test_endgame_flow", "test_actions_vocabulary", "test_content_contract"]:
+			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops", "test_dialogue_graph", "test_vivienne_cadence", "test_calendar_seasons", "test_festival_days", "test_candidate_defs_valid", "test_porter_after_refactor", "test_migration_v2_v3", "test_visit_collision", "test_season_end_pull", "test_seasonal_date_once", "test_wing_restore_once", "test_piano_parts", "test_piano_memory_once", "test_ballroom_event_once_per_day", "test_adrian_intro_and_cadence", "test_adrian_routes", "test_letter_delivery_once", "test_commit_gate", "test_commit_not_yet_and_as_we_are", "test_commit_flow_marriage", "test_commit_exclusive", "test_commit_reload", "test_commit_gate_friend_never", "test_ceremony_reschedule", "test_review_not_romance_adrian", "test_stars_never_affinity", "test_staff_rules", "test_concierge_holds_candidates", "test_second_arrival", "test_spirit_choice", "test_endgame_gate", "test_endgame_flow", "test_actions_vocabulary", "test_content_contract", "test_maps_build"]:
 		var ok: Variant = call(t)
 		if ok != true:
 			failed += 1
@@ -1027,4 +1027,16 @@ func test_content_contract() -> bool:
 		if not D.has("base_ring_%d" % i):
 			missing.append("base_ring_%d" % i)
 	eq(missing, [], "contract ids all present")
+	return true
+
+## Every map must build (a parse error in a map script silently empties the world in the browser).
+func test_maps_build() -> bool:
+	var g := fresh()
+	for m: String in ["lobby", "owner", "town", "cafe", "antique", "repair", "corridor", "room_101", "room_103", "room_105", "room_107", "room_109", "room_111",
+			"hall", "ballroom", "library", "kitchen", "courtyard", "west", "seafront", "undercroft"]:
+		eq(Maps.props(m, g).size() > 0, true, "map %s has props" % m)
+		eq(Maps.bg_name(m) != "", true, "map %s has a background" % m)
+		eq(Maps.title(m) != m or m == "lobby", true, "map %s has a title" % m)
+	for p: Dictionary in Maps.props("lobby", g):
+		eq(Art.tex(p["tex"]) != null, true, "lobby texture %s" % p["tex"])
 	return true

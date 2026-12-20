@@ -135,7 +135,7 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			var n := Endgame.lamps_lit(s)
 			for i in RING_X.size():
 				var lit := i < n
-				var nxt := i == n and s.endgame["stage"] in ["open", "ring"]
+				var nxt: bool = i == n and String(s.endgame["stage"]) in ["open", "ring"]
 				out.append(_p("lamp_%d" % (i + 1), "Light lamp %d of 11" % (i + 1) if nxt else "", Rect2(RING_X[i] - 11, 96, 22, 32), "lamp_ring_on" if lit else "lamp_ring_off", false, Vector2(RING_X[i], 150)))
 			if s.endgame["stage"] == "lit":
 				out.append(_p("hollow", "The Hollow", Rect2(300, 180, 40, 30), "char_ambrose", false, Vector2(320, 230), "actor"))
