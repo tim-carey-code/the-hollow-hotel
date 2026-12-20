@@ -63,11 +63,11 @@ if(!process.env.ONLY4){
 // ---------- 1. Porter's Corridor ----------
 await load('porter');
 s = await S();
-assert.equal(s.porter_tonight, true, 'cupboard is lit tonight');
+assert.equal(s.hauntings.porter.tonight, true, 'cupboard is lit tonight');
 assert(s.world.props.find(p=>p.id==='cupboard'));
 await act('cupboard');
 s = await until(x=>x.world.map==='corridor','entered corridor');
-assert.equal(s.porter_stage,'active');
+assert.equal(s.hauntings.porter.stage,'active');
 await sleep(500);
 // stand still: the silhouette gains ground
 let a = (await S()).world.cor.sil[0]; await sleep(3500); let b = (await S()).world.cor.sil[0];
@@ -81,7 +81,7 @@ assert(Math.abs(c2 - c1) < 1.5, `silhouette does not close in while the player m
 // retreat is always possible
 await act('door_out');
 s = await until(x=>x.world.map==='lobby','retreated to lobby');
-assert.equal(s.porter_stage,'active','retreating costs nothing and keeps the haunting open');
+assert.equal(s.hauntings.porter.stage,'active','retreating costs nothing and keeps the haunting open');
 // go back in and finish: walk right until Ambrose appears
 await act('cupboard'); await until(x=>x.world.map==='corridor','re-entered');
 await moveAxis('y', 130);
@@ -90,11 +90,11 @@ await until(x=>x.world.dialog, 'Ambrose appears', 40000);
 await page.keyboard.up('KeyD');
 await page.screenshot({path:'build/shots/corridor_reveal.png'});
 await dialogs([/Stay on/]);
-s = await until(x=>x.world.map==='lobby' && x.porter_stage==='resolved','resolved, back in the lobby');
-assert.equal(s.porter_choice,'stay'); assert(s.clues.includes('clue_porter')); assert(s.clues.includes('clue_cellar_orders'));
+s = await until(x=>x.world.map==='lobby' && x.hauntings.porter.stage==='resolved','resolved, back in the lobby');
+assert.equal(s.hauntings.porter.choice,'stay'); assert(s.clues.includes('clue_porter')); assert(s.clues.includes('clue_cellar_orders'));
 const n1 = s.clues.length;
 await reload();
-s = await S(); assert.equal(s.porter_stage,'resolved'); assert.equal(s.clues.length,n1,'no duplicate clues after reload');
+s = await S(); assert.equal(s.hauntings.porter.stage,'resolved'); assert.equal(s.clues.length,n1,'no duplicate clues after reload');
 console.log('porter (stay) OK');
 // the other ending
 await load('porter');
@@ -102,8 +102,8 @@ await act('cupboard'); await until(x=>x.world.map==='corridor','entered 2');
 await moveAxis('y', 130); await page.keyboard.down('KeyD');
 await until(x=>x.world.dialog, 'Ambrose appears 2', 40000); await page.keyboard.up('KeyD');
 await dialogs([/Clock off/]);
-s = await until(x=>x.world.map==='lobby' && x.porter_stage==='resolved','resolved 2');
-assert.equal(s.porter_choice,'leave'); assert(s.relics.includes('lamp_key'));
+s = await until(x=>x.world.map==='lobby' && x.hauntings.porter.stage==='resolved','resolved 2');
+assert.equal(s.hauntings.porter.choice,'leave'); assert(s.relics.includes('lamp_key'));
 console.log('porter (leave) OK');
 
 // ---------- 2. Vivienne: friendship-only ending ----------
@@ -111,7 +111,7 @@ await load('viv_decline');
 await act('guest_room',[/^Talk$/, /^Tal/]);              // second talk the same day must be refused
 s = await S(); assert.equal((await viv()).affinity, 85, 'two talks in one day give affinity once');
 assert.equal((await viv()).talks, 1);
-await act('guest_room',[/want a word/, /stay friends/, /Sit with her/]);
+await act('guest_room',[/want a word/, /stay friends/, /Sit with/]);
 v = await viv();
 assert.equal(v.route,'friend'); assert.equal(v.declined,true); assert.equal(v.ending,'friend');
 await reload();
@@ -120,7 +120,7 @@ console.log('friendship route OK');
 
 // ---------- 3. Vivienne: dating ending ----------
 await load('viv_accept');
-await act('guest_room',[/want a word/, /Yes\. I would like/, /Suggest tea/]);
+await act('guest_room',[/want a word/, /Yes\. I would like/, /Suggest an evening/]);
 v = await viv(); assert.equal(v.route,'dating'); assert.equal(v.ending,'dating');
 const aff = v.affinity;
 await reload();
@@ -141,17 +141,17 @@ await act('door_out'); await until(x=>x.world.map==='town','back in town');
 await act('door_antique'); await until(x=>x.world.map==='antique','antique');
 await act('sketch');
 await dialogs();
-s = await until(x=>x.flags.vq_sketch,'sketch clue found');
+s = await until(x=>x.relationships.vivienne.steps.includes('sketch'),'sketch clue found');
 await act('door_out'); await act('door_repair'); await until(x=>x.world.map==='repair','repair');
 await act('rowan',[/Room 105/]);
 s = await until(x=>x.rooms.room_105.condition!=='locked','Rowan repaired Room 105');
 await act('door_out'); await act('door_hotel'); await until(x=>x.world.map==='lobby','hotel');
 await act('door_105'); await until(x=>x.world.map==='room_105','room 105');
-await act('panel'); s = await until(x=>x.flags.vq_panel,'panel clue found');
+await act('panel'); s = await until(x=>x.relationships.vivienne.steps.includes('panel'),'panel clue found');
 await act('door_out'); await until(x=>x.world.map==='lobby','lobby again');
 // Vivienne is in room 101: give her the pastry, then report the three rooms
 await act('door_101'); await until(x=>x.world.map==='room_101','room 101');
-await act('guest_room',[/Give her/, /Tell her about/]);
+await act('guest_room',[/Give /, /Tell them/]);
 await until(x=>x.relationships.vivienne.quest_done,'quest finished'); v = await viv(); assert.equal(v.quest_done,true); assert(v.affinity > 55,'quest and gift raised affinity');
 await page.screenshot({path:'build/shots/viv_quest_done.png'});
 console.log('town + quest OK');
