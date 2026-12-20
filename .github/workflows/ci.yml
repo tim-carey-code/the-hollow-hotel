@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  fast-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Godot 4.8
+        run: |
+          curl -fsSL -o /tmp/godot.zip https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -o /tmp/godot.zip -d /tmp/godot
+          sudo install /tmp/godot/Godot_v4.8-stable_linux.x86_64 /usr/local/bin/godot
+          godot --version
+      - name: Rules tests
+        run: |
+          godot --headless --import
+          godot --headless --path . --script res://tests/run.gd
+      - name: Texture check
+        run: godot --headless --path . --script res://tests/check_textures.gd
+      - name: Art palette validation
+        run: python3 tools/validate_art.py

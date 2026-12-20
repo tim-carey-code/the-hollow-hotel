@@ -1,0 +1,1363 @@
+{
+ "adr_arrival_hint": {
+  "speaker": "",
+  "text": "Adrian Thorne has arrived: a long coat, a battered music case, and the look of a man who has already asked twice where the ballroom is.",
+  "next": ""
+ },
+ "adr_first": {
+  "speaker": "Adrian",
+  "text": "Adrian Thorne. I play the piano, mostly in hotels, mostly while people order soup. Lucien in the antique shop said you'd reopened a ballroom, and I'm afraid I was on a train before he'd finished the sentence.",
+  "next": "adr_first_2"
+ },
+ "adr_first_2": {
+  "speaker": "Adrian",
+  "text": "That sounds romantic. It's actually family business. My grandfather kept a diary, a terrible one, all weather and train times. Except for one line, from the night of a storm here, forty-odd years ago.",
+  "next": "adr_first_3"
+ },
+ "adr_first_3": {
+  "speaker": "Adrian",
+  "text": "'Road closed. Couldn't reach the Hollow. She will have played without me.' That's all. No name. His name was Thomas Thorne, and he hummed the same tune over the washing-up for the rest of his life. I never had the nerve to ask who she was.",
+  "next": "adr_first_4"
+ },
+ "adr_first_4": {
+  "speaker": "",
+  "text": "Thomas. You have read that name before, at the top of a letter in Room 103, in a hand that asked him to come to the desk and ask for her.",
+  "next": "adr_first_5"
+ },
+ "adr_first_5": {
+  "speaker": "Adrian",
+  "text": "Anyway. I'd like to play the piano he never got to hear. If it's in a state, I'll sit with it anyway. I'm told I'm very good with things in a state. Usually by people on their way out of the door.",
+  "next": ""
+ },
+ "adr_talk_1": {
+  "speaker": "Adrian",
+  "text": "I play other people's music very well. It's the perfect place to hide. Nobody looks at the pianist; they look at whoever they came with. I've been the background to about four thousand first dates.",
+  "next": "adr_talk_1b"
+ },
+ "adr_talk_1b": {
+  "speaker": "Adrian",
+  "text": "Some of them went very well. You can tell from the requests. Nobody asks for a nocturne when it's going badly.",
+  "next": ""
+ },
+ "adr_talk_2": {
+  "speaker": "Adrian",
+  "text": "The last hotel I played had half its hammers gone. It wasn't a piano, it was an opinion about one. I played it for three weeks. By the end we'd reached an understanding: I stopped hitting the C, and it stopped screaming.",
+  "next": ""
+ },
+ "adr_talk_3": {
+  "speaker": "Adrian",
+  "text": "My grandfather never finished that tune. He'd hum eight bars, then stop, and dry a plate very carefully. I used to think it was a bad memory. I think now it was a good one he couldn't afford.",
+  "next": ""
+ },
+ "adr_talk_4": {
+  "speaker": "Adrian",
+  "text": "Do you know what a pianist's hands do when he's nervous? Count in threes. Waltz time. I'm doing it now, under the table. Not because of you. Mostly because of the chandelier, which I don't trust.",
+  "next": ""
+ },
+ "adr_talk_5": {
+  "speaker": "Adrian",
+  "text": "Every building has a note: a pitch it hums when it's quiet. Concert halls are usually a flat B. What do you think this one is?",
+  "choices": [
+   {
+    "text": "The kettle, just before it boils.",
+    "next": "adr_talk_5a"
+   },
+   {
+    "text": "The front-desk bell.",
+    "next": "adr_talk_5b"
+   },
+   {
+    "text": "I've never listened for it.",
+    "next": "adr_talk_5c"
+   }
+  ]
+ },
+ "adr_talk_5a": {
+  "speaker": "Adrian",
+  "text": "A rising note that never quite arrives. That's either very cosy or a metaphor for my career. I'll have it both ways.",
+  "next": ""
+ },
+ "adr_talk_5b": {
+  "speaker": "Adrian",
+  "text": "Ah. One clean ring and then waiting. That's an A, near enough, and it's a lonely note. I'd change it, if it were mine. I'd ring it twice.",
+  "next": ""
+ },
+ "adr_talk_5c": {
+  "speaker": "Adrian",
+  "text": "Good. Don't start. It's a terrible habit, you hear it in your sleep. I'll listen for both of us; you've got a hotel to run.",
+  "next": ""
+ },
+ "adr_love_1": {
+  "speaker": "Adrian",
+  "text": "I rehearsed this conversation on the train. You went off-script in the first line. I'm not complaining. I'm just raising it, as a professional.",
+  "next": ""
+ },
+ "adr_love_2": {
+  "speaker": "Adrian",
+  "text": "I've started writing something. My own: not a cover, not an arrangement. Eight bars so far, and most of it is rests. That's a compliment, by the way. Rests are where you breathe.",
+  "next": ""
+ },
+ "adr_love_3": {
+  "speaker": "Adrian",
+  "text": "I unpacked last night. Properly. Socks in a drawer. Eleven years out of a suitcase, and I put socks in a drawer in your hotel like a man signing a treaty. I'm telling you so that someone knows.",
+  "next": ""
+ },
+ "adr_love_4": {
+  "speaker": "Adrian",
+  "text": "Can I ask something I'm bad at asking? What did you leave behind, to come and run a haunted hotel? You don't have to answer. I'll play something loud so nobody hears either way.",
+  "choices": [
+   {
+    "text": "A life that fitted me badly.",
+    "next": "adr_love_4a"
+   },
+   {
+    "text": "Nothing much. That was the problem.",
+    "next": "adr_love_4b"
+   },
+   {
+    "text": "Ask me another time.",
+    "next": "adr_love_4c"
+   }
+  ]
+ },
+ "adr_love_4a": {
+  "speaker": "Adrian",
+  "text": "Ah. A coat in the wrong size. I know the one. You don't notice it pinching until you take it off, and then you can't believe you wore it to dinner for years.",
+  "next": ""
+ },
+ "adr_love_4b": {
+  "speaker": "Adrian",
+  "text": "Then you came to the right place. This hotel has too much of everything: rooms, ghosts, opinions. I'm glad it had room for you. Selfishly glad.",
+  "next": ""
+ },
+ "adr_love_4c": {
+  "speaker": "Adrian",
+  "text": "Another time, then. I'll hold the question like a long note. I'm very good at those. Ask anyone who's had to sit through one.",
+  "next": ""
+ },
+ "adr_love_5": {
+  "speaker": "Adrian",
+  "text": "I keep thinking about my grandfather at that closed road, watching it rain. I don't want to be a man who doesn't arrive. So: I'm here. I'm going to keep being here, as often as you'll have me. That's the whole speech. It was shorter on the train.",
+  "next": ""
+ },
+ "adr_after_1": {
+  "speaker": "Adrian",
+  "text": "I've worked out the kettle. It's a G, rising. I've been playing it back to it every morning, a little louder each time. The guests think the kitchen is haunted. I haven't corrected them. It's good for business.",
+  "next": ""
+ },
+ "adr_after_2": {
+  "speaker": "Adrian",
+  "text": "I'm writing a suite. One movement per room. Room 101 is a lullaby. Room 103 is in a minor key, but kindly. The lobby is mostly the bell. Yours is still untitled. I can't get it right, which is how I know it matters.",
+  "next": ""
+ },
+ "adr_after_3": {
+  "speaker": "Adrian",
+  "text": "Wherever I sleep on a given night, I know where the morning is. That's new. For eleven years the morning was wherever the train stopped. Now it's here, with the kettle in G and you being rude about my scarf.",
+  "next": ""
+ },
+ "adr_after_4": {
+  "speaker": "Adrian",
+  "text": "Grandfather would have liked you. He'd have hated the stairs, and said so every time, and then he'd have hummed. We got the end of the tune, you and I. I try not to be smug about it. I'm failing.",
+  "next": ""
+ },
+ "adr_after_5": {
+  "speaker": "Adrian",
+  "text": "We need to talk about the metronome. You keep moving it to the windowsill. It isn't a decoration, it's a colleague. ...Fine. It can stay on the windowsill. Apparently it likes the view. So do I.",
+  "next": ""
+ },
+ "adr_gift_sheet_music": {
+  "speaker": "Adrian",
+  "text": "Sheet music. You went into Lucien's and asked for sheet music, for me, on purpose. This is a nocturne I've only ever heard once, badly, on a ferry. I'm going to learn it and then pretend I always knew it. Thank you.",
+  "next": ""
+ },
+ "adr_gift_tea": {
+  "speaker": "Adrian",
+  "text": "Tea. Thank you. Pianists live on tea and other people's applause, and I've noticed the applause never comes with milk.",
+  "next": ""
+ },
+ "adr_gift_pastry": {
+  "speaker": "Adrian",
+  "text": "A pastry. Bad for the keys, wonderful for the pianist. I'll eat it at a respectful distance from the instrument, like a gentleman.",
+  "next": ""
+ },
+ "adr_gift_candle": {
+  "speaker": "Adrian",
+  "text": "A candle, for the music stand? Thank you. I read better in warm light. Everyone looks kinder by candlelight, too, including pianists, which is the real reason we ask.",
+  "next": ""
+ },
+ "adr_gift_book": {
+  "speaker": "Adrian",
+  "text": "A book. I'll read it on trains, two pages between stations. That's how I read everything. I'm still halfway through a novel I started in my twenties. I think he's about to propose.",
+  "next": ""
+ },
+ "adr_gift_film": {
+  "speaker": "Adrian",
+  "text": "A roll of film. I don't own a camera, which you knew, because you're kind and slightly wicked. I'll keep it in the music case. It's exactly the right shape for a lucky charm.",
+  "next": ""
+ },
+ "adr_gift_pencil": {
+  "speaker": "Adrian",
+  "text": "A pencil. Actually, yes. Composers get through these like candles. This is the one I'll write the wrong notes with, and then, eventually, the right ones.",
+  "next": ""
+ },
+ "adr_gift_other": {
+  "speaker": "Adrian",
+  "text": "For me? Thank you. I don't know what it is, but I know the thought behind it, and the thought is lovely. It's going in the music case. Everything ends up in there eventually.",
+  "next": ""
+ },
+ "adr_quest_start": {
+  "speaker": "Adrian",
+  "text": "Can I show you something? Don't laugh. It's my grandfather's diary. Here, on the page after the storm: eight bars in pencil, in his hand. The tune he hummed. The only music he ever wrote down.",
+  "next": "adr_quest_start_2"
+ },
+ "adr_quest_start_2": {
+  "speaker": "Adrian",
+  "text": "It isn't his. He couldn't compose, he could only copy. Someone played this for him, here, before the storm. 'She will have played without me.' I think this is what she played. And I think the rest of it might still be in this building.",
+  "next": "adr_quest_start_3"
+ },
+ "adr_quest_start_3": {
+  "speaker": "Adrian",
+  "text": "If you find anything, any scrap of paper with staves on it, would you bring it to me? I know it's a strange thing to ask a hotel owner. I'd ask the hotel, but it doesn't seem to like me yet.",
+  "next": "",
+  "action": "rel:quest_start:adrian"
+ },
+ "adr_drawer": {
+  "speaker": "",
+  "text": "The bedside drawer in Room 103 sticks, then gives. Inside, folded in quarters and pressed flat under a hymn book, is a second sheet of music in the same hurried hand. It begins exactly where the first page stops.",
+  "next": "adr_drawer_2"
+ },
+ "adr_drawer_2": {
+  "speaker": "",
+  "text": "At the foot of the page the notes climb toward something, and then the paper ends. There is no third page. Perhaps there never was: the last line is ruled and left empty, as if she were saving it for someone.",
+  "next": "",
+  "action": "rel:step:adrian:page2"
+ },
+ "adr_performance": {
+  "speaker": "",
+  "text": "It is nearly midnight. Adrian sits at the restored piano with three pages on the stand: two in Eleanor's hurried hand, and one in his own, written over a whole visit with the door shut and a good deal of swearing.",
+  "next": "adr_performance_2"
+ },
+ "adr_performance_2": {
+  "speaker": "Adrian",
+  "text": "Page three never turned up, so I wrote one. Don't get excited. It's the first thing I've ever finished, and I'm about to play it to a room full of nobody. That's normal. That's fine. Count me in?",
+  "choices": [
+   {
+    "text": "\"One, two, three.\"",
+    "next": "adr_performance_3"
+   },
+   {
+    "text": "\"Take a breath first.\"",
+    "next": "adr_performance_2b"
+   }
+  ]
+ },
+ "adr_performance_2b": {
+  "speaker": "Adrian",
+  "text": "...Right. Yes. Good advice. That was a good breath. I'll have another for luck. All right. Now.",
+  "next": "adr_performance_3"
+ },
+ "adr_performance_3": {
+  "speaker": "",
+  "text": "He plays. The first bars are the ones his grandfather hummed over the washing-up. On the fourth, the chandelier stirs overhead, and the ballroom is no longer empty.",
+  "next": "adr_performance_4"
+ },
+ "adr_performance_4": {
+  "speaker": "",
+  "text": "The Lantern Ball fills the floor around you: evening coats, bare shoulders, paper lanterns strung from the gallery, rain hammering the long windows. The dancers turn in perfect, silent time. None of them casts a shadow on the boards.",
+  "next": "adr_performance_5"
+ },
+ "adr_performance_5": {
+  "speaker": "",
+  "text": "The wall lamps dim for midnight, as they did that night. In the dark, the bench creaks. Someone has sat down beside Adrian: a woman in grey, her hands already on the keys, a little behind the beat, as if she is listening for a door.",
+  "next": "adr_performance_6"
+ },
+ "adr_performance_6": {
+  "speaker": "",
+  "text": "For one bar they play together. Adrian does not turn his head; his shoulders know. Her eyes go to the ballroom door, the way they must have gone all that night, and then to his hands. She smiles, like someone who has heard a step on the stair at last.",
+  "next": "adr_performance_7"
+ },
+ "adr_performance_7": {
+  "speaker": "",
+  "text": "Her second page ends and his begins. She lifts her hands from the keys and lets him go on alone. The music climbs the step where her paper ran out, and this time it does not fall.",
+  "next": "adr_performance_8"
+ },
+ "adr_performance_8": {
+  "speaker": "",
+  "text": "Far below the floor, something answers: one low note, held, under the boards. Last time it swallowed the waltz. Tonight it only listens. The final chord rings out over an empty ballroom, and the lamps come up warm.",
+  "next": "adr_performance_9"
+ },
+ "adr_performance_9": {
+  "speaker": "Adrian",
+  "text": "...Was there someone? No. Don't answer that. I'm going to sit here a moment and not cry on a freshly restored instrument. Rowan would invoice me.",
+  "next": "",
+  "action": "rel:step:adrian:finale"
+ },
+ "adr_perf_letter": {
+  "speaker": "",
+  "text": "Eleanor's letter is in your pocket. It has waited forty years. It could wait one more night, if tonight is already enough for him.",
+  "choices": [
+   {
+    "text": "Give it to him now.",
+    "next": "adr_keepsake"
+   },
+   {
+    "text": "Later. Let him have tonight.",
+    "next": "adr_perf_later"
+   }
+  ]
+ },
+ "adr_perf_later": {
+  "speaker": "",
+  "text": "You leave it where it is. Adrian plays the last page once more, quietly, for nobody in particular, and the hotel listens all the way to the end.",
+  "next": ""
+ },
+ "adr_keepsake": {
+  "speaker": "",
+  "text": "You hand Adrian an envelope gone the colour of weak tea: stamped, addressed to Mr Thomas Thorne, never posted. He turns it over twice before he understands what the name on it means.",
+  "next": "adr_keepsake_2"
+ },
+ "adr_keepsake_2": {
+  "speaker": "Adrian",
+  "text": "That's his name. Someone wrote to him. Here. It's addressed to him, and he's gone, so I suppose it's addressed to the family now. That's me. Hello. I'm the family.",
+  "next": "adr_keepsake_3"
+ },
+ "adr_keepsake_3": {
+  "speaker": "",
+  "text": "He reads it standing up. 'Dear Thomas, the storm has closed the road, and they say the hotel will close with it. I will play the ballroom piano tonight whatever happens. If you come, ask for me at the desk. Yours, Eleanor.'",
+  "next": "adr_keepsake_4"
+ },
+ "adr_keepsake_4": {
+  "speaker": "Adrian",
+  "text": "Eleanor. She had a name. Forty years of eight bars over the sink, and she had a name, and she was waiting at a desk.",
+  "next": "adr_keepsake_5"
+ },
+ "adr_keepsake_5": {
+  "speaker": "",
+  "text": "He laughs, badly, and has to look at the ceiling for a while.",
+  "next": "adr_keepsake_6"
+ },
+ "adr_keepsake_6": {
+  "speaker": "Adrian",
+  "text": "I always thought he stopped humming because he couldn't remember the rest. He could. He just couldn't bear to get to the end without her.",
+  "next": "adr_keepsake_7"
+ },
+ "adr_keepsake_7": {
+  "speaker": "Adrian",
+  "text": "Thank you for carrying this. You could have kept it in a drawer; people do, with things that hurt. You brought it to the desk. That's exactly what she asked.",
+  "next": "",
+  "action": "rel:keepsake:adrian"
+ },
+ "adr_quest_end": {
+  "speaker": "Adrian",
+  "text": "I kept waiting for page three to turn up. Some part of me hoped it was in a drawer somewhere, so I'd never have to write anything of my own. I don't think she lost it. I think she was saving it. You don't finish a piece like that alone.",
+  "next": "adr_quest_end_2"
+ },
+ "adr_quest_end_2": {
+  "speaker": "Adrian",
+  "text": "It's the first thing I've ever finished. Eleven years of other people's endings, and it turns out I had one of my own. It isn't as good as hers. It doesn't have to be. It only had to arrive.",
+  "next": "adr_quest_end_3"
+ },
+ "adr_quest_end_3": {
+  "speaker": "Adrian",
+  "text": "It lives in the music case now, with the diary. Thank you. For the pages, for the drawers, and for not laughing when I asked a hotel to find me a song.",
+  "next": "",
+  "action": "rel:quest_finish:adrian"
+ },
+ "adr_invite": {
+  "speaker": "Adrian",
+  "text": "I'd like to play something for one person. I'm told that's called a date. The ballroom, an evening, one candle, and me, extremely nervous. You can say no. I'd still play. I'd just play something less obvious.",
+  "choices": [
+   {
+    "text": "Yes. Play for me.",
+    "next": "adr_accept",
+    "action": "rel:accept:adrian"
+   },
+   {
+    "text": "I'd rather we stayed friends. I hope that's all right.",
+    "next": "adr_decline",
+    "action": "rel:decline:adrian"
+   },
+   {
+    "text": "Let me think about it.",
+    "next": ""
+   }
+  ]
+ },
+ "adr_accept": {
+  "speaker": "Adrian",
+  "text": "Right. Good. Brilliant. I'm going to go and practise looking casual. Come and find me in the ballroom one evening while I'm staying. I'll be the one pretending he isn't waiting.",
+  "next": ""
+ },
+ "adr_decline": {
+  "speaker": "Adrian",
+  "text": "It's more than all right. Thank you for being straight with me; that's rarer than perfect pitch. Friends, then. I'll still play your requests. I'll just stop pretending they're all for me.",
+  "next": ""
+ },
+ "adr_date": {
+  "speaker": "",
+  "text": "The ballroom is dark except for one candle on the piano. Adrian has put a single chair in the middle of the floor, then moved it, then moved it back. You can tell from the marks in the dust.",
+  "next": "adr_date_2"
+ },
+ "adr_date_2": {
+  "speaker": "Adrian",
+  "text": "Welcome to the smallest concert I've ever given. Audience of one. Very exclusive. Would you like the chair, or would you rather sit here, on the bench? Either is good. Both are good. I'll stop talking.",
+  "choices": [
+   {
+    "text": "The bench, beside you.",
+    "next": "adr_date_3a"
+   },
+   {
+    "text": "The chair. I want to watch you play.",
+    "next": "adr_date_3b"
+   }
+  ]
+ },
+ "adr_date_3a": {
+  "speaker": "Adrian",
+  "text": "Mind the pedals, they bite. There. Oh, this is much worse for my concentration. I regret nothing.",
+  "next": "adr_date_4"
+ },
+ "adr_date_3b": {
+  "speaker": "Adrian",
+  "text": "A critic, then. Fine. I've played for critics. None of them ever looked at me like that.",
+  "next": "adr_date_4"
+ },
+ "adr_date_4": {
+  "speaker": "",
+  "text": "He plays nothing you know. It is slow and rather plain, and every so often he stops in the middle of a phrase to look up, as if checking you are still there. You are. He goes on.",
+  "next": "adr_date_5"
+ },
+ "adr_date_5": {
+  "speaker": "Adrian",
+  "text": "That one was mine. Not Eleanor's, not anyone's. It's mostly rests, because I kept stopping to look at you. You can't write rests forever, though. Sooner or later you have to put a note down and mean it.",
+  "next": "",
+  "action": "rel:date:adrian"
+ },
+ "adr_season": {
+  "speaker": "",
+  "text": "Snow has closed the coast road. Lucien says the town calls any night like this a Long Night. Adrian has decided to take it personally, and has every guest in the hotel in the ballroom with their coats still on.",
+  "next": "adr_season_2"
+ },
+ "adr_season_2": {
+  "speaker": "Adrian",
+  "text": "This is the storm night with the sad parts taken out. Nobody is late. Nobody is on the wrong side of the road. Everyone who's coming is already here.",
+  "next": "adr_season_3"
+ },
+ "adr_season_3": {
+  "speaker": "",
+  "text": "He plays reels and music-hall songs and one waltz so slow the guests stop pretending to dance and simply sway. Then he hands the piano to the most confident guest, who is terrible, and crosses the floor to you.",
+  "next": "adr_season_4"
+ },
+ "adr_season_4": {
+  "speaker": "Adrian",
+  "text": "I should warn you, I dance like a piano being moved downstairs. Would you dance with me? Badly? It's fine to say no. I'll stand very close and be rude about everyone else instead.",
+  "choices": [
+   {
+    "text": "Dance with him, badly.",
+    "next": "adr_season_5a"
+   },
+   {
+    "text": "Stand close and be rude about everyone.",
+    "next": "adr_season_5b"
+   }
+  ]
+ },
+ "adr_season_5a": {
+  "speaker": "",
+  "text": "He was not exaggerating. You tread on his feet twice; he treads on yours four times and apologises to each foot individually. Outside, the snow keeps coming. Inside, nobody is waiting for anybody.",
+  "next": "adr_season_6"
+ },
+ "adr_season_5b": {
+  "speaker": "Adrian",
+  "text": "Excellent. That gentleman is waltzing in four. That couple have been arguing in three-four time for an hour. And that's my favourite person in the room, standing very close to me, saying nothing. Ten out of ten.",
+  "next": "adr_season_6"
+ },
+ "adr_season_6": {
+  "speaker": "Adrian",
+  "text": "My grandfather spent a night like this on the wrong side of the road. I'm on the right side. I wanted you to know I noticed.",
+  "next": "",
+  "action": "rel:season_date:adrian"
+ },
+ "adr_friend_end": {
+  "speaker": "Adrian",
+  "text": "I've been doing sums, which is unwise for a musician. Every five days, I'm here. That isn't a tour any more, it's a habit. So I'd like to make it official, if the management agrees.",
+  "next": "adr_friend_end_2"
+ },
+ "adr_friend_end_2": {
+  "speaker": "Adrian",
+  "text": "A standing booking. Visiting pianist to the Hollow Hotel. I play the evenings I'm in, keep the piano honest and complain about the chandelier. The hotel doesn't have Thursdays, I've noticed. It has the day I arrive. I'm going to call that Thursday.",
+  "next": "adr_friend_end_3"
+ },
+ "adr_friend_end_3": {
+  "speaker": "Adrian",
+  "text": "Eleven years on the road, and it turns out the road's easier when one place stays put. Not a home, exactly. A downbeat: somewhere the music knows to come back to. Thank you for being that. Same time next Thursday?",
+  "next": "",
+  "action": "rel:friend_end:adrian"
+ },
+ "adr_letter_1": {
+  "speaker": "Letter from Adrian",
+  "text": "Dear owner, I'm in a hotel up the coast with a piano someone has painted white, which ought to be a crime. I played it anyway. It was nothing like yours. I mean that kindly, to yours. Back soon. A. Thorne.",
+  "next": ""
+ },
+ "adr_letter_2": {
+  "speaker": "Letter from Adrian",
+  "text": "Dear owner, a woman asked me tonight what the tune was that I kept starting and never finishing. I said I was waiting for the rest of it. She tipped me for honesty. I'm putting it toward the train fare. Your way. A.",
+  "next": ""
+ },
+ "adr_letter_3": {
+  "speaker": "Letter from Adrian",
+  "text": "Dear owner, writing from a station cafe, with a cup of tea that has never met a kettle. I hummed yours at it, to show it how. Keep the piano warm. I'm always on my way back. A.",
+  "next": ""
+ },
+ "adr_future": {
+  "speaker": "Adrian",
+  "text": "You've got a question face. I've got one too, and mine has a second question folded inside it, like a letter in an envelope. You go first. Please. Otherwise I'll only make a joke.",
+  "choices": [
+   {
+    "text": "I want to marry you. I'd like to ask you properly.",
+    "next": "adr_future_marriage",
+    "action": "rel:future:adrian:marriage"
+   },
+   {
+    "text": "Let's make this permanent. Our own way.",
+    "next": "adr_future_partnership",
+    "action": "rel:future:adrian:partnership"
+   },
+   {
+    "text": "I'm happy as we are.",
+    "next": "adr_future_asis",
+    "action": "rel:future:adrian:as_we_are"
+   },
+   {
+    "text": "Not yet.",
+    "next": "adr_future_notyet",
+    "action": "rel:future:adrian:not_yet"
+   }
+  ]
+ },
+ "adr_future_marriage": {
+  "speaker": "Adrian",
+  "text": "Yes. Obviously yes. Ask me properly, though: I want the full version, in the ballroom, with the lights and the unbearable tension. But I've already answered. Don't tell me when. I'd like to be surprised.",
+  "next": "adr_future_road"
+ },
+ "adr_future_partnership": {
+  "speaker": "Adrian",
+  "text": "Yes. Our own way sounds exactly right. No rings unless we want rings, no vows unless they're true, and the piano as witness. It's seen worse.",
+  "next": "adr_future_road"
+ },
+ "adr_future_road": {
+  "speaker": "Adrian",
+  "text": "So. My question. I've toured for eleven years. Part of me wants to stop: unpack the second suitcase, play here every night, grow old next to the kettle. Part of me is still a man on a train. I could live either. I'd like to know which you'd want.",
+  "next": "adr_future_roadq"
+ },
+ "adr_future_roadq": {
+  "speaker": "Adrian",
+  "text": "There's no wrong answer. I've checked. Twice.",
+  "choices": [
+   {
+    "text": "Stay. Make the hotel your home.",
+    "next": "adr_future_settle",
+    "action": "flag:adr_settle"
+   },
+   {
+    "text": "Keep touring. Come home to us between.",
+    "next": "adr_future_tour",
+    "action": "flag:adr_tour"
+   },
+   {
+    "text": "What do you want?",
+    "next": "adr_future_both"
+   }
+  ]
+ },
+ "adr_future_both": {
+  "speaker": "Adrian",
+  "text": "Honestly? Both, on alternate days. That's why I'm asking. I'm a coin that keeps landing on its edge. Whatever you say, I'll be glad, and I mean that. I'm not testing you. I'm asking for help with a coin.",
+  "next": "adr_future_roadq"
+ },
+ "adr_future_settle": {
+  "speaker": "Adrian",
+  "text": "Home, then. I'll still slip away for a concert every fifth day, so I don't become insufferable. But I'll come back to the same room. Our room. I've never had an 'our' anything. I'm going to say it far too often.",
+  "next": ""
+ },
+ "adr_future_tour": {
+  "speaker": "Adrian",
+  "text": "Then I keep the road, and you keep the hotel, and every fourth day the train brings me home. Book me in permanently. Tell the desk I'm always expected. I like the idea of being always expected.",
+  "next": ""
+ },
+ "adr_future_asis": {
+  "speaker": "Adrian",
+  "text": "Good. I like us as we are. I like it a great deal. If either of us ever wants to change key, we'll say so. Until then: same tune, played well.",
+  "next": ""
+ },
+ "adr_future_notyet": {
+  "speaker": "Adrian",
+  "text": "Not yet. That's fine. I'm extremely good at waiting for the downbeat; it's most of the job. Ask whenever you like. I'll still be here, being a pianist at you.",
+  "next": ""
+ },
+ "adr_proposal": {
+  "speaker": "",
+  "text": "The ballroom, in the evening. Adrian is at the piano playing nothing in particular, the way other people drum their fingers. He knows. He has been not-knowing it, very loudly, for a week.",
+  "next": "adr_proposal_2"
+ },
+ "adr_proposal_2": {
+  "speaker": "",
+  "text": "You have carried the question all day.",
+  "choices": [
+   {
+    "text": "Ask him.",
+    "next": "adr_proposal_3"
+   },
+   {
+    "text": "Not tonight.",
+    "next": "adr_proposal_wait"
+   }
+  ]
+ },
+ "adr_proposal_wait": {
+  "speaker": "Adrian",
+  "text": "Not tonight? Honestly, good. I've got cramp in my left hand from nerves. Any evening. I'll be right here, failing to look casual.",
+  "next": ""
+ },
+ "adr_proposal_3": {
+  "speaker": "",
+  "text": "You ask him. Properly, the full version, in the ballroom, under the chandelier he doesn't trust.",
+  "next": "adr_proposal_4"
+ },
+ "adr_proposal_4": {
+  "speaker": "Adrian",
+  "text": "I wrote an answer, just in case. It's four bars long and it ends on a chord that doesn't resolve, because I wanted you to be the resolution. That's unbearable, I know. I'm a pianist. Listen.",
+  "next": "adr_proposal_5"
+ },
+ "adr_proposal_5": {
+  "speaker": "",
+  "text": "He plays it. The last chord hangs in the air, unfinished. He takes his hands off the keys and says yes instead.",
+  "next": "",
+  "action": "rel:propose:adrian"
+ },
+ "adr_ceremony": {
+  "speaker": "",
+  "text": "The ballroom, in the evening, every lamp lit and none of them dimmed. Your friends fill the gilt chairs Rowan refused to throw away. Adrian is not at the piano. For once he is standing where the dancers would be.",
+  "next": "adr_ceremony_2"
+ },
+ "adr_ceremony_2": {
+  "speaker": "",
+  "text": "Then the piano begins on its own. Nobody is on the bench. It plays Eleanor's piece from the first bar, her two pages and then his one, steady, all the way through, the way it was always meant to go.",
+  "next": "adr_ceremony_3"
+ },
+ "adr_ceremony_3": {
+  "speaker": "Adrian",
+  "text": "...Well. I suppose we've been given away. I wrote vows. I crossed them out so many times they're mostly a drawing of a fence. Would you like to go first?",
+  "next": "adr_ceremony_4"
+ },
+ "adr_ceremony_4": {
+  "speaker": "",
+  "text": "Your vows:",
+  "choices": [
+   {
+    "text": "Plain ones. \"I'm here. I'll keep being here.\"",
+    "next": "adr_ceremony_5a"
+   },
+   {
+    "text": "Funny ones. \"I promise never to trust the chandelier.\"",
+    "next": "adr_ceremony_5b"
+   },
+   {
+    "text": "Musical ones. \"Every evening you play, I'll be listening.\"",
+    "next": "adr_ceremony_5c"
+   }
+  ]
+ },
+ "adr_ceremony_5a": {
+  "speaker": "Adrian",
+  "text": "That's the best thing anyone's ever said to me, and you did it in eight words. Fine. Mine: I'm here. I've stopped looking for the train. I'll keep being here.",
+  "next": "adr_ceremony_6"
+ },
+ "adr_ceremony_5b": {
+  "speaker": "Adrian",
+  "text": "Oh, that's binding, there are witnesses. Then mine: I promise to laugh at that every time, even when it's no longer funny. Especially then.",
+  "next": "adr_ceremony_6"
+ },
+ "adr_ceremony_5c": {
+  "speaker": "Adrian",
+  "text": "Then I promise to play like it. Not to the room: to you. I've played to rooms for eleven years. I'd like to play to someone now.",
+  "next": "adr_ceremony_6"
+ },
+ "adr_ceremony_6": {
+  "speaker": "",
+  "text": "The piece ends on the chord Adrian wrote, and it resolves. Someone in the gilt chairs starts clapping and cannot stop, and the chandelier, for once, does not sway at all.",
+  "next": "",
+  "action": "rel:ceremony:adrian"
+ },
+ "adr_part": {
+  "speaker": "Adrian",
+  "text": "You've got the careful face. The one you use on guests who've broken something. ...Is it us?",
+  "next": "adr_part_2"
+ },
+ "adr_part_2": {
+  "speaker": "",
+  "text": "Talk about us.",
+  "choices": [
+   {
+    "text": "I think we should go back to being friends.",
+    "next": "adr_part_3"
+   },
+   {
+    "text": "No. Never mind. Stay.",
+    "next": "adr_part_stay"
+   }
+  ]
+ },
+ "adr_part_stay": {
+  "speaker": "Adrian",
+  "text": "Oh, thank God. I mean: good. I'll put the kettle on. In G.",
+  "next": ""
+ },
+ "adr_part_3": {
+  "speaker": "Adrian",
+  "text": "Right. ...Right. I won't pretend that doesn't land. But you said it to my face, kindly, in a warm room. That's how you end a piece properly. You don't just stop playing.",
+  "next": "adr_part_4"
+ },
+ "adr_part_4": {
+  "speaker": "Adrian",
+  "text": "I'll still come and play, if you'll have me. The piano doesn't care who's holding whose hand. And the kettle's still a G. Some things don't change key.",
+  "next": "",
+  "action": "rel:part"
+ },
+ "adr_festival": {
+  "speaker": "Adrian",
+  "text": "Adrian is here, humming the festival tune a semitone flat on purpose, to see who notices.",
+  "next": ""
+ },
+ "adr_glad": {
+  "speaker": "Adrian",
+  "text": "I saw it coming. I'm glad. Genuinely: I've watched the two of you across rooms, and it's the right music. I'll play at whatever you're calling it, if you'll have me. I'll even behave.",
+  "next": ""
+ },
+ "viv_love_1": {
+  "speaker": "Vivienne",
+  "text": "I have been trying to write you out of the book. It is going badly. Every time I remove you from a chapter, you turn up in the next one carrying a teapot, and the dialogue improves.",
+  "next": ""
+ },
+ "viv_love_2": {
+  "speaker": "Vivienne",
+  "text": "I was told once that happiness is bad for a writer. I have now tested this. It is not bad for the writing. It is bad for the deadlines, because I keep stopping to look out of the window and think about your lobby.",
+  "next": ""
+ },
+ "viv_love_3": {
+  "speaker": "Vivienne",
+  "text": "Tell me something nobody else knows about you. Small is fine. Small is better. I will tell you one back, and it will be embarrassing, because I believe in fairness.",
+  "choices": [
+   {
+    "text": "I talk to the hotel when no one's around.",
+    "next": "viv_love_3a"
+   },
+   {
+    "text": "I was afraid of the dark, before I moved in here.",
+    "next": "viv_love_3b"
+   },
+   {
+    "text": "Ask me again another day.",
+    "next": "viv_love_3c"
+   }
+  ]
+ },
+ "viv_love_3a": {
+  "speaker": "Vivienne",
+  "text": "Of course you do. So do I. It answers in floorboards. Mine, then: I have read every review of my books, including the one that called my prose 'damp'. I had it framed.",
+  "next": ""
+ },
+ "viv_love_3b": {
+  "speaker": "Vivienne",
+  "text": "And now you own a building that keeps its dark in the cellar. That is either brave or a very complicated cure. Mine: I sleep with a lamp on. I have since I was nine. I will not be taking questions.",
+  "next": ""
+ },
+ "viv_love_3c": {
+  "speaker": "Vivienne",
+  "text": "Another day, then. I will keep mine as well. It is about a hat, and it can wait.",
+  "next": ""
+ },
+ "viv_love_4": {
+  "speaker": "Vivienne",
+  "text": "My flat in the city has a window that faces a wall. I chose it so I would not be distracted. I am now distracted by a hotel on a cliff three hours away, so the wall has been a complete failure.",
+  "next": ""
+ },
+ "viv_love_5": {
+  "speaker": "Vivienne",
+  "text": "I do not say things like this aloud. I write them, and then I cut them in the second draft. So, first draft: I am happy. It is unnerving. I keep checking it for hidden doors.",
+  "next": ""
+ },
+ "viv_after_1": {
+  "speaker": "Vivienne",
+  "text": "I have written today's welcome card. I described the guest as 'quiet, possibly a poet, certainly damp'. You may edit it. You will not.",
+  "next": ""
+ },
+ "viv_after_2": {
+  "speaker": "Vivienne",
+  "text": "The second chair by the fire has learned the shape of you. I caught it last night, waiting. I told it you would be up soon, and we sat together and pretended to read, the chair and I.",
+  "next": ""
+ },
+ "viv_after_3": {
+  "speaker": "Vivienne",
+  "text": "The Hollow is going well. The book, I mean, not the building, although the building is also going well. The night porter in chapter nine has a better arc than I do. I have decided not to be jealous of a man made of ink and lamp oil.",
+  "next": ""
+ },
+ "viv_after_4": {
+  "speaker": "Vivienne",
+  "text": "Every fifth day I go to town and argue with my publisher about commas. I would like it on the record that I always come back. Write it in the ledger. I should like to be a regular in the ledger, and not as a ghost.",
+  "next": ""
+ },
+ "viv_after_5": {
+  "speaker": "Vivienne",
+  "text": "I used to love endings. I wrote them first and worked backwards. Now I find I prefer the middle of things: the kettle, the second chair, the day going on. It is a terrible habit in a novelist. Please do not cure me.",
+  "next": ""
+ },
+ "viv_future": {
+  "speaker": "Vivienne",
+  "text": "You have a question on your face, and I have one in my notebook, underlined twice. I suspect they are the same question. I would like you to ask yours first, because I am a coward with excellent manners.",
+  "choices": [
+   {
+    "text": "Will you marry me? I'll ask you properly.",
+    "next": "viv_future_marriage",
+    "action": "rel:future:vivienne:marriage"
+   },
+   {
+    "text": "Let's make this permanent. Our own way.",
+    "next": "viv_future_partnership",
+    "action": "rel:future:vivienne:partnership"
+   },
+   {
+    "text": "I'm happy as we are.",
+    "next": "viv_future_asis",
+    "action": "rel:future:vivienne:as_we_are"
+   },
+   {
+    "text": "Not yet.",
+    "next": "viv_future_notyet",
+    "action": "rel:future:vivienne:not_yet"
+   }
+  ]
+ },
+ "viv_future_marriage": {
+  "speaker": "Vivienne",
+  "text": "I have opinions about weddings. Most of them are about the food.",
+  "next": "viv_future_marriage_2"
+ },
+ "viv_future_marriage_2": {
+  "speaker": "Vivienne",
+  "text": "Yes. That is the word under the underlining. But ask me properly, on an evening, somewhere I have not already written. I would like to be surprised by something I already know.",
+  "next": ""
+ },
+ "viv_future_partnership": {
+  "speaker": "Vivienne",
+  "text": "Yes. Write it down somewhere I can't edit it.",
+  "next": "viv_future_partnership_2"
+ },
+ "viv_future_partnership_2": {
+  "speaker": "Vivienne",
+  "text": "Not a wedding, then: a promise with the margins left wide. I find I prefer it. We will hold it in the ballroom, in the evening, and I will try very hard not to rewrite it on the way in.",
+  "next": ""
+ },
+ "viv_future_asis": {
+  "speaker": "Vivienne",
+  "text": "Good. I like us as we are. I would not change a line. If either of us ever wants a new chapter, we will say so out loud, like adults, and then hide behind a teapot for an hour.",
+  "next": ""
+ },
+ "viv_future_notyet": {
+  "speaker": "Vivienne",
+  "text": "Not yet is a perfectly good sentence. Some of my best chapters begin with it. Put the question back in your pocket. I will not go looking for it.",
+  "next": ""
+ },
+ "viv_proposal": {
+  "speaker": "",
+  "text": "The ballroom, in the evening. Vivienne stands in the middle of the floor with her notebook closed, which you have never once seen. She is looking up at the chandelier the way she looks at a blank page.",
+  "next": "viv_proposal_2"
+ },
+ "viv_proposal_2": {
+  "speaker": "Vivienne",
+  "text": "This is the only room in the hotel I never dreamed first. Every other door, I had written before I walked through it. Not this one.",
+  "next": "viv_proposal_3"
+ },
+ "viv_proposal_3": {
+  "speaker": "",
+  "text": "You have carried the question all day.",
+  "choices": [
+   {
+    "text": "Ask her.",
+    "next": "viv_proposal_4"
+   },
+   {
+    "text": "Not tonight.",
+    "next": "viv_proposal_wait"
+   }
+  ]
+ },
+ "viv_proposal_wait": {
+  "speaker": "Vivienne",
+  "text": "Not tonight. Very well. I will stand here a while anyway. It is a good room to stand in.",
+  "next": ""
+ },
+ "viv_proposal_4": {
+  "speaker": "",
+  "text": "You ask her. The speech you prepared deserts you entirely, so you ask in plainer words, which turn out to be better.",
+  "next": "viv_proposal_5"
+ },
+ "viv_proposal_5": {
+  "speaker": "Vivienne",
+  "text": "Yes. I would like us to write this one ourselves. No drafts, nothing leaking into my pages in the night. Just us, in a room I did not see coming.",
+  "next": "",
+  "action": "rel:propose:vivienne"
+ },
+ "viv_ceremony": {
+  "speaker": "",
+  "text": "The ballroom, in the evening, every lamp lit. Vivienne wears grey, with ink on one cuff that she insists is deliberate. The guests in the gilt chairs are mostly people who once knocked when the lamps went out.",
+  "next": "viv_ceremony_2"
+ },
+ "viv_ceremony_2": {
+  "speaker": "Vivienne",
+  "text": "I wrote my vows eleven times. I burned ten of them in your grate, for which I apologise; it smoked dreadfully. The eleventh is two lines long. You first, please. I need to know what length we are working to.",
+  "next": "viv_ceremony_3"
+ },
+ "viv_ceremony_3": {
+  "speaker": "",
+  "text": "Your vows:",
+  "choices": [
+   {
+    "text": "Short. \"I choose you, every evening. Kettle first.\"",
+    "next": "viv_ceremony_4a"
+   },
+   {
+    "text": "Long, a little foolish, and every word meant.",
+    "next": "viv_ceremony_4b"
+   },
+   {
+    "text": "\"I will always describe the room to you, so you know it is real.\"",
+    "next": "viv_ceremony_4c"
+   }
+  ]
+ },
+ "viv_ceremony_4a": {
+  "speaker": "Vivienne",
+  "text": "Kettle first. Yes. Then conversation. Mine: I will stop writing you. I will listen to you instead. That is both lines, and I am done, and I am, I think, crying slightly, which was not in the text.",
+  "next": "viv_ceremony_5"
+ },
+ "viv_ceremony_4b": {
+  "speaker": "Vivienne",
+  "text": "That was dreadful. It was the best thing I have ever heard, and I am stealing the part about the stairs. Mine is two lines: I will stop writing you. I will listen to you instead.",
+  "next": "viv_ceremony_5"
+ },
+ "viv_ceremony_4c": {
+  "speaker": "Vivienne",
+  "text": "Oh. You remembered. The first thing I ever asked of you. Then mine: I will stop writing you, and listen to you instead. Describe the rooms to me. I will believe every one.",
+  "next": "viv_ceremony_5"
+ },
+ "viv_ceremony_5": {
+  "speaker": "",
+  "text": "Somewhere above the ballroom, a door that does not exist closes softly, like someone finishing a chapter. Vivienne laughs, and for once she does not reach for her notebook.",
+  "next": "",
+  "action": "rel:ceremony:vivienne"
+ },
+ "viv_season": {
+  "speaker": "",
+  "text": "An autumn evening. Vivienne comes back from town with two paper lanterns from the festival stalls and a smudge of glue on her chin that you decide not to mention.",
+  "next": "viv_season_2"
+ },
+ "viv_season_2": {
+  "speaker": "Vivienne",
+  "text": "They sell them all season, for the Lantern Festival. You write a name on one and let it go. The woman at the stall says it is bad luck to buy them late, and worse luck to buy only one.",
+  "next": "viv_season_3"
+ },
+ "viv_season_3": {
+  "speaker": "",
+  "text": "You take them out to the front steps. Leaves blow in circles on the drive. She writes on hers with her back to you, shielding it like an exam paper.",
+  "next": "viv_season_4"
+ },
+ "viv_season_4": {
+  "speaker": "Vivienne",
+  "text": "Your turn. You do not have to show me. I certainly will not be showing you mine.",
+  "choices": [
+   {
+    "text": "Write her name.",
+    "next": "viv_season_5a"
+   },
+   {
+    "text": "Write the hotel's name.",
+    "next": "viv_season_5b"
+   },
+   {
+    "text": "Leave it blank, for now.",
+    "next": "viv_season_5c"
+   }
+  ]
+ },
+ "viv_season_5a": {
+  "speaker": "",
+  "text": "You write VIVIENNE in capitals, because your hand is not steady enough for anything smaller. She sees. She pretends not to. Her ears go pink in the lantern light.",
+  "next": "viv_season_6"
+ },
+ "viv_season_5b": {
+  "speaker": "Vivienne",
+  "text": "The hotel. Of course. It would only sulk otherwise, and it knows where we sleep.",
+  "next": "viv_season_6"
+ },
+ "viv_season_5c": {
+  "speaker": "Vivienne",
+  "text": "Blank is allowed. A blank page is only a room nobody has walked into yet.",
+  "next": "viv_season_6"
+ },
+ "viv_season_6": {
+  "speaker": "",
+  "text": "The two lanterns rise together over the cliff, turning slowly, until they are two warm points among the stars. On the way back up the steps she shows you hers after all. It says your name, and underneath, very small: kettle first.",
+  "next": "",
+  "action": "rel:season_date:vivienne"
+ },
+ "viv_part": {
+  "speaker": "Vivienne",
+  "text": "You have the face you wear before you tell a guest their room is not ready. I have seen it from the other side of the desk. Sit. Say it plainly. I would rather a plain sentence than a kind paragraph.",
+  "next": "viv_part_2"
+ },
+ "viv_part_2": {
+  "speaker": "",
+  "text": "Talk about us.",
+  "choices": [
+   {
+    "text": "I think we should go back to being friends.",
+    "next": "viv_part_3"
+   },
+   {
+    "text": "No. I was wrong. Stay.",
+    "next": "viv_part_stay"
+   }
+  ]
+ },
+ "viv_part_stay": {
+  "speaker": "Vivienne",
+  "text": "Then I will put the kettle on, and we will both pretend I was not holding my breath.",
+  "next": ""
+ },
+ "viv_part_3": {
+  "speaker": "Vivienne",
+  "text": "Thank you for saying it plainly. You were always good at that. It was one of the first things I loved.",
+  "next": "viv_part_4"
+ },
+ "viv_part_4": {
+  "speaker": "Vivienne",
+  "text": "I will keep my corner of the lobby, if I may. Friends who knock when the lamps go out. We were good at that before. I think we will be good at it again.",
+  "next": "",
+  "action": "rel:part"
+ },
+ "viv_festival": {
+  "speaker": "Vivienne",
+  "text": "Vivienne is here, notebook open, writing the festival down as fast as it happens and pretending she is not enjoying it.",
+  "next": ""
+ },
+ "viv_study": {
+  "speaker": "",
+  "text": "The panel in Room 105 swings inward onto a small square room the floor plan has never admitted to: a window onto the sea, a writing desk, an empty bookcase, and a chair that faces the door instead of the view.",
+  "next": "viv_study_2"
+ },
+ "viv_study_2": {
+  "speaker": "Vivienne",
+  "text": "I described this room in my second book. I gave it a green lamp and a draught under the door. Look. Green lamp. Draught. I am trying very hard to be calm about this.",
+  "next": "viv_study_3"
+ },
+ "viv_study_3": {
+  "speaker": "Vivienne",
+  "text": "May I have it? To work in, when I am here. I will bring my own books and my own bad temper, and I will leave the door open a crack, so the hotel knows I am not hiding from it.",
+  "choices": [
+   {
+    "text": "It's yours.",
+    "next": "viv_study_4"
+   },
+   {
+    "text": "I think it was always yours.",
+    "next": "viv_study_4"
+   }
+  ]
+ },
+ "viv_study_4": {
+  "speaker": "",
+  "text": "She puts her notebook down on the desk. It looks as though it has been lying there for years.",
+  "next": ""
+ },
+ "viv_twelfth": {
+  "speaker": "Vivienne",
+  "text": "I wrote a page last night that I do not like. I would like you to read it, so that I am not the only one who has.",
+  "next": "viv_twelfth_2"
+ },
+ "viv_twelfth_2": {
+  "speaker": "",
+  "text": "Her handwriting is worse than usual. 'A twelfth room, under all the others. A cave where the sea comes in and does not go out again. Eleven lamps stand around black water, cold, waiting to be lit.'",
+  "next": "viv_twelfth_3"
+ },
+ "viv_twelfth_3": {
+  "speaker": "",
+  "text": "'On the far side of the water someone stands at a desk that is not there, answering a bell that is not ringing.' The page ends in the middle of a line.",
+  "next": "viv_twelfth_4"
+ },
+ "viv_twelfth_4": {
+  "speaker": "Vivienne",
+  "text": "Every room I have written has turned out to be real. I would very much like this one to be the exception. ...You have gone quiet. Do not tell me. Or do, but not tonight.",
+  "next": ""
+ },
+ "viv_gift_candle": {
+  "speaker": "Vivienne",
+  "text": "A candle. Thank you. I write better by one, which is a lie I tell myself because I like the way the shadows lean over the page. Do not tell my publisher.",
+  "next": ""
+ },
+ "viv_gift_sheet_music": {
+  "speaker": "Vivienne",
+  "text": "Sheet music. I cannot read a note of it. I shall treat it as a very beautiful novel in a foreign language and enjoy the shapes. I may hang it on the wall.",
+  "next": ""
+ },
+ "viv_gift_film": {
+  "speaker": "Vivienne",
+  "text": "A roll of film. I do not own a camera. I own several hundred opinions about other people's photographs. I will keep it in my desk to remind me that some people finish their work in an instant, and to resent them.",
+  "next": ""
+ },
+ "viv_gift_pencil": {
+  "speaker": "Vivienne",
+  "text": "A pencil. You have been watching me chew mine. This one has a proper point and no teeth marks yet. That will not last. Thank you.",
+  "next": ""
+ },
+ "viv_glad": {
+  "speaker": "Vivienne",
+  "text": "I saw it coming. I am glad. No, truly: I am a novelist, I know the right ending when I read one. I will be in my corner of the lobby, being insufferable about having been right.",
+  "next": ""
+ },
+ "piano_open": {
+  "speaker": "",
+  "text": "The Grand Hall is dark. The ballroom doors stand open, though you closed them, and the chandelier is swaying very slightly, as if a crowd has just walked underneath it. The piano lid is up. One key is still settling, as though somebody has only now let it go.",
+  "next": "piano_open_2"
+ },
+ "piano_open_2": {
+  "speaker": "",
+  "text": "The hall is behind you. You can walk back to it whenever you choose.",
+  "next": ""
+ },
+ "piano_waltz": {
+  "speaker": "",
+  "text": "You reach for the keys. Before you touch one, the piano begins to play by itself: a waltz in a minor key, unhurried, a little behind the beat, as if whoever is playing is listening for a door.",
+  "next": "piano_waltz_2"
+ },
+ "piano_waltz_2": {
+  "speaker": "",
+  "text": "The room fills. Not with people, quite, but with the shape of them: evening coats and bare shoulders, paper lanterns strung from the gallery, rain hammering the long windows. Dancers turn in perfect time. None of them casts a shadow.",
+  "next": "piano_waltz_3"
+ },
+ "piano_waltz_3": {
+  "speaker": "",
+  "text": "At the piano sits a woman in grey. You know her. Eleanor plays without looking at the keys. She is looking past the dancers to the ballroom door, and each time it does not open, she plays the phrase again.",
+  "next": "piano_waltz_4"
+ },
+ "piano_waltz_4": {
+  "speaker": "",
+  "text": "By the door, a young night porter with a ring of keys counts the wall lamps under his breath, as though they might leave. Far off in the building, the storm finds the west wing, and a whole row of lamps you cannot see goes out at once.",
+  "next": "piano_waltz_5"
+ },
+ "piano_waltz_5": {
+  "speaker": "",
+  "text": "Midnight. The ballroom lamps are turned down for Eleanor's last piece, as was planned. The dancers keep turning in the dark. Then the floor answers: one low note from under the boards, the note she has just played, an octave down and held far too long.",
+  "next": "piano_waltz_6"
+ },
+ "piano_waltz_6": {
+  "speaker": "",
+  "text": "The dancers stop. Every one of them turns toward the floor. You hear names: soft, unhurried, rising from somewhere beneath the ballroom, one guest and then the next, as if someone down there is reading the register aloud.",
+  "next": "piano_waltz_7"
+ },
+ "piano_waltz_7": {
+  "speaker": "",
+  "text": "Eleanor's hands stay on the keys. She does not look down. She plays on, louder, as if the waltz were a lamp she could hold up against the dark. The ballroom door still does not open.",
+  "next": "piano_choice",
+  "action": "haunt:reach_end:piano"
+ },
+ "piano_choice": {
+  "speaker": "",
+  "text": "The memory frays at its edges. The lamps flicker between then and now. Her piece is not finished, and you could stay with her until it is.",
+  "choices": [
+   {
+    "text": "Stay and listen to the end.",
+    "next": "piano_listen",
+    "action": "haunt:choose:piano:listen"
+   },
+   {
+    "text": "Step back into the hall.",
+    "next": ""
+   }
+  ]
+ },
+ "piano_listen": {
+  "speaker": "",
+  "text": "You stay. Eleanor plays on through the voices until they lose interest one by one and fall quiet beneath the floor. At the top of the second page the music climbs toward something, and her hands simply stop, as if the night took the rest of it.",
+  "next": "piano_listen_2"
+ },
+ "piano_listen_2": {
+  "speaker": "",
+  "text": "The lamps come up. The ballroom is empty and smells of dust and of rain that fell forty years ago. The lid of the piano bench stands open a finger's width, as if somebody meant you to look.",
+  "next": ""
+ },
+ "piano_bench": {
+  "speaker": "",
+  "text": "You lift the lid of the piano bench. Under a felt of dust lie a pencil stub, a single grey glove, and a sheet of music written by hand, the notes leaning forward as if in a hurry. Across the top: 'For T. Do not be late.'",
+  "next": "piano_bench_2"
+ },
+ "piano_bench_2": {
+  "speaker": "",
+  "text": "Beneath it is an envelope gone the colour of weak tea, stamped and addressed and never posted: 'Mr Thomas Thorne.' You know the hand. You have read this letter once before, in a room that was remembering it.",
+  "next": "piano_bench_3",
+  "action": "rel:step:adrian:page1"
+ },
+ "piano_bench_3": {
+  "speaker": "",
+  "text": "This one is real: paper, not memory. You promised Eleanor you would carry it where it was always meant to go.",
+  "next": "",
+  "action": "flag:eleanor_letter_found"
+ },
+ "piano_alone": {
+  "speaker": "",
+  "text": "Late at night, the ballroom piano plays on its own again: Eleanor's waltz, two pages of it, unhurried. Each time it reaches the top of the second page it stops on the same climbing note and waits, the way a held breath waits.",
+  "next": "piano_alone_2"
+ },
+ "piano_alone_2": {
+  "speaker": "",
+  "text": "Nobody comes. After a while the lid lowers itself, very gently, and the ballroom is only a ballroom again.",
+  "next": ""
+ },
+ "hall_intro": {
+  "speaker": "",
+  "text": "Beyond the new archway the Grand Hall opens out: a long room under a painted ceiling gone brown with old smoke, doors on every side, dust sheets over everything like a crowd of polite ghosts. The tall doors at the far end say BALLROOM in flaking gold.",
+  "next": "hall_intro_2"
+ },
+ "hall_intro_2": {
+  "speaker": "",
+  "text": "Other doors lead to a library, a kitchen, and a glass door onto an overgrown courtyard. None of them has been opened in a very long time. The hotel, it seems, is a great deal bigger than the lobby has been letting on.",
+  "next": ""
+ },
+ "ballroom_intro": {
+  "speaker": "",
+  "text": "Rowan's work shows everywhere: the floor relaid, the long windows reglazed, the chandelier rehung and very nearly level. The room is enormous and very quiet, the kind of quiet that sounds as though it is waiting for an orchestra.",
+  "next": "ballroom_intro_2"
+ },
+ "ballroom_intro_2": {
+  "speaker": "",
+  "text": "Under a dust sheet in the corner stands a grand piano. Half its strings are gone and the keys lean like bad teeth. It will need strings from Lucien and the patience of Rowan before it plays a note.",
+  "next": ""
+ },
+ "ballroom_event": {
+  "speaker": "",
+  "text": "After supper the guests drift into the ballroom. Someone finds the gramophone, someone else finds the nerve to dance, and the chandelier throws warm light across a floor that has waited forty years to be used like this. The room seems pleased to be asked.",
+  "next": ""
+ },
+ "ballroom_event_adrian": {
+  "speaker": "",
+  "text": "Adrian takes the piano after supper and plays whatever the guests ask for, then slips in something they didn't, and nobody minds. By the third song even the quiet guests are tapping a foot. He catches your eye over the lid and winks, badly.",
+  "next": ""
+ },
+ "rowan_ballroom": {
+  "speaker": "Rowan",
+  "text": "The ballroom. Thought you'd get there. Four hundred for the room: floor, glass, chandelier. Nobody's touched it since the storm, and I mean nobody. My dad wouldn't take the job.",
+  "next": "rowan_ballroom_2"
+ },
+ "rowan_ballroom_2": {
+  "speaker": "Rowan",
+  "text": "The piano's its own argument. Get strings from Lucien, then I'll do the action and the tuning for eighty. Sooner I'm out of that room the better. It's got an echo that comes back a bit late.",
+  "next": ""
+ },
+ "lucien_strings": {
+  "speaker": "Lucien Blackwood",
+  "text": "Piano strings. Steel, wound, and very old stock, which is a polite way of saying I have been waiting forty years for someone to ask. Sixty coins, and you may tell your piano they come with my condolences.",
+  "next": ""
+ },
+ "lucien_pianist": {
+  "speaker": "Lucien Blackwood",
+  "text": "A man came in this morning asking after the hotel's piano. Not whether it was for sale: whether it still played. He had a music case under his arm and the look of someone following directions written a long time ago.",
+  "next": "lucien_pianist_2"
+ },
+ "lucien_pianist_2": {
+  "speaker": "Lucien Blackwood",
+  "text": "I told him the ballroom was open again. He went quite still, then bought nothing, very politely. I expect you will see him within a day or two. Pianists are never as late as they pretend.",
+  "next": ""
+ },
+ "fest_lantern_intro": {
+  "speaker": "",
+  "text": "Evening in the town square. Paper lanterns hang in strings between the lamp posts, and the stalls are selling more: paper, wire, a stub of candle each. It is the anniversary of the storm night. The town writes names on lanterns and lets them go over the sea.",
+  "next": "fest_lantern_intro_2"
+ },
+ "fest_lantern_intro_2": {
+  "speaker": "",
+  "text": "Lucien is writing something with great care and covering it with his hand. Rowan is holding three lanterns and pretending they are for someone else. The stallholder hands you one, and a pencil. \"Anyone you like. Living or otherwise. We don't ask.\"",
+  "next": "",
+  "action": "festival:lantern"
+ },
+ "fest_lantern_eleanor": {
+  "speaker": "",
+  "text": "You write ELEANOR on the paper. The lantern lifts out of your hands before you have quite let go, and as it rises, a few bars of a waltz seem to drift back from somewhere over the water, unhurried, a little behind the beat.",
+  "next": "",
+  "action": "festival:lantern"
+ },
+ "fest_lantern_ambrose": {
+  "speaker": "",
+  "text": "You write AMBROSE QUILL, NIGHT PORTER, because he would want the title. The lantern rises perfectly straight and does not flicker once, all the way up, like a light someone is minding.",
+  "next": "",
+  "action": "festival:lantern"
+ },
+ "fest_lantern_generic": {
+  "speaker": "",
+  "text": "You write the name and let it go. It climbs slowly, turning, and joins the others drifting out over the sea, until you can no longer tell which light is yours. That seems to be the point.",
+  "next": "",
+  "action": "festival:lantern"
+ },
+ "fest_long_night": {
+  "speaker": "",
+  "text": "Snow in the night has closed the coast road. The town is shut, its shops are dark, and the hotel is cut off, as it was on the storm night forty years ago. Only this time every lamp is lit, and there is a kettle on.",
+  "next": "fest_long_night_2"
+ },
+ "fest_long_night_2": {
+  "speaker": "",
+  "text": "One traveller has made it up the hill on foot, frozen and apologetic, and is stamping snow off on the lobby mat. The front steps are buried. Someone ought to clear them, and someone ought to mind the kettle, and it is your hotel.",
+  "next": "",
+  "action": "festival:long_night"
+ },
+ "fest_reopening": {
+  "speaker": "",
+  "text": "Spring Reopening. The square is full of trestle tables and people selling things their grandparents should have thrown away. Lucien has a stall, and a sign reading HALF PRICE in letters that look physically painful for him.",
+  "next": "fest_reopening_2"
+ },
+ "fest_reopening_2": {
+  "speaker": "",
+  "text": "The air smells of rain and new grass. More than one person asks what the hotel is doing for the season, as if it were a place where things happen again. You find you have answers.",
+  "next": "",
+  "action": "festival:reopening"
+ },
+ "fest_summer": {
+  "speaker": "",
+  "text": "Summer Visitors. The coast road is busy with day-trippers, and the guesthouse in town hung out its NO ROOMS sign by ten in the morning. Every few hours someone comes up the hill with a suitcase and a hopeful look.",
+  "next": "fest_summer_2"
+ },
+ "fest_summer_2": {
+  "speaker": "",
+  "text": "For the first time in forty years, the Hollow Hotel is where people come when everywhere else is full. The front-desk bell rings, and there is somebody there.",
+  "next": "",
+  "action": "festival:summer_visitors"
+ },
+ "cer_ambrose_stay": {
+  "speaker": "Ambrose Quill",
+  "text": "I have lit the lamps myself tonight. Every one of them, and the third in the corridor twice, because it insisted. My congratulations. It is a very great pleasure to see this house used for its proper purpose.",
+  "next": ""
+ },
+ "cer_ambrose_leave": {
+  "speaker": "",
+  "text": "There is no night porter tonight. But every lamp in the ballroom is lit and steady, and the lamp-key in your pocket is warmer than it ought to be, the way it is when someone is pleased.",
+  "next": ""
+ },
+ "cer_friend": {
+  "speaker": "",
+  "text": "A friend you made in this hotel sits near the front with a handkerchief they insist is for a cold. They catch your eye and nod once, as if to say this is the right ending, and they would know.",
+  "next": ""
+ },
+ "cer_pip": {
+  "speaker": "",
+  "text": "Pip arrives late, as cats do, walks the whole length of the aisle with tail held straight up, and sits in the exact centre of the floor, like a witness who takes the duty very seriously.",
+  "next": ""
+ }
+}

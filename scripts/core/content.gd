@@ -7,7 +7,27 @@ static func data() -> Dictionary:
 		var f := FileAccess.open("res://data/content.json", FileAccess.READ)
 		var parsed: Variant = JSON.parse_string(f.get_as_text())
 		_data = parsed if parsed is Dictionary else {}
+		_merge_fragments()
 	return _data
+
+## Writers add dialogue in data/dialogue_<name>.json ({"id": node, ...}); ids must be unique.
+static func _merge_fragments() -> void:
+	var dir := DirAccess.open("res://data")
+	if dir == null:
+		return
+	var names: Array = []
+	for fname in dir.get_files():
+		var n: String = fname.trim_suffix(".remap")
+		if n.begins_with("dialogue_") and n.ends_with(".json"):
+			names.append(n)
+	names.sort()
+	for n: String in names:
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/" + n))
+		if parsed is Dictionary:
+			for id: String in parsed:
+				if _data["dialogue"].has(id):
+					push_error("duplicate dialogue id %s in %s" % [id, n])
+				_data["dialogue"][id] = parsed[id]
 
 static func guest(id: String) -> Dictionary:
 	return data()["guests"].get(id, {})

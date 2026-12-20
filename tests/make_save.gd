@@ -57,6 +57,65 @@ func _initialize() -> void:
 				r["quest"] = 2
 				r["quest_done"] = true
 				g.location = {"map": "room_101", "x": 428.0, "y": 234.0}
+		"p5_rich", "p5_endgame":   # late game: rooms open, Ambrose resolved, plenty of coins, evening, Vivienne dating at 100
+			g.memory_stage = "resolved"
+			g.relics = ["silver_key"]
+			g.porter_stage = "resolved"
+			g.porter_choice = "leave"
+			g.rooms["room_105"]["condition"] = "ready"
+			g.rooms["room_101"]["condition"] = "ready"
+			g.cash = 3000
+			g.day = 22   # a quiet autumn day, the day after the Lantern Festival
+			Rel.introduce(g, "vivienne", g.day)
+			g.arrival = {"guest": "vivienne", "status": "waiting"}
+			g.assign_guest("room_101")
+			var rv := Rel.v(g, "vivienne")
+			rv.merge({"affinity": 100, "quest": 3, "quest_done": true, "route": "dating", "ending": "dating", "hint_given": true, "date_day": 5, "dates": ["autumn_y1"]}, true)
+			g.phase = 2
+			g.location = {"map": "lobby", "x": 400.0, "y": 130.0}
+			if args[0] == "p5_endgame":
+				for w: String in ["ballroom", "library", "kitchen", "courtyard", "west_wing"]:
+					Wings.st(g, w)["state"] = "restored"
+				g.clues.append_array(Endgame.WING_CLUES + Endgame.AMBROSE_CLUES)
+				g.relics.append("lamp_key")
+				g.flags["stairwell_revealed"] = true
+		"p5_dating", "p5_isolde", "p5_summer", "p5_vow", "p5_vow2":   # no partner: Adrian and Morgan staying, quests done; or Isolde on her night
+			g.memory_stage = "resolved"
+			g.relics = ["silver_key"]
+			g.porter_stage = "resolved"
+			g.porter_choice = "leave"
+			g.rooms["room_105"]["condition"] = "ready"
+			g.rooms["room_101"]["condition"] = "ready"
+			g.rooms["room_103"]["condition"] = "ready"
+			g.cash = 2000
+			for w: String in ["ballroom", "library", "kitchen", "courtyard"]:
+				Wings.st(g, w)["state"] = "restored"
+			Wings.st(g, "ballroom")["parts"] = ["strings", "action"]
+			if args[0] in ["p5_dating", "p5_summer"]:
+				g.day = 40 if args[0] == "p5_dating" else 94   # winter 12 (Adrian) or summer 10 (Morgan)
+				g.stays.clear()
+				for pair: Array in [["adrian", "room_101"], ["morgan", "room_103"]]:
+					Rel.introduce(g, pair[0], g.day)
+					g.arrival = {"guest": pair[0], "status": "waiting"}
+					g.assign_guest(pair[1])
+					Rel.v(g, pair[0]).merge({"affinity": 80, "quest": 2, "quest_done": true, "steps": Rel.quest_steps(pair[0]).map(func(x: Dictionary) -> String: return x["id"])}, true)
+				g.phase = 2
+				g.location = {"map": "lobby", "x": 400.0, "y": 130.0}
+			elif args[0] in ["p5_vow", "p5_vow2"]:
+				g.day = 62   # spring 6, and (62 + 1) % 3 == 0: Isolde's night
+				g.stays.clear()
+				Rel.introduce(g, "isolde", 1)
+				Rel.v(g, "isolde").merge({"affinity": 100, "quest": 2, "quest_done": true, "route": "dating", "ending": "dating", "date_day": 1, "steps": ["sketch", "winch", "well", "ring", "landing"]}, true)
+				if args[0] == "p5_vow2":
+					Rel.v(g, "isolde").merge({"commit": "engaged", "commit_kind": "vow", "commit_day": 61, "ceremony_day": 62, "dates": ["spring_y1"]}, true)
+				g.phase = 3
+				g.location = {"map": "courtyard", "x": 300.0, "y": 130.0}
+			else:
+				g.day = 2
+				Rel.introduce(g, "isolde", 1)
+				Rel.v(g, "isolde").merge({"affinity": 60, "quest": 2, "quest_done": true, "steps": ["sketch", "winch", "well", "ring", "landing"]}, true)
+				g.phase = 3
+				g.location = {"map": "courtyard", "x": 300.0, "y": 130.0}
 		_:
 			g.location = {"map": "room_103", "x": 485.0, "y": 118.0}
 

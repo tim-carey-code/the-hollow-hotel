@@ -51,13 +51,25 @@ Story: `docs/PHASE4_STORY.md`. Rules: `scripts/core/romance.gd`, `scripts/core/p
 | Save version 2 with migration from version 1 (tested against real v1 fixtures in `tests/fixtures`) | done |
 | Playwright: `tests/e2e/phase4.mjs` (both Ambrose endings, retreat, friend and dating routes, reload, town and quest) | done |
 
-## Known gaps (not Phase 4 scope)
-- All new story text, the Vivienne and Ambrose portraits and the town art are first drafts for Tim to rewrite.
-- Vivienne is the only romance candidate; Phase 5 adds the others and the marriage scenes.
-- Quest rooms 2 and 3 are found without Vivienne's sketches being a world object beyond the antique-shop wall frame.
-- Shops are closed at night (purchases refused; walking in is still allowed).
+## Phase 5: expansion, staff, seasons, wider cast, the endgame
+Plan: `docs/PHASE5_PLAN.md`. Content contract: `docs/CONTENT_CONTRACT.md`. Rules: `scripts/core/{relationships,wings,staff,haunting,endgame,actions,calendar,cond}.gd`. World: `scripts/world/maps_p5.gd`, `scripts/world/flows5.gd`. Dialogue fragments: `data/dialogue_*.json` (about 700 nodes, all first drafts for Tim to rewrite).
+| Feature | Status |
+|---|---|
+| Data-driven relationships for four candidates (Vivienne, Adrian, Morgan, Isolde); `Romance` is a thin wrapper | done, unit-tested |
+| Calendar: 28-day seasons, ledger shows the date, Lantern Festival, Long Night, Spring Reopening, Summer Visitors; one seasonal date per candidate | done (festival scenes play on entering the Grand Hall in the evening) |
+| Grand Hall and wings: ballroom (piano parts, hosting evenings), library and tea room, kitchen and dining room, courtyard with Pip and the well, west wing (Rooms 107, 109, 111), seafront | done (generated art) |
+| Hauntings: piano waltz, dumbwaiter, well, landing (each a short guided walk: the scene waits until you walk to the marked spot, then ends in a choice; no jump scares above the plan's intensity) | done |
+| Staff: housekeeper (2 stars) and concierge (3 stars), wages paid nightly, an unpaid wage is a day off, never debt; reputation stars are a high-water mark and never touch affinity | done |
+| Adrian, Morgan and Isolde routes: quests, friendship and dating endings, seasonal dates, letters, keepsake delivery, Isolde stays or moves on | done |
+| Commitment: Vivienne (marriage or partnership), Adrian and Morgan (marriage or partnership), Isolde (vow); one partner at a time, proposals and ceremonies at the right venue, other routes become complete friendships, parting available | done (ceremonies play in the venue map; Morgan's lighthouse variant is chosen by a flag) |
+| Second daily arrival once Room 107 is open | done |
+| Endgame "Below the Lamps": five wing clues plus Ambrose's three, the silver key, and the lamp-key or Ambrose on duty; relight eleven lamps; the Hollow; three legacies (Keep the Lamps, Open the House, Let It Rest); play continues afterwards | done |
+| Save version 3 with migration from versions 1 and 2 (real fixtures) | done |
+| Tests: 2098 rules assertions including a full game-loop soak (new game to legacy choice and every route ending, then ten more days, then save and load); `tests/e2e/fullgame.mjs` is the **total game loop in one browser session**: title screen, the 3-day opening, Room 105 via Rowan, Vivienne arriving, Ambrose in the real corridor, ballroom and piano parts and the piano haunting, library, kitchen and courtyard and west wing, housekeeper and concierge hired, proposal and ceremony, register, ring plan, dumbwaiter and well hauntings, Adrian, Morgan and Isolde met, the basement with eleven lamps, the legacy choice and epilogue, a further day, and a reload. Six logged time shortcuts (coins, Vivienne affinity, two arrivals) skip slow grinding; everything else is played with the keyboard. `phase5.mjs`, `phase4.mjs` and `playthrough.mjs` also pass | done |
 
-- Touch controls, gamepad, native/mobile builds (Phases 7-8).
-- Save export/import pickers are untested in a real browser (logic is unit-tested).
-- Firefox/Safari/Edge not tested; no real-GPU frame rates recorded.
-- Expansion wings, staff, the wider cast (Phase 5).
+## Known gaps
+- All story text, portraits and place art are first drafts; the art is generated and the new waltz is synthesized and **not reviewed by ear**.
+- The browser total-loop (`tests/e2e/fullgame.mjs`, about 40 minutes under software GL) plays all four routes key by key but takes six logged time shortcuts (coins, affinities, arrivals) because the real calendar would need weeks of game days. `tests/e2e/phase5b.mjs` covers, from prepared saves, Adrian's and Morgan's invitation, date and seasonal dates (winter and summer), Isolde staying, and the Open the House and Let It Rest legacies. Isolde's spring date, vow and vow ceremony are also played in the browser.
+- Guided walks are simple (walk to a marked spot); only Ambrose's corridor has the full lamps-and-silhouette dread.
+- Morgan's lighthouse ceremony plays on the seafront map with no dedicated art. Seasonal tint is a light wash outdoors only.
+- Touch controls, gamepad, native/mobile builds (Phases 7-8). Save export/import pickers are untested in a real browser. Firefox/Safari/Edge not tested; no real-GPU frame rates recorded.

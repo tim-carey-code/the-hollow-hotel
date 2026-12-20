@@ -32,8 +32,10 @@ var _lamp_out: Array[bool] = []
 var _cor_started := false
 var _cor_warned := false
 var _cor_reveal := false
+var f5: Flows5
 
 func _ready() -> void:
+	f5 = Flows5.new(self)
 	box = DialogueBox.new()
 	add_child(box)
 	hud = Hud.new()
@@ -99,7 +101,7 @@ func _ready() -> void:
 	Audio.set_enabled(bool(Game.state.settings.get("sound", true)))
 	var loc: Dictionary = Game.state.location
 	var m: String = loc.get("map", "lobby")
-	if not Maps.TITLES.has(m) or (m == "memory_103" and Game.state.memory_stage != "active") or m == "corridor":
+	if not (Maps.TITLES.has(m) or Maps5.handles(m)) or (m == "memory_103" and Game.state.memory_stage != "active") or m == "corridor":
 		m = "lobby" if m not in ["memory_103"] else "room_103"
 		loc = {"x": Maps.spawn_from(m, "").x, "y": Maps.spawn_from(m, "").y}
 	_build_map(m, Vector2(float(loc.get("x", 320.0)), float(loc.get("y", 210.0))))
@@ -140,6 +142,11 @@ func _build_map(id: String, pos: Vector2) -> void:
 	create_tween().tween_property(fade, "color:a", 0.0, 0.25)
 	if id == "corridor":
 		_enter_corridor_state()
+	elif Maps5.handles(id):
+		await get_tree().process_frame   # let the calling interaction finish before the first-visit scene starts
+		flow = true
+		await f5.on_enter(id)
+		flow = false
 
 func _rebuild_props() -> void:
 	for c in world.get_children():
@@ -224,6 +231,8 @@ func _apply_tint() -> void:
 		tint.color = [Color(1, 0.97, 0.9), Color(1, 1, 1), Color(0.78, 0.64, 0.66), Color(0.34, 0.4, 0.6)][Game.state.phase]
 	else:
 		tint.color = [Color(1, 0.97, 0.9), Color(1, 1, 1), Color(0.78, 0.64, 0.66), Color(0.34, 0.4, 0.6)][Game.state.phase]
+	if map_id in ["town", "courtyard", "seafront"]:
+		tint.color = tint.color * Calendar.tint(Game.state.day)   # seasonal wash outdoors only
 	_rebuild_lights()
 	_apply_audio()
 
@@ -234,6 +243,8 @@ func _apply_audio() -> void:
 		return
 	if map_id == "memory_103":
 		Audio.play_music("memory")
+	elif map_id == "ballroom" and Wings.piano_ready(Game.state) and Game.state.phase >= Balance.EVENING:
+		Audio.play_music("waltz")
 	elif Game.state.phase == Balance.NIGHT:
 		Audio.play_music("night")
 	else:
@@ -288,7 +299,7 @@ func _physics_process(_delta: float) -> void:
 			best = d
 			nearest = p
 	var showing := not nearest.is_empty() and not Game.busy() and not flow
-	hud.update_view(Maps.TITLES[map_id], "" if not showing else "[E] " + String(nearest["label"]))
+	hud.update_view(Maps.title(map_id), "" if not showing else "[E] " + String(nearest["label"]))
 	hint.visible = showing
 	if showing:
 		hint.text = String(nearest["label"])
@@ -312,7 +323,7 @@ func _process(delta: float) -> void:
 		_fireplace.texture = Art.tex("fireplace_%d" % (randi() % 2))
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Game.busy() or flow:
+	if Game.busy() or flow or f5.walking:
 		return
 	if event.is_action_pressed("interact") and not nearest.is_empty():
 		get_viewport().set_input_as_handled()
@@ -357,6 +368,9 @@ func _play(id: String) -> void:
 			node_id = c.get("next", "")
 
 func _action(a: String) -> void:
+	if a.contains(":"):
+		Actions.run(Game.state, a)
+		return
 	match a:
 		"begin_memory":
 			if Game.state.begin_memory()["ok"]:
@@ -448,10 +462,55 @@ func _interact(p: Dictionary) -> void:
 		"ambrose": await _ambrose()
 		"door_101": _go("room_101")
 		"door_103": await _door_103()
-		"door_stair":
-			await _say("The sealed stairwell. The silver key turns, but the lock inside is older than the key. Whatever lies below will wait for a later chapter." if s.relics.has("silver_key") else "A sealed door. Cold air seeps from underneath.")
+		"door_stair": await f5.stair_door()
+		"door_hall": _go("hall")
+		"door_ballroom": await f5.wing_door("ballroom", "ballroom")
+		"door_library": await f5.wing_door("library", "library")
+		"door_kitchen": await f5.wing_door("kitchen", "kitchen")
+		"door_courtyard": await f5.wing_door("courtyard", "courtyard")
+		"door_west": await f5.wing_door("west_wing", "west")
+		"door_seafront": _go("seafront")
+		"door_107": await f5.west_room("room_107")
+		"door_109": await f5.west_room("room_109")
+		"door_111": await f5.west_room("room_111")
+		"piano": await f5.piano()
+		"piano_bench": await f5.bench()
+		"host_stand": await f5.host_evening()
+		"winch": await f5.winch()
+		"register": await f5.register()
+		"portrait": await f5.portrait()
+		"tea_urn": await _item_source("tea", "The tea urn. Afternoon tea is always a little ahead of the clock.")
+		"lib_shelf": await _say("Shelves of damp-spined books. A few have been put back in the wrong order, on purpose.")
+		"beatrice": await f5.staff_talk("concierge", "beatrice_intro")
+		"hettie": await f5.staff_talk("housekeeper", "hettie_intro")
+		"stove": await f5.stove()
+		"dumbwaiter": await f5.dumbwaiter()
+		"dining": await f5.dining()
+		"well": await f5.well()
+		"pip": await f5.pip(0)
+		"landing": await f5.landing()
+		"drafting_table": await f5.drafting()
+		"tripod": await f5.tripod()
+		"hollow": await f5.hollow()
+		"lamp_1", "lamp_2", "lamp_3", "lamp_4", "lamp_5", "lamp_6", "lamp_7", "lamp_8", "lamp_9", "lamp_10", "lamp_11":
+			await f5.lamp(int(String(p["id"]).substr(5)))
+		"cand_adrian", "cand_morgan", "cand_isolde", "cand_vivienne": await f5.candidate(String(p["id"]).substr(5))
+		"eleanor_piano": await f5.piano()
+		"guest_waiting2": await _check_in(2)
 		"door_out":
-			if map_id == "memory_103":
+			if map_id in ["room_107", "room_109", "room_111"]:
+				_go("west")
+			elif map_id in ["ballroom", "library", "kitchen", "courtyard"]:
+				_go("hall")
+			elif map_id == "hall":
+				_go("lobby")
+			elif map_id == "west":
+				_go("courtyard")
+			elif map_id == "seafront":
+				_go("town")
+			elif map_id == "undercroft":
+				_go("lobby")
+			elif map_id == "memory_103":
 				s.leave_memory()
 				_go("room_103")
 			elif map_id in ["cafe", "antique", "repair"]:
@@ -504,10 +563,17 @@ func _desk() -> void:
 	var opts: Array = []
 	if s.errand_available():
 		opts.append("Run a small errand for the town (+%d coins)" % Balance.ERRAND_REWARD)
-	if Romance.v(s)["missed"]:
-		opts.append("Write to Vivienne and rearrange her visit")
-	if Romance.letter_available(s):
-		opts.append("Read the letter from Vivienne")
+	var missed_id := ""
+	var letter_id := ""
+	for cid: String in Rel.ids():
+		if Rel.introduced(s, cid) and Rel.v(s, cid)["missed"] and missed_id == "":
+			missed_id = cid
+		if Rel.introduced(s, cid) and Rel.letter_available(s, cid) and letter_id == "":
+			letter_id = cid
+	if missed_id != "":
+		opts.append("Write to %s and rearrange the visit" % Rel.first_name(missed_id))
+	if letter_id != "":
+		opts.append("Read the letter from %s" % Rel.first_name(letter_id))
 	opts.append("Open the guest ledger")
 	opts.append("Never mind")
 	var i: int = await box.ask("Reception desk", "A brass bell, a rack of keys and a ledger bound in cracked leather." + ("" if s.errand_available() else " No more errands today."), opts)
@@ -515,9 +581,9 @@ func _desk() -> void:
 	if choice.begins_with("Run"):
 		s.do_errand()
 	elif choice.begins_with("Write"):
-		await _say(Romance.reschedule(s)["msg"])
+		await _say(Rel.reschedule(s, missed_id)["msg"])
 	elif choice.begins_with("Read the letter"):
-		await _play(Romance.read_letter(s))
+		await _play(Rel.read_letter(s, letter_id))
 	elif choice.begins_with("Open"):
 		await _open_ledger()
 
@@ -543,9 +609,9 @@ func _item_source(item: String, flavor: String) -> void:
 	else:
 		await _say("Your hands are full. (Put your item back at its shelf, or deliver it.)")
 
-func _check_in() -> void:
+func _check_in(slot: int = 1) -> void:
 	var s := Game.state
-	var g := Content.guest(s.arrival["guest"])
+	var g := Content.guest(s.arrival_slot(slot)["guest"])
 	var text := "\"%s\"\nRequest: %s\nPrefers a %s room." % [g["greeting"], g["request"]["text"], g["pref"]]
 	var ready := s.ready_rooms()
 	if ready.is_empty():
@@ -558,7 +624,7 @@ func _check_in() -> void:
 	opts.append("Not yet")
 	var i: int = await box.ask(g["name"], text, opts)
 	if i < ready.size():
-		s.assign_guest(ready[i])
+		s.assign_guest(ready[i], slot)
 
 func _check_out() -> void:
 	var s := Game.state
@@ -578,8 +644,8 @@ func _room_guest() -> void:
 	if st.is_empty():
 		return
 	var g := Content.guest(st["guest"])
-	if st["guest"] == Romance.ID and (s.carrying != st["request_item"] or st["request_done"]):
-		await _vivienne()
+	if Rel.ids().has(st["guest"]) and (s.carrying != st["request_item"] or st["request_done"]):
+		await f5.candidate(st["guest"])
 		return
 	if s.carrying == st["request_item"] and not st["request_done"]:
 		s.deliver_item(map_id)
@@ -631,6 +697,8 @@ func _furniture_menu(slot: String) -> void:
 
 func _bedside() -> void:
 	var s := Game.state
+	if map_id == "room_103" and await f5.drawer():
+		return
 	if map_id == "room_103" and bool(s.flags.get("photo_taken", false)) and not bool(s.flags.get("photo_placed", false)):
 		var i: int = await box.ask("Bedside table", "Set Eleanor's photograph here?", ["Place the photograph", "Not yet"])
 		if i == 0:
@@ -732,8 +800,8 @@ func _rowan() -> void:
 	await _play("rowan_talk")
 	var opts: Array = []
 	var rooms: Array = []
-	for rid: String in ["room_103", "room_105"]:
-		if s.room_condition(rid) == "locked":
+	for rid: String in ["room_103", "room_105", "room_111"]:
+		if s.room_condition(rid) == "locked" and s.repair_cost(rid) > 0:
 			rooms.append(rid)
 			opts.append("Repair %s (%d coins)" % [rid.replace("_", " ").capitalize(), s.repair_cost(rid)])
 	if rooms.is_empty():
@@ -762,59 +830,7 @@ func _panel() -> void:
 		await _say("The loose panel. Whatever is behind it is waiting politely.")
 
 func _vivienne() -> void:
-	var s := Game.state
-	while true:
-		var opts: Array = ["Talk"]
-		var keys: Array = ["talk"]
-		if s.carrying != "":
-			opts.append("Give her %s" % Content.data()["items"][s.carrying])
-			keys.append("gift")
-		if Romance.quest_available(s):
-			opts.append("Ask about the rooms she mentioned")
-			keys.append("quest")
-		if Romance.quest_ready_to_finish(s):
-			opts.append("Tell her about the three rooms")
-			keys.append("quest_end")
-		if Romance.invitation_ready(s):
-			opts.append("She seems to want a word")
-			keys.append("invite")
-		if Romance.date_available(s):
-			opts.append("Suggest tea in the lobby, tonight")
-			keys.append("date")
-		if Romance.friend_ending_available(s):
-			opts.append("Sit with her a while")
-			keys.append("friend_end")
-		opts.append("Never mind")
-		keys.append("")
-		var r := Romance.v(s)
-		var blurb := "Vivienne Ashcroft (%s)" % Romance.stage_name(r)
-		var i: int = await box.ask("Vivienne", blurb, opts)
-		match keys[i]:
-			"talk":
-				var node := Romance.next_talk_node(s)
-				var res := Romance.talk(s)
-				if res["ok"]:
-					await _play(node)
-				else:
-					await _say(res["msg"])
-			"gift":
-				var item := s.carrying
-				var res2 := Romance.give_gift(s)
-				if res2["ok"]:
-					var gid := "viv_gift_" + item
-					await _play(gid if not Content.dialogue(gid).is_empty() else "viv_gift_other")
-				else:
-					await _say(res2["msg"])
-			"quest": await _play("viv_quest_start")
-			"quest_end": await _play("viv_quest_end")
-			"invite": await _play("viv_invite")
-			"date":
-				await _play("viv_date")
-				return
-			"friend_end":
-				await _play("viv_friend_end")
-				return
-			_: return
+	await f5.candidate("vivienne")
 
 func _cupboard() -> void:
 	var s := Game.state

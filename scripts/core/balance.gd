@@ -11,7 +11,7 @@ const PHASE_NAMES: Array[String] = ["Morning", "Afternoon", "Evening", "Night"]
 const PHASE_CLOCK: Array[String] = ["08:00", "12:00", "17:00", "21:00"]
 const ARRIVAL_PHASE := 1
 const NIGHT := 3
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
 
 # Phase 4
 const ROOM_105_REPAIR := 200
@@ -26,3 +26,10 @@ const DATE_GAIN := 10
 const FRIEND_ENDING_GAIN := 5
 const FIRST_VISIT_DAY := 5
 const SHOP_NIGHT_PHASE := 3   # shops are closed at night
+
+# Phase 5
+const EVENING := 2
+const SEASONAL_DATE_GAIN := 10
+const AWAY_EVERY := 5   # a resident partner is away every Nth day (their own schedule)
+const KEEP_NIGHTLY := 10   # Keep the Lamps legacy: a small nightly lamp-round perk
+const ROOM_111_REPAIR := 200
