@@ -88,6 +88,15 @@ await dialogs(); await act('cand_isolde',[/Ask what she wants/, /those lamps/]);
 st=await until(x=>x.relationships.isolde.spirit==='stay','isolde stays',40000);
 assert.notEqual(st.relationships.isolde.ending,'remembered');
 console.log('Isolde: stays OK');
+// ---------- B2. Isolde: spring date, vow, ceremony ----------
+await load('p5_vow'); await until(x=>x.world.props && x.world.props.some(p=>p.id==='cand_isolde'),'isolde present (spring)'); await dialogs();
+await act('cand_isolde',[/season/i]); st=await until(x=>x.relationships.isolde.dates.includes('spring_y1'),'isolde spring date',40000);
+await act('cand_isolde',[/future/i, /vow/i]); st=await until(x=>x.relationships.isolde.commit==='engaged' && x.relationships.isolde.commit_kind==='vow','isolde vow',40000);
+console.log('Isolde: spring date and vow OK');
+await load('p5_vow2'); await until(x=>x.world.props && x.world.props.some(p=>p.id==='cand_isolde'),'isolde present (ceremony)'); await dialogs();
+await act('cand_isolde',[/ceremony/i]); st=await until(x=>x.partner==='isolde','isolde ceremony',60000);
+assert.equal(st.relationships.isolde.commit,'committed');
+console.log('Isolde: vow ceremony OK');
 // ---------- C. The other two legacies ----------
 for (const [pref,legacy] of [[/Open the House/,'open'],[/Let It Rest/,'rest']]) {
   await load('p5_endgame');

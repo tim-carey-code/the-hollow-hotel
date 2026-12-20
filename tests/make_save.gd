@@ -79,7 +79,7 @@ func _initialize() -> void:
 				g.clues.append_array(Endgame.WING_CLUES + Endgame.AMBROSE_CLUES)
 				g.relics.append("lamp_key")
 				g.flags["stairwell_revealed"] = true
-		"p5_dating", "p5_isolde", "p5_summer":   # no partner: Adrian and Morgan staying, quests done; or Isolde on her night
+		"p5_dating", "p5_isolde", "p5_summer", "p5_vow", "p5_vow2":   # no partner: Adrian and Morgan staying, quests done; or Isolde on her night
 			g.memory_stage = "resolved"
 			g.relics = ["silver_key"]
 			g.porter_stage = "resolved"
@@ -101,6 +101,15 @@ func _initialize() -> void:
 					Rel.v(g, pair[0]).merge({"affinity": 80, "quest": 2, "quest_done": true, "steps": Rel.quest_steps(pair[0]).map(func(x: Dictionary) -> String: return x["id"])}, true)
 				g.phase = 2
 				g.location = {"map": "lobby", "x": 400.0, "y": 130.0}
+			elif args[0] in ["p5_vow", "p5_vow2"]:
+				g.day = 62   # spring 6, and (62 + 1) % 3 == 0: Isolde's night
+				g.stays.clear()
+				Rel.introduce(g, "isolde", 1)
+				Rel.v(g, "isolde").merge({"affinity": 100, "quest": 2, "quest_done": true, "route": "dating", "ending": "dating", "date_day": 1, "steps": ["sketch", "winch", "well", "ring", "landing"]}, true)
+				if args[0] == "p5_vow2":
+					Rel.v(g, "isolde").merge({"commit": "engaged", "commit_kind": "vow", "commit_day": 61, "ceremony_day": 62, "dates": ["spring_y1"]}, true)
+				g.phase = 3
+				g.location = {"map": "courtyard", "x": 300.0, "y": 130.0}
 			else:
 				g.day = 2
 				Rel.introduce(g, "isolde", 1)
