@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  fast-checks:
+    runs-on: ubuntu-latest
+    container:
+      image: godotengine/godot:4.8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rules tests
+        run: |
+          godot --headless --import
+          godot --headless --path . --script res://tests/run.gd
+      - name: Texture check
+        run: godot --headless --path . --script res://tests/check_textures.gd
+      - name: Art palette validation
+        run: python3 tools/validate_art.py
