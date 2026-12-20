@@ -345,6 +345,9 @@ func landing() -> void:
 func west_room(rid: String) -> void:
 	var st := s()
 	var cond := st.room_condition(rid)
+	if rid == "room_109":
+		h._go(rid)   # the architect's room can be visited while sealed; it only becomes rentable later
+		return
 	if cond == "locked":
 		if rid == "room_111" and Wings.restored(st, "west_wing"):
 			var i: int = await h.box.ask("Room 111", "Rowan can restore it once the wing is sound.", ["Ask Rowan to repair it (%d coins)" % st.repair_cost(rid), "Not yet"])

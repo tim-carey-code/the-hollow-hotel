@@ -6,7 +6,7 @@ var failed := 0
 
 func _initialize() -> void:
 	for t: String in ["test_economy", "test_pay_once", "test_clues_once", "test_haunting_flow", "test_reload_no_duplicates",
-			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops", "test_dialogue_graph", "test_vivienne_cadence", "test_calendar_seasons", "test_festival_days", "test_candidate_defs_valid", "test_porter_after_refactor", "test_migration_v2_v3", "test_visit_collision", "test_season_end_pull", "test_seasonal_date_once", "test_wing_restore_once", "test_piano_parts", "test_piano_memory_once", "test_ballroom_event_once_per_day", "test_adrian_intro_and_cadence", "test_adrian_routes", "test_letter_delivery_once", "test_commit_gate", "test_commit_not_yet_and_as_we_are", "test_commit_flow_marriage", "test_commit_exclusive", "test_commit_reload", "test_commit_gate_friend_never", "test_ceremony_reschedule", "test_review_not_romance_adrian", "test_stars_never_affinity", "test_staff_rules", "test_concierge_holds_candidates", "test_second_arrival", "test_spirit_choice", "test_endgame_gate", "test_endgame_flow", "test_actions_vocabulary", "test_content_contract", "test_maps_build"]:
+			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops", "test_dialogue_graph", "test_vivienne_cadence", "test_calendar_seasons", "test_festival_days", "test_candidate_defs_valid", "test_porter_after_refactor", "test_migration_v2_v3", "test_visit_collision", "test_season_end_pull", "test_seasonal_date_once", "test_wing_restore_once", "test_piano_parts", "test_piano_memory_once", "test_ballroom_event_once_per_day", "test_adrian_intro_and_cadence", "test_adrian_routes", "test_letter_delivery_once", "test_commit_gate", "test_commit_not_yet_and_as_we_are", "test_commit_flow_marriage", "test_commit_exclusive", "test_commit_reload", "test_commit_gate_friend_never", "test_ceremony_reschedule", "test_review_not_romance_adrian", "test_stars_never_affinity", "test_staff_rules", "test_concierge_holds_candidates", "test_second_arrival", "test_spirit_choice", "test_endgame_gate", "test_endgame_flow", "test_actions_vocabulary", "test_content_contract", "test_maps_build", "test_full_game_loop"]:
 		var ok: Variant = call(t)
 		if ok != true:
 			failed += 1
@@ -1039,4 +1039,168 @@ func test_maps_build() -> bool:
 		eq(Maps.title(m) != m or m == "lobby", true, "map %s has a title" % m)
 	for p: Dictionary in Maps.props("lobby", g):
 		eq(Art.tex(p["tex"]) != null, true, "lobby texture %s" % p["tex"])
+	return true
+
+# ======================= Full game loop (rules-level soak) =======================
+## A greedy agent plays the whole game through the same rules the UI calls, from a new game to the legacy
+## choice and well beyond, taking every romance route in turn. Coins get a small daily top-up (the economy is
+## tested elsewhere); everything else is earned through the real gates. Fails on any soft-lock.
+
+func sim_tidy(g: GameState) -> void:
+	for rid: String in g.rooms:
+		var c: String = g.rooms[rid]["condition"]
+		if c == "dirty":
+			g.clean_room(rid)
+		if g.rooms[rid]["condition"] == "needs_prep":
+			g.restock_room(rid)
+
+func sim_arrivals(g: GameState) -> void:
+	for slot: int in [1, 2]:
+		var a: Dictionary = g.arrival_slot(slot)
+		if a["status"] != "waiting":
+			continue
+		var ready := g.ready_rooms()
+		if not ready.is_empty():
+			g.assign_guest(ready[0], slot)
+	for sid: String in g.stays:
+		var st: Dictionary = g.stays[sid]
+		if st["status"] == "active" and not st["request_done"] and g.carrying == "":
+			g.take_item(st["request_item"])
+			g.deliver_item(st["room"])
+	g.carrying = ""
+
+func sim_spend(g: GameState) -> void:
+	for w: String in ["ballroom", "library", "kitchen", "courtyard", "west_wing"]:
+		if not Wings.restored(g, w) and Wings.unlockable(g, w):
+			Wings.restore(g, w)
+	for part: String in ["strings", "action"]:
+		Wings.buy_part(g, "ballroom", part)
+	for rid: String in ["room_103", "room_105", "room_111"]:
+		if g.room_condition(rid) == "locked" and g.repair_cost(rid) > 0:
+			g.repair_room(rid)
+	for id: String in Staff.ids():
+		Staff.hire(g, id)
+
+func sim_candidates(g: GameState, stats: Dictionary) -> void:
+	for id: String in Rel.ids():
+		if not Rel.introduced(g, id) or not Rel.is_present(g, id):
+			continue
+		var r := Rel.v(g, id)
+		Rel.talk(g, id)
+		if Rel.quest_available(g, id):
+			Rel.quest_start(g, id)
+		if int(r["quest"]) >= 1 and not r["quest_done"]:
+			for stp: Dictionary in Rel.quest_steps(id):
+				if stp.has("source"):
+					continue
+				if id == "morgan" or id == "adrian" or id == "isolde" or id == "vivienne":
+					Rel.record_step(g, id, stp["id"])
+		if Rel.quest_ready_to_finish(g, id):
+			Rel.quest_finish(g, id)
+		if id == "adrian":
+			g.flags["eleanor_letter_found"] = true
+			Rel.deliver_keepsake(g, id)
+		if Rel.invitation_ready(g, id):
+			Rel.answer_invitation(g, id, true)
+		if Rel.date_available(g, id):
+			Rel.hold_date(g, id)
+		if Rel.season_date_available(g, id):
+			Rel.hold_season_date(g, id)
+		if Rel.future_ready(g, id) and g.partner == "":
+			Rel.ask_future(g, id, "vow" if id == "isolde" else ("marriage" if id == "vivienne" else "partnership"))
+		if Rel.proposal_available(g, id):
+			Rel.make_proposal(g, id)
+		if Rel.ceremony_available(g, id):
+			if Rel.hold_ceremony(g, id)["ok"]:
+				stats["ceremonies"] += 1
+		if Rel.spirit_choice_available(g, id):
+			Rel.spirit_choice(g, id, id != "isolde" or g.day % 2 == 0)
+		if Rel.friend_ending_available(g, id):
+			Rel.do_friend_ending(g, id)
+
+func sim_hauntings(g: GameState) -> void:
+	if g.can_enter_memory():
+		g.begin_memory(); g.inspect_clue("clue_letter"); g.resolve_memory(true)
+	if Porter.tonight(g):
+		Porter.enter(g); Porter.reach_end(g); Porter.choose(g, g.day % 2 == 0)
+	for id: String in Content.data()["hauntings"]:
+		if id == "porter" or Haunting.def(id).get("choices", {}).is_empty():
+			continue
+		if Haunting.tonight(g, id) and Haunting.stage(g, id) in ["none", "active"]:
+			Haunting.enter(g, id)
+			Haunting.reach_end(g, id)
+			Haunting.choose(g, id, Haunting.def(id)["choices"].keys()[0])
+
+func test_full_game_loop() -> bool:
+	var g := fresh()
+	var stats := {"ceremonies": 0}
+	# Day 1-3 opening the real way: photo, repair, place, then the haunting.
+	g.inspect_clue("clue_photo"); g.cash = 400; g.repair_room("room_103"); g.place_photo()
+	var done := false
+	var endgame_day := 0
+	for _d in 600:
+		g.cash = maxi(g.cash, 0) + 60          # simplified income (economy has its own tests)
+		sim_tidy(g)
+		sim_spend(g)
+		g.advance_phase()                      # arrival
+		sim_arrivals(g)
+		sim_candidates(g, stats)
+		sim_spend(g)
+		g.advance_phase()                      # evening
+		sim_candidates(g, stats)
+		Wings.evening_event(g)
+		if Calendar.festival(g.day) != "":
+			Actions.run(g, "festival:" + Calendar.festival(g.day))
+		if Wings.restored(g, "library"):
+			Actions.run(g, "clue:clue_register")
+		if Wings.restored(g, "west_wing"):
+			Actions.run(g, "clue:clue_lamp_ring")
+		g.advance_phase()                      # night
+		sim_candidates(g, stats)
+		sim_hauntings(g)
+		if Endgame.ready(g) and not Endgame.opened(g):
+			Endgame.open(g)
+		if Endgame.opened(g) and g.endgame["stage"] in ["open", "ring"]:
+			for i in Endgame.LAMPS:
+				Endgame.relight(g)
+		if g.endgame["stage"] == "lit":
+			Endgame.choose_legacy(g, Endgame.LEGACIES[g.day % 3])
+		for sid: String in g.pending_checkouts():
+			g.checkout(sid)
+		eq(g.cash >= 0, true, "cash never negative")
+		eq(g.partner == "" or Rel.v(g, g.partner)["commit"] == "committed", true, "partner is always a committed candidate")
+		if g.endgame["stage"] == "done":
+			if not done:
+				endgame_day = g.day
+			done = true
+			var all_ended := true
+			for cid: String in Rel.ids():
+				if Rel.v(g, cid)["ending"] == "":
+					all_ended = false
+			if all_ended:
+				break
+		g.sleep()
+	eq(done, true, "the endgame is reachable by playing (day %d, clues %s)" % [g.day, str(Endgame.missing_clues(g))])
+	eq(g.endgame["stage"], "done", "legacy chosen")
+	eq(endgame_day >= 10, true, "the endgame is not trivially early (day %d)" % endgame_day)
+	eq(g.day < 500, true, "all routes finish within a sane number of days (day %d)" % g.day)
+	for id: String in Rel.ids():
+		eq(Rel.v(g, id)["quest_done"], true, "%s's story finished" % id)
+		eq(Rel.v(g, id)["ending"] != "", true, "%s has a complete ending" % id)
+	eq(Haunting.stage(g, "piano"), "resolved", "piano resolved")
+	# Play continues after the legacy: ten more ordinary days.
+	var d0 := g.day
+	for _i in 10:
+		sim_tidy(g); g.advance_phase(); sim_arrivals(g); g.advance_phase(); g.advance_phase()
+		for sid: String in g.pending_checkouts():
+			g.checkout(sid)
+		g.sleep()
+	eq(g.day, d0 + 10, "ten more days play out")
+	var h := GameState.new()
+	h.from_dict(SaveManager.migrate(JSON.parse_string(JSON.stringify(g.to_dict()))))
+	eq(h.endgame["legacy"], g.endgame["legacy"], "the finished game survives save and load")
+	for id: String in Rel.ids():
+		print("  ", id, " ", Rel.v(g, id).get("affinity"), " quest ", Rel.v(g, id).get("quest"), " introduced ", Rel.introduced(g, id), " visits ", Rel.v(g, id).get("visits"), " next ", Rel.v(g, id).get("next_visit"))
+	print("cash ", g.cash, " wings ", g.wings.keys().map(func(k): return k + ":" + g.wings[k]["state"]))
+	print("full loop: endgame day ", endgame_day, ", all routes ended by day ", d0, ", ceremonies ", stats["ceremonies"], ", partner ", g.partner, ", stars ", g.stars_best)
 	return true

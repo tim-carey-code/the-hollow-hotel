@@ -295,12 +295,14 @@ static func hold_season_date(s: GameState, id: String) -> Dictionary:
 
 static func friend_ending_available(s: GameState, id: String) -> bool:
 	var r := v(s, id)
-	return r["route"] == "friend" and r["quest_done"] and int(r["affinity"]) >= Balance.AFFINITY_DATING and r["ending"] == "" and is_present(s, id)
+	var friendly: bool = r["route"] == "friend" or (r["route"] == "none" and s.partner != "" and s.partner != id)   # a committed player is offered friendship, never a dead end
+	return friendly and r["quest_done"] and int(r["affinity"]) >= Balance.AFFINITY_DATING and r["ending"] == "" and is_present(s, id)
 
 static func do_friend_ending(s: GameState, id: String) -> Dictionary:
 	if not friend_ending_available(s, id):
 		return s._fail("Not yet.")
 	var r := v(s, id)
+	r["route"] = "friend"
 	r["ending"] = "friend"
 	_gain(s, id, Balance.FRIEND_ENDING_GAIN)
 	return s._ok("")

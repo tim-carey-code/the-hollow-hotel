@@ -2,7 +2,7 @@ class_name Endgame
 ## The basement ("Below the Lamps"). Gated by authored clues from the wings, never by romance.
 ## Both of Ambrose's endings are valid keys. After the legacy choice, play continues.
 
-const WING_CLUES: Array[String] = ["clue_piano", "clue_register", "clue_dumbwaiter", "clue_well", "clue_ring"]
+const WING_CLUES: Array[String] = ["clue_piano", "clue_register", "clue_dumbwaiter", "clue_well", "clue_lamp_ring"]
 const AMBROSE_CLUES: Array[String] = ["clue_porter", "clue_cellar_orders", "clue_lamps_ritual"]
 const LAMPS := 11
 const LEGACIES: Array[String] = ["keep", "open", "rest"]
