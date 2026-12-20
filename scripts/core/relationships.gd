@@ -23,11 +23,16 @@ static func default_state(id: String, next_visit: int = 0) -> Dictionary:
 		"presence": String(def(id).get("presence", "stay")), "future_day": 0}
 
 static func ensure(s: GameState, id: String) -> Dictionary:
+	## Returns THE stored dictionary (never a copy), so references stay valid across rule calls.
+	if not s.relationships.has(id):
+		s.relationships[id] = default_state(id)
+		return s.relationships[id]
+	var r: Dictionary = s.relationships[id]
 	var d := default_state(id)
-	if s.relationships.has(id):
-		d.merge(s.relationships[id], true)
-	s.relationships[id] = d
-	return d
+	for k: String in d:
+		if not r.has(k):
+			r[k] = d[k]
+	return r
 
 static func v(s: GameState, id: String) -> Dictionary:
 	return ensure(s, id)
