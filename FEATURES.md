@@ -58,7 +58,7 @@ Plan: `docs/PHASE5_PLAN.md`. Content contract: `docs/CONTENT_CONTRACT.md`. Rules
 | Data-driven relationships for four candidates (Vivienne, Adrian, Morgan, Isolde); `Romance` is a thin wrapper | done, unit-tested |
 | Calendar: 28-day seasons, ledger shows the date, Lantern Festival, Long Night, Spring Reopening, Summer Visitors; one seasonal date per candidate | done (festival scenes play on entering the Grand Hall in the evening) |
 | Grand Hall and wings: ballroom (piano parts, hosting evenings), library and tea room, kitchen and dining room, courtyard with Pip and the well, west wing (Rooms 107, 109, 111), seafront | done (generated art) |
-| Hauntings: piano waltz, dumbwaiter, well, landing (all with a "listen / leave" style choice, no jump scares above the plan's intensity) | done (scripted dialogue sequences, not corridor-style walks) |
+| Hauntings: piano waltz, dumbwaiter, well, landing (each a short guided walk: the scene waits until you walk to the marked spot, then ends in a choice; no jump scares above the plan's intensity) | done |
 | Staff: housekeeper (2 stars) and concierge (3 stars), wages paid nightly, an unpaid wage is a day off, never debt; reputation stars are a high-water mark and never touch affinity | done |
 | Adrian, Morgan and Isolde routes: quests, friendship and dating endings, seasonal dates, letters, keepsake delivery, Isolde stays or moves on | done |
 | Commitment: Vivienne (marriage or partnership), Adrian and Morgan (marriage or partnership), Isolde (vow); one partner at a time, proposals and ceremonies at the right venue, other routes become complete friendships, parting available | done (ceremonies play in the venue map; Morgan's lighthouse variant is chosen by a flag) |
@@ -69,8 +69,7 @@ Plan: `docs/PHASE5_PLAN.md`. Content contract: `docs/CONTENT_CONTRACT.md`. Rules
 
 ## Known gaps
 - All story text, portraits and place art are first drafts; the art is generated and the new waltz is synthesized and **not reviewed by ear**.
-- The dumbwaiter, well and landing hauntings are dialogue sequences, not corridor-style walks.
-- Adrian, Morgan and Isolde's full quests and endings are covered by the headless soak and unit tests, not played key by key in the browser (the browser run meets each of them and talks).
-- Morgan's lighthouse ceremony plays on the seafront map; no dedicated art for it. Adrian's "settle or tour" answer sets residence or a four-day touring cadence; `mor_glad`/`iso_glad` scenes were not written (only Adrian and Vivienne have them).
-- Seasonal tint is a light wash outdoors only. First-visit and festival scenes play on entering a map (a bug that skipped them was found and fixed by the browser run).
+- The browser total-loop (`tests/e2e/fullgame.mjs`, about 40 minutes under software GL) plays all four routes key by key (Vivienne to a ceremony; Adrian, Morgan and Isolde to their friendship or remembered endings, including the landing haunting and Isolde moving on) but takes six logged time shortcuts (coins, affinities, arrivals). The dating-date and seasonal-date scenes for Adrian, Morgan and Isolde, Isolde staying, and the other two legacies are covered by headless tests only.
+- Guided walks are simple (walk to a marked spot); only Ambrose's corridor has the full lamps-and-silhouette dread.
+- Morgan's lighthouse ceremony plays on the seafront map with no dedicated art. Seasonal tint is a light wash outdoors only.
 - Touch controls, gamepad, native/mobile builds (Phases 7-8). Save export/import pickers are untested in a real browser. Firefox/Safari/Edge not tested; no real-GPU frame rates recorded.
