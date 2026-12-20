@@ -5,7 +5,7 @@ import http from 'http'; import fs from 'fs'; import path from 'path'; import as
 const root = path.resolve('build/web');
 const types = { '.html':'text/html','.js':'text/javascript','.wasm':'application/wasm','.png':'image/png' };
 const srv = http.createServer((q,r)=>{ const u=q.url.split('?')[0]; const f=path.join(root,u==='/'?'index.html':u);
-  fs.readFile(f,(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); r.end(d);});}).listen(8095);
+  fs.readFile(f,(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); r.end(d);});}).listen(8097);
 const browser = await chromium.launch({ executablePath:'/usr/bin/chromium', args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--no-sandbox'] });
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 const errs = [];
@@ -46,7 +46,7 @@ async function load(name){
   if(page) await page.close();
   page = await browser.newPage({ viewport:{width:1280,height:720} });
   page.on('console',m=>{ if(m.type()==='error') errs.push(m.text()); }); page.on('pageerror',e=>errs.push(String(e)));
-  await page.goto('http://localhost:8095/?e2e=1'); await sleep(4000); await page.mouse.click(640,360);
+  await page.goto('http://localhost:8097/?e2e=1'); await sleep(4000); await page.mouse.click(640,360);
   const save = fs.readFileSync(`build/saves/${name}.json`,'utf8');
   await page.evaluate(s=>{ window.__hh_cmd='load:'+s; }, save);
   await until(s=>s.world && s.world.map && s.cash!==undefined, 'loaded '+name, 60000);
@@ -68,8 +68,8 @@ await act('door_ballroom', [/Restore/]);
 s = await until(x=>x.wings && x.wings.ballroom && x.wings.ballroom.state==='restored','ballroom restored');
 assert.equal(s.cash, 2600);
 await act('door_ballroom'); await until(x=>x.world.map==='ballroom','in ballroom'); await dialogs();
-await act('piano', [/strings/i]); s = await until(x=>x.wings.ballroom.parts && x.wings.ballroom.parts.strings,'strings');
-await act('piano', [/action/i]); s = await until(x=>x.wings.ballroom.parts.action,'action');
+await act('piano', [/strings/i]); s = await until(x=>x.wings.ballroom.parts.includes('strings'),'strings');
+await act('piano', [/action/i]); s = await until(x=>x.wings.ballroom.parts.includes('action'),'action');
 assert.equal(s.cash, 2600-60-80);
 const cash0 = s.cash;
 await act('host_stand'); s = await until(x=>x.cash>cash0,'hosted evening');
@@ -80,18 +80,22 @@ fs.writeFileSync('build/shots/p5_ballroom.png', await page.screenshot());
 await act('door_out'); await until(x=>x.world.map==='hall','back in hall');
 await act('door_out'); await until(x=>x.world.map==='lobby','back in lobby');
 await act('door_101'); await until(x=>x.world.map==='room_101','room 101');
-await act('guest_room', [/future/i, /marriage|married/i]);
+await act('guest_room', [/future/i, /marry/i]);
 s = await until(x=>x.relationships.vivienne.commit!=='' ,'commitment started', 30000);
 assert(['proposal','engaged'].includes(s.relationships.vivienne.commit), 'commit state '+s.relationships.vivienne.commit);
-await act('guest_room', [/question|rehearsing/i]);
+await act('guest_room', [/question|rehearsing/i, /Ask her/i]);
 s = await until(x=>x.relationships.vivienne.commit==='engaged','engaged', 30000);
+await dialogs(); await sleep(6000);
 await reload();
 s = await S(); assert.equal(s.relationships.vivienne.commit, 'engaged', 'engagement survives reload');
 assert.equal(s.wings.ballroom.state, 'restored');
 
 // ---------- C. Other wings, staff, stars ----------
-await act('door_out'); await until(x=>x.world.map==='lobby','lobby');
-await act('door_hall'); await until(x=>x.world.map==='hall','hall');
+s = await S(); assert.equal(s.world.map, 'ballroom', 'proposal happens in the ballroom');
+await dialogs();
+console.log('DBG', JSON.stringify({p:s.world.player, flow:s.world.flow, d:s.world.dialog, props:s.world.props.map(p=>p.id+':'+p.stand.join(','))}));
+fs.writeFileSync('build/shots/dbg.png', await page.screenshot());
+await act('door_out'); await until(x=>x.world.map==='hall','hall');
 for (const [door, wing, map] of [['door_library','library','library'],['door_kitchen','kitchen','kitchen'],['door_courtyard','courtyard','courtyard']]) {
   await act(door, [/Restore/]); await until(x=>x.wings[wing] && x.wings[wing].state==='restored', wing);
   await act(door); await until(x=>x.world.map===map, 'in '+map); await dialogs();

@@ -36,12 +36,10 @@ func wing_door(wing: String, target: String) -> void:
 func on_enter(map: String) -> void:
 	## Called after the map is built: first-visit scenes and festival evenings.
 	var st := s()
-	var seen: Array = st.flags.get("seen_scenes", [])
 	var scenes := {"hall": "hall_intro", "ballroom": "ballroom_intro", "library": "lib_intro", "kitchen": "kit_intro", "courtyard": "court_intro",
 		"west": "west_intro", "seafront": "seafront_intro", "room_109": "room109_intro"}
-	if scenes.has(map) and not seen.has(map):
-		seen.append(map)
-		st.flags["seen_scenes"] = seen
+	if scenes.has(map) and not bool(st.flags.get("seen_" + map, false)):
+		st.flags["seen_" + map] = true
 		await play_if(scenes[map])
 	if map == "hall" and st.phase == Balance.EVENING:
 		await festival()
@@ -81,7 +79,7 @@ func piano() -> void:
 		var opts: Array = []
 		var parts: Array = []
 		for p: String in Wings.def("ballroom")["parts"]:
-			if not Wings.st(st, "ballroom").get("parts", {}).get(p, false):
+			if not (Wings.st(st, "ballroom")["parts"] as Array).has(p):
 				parts.append(p)
 				var pd: Dictionary = Wings.def("ballroom")["parts"][p]
 				opts.append("%s (%d coins, from the %s)" % [pd["name"], int(pd["cost"]), "antique shop" if pd["shop"] == "antique" else "repair shop"])
@@ -217,9 +215,11 @@ func candidate(id: String) -> void:
 				return
 			"future": await play_if(p + "_future")
 			"proposal":
+				_to_venue(id)
 				await play_if(p + "_proposal")
 				return
 			"ceremony":
+				_to_venue(id)
 				await play_if("mor_ceremony_lighthouse" if id == "morgan" and st.flags.get("mor_venue_lighthouse", false) else p + "_ceremony")
 				await ceremony_cameos(id)
 				return
@@ -230,6 +230,11 @@ func candidate(id: String) -> void:
 				await play_if(p + "_part")
 				return
 			_: return
+
+func _to_venue(id: String) -> void:
+	var venue: String = Rel.def(id).get("commit", {}).get("venue", "ballroom")
+	if h.map_id != venue and Maps5.handles(venue):
+		h._go(venue)
 
 func ceremony_cameos(id: String) -> void:
 	var st := s()

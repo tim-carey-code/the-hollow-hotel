@@ -574,6 +574,7 @@ func ledger_lines() -> Array[String]:
 # ---------- persistence ----------
 
 func to_dict() -> Dictionary:
+	Wings.stars(self)   # keep the high-water mark current whenever state is read or saved
 	return {"version": Balance.SAVE_VERSION, "day": day, "phase": phase, "cash": cash, "rooms": rooms.duplicate(true),
 		"stays": stays.duplicate(true), "paid_stays": paid_stays.duplicate(), "stay_counter": stay_counter,
 		"arrival": arrival.duplicate(), "arrival2": arrival2.duplicate(), "errand_day": errand_day, "last_settled_day": last_settled_day,

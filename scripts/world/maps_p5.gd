@@ -79,7 +79,7 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			out.append(_p("door_out", "Back to the Grand Hall", Rect2(24, 60, 36, 36), "door_normal"))
 			var ready := Wings.piano_ready(s)
 			out.append(_p("piano", "Piano" if ready else "Broken piano", Rect2(280, 96, 88, 40), "piano_restored" if ready else "piano_broken", true, Vector2(324, 162)))
-			out.append(_p("piano_bench", "Piano bench", Rect2(306, 142, 28, 24), "bedside", true, Vector2(320, 188)))
+			out.append(_p("piano_bench", "Piano bench", Rect2(240, 142, 28, 24), "bedside", true, Vector2(254, 188)))
 			out.append(_p("chandelier", "", Rect2(290, 40, 60, 40), "chandelier"))
 			out.append(_p("winch", "Chandelier winch", Rect2(560, 100, 22, 26), "lectern", true))
 			out.append(_p("host_stand", "Host the evening", Rect2(110, 100, 22, 26), "lectern", true))
