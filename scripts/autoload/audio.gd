@@ -43,11 +43,14 @@ func play_music(name: String) -> void:
 		return
 	_music_name = name
 	var old := _music
+	var tw := create_tween().set_parallel(true)
+	if name == "":   # silence: fade the music out and leave nothing playing
+		tw.tween_property(old, "volume_db", -80.0, 0.8)
+		return
 	var fresh := _player(-80.0)
 	fresh.stream = _load("music_" + name, true)
 	fresh.play()
 	_music = fresh
-	var tw := create_tween().set_parallel(true)
 	tw.tween_property(fresh, "volume_db", -10.0, 1.5)
 	tw.tween_property(old, "volume_db", -80.0, 1.5)
 	tw.chain().tween_callback(old.queue_free)

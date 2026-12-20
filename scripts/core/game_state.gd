@@ -165,6 +165,8 @@ func objective() -> String:
 		for r: Dictionary in reqs:
 			if r["item"] == carrying:
 				return "Bring %s to %s in %s." % [carried, r["guest"], r["room_name"]]
+		if Romance.is_present(self) and carrying in ["book", "pastry", "tea", "candle"]:
+			return "You could give %s to Vivienne as a gift. She is in %s." % [carried, Romance.room(self).replace("_", " ").capitalize()]
 		if reqs.is_empty():
 			return "No guest has asked for %s. Put it back where you found it." % carried
 		return "%s wants %s, not %s. Put it back and fetch the right one." % [reqs[0]["guest"], Content.data()["items"][reqs[0]["item"]], carried]
@@ -390,6 +392,8 @@ func set_furniture(room_id: String, item_id: String) -> Dictionary:
 	if item.is_empty():
 		return _fail("Unknown item.")
 	if not owned_furniture.has(item_id):
+		if item.get("shop", false):
+			return _fail("%s is only sold at the antique shop in town." % item["name"])
 		if cash < int(item["cost"]):
 			return _fail("%s costs %d coins." % [item["name"], item["cost"]])
 		cash -= int(item["cost"])

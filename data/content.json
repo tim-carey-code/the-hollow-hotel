@@ -249,6 +249,272 @@
    "speaker": "",
    "text": "Three days at the Hollow Hotel. A guest paid, a room was restored and one spirit rested. The hotel keeps going. There are more rooms, and more guests, still to come.",
    "next": ""
+  },
+  "viv_first": {
+   "speaker": "Vivienne",
+   "text": "You are the owner. Good. I have a request and an apology, in that order. The request: I describe rooms for a living, and one keeps arriving in my pages whether I ask for it or not. A long corridor behind a linen cupboard, lamps lit by no one.",
+   "next": "viv_first_2"
+  },
+  "viv_first_2": {
+   "speaker": "Vivienne",
+   "text": "The apology is that I am bad company before noon. I will try to be less so. If you are ever in the corridor behind your own linen cupboard, I would like to hear it described by someone who is not me.",
+   "next": ""
+  },
+  "viv_talk_1": {
+   "speaker": "Vivienne",
+   "text": "I write the way other people pick at a scab. Slowly, and against advice. Do not read over my shoulder, I will know.",
+   "next": ""
+  },
+  "viv_talk_2": {
+   "speaker": "Vivienne",
+   "text": "Your hotel has very good silences. Most places hum. This one listens, which is either a compliment or a warning.",
+   "next": ""
+  },
+  "viv_talk_3": {
+   "speaker": "Vivienne",
+   "text": "People assume novelists are brave. We are mostly just unable to stop. Tell me one room you would never write about.",
+   "next": "viv_talk_3b"
+  },
+  "viv_talk_3b": {
+   "speaker": "Vivienne",
+   "text": "Ah. Yes, I see why. I will not write it. I may think about it for some time.",
+   "next": ""
+  },
+  "viv_talk_4": {
+   "speaker": "Vivienne",
+   "text": "I once wrote a staircase that went down a floor further than the building did. A reviewer called it lazy. It was the most accurate thing in the book.",
+   "next": ""
+  },
+  "viv_talk_5": {
+   "speaker": "Vivienne",
+   "text": "You keep tea in the right order: kettle first, then conversation. Rare. I may stay out of sheer professional respect.",
+   "next": ""
+  },
+  "viv_gift_book": {
+   "speaker": "Vivienne",
+   "text": "A book. You chose it on purpose, I can tell. Nobody picks up a spine like that by accident. Thank you. I will pretend I did not smile.",
+   "next": ""
+  },
+  "viv_gift_tea": {
+   "speaker": "Vivienne",
+   "text": "Tea, unprompted. This is how it starts, you know. Small kindnesses, and then I owe you a chapter.",
+   "next": ""
+  },
+  "viv_gift_pastry": {
+   "speaker": "Vivienne",
+   "text": "A pastry. Practical. It will be gone before I admit I wanted it.",
+   "next": ""
+  },
+  "viv_gift_other": {
+   "speaker": "Vivienne",
+   "text": "Oh. Thank you. It is not what I would have chosen, but I notice that you chose something.",
+   "next": ""
+  },
+  "viv_quest_start": {
+   "speaker": "Vivienne",
+   "text": "May I ask you something that is not about tea? Three rooms keep turning up in my pages: the corridor, a sketch of a stair landing, and a panel in a wall that opens onto nothing. I have never seen any of them.",
+   "next": "viv_quest_start_2"
+  },
+  "viv_quest_start_2": {
+   "speaker": "Vivienne",
+   "text": "If this hotel has any of them, I would like to know. I would also like to know that I am not inventing them. I find I am more afraid of the answer I want than the one I dread.",
+   "next": "",
+   "action": "viv_quest_start"
+  },
+  "viv_quest_end": {
+   "speaker": "Vivienne",
+   "text": "You found all three. You are telling me the corridor is real, the landing is in a shop drawer and the panel is in Room 105, and I am not mad.",
+   "next": "viv_quest_end_2"
+  },
+  "viv_quest_end_2": {
+   "speaker": "Vivienne",
+   "text": "Do you know, I thought I would feel vindicated. I feel something closer to company. I have been writing alone for so long that I forgot what it is like to be believed.",
+   "next": "viv_quest_end_3"
+  },
+  "viv_quest_end_3": {
+   "speaker": "Vivienne",
+   "text": "Thank you. That is not a polite phrase. I do not use it that way.",
+   "next": "",
+   "action": "viv_quest_finish"
+  },
+  "viv_invite": {
+   "speaker": "Vivienne",
+   "text": "I have been working up to this for several visits, and I am very bad at it. I like being here. I like talking to you more than is professionally sensible. Would you have tea with me one evening, as something other than the owner and the guest?",
+   "next": "",
+   "choices": [
+    {
+     "text": "Yes. I would like that.",
+     "next": "viv_accept",
+     "action": "viv_accept"
+    },
+    {
+     "text": "I would rather stay friends. I hope that is all right.",
+     "next": "viv_decline",
+     "action": "viv_decline"
+    },
+    {
+     "text": "Let me think about it.",
+     "next": ""
+    }
+   ]
+  },
+  "viv_accept": {
+   "speaker": "Vivienne",
+   "text": "Good. Then it is settled, and I will be insufferable about it for at least an hour. Come by on an evening when I am staying. Bring the kettle.",
+   "next": ""
+  },
+  "viv_decline": {
+   "speaker": "Vivienne",
+   "text": "Thank you for saying it plainly. That is a kindness, and I mean that. Friends, then. I would be sorry to lose this, whatever it is called.",
+   "next": ""
+  },
+  "viv_date": {
+   "speaker": "Vivienne",
+   "text": "It is raining. Of course it is raining. I could not have arranged it better if I had written it, and I would have been told it was too much.",
+   "next": "viv_date_2"
+  },
+  "viv_date_2": {
+   "speaker": "",
+   "text": "You sit by the lobby window with two cups. She asks what you would save from a fire. You say the ledger. She says the hotel. You trade favourite books and are both quietly wrong about each other, in ways you enjoy.",
+   "next": "viv_date_3"
+  },
+  "viv_date_3": {
+   "speaker": "Vivienne",
+   "text": "I have a confession. I have been writing you, a little. Not as you are. As someone who answers when I speak. I am going to stop that and try you in person instead.",
+   "next": "",
+   "action": "viv_date"
+  },
+  "viv_friend_end": {
+   "speaker": "Vivienne",
+   "text": "I am leaving a room for you in my next book, and one at the hotel for me. Not a bed: a standing arrangement. A friend who writes in the corner of your lobby and is never any trouble.",
+   "next": "viv_friend_end_2"
+  },
+  "viv_friend_end_2": {
+   "speaker": "Vivienne",
+   "text": "This is a good ending, I think. Not every story needs a kiss at the end of it. Some need someone to knock when the lamps go out.",
+   "next": "",
+   "action": "viv_friend_end"
+  },
+  "viv_letter_1": {
+   "speaker": "Letter from Vivienne",
+   "text": "Dear owner, I am home, and the pages are better. I think you gave them a room to be in. I will return when the draft stops arguing. V.",
+   "next": ""
+  },
+  "viv_letter_2": {
+   "speaker": "Letter from Vivienne",
+   "text": "Dear owner, the second chapter has a night porter in it. I did not plan him. He walks the same round every night and counts the lamps. I find I like him. V.",
+   "next": ""
+  },
+  "viv_letter_3": {
+   "speaker": "Letter from Vivienne",
+   "text": "Dear owner, I am told a letter should end warmly. I have never known how. Yours, in a polite and growing way, V.",
+   "next": ""
+  },
+  "viv_arrival_hint": {
+   "speaker": "",
+   "text": "Vivienne Ashcroft has arrived. Her coat is damp and her bag is full of paper.",
+   "next": ""
+  },
+  "porter_open": {
+   "speaker": "",
+   "text": "The linen cupboard door gives under your hand. Behind it, where there should be shelves and a wall, a corridor runs away from you in a straight line, lit by lamps that burn without anyone to tend them. It smells of lamp oil and cold stone.",
+   "next": "porter_open_2"
+  },
+  "porter_open_2": {
+   "speaker": "",
+   "text": "The door will open behind you any time you wish. You have only to walk back.",
+   "next": ""
+  },
+  "porter_halfway": {
+   "speaker": "",
+   "text": "Ahead, the lamps are going out one by one. Behind you, they are not.",
+   "next": ""
+  },
+  "porter_still": {
+   "speaker": "",
+   "text": "At the far end, someone is standing very still. Each time you stop, they are a little closer.",
+   "next": ""
+  },
+  "porter_reveal": {
+   "speaker": "Ambrose Quill",
+   "text": "I beg your pardon. I did not mean to approach so quickly. I find I cannot walk this round at my own pace when I am being watched. Forgive the lamps.",
+   "next": "porter_reveal_2"
+  },
+  "porter_reveal_2": {
+   "speaker": "",
+   "text": "He is a thin man in a night porter's coat, translucent at the edges. He holds a ring of keys and a lantern that does not light his face. He is not looking at you: he is looking at the cellar door.",
+   "next": "porter_reveal_3"
+  },
+  "porter_reveal_3": {
+   "speaker": "Ambrose Quill",
+   "text": "Ambrose Quill, night porter, at your service. I was told to keep everyone out of the cellar and to keep the lamps lit until morning. I have walked to this door eleven thousand times and never once been able to turn the key alone.",
+   "next": "porter_ask"
+  },
+  "porter_ask": {
+   "speaker": "Ambrose Quill",
+   "text": "I wonder, and it is a great liberty, if you would be so good as to finish the round with me. Just this once. I would take it as a courtesy to the house.",
+   "next": "porter_choice"
+  },
+  "porter_choice": {
+   "speaker": "Ambrose Quill",
+   "text": "The cellar was sealed on orders that night, you understand. Not by the storm. And the lamps were not for the guests. They were to keep something quiet. I cannot say more than that without the lamps going out. What would you have me do?",
+   "next": "",
+   "choices": [
+    {
+     "text": "Stay on. The hotel could use a night porter.",
+     "next": "porter_stay_end",
+     "action": "porter_stay"
+    },
+    {
+     "text": "Clock off, Ambrose. You have earned your rest.",
+     "next": "porter_leave_end",
+     "action": "porter_leave"
+    },
+    {
+     "text": "Give me a moment.",
+     "next": ""
+    }
+   ]
+  },
+  "porter_stay_end": {
+   "speaker": "Ambrose Quill",
+   "text": "Then I am on duty. Every night, as before, but not alone. I will leave notes in the ledger. Mind the third lamp in the corridor, it has a habit of going out when I am pleased.",
+   "next": ""
+  },
+  "porter_leave_end": {
+   "speaker": "Ambrose Quill",
+   "text": "Then I will hang up my keys. Take the lamp-key, it has always been warmer than it ought to be. Goodnight. It has been a very long night, and I am most grateful for the company.",
+   "next": ""
+  },
+  "porter_cellar_locked": {
+   "speaker": "",
+   "text": "The cellar door is ice cold and sealed with a lock far older than the corridor. Whatever is below can wait.",
+   "next": ""
+  },
+  "lucien_intro": {
+   "speaker": "Lucien Blackwood",
+   "text": "Good afternoon. Everything here is old, most of it is overpriced, and a little of it is dangerous. Look as long as you like.",
+   "next": ""
+  },
+  "lucien_sketch": {
+   "speaker": "Lucien Blackwood",
+   "text": "Ah, that. A drawing of a stair landing. It was in a box of papers from the hotel's old west wing. The landing has no door. I have always liked it for that. You may take a look, it is not for sale.",
+   "next": ""
+  },
+  "lucien_key": {
+   "speaker": "Lucien Blackwood",
+   "text": "A silver room key. Eleanor's, unless I am much mistaken. The hotel used to hand out a few of those. There was a matching lamp-key for the night porter. I would be fascinated to see it, if it still exists.",
+   "next": ""
+  },
+  "rowan_talk": {
+   "speaker": "Rowan",
+   "text": "I fix what the hotel breaks. Mostly it is the hotel that breaks things on purpose. Say the word and I will have a room patched by tomorrow.",
+   "next": ""
+  },
+  "cafe_talk": {
+   "speaker": "",
+   "text": "The barista slides a cup across the counter. \"Tea, if you are bringing it back to someone. Pastries for the ones who will not ask.\"",
+   "next": ""
   }
  },
  "gift_prefs": {

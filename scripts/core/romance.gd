@@ -228,12 +228,18 @@ static func objective(s: GameState) -> String:
 	var r := v(s)
 	if not is_present(s):
 		if r["missed"]:
-			return "You missed Vivienne. Write back from the mailbox to rearrange her visit."
+			return "You missed Vivienne. Write to her from the reception desk to rearrange her visit."
 		return ""
+	if invitation_ready(s):
+		return "Vivienne seems to want a word with you."
+	if date_available(s):
+		return "It is evening. Vivienne might like tea in the lobby."
+	if friend_ending_available(s):
+		return "Vivienne has something to say about the future."
 	if int(r["talk_day"]) != s.day:
 		return "Vivienne is staying with you. Take a moment to talk to her."
 	if quest_available(s):
-		return "Vivienne has something to ask you. Talk to her again tomorrow."
+		return "Vivienne has something she wants to ask you. Speak to her."
 	if quest_ready_to_finish(s):
 		return "You have found all three of Vivienne's rooms. Tell her."
 	if int(r["quest"]) == 1:

@@ -19,15 +19,46 @@ func _initialize() -> void:
 	g.repair_room("room_103")
 	g.place_photo()
 	g.advance_phase(); g.advance_phase(); g.advance_phase()
-	if args[0] == "ledger":
-		for i in 9:
-			g.stays["extra_%d" % i] = {"guest": "harold_pike", "room": "room_101", "checkin_day": i + 1, "checkout_day": i + 2, "matched": true, "request_item": "candle", "request_done": false, "paid": true, "status": "active"}
-		g.met = ["harold_pike", "margaret_soames", "oswin_tate", "clara_dunn"]
-		g.clues = ["clue_ledger", "clue_photo", "clue_letter", "clue_floorplan"]
-		g.relics = ["silver_key"]
-		g.location = {"map": "lobby", "x": 320.0, "y": 210.0}
-	else:
-		g.location = {"map": "room_103", "x": 485.0, "y": 118.0}
+	match args[0]:
+		"ledger":
+			for i in 9:
+				g.stays["extra_%d" % i] = {"guest": "harold_pike", "room": "room_101", "checkin_day": i + 1, "checkout_day": i + 2, "matched": true, "request_item": "candle", "request_done": false, "paid": true, "status": "active"}
+			g.met = ["harold_pike", "margaret_soames", "oswin_tate", "clara_dunn"]
+			g.clues = ["clue_ledger", "clue_photo", "clue_letter", "clue_floorplan"]
+			g.relics = ["silver_key"]
+			g.location = {"map": "lobby", "x": 320.0, "y": 210.0}
+		"porter":   # night, Eleanor resolved, Vivienne has mentioned the corridor
+			g.memory_stage = "resolved"
+			g.relics = ["silver_key"]
+			g.relationships[Romance.ID] = Romance.default_state(99)
+			Romance.v(g)["hint_given"] = true
+			g.phase = 2
+			g.advance_phase()
+			g.location = {"map": "lobby", "x": 625.0, "y": 130.0}
+		"viv_decline", "viv_accept", "viv_quest":   # Vivienne is staying in Room 101
+			g.memory_stage = "resolved"
+			g.rooms["room_101"]["condition"] = "ready"
+			g.relationships[Romance.ID] = Romance.default_state(g.day)
+			g.arrival = {"guest": Romance.ID, "status": "waiting"}
+			g.assign_guest("room_101")
+			var r := Romance.v(g)
+			r["hint_given"] = true
+			g.phase = 2
+			if args[0] == "viv_quest":
+				r["affinity"] = 55
+				r["quest"] = 1
+				g.porter_stage = "resolved"
+				g.porter_choice = "leave"
+				g.cash = 500
+				g.phase = 1
+				g.location = {"map": "lobby", "x": 451.0, "y": 130.0}
+			else:
+				r["affinity"] = 80
+				r["quest"] = 2
+				r["quest_done"] = true
+				g.location = {"map": "room_101", "x": 428.0, "y": 234.0}
+		_:
+			g.location = {"map": "room_103", "x": 485.0, "y": 118.0}
 
 	var f := FileAccess.open(args[1], FileAccess.WRITE)
 	f.store_string(JSON.stringify(g.to_dict()))

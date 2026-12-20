@@ -158,13 +158,15 @@ def bed(variant):
     frame, hi = ('candle_dark', 'candle') if brass else ('wood_dark', 'wood')
     old = variant == 'old'
     sheet = 'fog_light' if old else 'parchment'
-    blanket = {'plain': 'fog', 'quilt': 'plum', 'brass': 'burgundy', 'old': 'fog_dark', 'owner': 'plum'}.get(variant, 'fog')
+    blanket = {'plain': 'fog', 'quilt': 'plum', 'brass': 'burgundy', 'old': 'fog_dark', 'owner': 'plum', 'velvet': 'burg_dark'}.get(variant, 'fog')
     im.rect(0, 0, 96, 14, frame); im.rect(0, 0, 96, 2, hi)
     if brass:
         for x in range(4, 92, 8): im.rect(x, 2, 2, 12, hi)
     im.rect(2, 14, 92, 46, sheet); im.rect(2, 30, 92, 30, blanket); im.rect(2, 30, 92, 2, 'black' if old else 'plum_dark')
     im.rect(10, 16, 30, 12, sheet if variant != 'owner' else 'parchment'); im.frame(10, 16, 30, 12, 'parch_dark')
     im.rect(56, 16, 30, 12, sheet); im.frame(56, 16, 30, 12, 'parch_dark')
+    if variant == 'velvet':
+        for x in range(4, 92, 6): im.rect(x, 33, 2, 24, 'burgundy')
     if variant == 'quilt':
         for x in range(4, 94, 12):
             for y in range(34, 58, 8): im.rect(x, y, 6, 4, 'candle_dark'); im.rect(x + 6, y + 4, 6, 4, 'burgundy')
@@ -182,6 +184,8 @@ def lamp(variant):
     im = Img(24, 44); im.rect(10, 18, 4, 22, 'wood_dark'); im.rect(5, 40, 14, 4, 'wood_dark')
     if variant == 'oil_lamp':
         im.rect(7, 10, 10, 10, 'fog_light'); im.rect(9, 6, 6, 4, 'fog'); im.rect(10, 4, 4, 3, 'candle')
+    elif variant == 'antique_lamp':
+        im.rect(6, 12, 12, 8, 'candle_dark'); im.rect(8, 6, 8, 6, 'spectral'); im.rect(9, 7, 6, 4, 'candle'); im.rect(11, 3, 2, 3, 'candle_dark')
     elif variant == 'candle_lamp':
         im.rect(4, 17, 16, 2, 'candle_dark')
         for x in (5, 11, 17): im.rect(x, 9, 3, 8, 'parchment'); im.rect(x + 1, 5, 1, 4, 'candle')
@@ -196,7 +200,9 @@ def picture(variant):
         return im
     fr = 'candle_dark' if variant == 'gilded_mirror' else 'wood_dark'
     im.rect(4, 2, 44, 32, fr); im.frame(4, 2, 44, 32, 'candle' if variant == 'gilded_mirror' else 'wood')
-    if variant == 'seascape':
+    if variant == 'old_portrait':
+        im.rect(7, 5, 38, 26, 'black'); im.rect(20, 9, 12, 14, 'skin_dark'); im.rect(18, 7, 16, 6, 'wood_dark'); im.rect(16, 22, 20, 8, 'plum_dark'); im.rect(22, 14, 2, 2, 'black'); im.rect(28, 14, 2, 2, 'black')
+    elif variant == 'seascape':
         im.rect(7, 5, 38, 26, 'fog_light'); im.rect(7, 19, 38, 12, 'fog'); im.rect(30, 8, 8, 8, 'candle')
         for x in range(8, 44, 6): im.rect(x, 22 + (x % 4), 4, 1, 'spec_dark')
         im.rect(14, 14, 2, 8, 'wood_dark'); im.rect(12, 14, 6, 2, 'parchment')
@@ -233,6 +239,70 @@ def letter_desk():
     return im
 
 # ---------------- characters (32x48 frames, 4 anim x 4 dir) ----------------
+
+# ---------------- Phase 4: town, shops, corridor ----------------
+def bg_town():
+    im = Img(640, 360)
+    im.rect(0, 0, 640, 96, 'fog_dark')
+    for i, (x, w, col, lit) in enumerate([(0, 120, 'plum_dark', 'candle'), (120, 130, 'fog', 'candle_dark'), (250, 150, 'wood_dark', 'candle'), (400, 110, 'fog', 'candle_dark'), (510, 130, 'plum_dark', 'candle')]):
+        im.rect(x, 8, w, 88, col); im.rect(x, 8, w, 3, 'shadow')
+        for wx in range(x + 12, x + w - 16, 30):
+            im.rect(wx, 22, 12, 16, 'shadow'); im.rect(wx + 1, 23, 10, 14, lit if (wx // 30 + i) % 3 else 'fog_dark')
+    im.rect(0, 92, 640, 4, 'wood_dark')
+    r = rng(41)
+    im.rect(0, 96, 640, 234, 'fog')
+    for y in range(96, 330, 12):
+        off = (y // 12 % 2) * 10
+        for x in range(-off, 640, 20):
+            im.rect(x, y, 19, 11, 'fog' if (x + y) % 3 else 'fog_dark')
+            if r.random() < .15: im.px(x + 4, y + 4, 'fog_light')
+    im.rect(250, 190, 140, 60, 'fog_dark'); im.frame(250, 190, 140, 60, 'fog_light')   # square paving
+    finish_floor(im)
+    return im
+
+def bg_shop(wall_a, wall_b, floor_seed, rug_col):
+    im = Img(640, 360); wall(im, wall_a, wall_b, 10); planks(im, 96, 330, floor_seed); finish_floor(im)
+    rug(im, 200, 160, 240, 110, rug_col, 'candle_dark', 'plum_dark')
+    window(im, 90, 14, 56, 44)
+    return im
+
+def bg_corridor():
+    im = Img(640, 360); wall(im, 'shadow', 'fog_dark', 14)
+    planks(im, 96, 330, 9, 'wood_dark', 'black', 'wood'); finish_floor(im)
+    im.rect(0, 190, 640, 60, 'burg_dark'); im.rect(0, 190, 640, 2, 'candle_dark'); im.rect(0, 248, 640, 2, 'candle_dark')
+    for x in range(0, 640, 16): im.px(x, 220, 'burgundy'); im.px(x + 8, 210, 'burgundy')
+    return im
+
+def lamp_post():
+    im = Img(26, 82); im.rect(11, 14, 4, 64, 'fog_dark'); im.rect(7, 76, 12, 6, 'fog_dark')
+    im.rect(5, 2, 16, 14, 'fog_light'); im.rect(7, 4, 12, 10, 'candle'); im.rect(5, 0, 16, 3, 'fog_dark')
+    return im
+
+def cupboard():
+    im = Img(28, 54); im.rect(0, 0, 28, 54, 'wood_dark'); im.rect(2, 2, 24, 50, 'wood')
+    im.rect(4, 5, 20, 20, 'wood_dark'); im.rect(5, 6, 18, 18, 'wood'); im.rect(4, 29, 20, 21, 'wood_dark'); im.rect(5, 30, 18, 19, 'wood')
+    im.rect(21, 28, 3, 3, 'candle_dark'); im.rect(2, 52, 24, 2, 'shadow')
+    return im
+
+def counter():
+    im = Img(110, 42); im.rect(0, 10, 110, 8, 'wood_light'); im.rect(0, 10, 110, 2, 'parchment')
+    im.rect(2, 18, 106, 24, 'wood'); im.rect(2, 18, 106, 2, 'wood_dark')
+    for x in range(8, 104, 24): im.frame(x, 23, 20, 14, 'wood_dark')
+    im.rect(14, 3, 14, 7, 'parchment'); im.rect(14, 3, 14, 2, 'parch_dark')   # pastries
+    im.rect(34, 1, 10, 9, 'fog_light'); im.rect(36, 3, 6, 5, 'spectral')       # a cup
+    return im
+
+def sketch():
+    im = Img(36, 30); im.rect(0, 0, 36, 30, 'wood_dark'); im.rect(2, 2, 32, 26, 'parchment')
+    for y in range(6, 24, 4): im.rect(6, y, 24, 1, 'parch_dark')
+    im.rect(10, 8, 2, 14, 'wood_dark'); im.rect(10, 8, 14, 2, 'wood_dark'); im.rect(22, 8, 2, 8, 'wood_dark')
+    return im
+
+def anvil_bench():
+    im = Img(90, 40); im.rect(0, 12, 90, 6, 'wood_light'); im.rect(2, 18, 86, 22, 'wood_dark')
+    im.rect(8, 4, 16, 8, 'fog_light'); im.rect(10, 2, 12, 3, 'fog'); im.rect(40, 6, 22, 6, 'fog'); im.rect(44, 3, 4, 3, 'candle_dark')
+    return im
+
 def character(skin, hair, coat, trim, dress=False):
     sheet = Img(128, 192)
     dirs = ['down', 'left', 'right', 'up']
@@ -296,10 +366,10 @@ def main():
     save(shelf(), 'shelf'); save(kettle(), 'kettle')
     for v in ('photo', 'empty', 'hole'): save(wallpaper(v), 'wallpaper_' + v)
     save(desk(), 'desk'); save(lectern(), 'lectern')
-    for v in ('plain', 'quilt', 'brass', 'old', 'owner'): save(bed(v), 'bed_' + v)
+    for v in ('plain', 'quilt', 'brass', 'old', 'owner', 'velvet'): save(bed(v), 'bed_' + v)
     save(bedside(False), 'bedside'); save(bedside(True), 'bedside_photo')
-    for v in ('oil_lamp', 'candle_lamp', 'reading_lamp'): save(lamp(v), 'lamp_' + v)
-    for v in ('blank_wall', 'seascape', 'gilded_mirror'): save(picture(v), 'picture_' + v)
+    for v in ('oil_lamp', 'candle_lamp', 'reading_lamp', 'antique_lamp'): save(lamp(v), 'lamp_' + v)
+    for v in ('blank_wall', 'seascape', 'gilded_mirror', 'old_portrait'): save(picture(v), 'picture_' + v)
     save(mirror(), 'mirror'); save(tray(True), 'tray_stocked'); save(tray(False), 'tray_empty')
     for f in (0, 1): save(fireplace(f), 'fireplace_%d' % f)
     save(letter_desk(), 'letter_desk')
@@ -309,6 +379,15 @@ def main():
     save(character('skin', 'black', 'burg_dark', 'candle_dark'), 'char_oswin_tate')
     save(character('skin_dark', 'wood_dark', 'spec_dark', 'fog_light', dress=True), 'char_clara_dunn')
     save(character('parchment', 'fog_light', 'spectral', 'spec_dark', dress=True), 'char_eleanor')
+    save(bg_town(), 'bg_town'); save(bg_shop('wood_dark', 'wood', 11, 'burg_dark'), 'bg_cafe')
+    save(bg_shop('fog_dark', 'fog', 12, 'plum_dark'), 'bg_antique'); save(bg_shop('shadow', 'fog_dark', 13, 'fog_dark'), 'bg_repair')
+    save(bg_corridor(), 'bg_corridor')
+    save(lamp_post(), 'lamp_post'); save(cupboard(), 'door_cupboard'); save(counter(), 'counter'); save(sketch(), 'sketch'); save(anvil_bench(), 'workbench')
+    save(character('parchment', 'black', 'shadow', 'fog', dress=True), 'char_vivienne')
+    save(character('skin', 'fog_light', 'fog_dark', 'candle_dark'), 'char_ambrose')
+    save(character('skin_dark', 'black', 'plum_dark', 'candle'), 'char_lucien')
+    save(character('skin', 'wood', 'wood_dark', 'fog_light'), 'char_rowan')
+    save(character('skin_dark', 'plum_dark', 'burgundy', 'parchment', dress=True), 'char_barista')
     print('art written to', os.path.abspath(OUT))
 
 if __name__ == '__main__':

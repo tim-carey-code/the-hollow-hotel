@@ -25,6 +25,13 @@ var _fireplace: Sprite2D
 var _flicker := 0.0
 var _last_cash := -1
 var _last_carry := ""
+# Porter's Corridor walk (intensity-4 sequence). Pure presentation: rules live in Porter.
+var _sil: CharacterSprite
+var _sil_pos := Vector2.ZERO
+var _lamp_out: Array[bool] = []
+var _cor_started := false
+var _cor_warned := false
+var _cor_reveal := false
 
 func _ready() -> void:
 	box = DialogueBox.new()
@@ -92,8 +99,8 @@ func _ready() -> void:
 	Audio.set_enabled(bool(Game.state.settings.get("sound", true)))
 	var loc: Dictionary = Game.state.location
 	var m: String = loc.get("map", "lobby")
-	if not Maps.TITLES.has(m) or (m == "memory_103" and Game.state.memory_stage != "active"):
-		m = "lobby" if m != "memory_103" else "room_103"
+	if not Maps.TITLES.has(m) or (m == "memory_103" and Game.state.memory_stage != "active") or m == "corridor":
+		m = "lobby" if m not in ["memory_103"] else "room_103"
 		loc = {"x": Maps.spawn_from(m, "").x, "y": Maps.spawn_from(m, "").y}
 	_build_map(m, Vector2(float(loc.get("x", 320.0)), float(loc.get("y", 210.0))))
 	Game.state.changed.connect(_on_state_changed)   # only after the initial load, or it would overwrite the saved position
@@ -123,6 +130,7 @@ func _on_state_changed() -> void:
 # ---------- map ----------
 
 func _build_map(id: String, pos: Vector2) -> void:
+	_leave_corridor_state()
 	map_id = id
 	player.position = pos
 	_rebuild_props()
@@ -130,6 +138,8 @@ func _build_map(id: String, pos: Vector2) -> void:
 	_save()
 	fade.color.a = 1.0
 	create_tween().tween_property(fade, "color:a", 0.0, 0.25)
+	if id == "corridor":
+		_enter_corridor_state()
 
 func _rebuild_props() -> void:
 	for c in world.get_children():
@@ -190,7 +200,11 @@ func _rebuild_lights() -> void:
 	var k: float = [0.0, 0.0, 0.5, 1.0][Game.state.phase]
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	var li := -1
 	for l in Maps.lights(map_id, Game.state):
+		li += 1
+		if map_id == "corridor" and li < _lamp_out.size() and _lamp_out[li]:
+			continue
 		var sp := Sprite2D.new()
 		sp.texture = Art.glow()
 		sp.material = mat
@@ -204,12 +218,20 @@ func _rebuild_lights() -> void:
 func _apply_tint() -> void:
 	if map_id == "memory_103":
 		tint.color = Color(0.45, 0.75, 0.72)
+	elif map_id == "corridor":
+		tint.color = Color(0.42, 0.45, 0.6) if not _cor_reveal else Color(0.7, 0.62, 0.55)
+	elif map_id in ["town"]:
+		tint.color = [Color(1, 0.97, 0.9), Color(1, 1, 1), Color(0.78, 0.64, 0.66), Color(0.34, 0.4, 0.6)][Game.state.phase]
 	else:
 		tint.color = [Color(1, 0.97, 0.9), Color(1, 1, 1), Color(0.78, 0.64, 0.66), Color(0.34, 0.4, 0.6)][Game.state.phase]
 	_rebuild_lights()
 	_apply_audio()
 
 func _apply_audio() -> void:
+	if map_id == "corridor" and Game.state.porter_stage == "active" and not _cor_reveal:
+		Audio.play_music("")
+		Audio.ambience(-80.0, false)
+		return
 	if map_id == "memory_103":
 		Audio.play_music("memory")
 	elif Game.state.phase == Balance.NIGHT:
@@ -253,7 +275,10 @@ func _physics_process(_delta: float) -> void:
 	player.frozen = Game.busy() or flow
 	nearest = {}
 	var best := INF
+	_corridor_tick(_delta)
 	for p in props:
+		if p["label"] == "":
+			continue   # decoration only
 		# Props within reach compete by closeness to their intended standing spot, so two
 		# neighbouring props (bed / bedside table) never steal each other's prompt.
 		if _distance_to_rect(player.position, p["rect"]) > REACH:
@@ -272,7 +297,10 @@ func _physics_process(_delta: float) -> void:
 	var plist: Array = []
 	for p in props:
 		plist.append({"id": p["id"], "label": p["label"], "stand": [p["stand"].x, p["stand"].y]})
-	Game.debug_world = {"map": map_id, "player": [player.position.x, player.position.y], "props": plist,
+	var cor := {}
+	if map_id == "corridor":
+		cor = {"sil": [_sil_pos.x, _sil_pos.y] if _sil != null else [], "out": _lamp_out.count(true), "reveal": _cor_reveal}
+	Game.debug_world = {"cor": cor, "map": map_id, "player": [player.position.x, player.position.y], "props": plist,
 		"lane": Maps.LANE_Y, "flow": flow, "dialog": Game.debug_world.get("dialog", {}), "toast": Game.debug_world.get("toast", "")}
 	if Game.debug_world["dialog"].is_empty():
 		Game.debug_world.erase("dialog")
@@ -335,6 +363,14 @@ func _action(a: String) -> void:
 				_go("memory_103")
 		"resolve":
 			Game.state.resolve_memory(true)
+		"viv_quest_start": Romance.quest_start(Game.state)
+		"viv_quest_finish": Romance.quest_finish(Game.state)
+		"viv_accept": Romance.answer_invitation(Game.state, true)
+		"viv_decline": Romance.answer_invitation(Game.state, false)
+		"viv_date": Romance.hold_date(Game.state)
+		"viv_friend_end": Romance.do_friend_ending(Game.state)
+		"porter_stay": Porter.choose(Game.state, true)
+		"porter_leave": Porter.choose(Game.state, false)
 
 func _advance() -> void:
 	var r := Game.state.advance_phase()
@@ -342,6 +378,9 @@ func _advance() -> void:
 		Audio.sfx("bell", "[The reception bell rings, once]", -2.0)
 		_shake(2.0, 0.3)
 		await _play("haunt_bell")
+	elif r["ok"] and r.get("night", false) and r.get("porter", false):
+		Audio.sfx("creak", "[Somewhere, a cupboard door settles]", -6.0)
+		Game.toast.emit("A thin line of light shows under the linen cupboard door.")
 
 func _open_ledger() -> void:
 	await box.ask("Guest ledger", "\n".join(Game.state.ledger_lines()), ["Close"])
@@ -393,6 +432,20 @@ func _interact(p: Dictionary) -> void:
 	var s := Game.state
 	match String(p["id"]):
 		"door_owner": _go("owner")
+		"door_town": _go("town")
+		"door_hotel": _go("lobby")
+		"door_cafe": _go("cafe")
+		"door_antique": _go("antique")
+		"door_repair": _go("repair")
+		"door_105": await _door_105()
+		"cupboard": await _cupboard()
+		"door_cellar": await _door_cellar()
+		"barista": await _shop_talk("cafe", "Barista", "cafe_talk")
+		"lucien": await _lucien()
+		"rowan": await _rowan()
+		"sketch": await _sketch()
+		"panel": await _panel()
+		"ambrose": await _ambrose()
 		"door_101": _go("room_101")
 		"door_103": await _door_103()
 		"door_stair":
@@ -401,8 +454,8 @@ func _interact(p: Dictionary) -> void:
 			if map_id == "memory_103":
 				s.leave_memory()
 				_go("room_103")
-			elif map_id == "owner":
-				_go("lobby")
+			elif map_id in ["cafe", "antique", "repair"]:
+				_go("town")
 			else:
 				_go("lobby")
 		"desk": await _desk()
@@ -451,12 +504,20 @@ func _desk() -> void:
 	var opts: Array = []
 	if s.errand_available():
 		opts.append("Run a small errand for the town (+%d coins)" % Balance.ERRAND_REWARD)
+	if Romance.v(s)["missed"]:
+		opts.append("Write to Vivienne and rearrange her visit")
+	if Romance.letter_available(s):
+		opts.append("Read the letter from Vivienne")
 	opts.append("Open the guest ledger")
 	opts.append("Never mind")
 	var i: int = await box.ask("Reception desk", "A brass bell, a rack of keys and a ledger bound in cracked leather." + ("" if s.errand_available() else " No more errands today."), opts)
 	var choice: String = opts[i]
 	if choice.begins_with("Run"):
 		s.do_errand()
+	elif choice.begins_with("Write"):
+		await _say(Romance.reschedule(s)["msg"])
+	elif choice.begins_with("Read the letter"):
+		await _play(Romance.read_letter(s))
 	elif choice.begins_with("Open"):
 		await _open_ledger()
 
@@ -517,6 +578,9 @@ func _room_guest() -> void:
 	if st.is_empty():
 		return
 	var g := Content.guest(st["guest"])
+	if st["guest"] == Romance.ID and (s.carrying != st["request_item"] or st["request_done"]):
+		await _vivienne()
+		return
 	if s.carrying == st["request_item"] and not st["request_done"]:
 		s.deliver_item(map_id)
 		await _say("\"Just what I wanted. Thank you.\"", g["name"])
@@ -553,6 +617,8 @@ func _furniture_menu(slot: String) -> void:
 		var f: Dictionary = Content.data()["furniture"][id]
 		if f["slot"] != slot:
 			continue
+		if f.get("shop", false) and not s.owned_furniture.has(id):
+			continue   # sold only at the antique shop
 		ids.append(id)
 		var mark := "" if s.owned_furniture.has(id) else " (%d coins)" % f["cost"]
 		var cur := " [placed]" if s.rooms[map_id]["furniture"][slot] == id else ""
@@ -610,3 +676,253 @@ func _sleep() -> void:
 	if s.day >= 4 and not s.epilogue_shown:
 		s.epilogue_shown = true
 		await _play("epilogue")
+
+# ---------- Phase 4: town, Vivienne, the corridor ----------
+
+func _door_105() -> void:
+	var s := Game.state
+	if s.room_condition("room_105") == "locked":
+		await _say("The door to Room 105 is sealed with old plaster and paint. Rowan at the repair shop in town could open it up (%d coins)." % Balance.ROOM_105_REPAIR)
+		return
+	_go("room_105")
+
+func _shop_talk(shop: String, who: String, node: String) -> void:
+	await _play(node)
+	await _shop(shop, who)
+
+func _shop(shop: String, who: String) -> void:
+	var s := Game.state
+	var stock: Dictionary = Content.data()["shop"][shop]
+	while true:
+		var ids: Array = []
+		var opts: Array = []
+		for item: String in stock:
+			var is_f: bool = Content.data()["furniture"].has(item)
+			if is_f and s.owned_furniture.has(item):
+				continue
+			ids.append(item)
+			var nm: String = Content.furniture(item)["name"] if is_f else String(Content.data()["items"][item])
+			opts.append("Buy %s (%d coins)" % [nm.to_lower(), int(stock[item])])
+		opts.append("Leave")
+		var i: int = await box.ask(who, "Coins: %d. %s" % [s.cash, "Closed for the night." if s.phase == Balance.SHOP_NIGHT_PHASE else ""], opts)
+		if i >= ids.size():
+			return
+		var r := s.shop_buy(shop, ids[i])
+		Game.toast.emit(r["msg"])
+		if r["ok"] and not Content.data()["furniture"].has(ids[i]):
+			return
+
+func _lucien() -> void:
+	var s := Game.state
+	if not bool(s.flags.get("lucien_met", false)):
+		s.flags["lucien_met"] = true
+		await _play("lucien_intro")
+	var opts: Array = ["Browse his stock"]
+	if s.relics.has("silver_key"):
+		opts.append("Show him the silver key")
+	opts.append("Leave")
+	var i: int = await box.ask("Lucien Blackwood", "\"Anything catch your eye?\"", opts)
+	if opts[i] == "Browse his stock":
+		await _shop("antique", "Lucien Blackwood")
+	elif opts[i].begins_with("Show"):
+		await _play("lucien_key")
+
+func _rowan() -> void:
+	var s := Game.state
+	await _play("rowan_talk")
+	var opts: Array = []
+	var rooms: Array = []
+	for rid: String in ["room_103", "room_105"]:
+		if s.room_condition(rid) == "locked":
+			rooms.append(rid)
+			opts.append("Repair %s (%d coins)" % [rid.replace("_", " ").capitalize(), s.repair_cost(rid)])
+	if rooms.is_empty():
+		await _say("Nothing left for me to fix. Come back when the hotel breaks something new.", "Rowan")
+		return
+	opts.append("Not now")
+	var i: int = await box.ask("Rowan", "Coins: %d." % s.cash, opts)
+	if i < rooms.size():
+		var r := s.repair_room(rooms[i])
+		Game.toast.emit(r["msg"])
+
+func _sketch() -> void:
+	var s := Game.state
+	if Romance.record_clue(s, "sketch"):
+		await _play("lucien_sketch")
+		Game.toast.emit("Sketch noted: a stair landing with no door.")
+	else:
+		await _say("A drawing of a stair landing with no door. You have seen it before. You are not sure where.")
+
+func _panel() -> void:
+	var s := Game.state
+	if Romance.record_clue(s, "panel"):
+		await _say("A wall panel, loose at one corner. Behind it, a narrow gap and a faint draught, and beyond it, in the dark, the outline of a door that is not on any floor plan. It is the third room from Vivienne's pages.")
+		Game.toast.emit("Panel noted: a wall that opens onto nothing.")
+	else:
+		await _say("The loose panel. Whatever is behind it is waiting politely.")
+
+func _vivienne() -> void:
+	var s := Game.state
+	while true:
+		var opts: Array = ["Talk"]
+		var keys: Array = ["talk"]
+		if s.carrying != "":
+			opts.append("Give her %s" % Content.data()["items"][s.carrying])
+			keys.append("gift")
+		if Romance.quest_available(s):
+			opts.append("Ask about the rooms she mentioned")
+			keys.append("quest")
+		if Romance.quest_ready_to_finish(s):
+			opts.append("Tell her about the three rooms")
+			keys.append("quest_end")
+		if Romance.invitation_ready(s):
+			opts.append("She seems to want a word")
+			keys.append("invite")
+		if Romance.date_available(s):
+			opts.append("Suggest tea in the lobby, tonight")
+			keys.append("date")
+		if Romance.friend_ending_available(s):
+			opts.append("Sit with her a while")
+			keys.append("friend_end")
+		opts.append("Never mind")
+		keys.append("")
+		var r := Romance.v(s)
+		var blurb := "Vivienne Ashcroft (%s)" % Romance.stage_name(r)
+		var i: int = await box.ask("Vivienne", blurb, opts)
+		match keys[i]:
+			"talk":
+				var node := Romance.next_talk_node(s)
+				var res := Romance.talk(s)
+				if res["ok"]:
+					await _play(node)
+				else:
+					await _say(res["msg"])
+			"gift":
+				var item := s.carrying
+				var res2 := Romance.give_gift(s)
+				if res2["ok"]:
+					var gid := "viv_gift_" + item
+					await _play(gid if not Content.dialogue(gid).is_empty() else "viv_gift_other")
+				else:
+					await _say(res2["msg"])
+			"quest": await _play("viv_quest_start")
+			"quest_end": await _play("viv_quest_end")
+			"invite": await _play("viv_invite")
+			"date":
+				await _play("viv_date")
+				return
+			"friend_end":
+				await _play("viv_friend_end")
+				return
+			_: return
+
+func _cupboard() -> void:
+	var s := Game.state
+	if Porter.tonight(s):
+		if Porter.enter(s)["ok"]:
+			Audio.sfx("creak", "[The cupboard door opens onto the wrong place]", -3.0)
+			_go("corridor")
+			if s.porter_stage == "active":
+				await _play("porter_open")
+			return
+	if Porter.unlocked(s):
+		await _say("The linen cupboard. A thin line of light shows under the door, but only after dark.")
+	else:
+		await _say("A linen cupboard, stacked with sheets. The door sticks. Behind it is a wall, as walls go.")
+
+func _door_cellar() -> void:
+	if Game.state.porter_stage == "resolved":
+		await _say("The cellar door, sealed. Ambrose's round is finished. Whatever lies below can wait for another chapter.")
+	else:
+		await _play("porter_cellar_locked")
+
+func _ambrose() -> void:
+	var s := Game.state
+	if s.porter_stage == "walked":
+		await _play("porter_choice")
+		_after_choice()
+	elif Porter.on_duty(s):
+		await _say("\"%s\"" % Porter.night_hint(s), "Ambrose Quill")
+
+func _enter_corridor_state() -> void:
+	var s := Game.state
+	_lamp_out.clear()
+	_cor_reveal = s.porter_stage != "active"
+	for i in Maps.CORRIDOR_LAMPS.size():
+		_lamp_out.append(false)
+	_cor_started = false
+	_cor_warned = false
+	if s.porter_stage == "active":
+		_sil = CharacterSprite.new()
+		_sil.setup("char_ambrose")
+		_sil.modulate = Color(1, 1, 1, 0.55)
+		_sil_pos = Vector2(Maps.CELLAR_X - 50.0, 170.0)
+		_sil.position = _sil_pos
+		_sil.face(Vector2.LEFT, false)
+		actors.add_child(_sil)
+	_apply_tint()
+
+func _leave_corridor_state() -> void:
+	_lamp_out.clear()
+	if _sil != null and is_instance_valid(_sil):
+		_sil.queue_free()
+	_sil = null
+	_cor_reveal = false
+
+func _corridor_tick(delta: float) -> void:
+	var s := Game.state
+	if map_id != "corridor" or _sil == null or s.porter_stage != "active" or flow or Game.busy():
+		return
+	var moving := player.velocity.length() > 1.0
+	# Lamps ahead of the player go out one by one.
+	var changed := false
+	for i in _lamp_out.size():
+		if not _lamp_out[i] and player.position.x > Maps.CORRIDOR_LAMPS[i] - 100.0:
+			_lamp_out[i] = true
+			changed = true
+	if changed:
+		_rebuild_lights()
+		if not _cor_started:
+			_cor_started = true
+			Audio.sfx("sting", "[A lamp goes out. Then another]", -4.0)
+			_flash()
+			_shake(2.0, 0.4)
+	# The silhouette only gains ground while the player stands still. Fear pushes you forward.
+	if not moving:
+		var to := player.position - _sil_pos
+		_sil_pos += to.normalized() * minf(to.length(), 26.0 * delta)
+		_sil.position = _sil_pos
+		_sil.face(to, false)
+	var dist := _sil_pos.distance_to(player.position)
+	if not _cor_warned and dist < 220.0 and not moving:
+		_cor_warned = true
+		Audio.sfx("creak", "[Something shifts at the end of the corridor]", -6.0)
+	if dist < 80.0:
+		_cor_reveal_flow()
+
+func _cor_reveal_flow() -> void:
+	flow = true
+	player.frozen = true
+	_cor_reveal = true
+	for i in _lamp_out.size():
+		_lamp_out[i] = false
+	_sil.modulate = Color(1, 1, 1, 0.85)
+	_sil.position = Vector2(Maps.CELLAR_X - 60.0, 190.0)
+	_apply_tint()
+	Audio.play_music("night")
+	Audio.ambience(-24.0, false)
+	await _play("porter_reveal")
+	Porter.reach_end(Game.state)
+	_rebuild_props()   # Ambrose becomes a proper character at the cellar door
+	if is_instance_valid(_sil):
+		_sil.queue_free()
+		_sil = null
+	await _play("porter_choice")
+	_after_choice()
+	flow = false
+
+func _after_choice() -> void:
+	## After Ambrose's choice the player returns to a warm, lit lobby.
+	if Game.state.porter_stage == "resolved":
+		Game.toast.emit("Ambrose Quill's story is complete.")
+		_go("lobby")
