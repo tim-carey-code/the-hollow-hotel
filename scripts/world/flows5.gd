@@ -214,11 +214,6 @@ func candidate(id: String) -> void:
 				return
 			"spirit":
 				await play_if("iso_moveon_ask")
-				var sp: String = Rel.v(st, id).get("spirit", "")
-				if sp == "stay":
-					await play_if("iso_stay_scene")
-				elif sp == "moved_on":
-					await play_if("iso_moveon_scene")
 				return
 			"part":
 				await play_if(p + "_part")
