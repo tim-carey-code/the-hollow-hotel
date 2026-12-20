@@ -6,6 +6,13 @@ const LETTER := "Dear Thomas, the storm has closed the road, and they say the ho
 
 var player: Player
 var world: Node2D
+var bg: Sprite2D
+var actors: Node2D
+var lights_root: Node2D
+var hint: Label
+var cam: Camera2D
+var fade: ColorRect
+var flash_rect: ColorRect
 var hud: Hud
 var box: DialogueBox
 var tint: CanvasModulate
@@ -13,6 +20,11 @@ var map_id := "lobby"
 var props: Array[Dictionary] = []
 var nearest: Dictionary = {}
 var flow := false
+var _gen: Array[Node] = []
+var _fireplace: Sprite2D
+var _flicker := 0.0
+var _last_cash := -1
+var _last_carry := ""
 
 func _ready() -> void:
 	box = DialogueBox.new()
@@ -21,37 +33,70 @@ func _ready() -> void:
 	add_child(hud)
 	tint = CanvasModulate.new()
 	add_child(tint)
+	bg = Sprite2D.new()
+	bg.centered = false
+	bg.z_index = -10
+	add_child(bg)
 	world = Node2D.new()
 	add_child(world)
+	actors = Node2D.new()
+	actors.y_sort_enabled = true
+	add_child(actors)
+	var light_layer := CanvasLayer.new()
+	light_layer.layer = 5
+	add_child(light_layer)
+	lights_root = Node2D.new()
+	light_layer.add_child(lights_root)
+	hint = Label.new()
+	hint.add_theme_font_size_override("font_size", 9)
+	hint.add_theme_color_override("font_outline_color", Color("#171820"))
+	hint.add_theme_constant_override("outline_size", 4)
+	hint.z_index = 50
+	add_child(hint)
 	player = Player.new()
 	var cs := CollisionShape2D.new()
 	var rs := RectangleShape2D.new()
 	rs.size = Vector2(14, 10)
 	cs.shape = rs
 	player.add_child(cs)
-	var body := ColorRect.new()
-	body.size = Vector2(16, 24)
-	body.position = Vector2(-8, -20)
-	body.color = Color("#F4C77D")
-	player.add_child(body)
-	add_child(player)
-	var cam := Camera2D.new()
+	var spr := CharacterSprite.new()
+	spr.setup("char_player_sheet")
+	player.add_child(spr)
+	player.sprite = spr
+	player.stepped.connect(func() -> void: Audio.sfx("step", "", -14.0))
+	actors.add_child(player)
+	cam = Camera2D.new()
 	cam.position = Vector2(320, 180)
 	add_child(cam)
-	hud.advance_pressed.connect(_advance)
-	hud.ledger_pressed.connect(_open_ledger)
-	hud.menu_pressed.connect(_menu)
-	Game.state.changed.connect(_on_state_changed)
+	var fx := CanvasLayer.new()
+	fx.layer = 30
+	add_child(fx)
+	fade = ColorRect.new()
+	fade.color = Color("#0E0F14")
+	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fx.add_child(fade)
+	flash_rect = ColorRect.new()
+	flash_rect.color = Color(1, 1, 1, 0)
+	flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fx.add_child(flash_rect)
+	hud.advance_pressed.connect(func() -> void: _run(_advance))
+	hud.ledger_pressed.connect(func() -> void: _run(_open_ledger))
+	hud.menu_pressed.connect(func() -> void: _run(_menu))
+	Audio.caption.connect(hud.show_caption)
 	if Game.start_mode == "continue":
 		Game.load_game()
 	else:
 		Game.new_game()
+	Audio.set_enabled(bool(Game.state.settings.get("sound", true)))
 	var loc: Dictionary = Game.state.location
 	var m: String = loc.get("map", "lobby")
 	if not Maps.TITLES.has(m) or (m == "memory_103" and Game.state.memory_stage != "active"):
 		m = "lobby" if m != "memory_103" else "room_103"
 		loc = {"x": Maps.spawn_from(m, "").x, "y": Maps.spawn_from(m, "").y}
 	_build_map(m, Vector2(float(loc.get("x", 320.0)), float(loc.get("y", 210.0))))
+	Game.state.changed.connect(_on_state_changed)   # only after the initial load, or it would overwrite the saved position
 	if not Game.state.intro_seen:
 		Game.state.intro_seen = true
 		flow = true
@@ -64,18 +109,18 @@ func _save() -> void:
 	Game.save()
 
 func _on_state_changed() -> void:
+	var s := Game.state
+	if _last_cash >= 0 and s.cash > _last_cash:
+		Audio.sfx("coin")
+	if s.carrying != _last_carry and s.carrying != "":
+		Audio.sfx("pickup")
+	_last_cash = s.cash
+	_last_carry = s.carrying
 	_rebuild_props()
 	_apply_tint()
+	_save()   # persist at every meaningful state transition, not only when a flow ends
 
 # ---------- map ----------
-
-func _rect(r: Rect2, c: Color, parent: Node) -> ColorRect:
-	var cr := ColorRect.new()
-	cr.position = r.position
-	cr.size = r.size
-	cr.color = c
-	parent.add_child(cr)
-	return cr
 
 func _build_map(id: String, pos: Vector2) -> void:
 	map_id = id
@@ -83,13 +128,18 @@ func _build_map(id: String, pos: Vector2) -> void:
 	_rebuild_props()
 	_apply_tint()
 	_save()
+	fade.color.a = 1.0
+	create_tween().tween_property(fade, "color:a", 0.0, 0.25)
 
 func _rebuild_props() -> void:
 	for c in world.get_children():
 		c.queue_free()
-	_rect(Rect2(0, 0, 640, 360), Color("#171820"), world)
-	_rect(Rect2(0, Maps.FLOOR_TOP, 640, 234), Maps.floor_color(map_id), world)
-	_rect(Rect2(0, 0, 640, Maps.FLOOR_TOP), Maps.wall_color(map_id), world)
+	for n in _gen:
+		if is_instance_valid(n):
+			n.queue_free()
+	_gen.clear()
+	_fireplace = null
+	bg.texture = Art.tex(Maps.bg_name(map_id))
 	var sb := StaticBody2D.new()
 	world.add_child(sb)
 	for r in Maps.SOLIDS:
@@ -97,14 +147,32 @@ func _rebuild_props() -> void:
 	props = Maps.props(map_id, Game.state)
 	for p in props:
 		var r: Rect2 = p["rect"]
-		_rect(r, p["color"], world)
-		var l := Label.new()
-		l.text = p["label"]
-		l.add_theme_font_size_override("font_size", 8)
-		l.position = Vector2(r.position.x - 10, r.position.y - 11)
-		world.add_child(l)
+		var node: Node2D
+		if p["kind"] == "actor":
+			var cs := CharacterSprite.new()
+			cs.setup(p["tex"])
+			cs.position = Vector2(r.get_center().x, r.end.y)
+			if p["tex"] == "char_eleanor":
+				cs.modulate = Color(1, 1, 1, 0.8)
+				var tw := cs.create_tween().set_loops()
+				tw.tween_property(cs, "offset:y", -49.0, 1.2)
+				tw.tween_property(cs, "offset:y", -47.0, 1.2)
+			node = cs
+		else:
+			var t := Art.tex(p["tex"])
+			var sp := Sprite2D.new()
+			sp.texture = t
+			sp.centered = false
+			sp.offset = Vector2(-t.get_width() / 2.0, -t.get_height())
+			sp.position = Vector2(r.get_center().x, r.end.y)
+			if String(p["tex"]).begins_with("fireplace"):
+				_fireplace = sp
+			node = sp
+		actors.add_child(node)
+		_gen.append(node)
 		if p["solid"]:
 			_solid(sb, r)
+	_rebuild_lights()
 
 func _solid(sb: StaticBody2D, r: Rect2) -> void:
 	var cs := CollisionShape2D.new()
@@ -114,15 +182,65 @@ func _solid(sb: StaticBody2D, r: Rect2) -> void:
 	cs.position = r.get_center()
 	sb.add_child(cs)
 
+func _rebuild_lights() -> void:
+	## Additive glow sprites on their own layer (unaffected by the night tint). Far cheaper than
+	## Light2D passes, which matter on weak GPUs and in the software-rendered E2E browser.
+	for c in lights_root.get_children():
+		c.queue_free()
+	var k: float = [0.0, 0.0, 0.5, 1.0][Game.state.phase]
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	for l in Maps.lights(map_id, Game.state):
+		var sp := Sprite2D.new()
+		sp.texture = Art.glow()
+		sp.material = mat
+		sp.position = l["pos"]
+		sp.scale = Vector2.ONE * float(l["scale"])
+		var e: float = lerpf(l["day"], l["night"], k) * 0.55
+		var c: Color = l["color"]
+		sp.modulate = Color(c.r * e, c.g * e, c.b * e, 1.0)
+		lights_root.add_child(sp)
+
 func _apply_tint() -> void:
 	if map_id == "memory_103":
-		tint.color = Color(0.55, 0.85, 0.82)
-		return
-	tint.color = [Color(1, 0.97, 0.9), Color(1, 1, 1), Color(0.88, 0.74, 0.72), Color(0.5, 0.56, 0.74)][Game.state.phase]
+		tint.color = Color(0.45, 0.75, 0.72)
+	else:
+		tint.color = [Color(1, 0.97, 0.9), Color(1, 1, 1), Color(0.78, 0.64, 0.66), Color(0.34, 0.4, 0.6)][Game.state.phase]
+	_rebuild_lights()
+	_apply_audio()
+
+func _apply_audio() -> void:
+	if map_id == "memory_103":
+		Audio.play_music("memory")
+	elif Game.state.phase == Balance.NIGHT:
+		Audio.play_music("night")
+	else:
+		Audio.play_music("day")
+	Audio.ambience(-24.0 if map_id == "owner" else -17.0, map_id == "owner")
 
 func _go(target: String) -> void:
 	var from := map_id
+	Audio.sfx("door")
 	_build_map(target, Maps.spawn_from(target, from))
+
+# ---------- effects (honor accessibility settings) ----------
+
+func _flash() -> void:
+	var tw := create_tween()
+	if bool(Game.state.settings.get("reduce_flashes", false)):
+		tw.tween_property(flash_rect, "color:a", 0.18, 0.6)   # slow dim instead of a flash
+		tw.tween_property(flash_rect, "color:a", 0.0, 0.9)
+	else:
+		tw.tween_property(flash_rect, "color:a", 0.85, 0.05)
+		tw.tween_property(flash_rect, "color:a", 0.0, 0.35)
+
+func _shake(amount: float, dur: float) -> void:
+	if bool(Game.state.settings.get("reduce_shake", false)):
+		return
+	var tw := create_tween()
+	for i in int(dur / 0.04):
+		tw.tween_property(cam, "offset", Vector2(randf_range(-amount, amount), randf_range(-amount, amount)), 0.04)
+	tw.tween_property(cam, "offset", Vector2.ZERO, 0.04)
 
 # ---------- per-frame ----------
 
@@ -134,13 +252,23 @@ func _distance_to_rect(pt: Vector2, r: Rect2) -> float:
 func _physics_process(_delta: float) -> void:
 	player.frozen = Game.busy() or flow
 	nearest = {}
-	var best := REACH
+	var best := INF
 	for p in props:
-		var d := _distance_to_rect(player.position, p["rect"])
+		# Props within reach compete by closeness to their intended standing spot, so two
+		# neighbouring props (bed / bedside table) never steal each other's prompt.
+		if _distance_to_rect(player.position, p["rect"]) > REACH:
+			continue
+		var d := player.position.distance_to(p["stand"])
 		if d < best:
 			best = d
 			nearest = p
-	hud.update_view(Maps.TITLES[map_id], "" if nearest.is_empty() or Game.busy() or flow else "[E] " + String(nearest["label"]))
+	var showing := not nearest.is_empty() and not Game.busy() and not flow
+	hud.update_view(Maps.TITLES[map_id], "" if not showing else "[E] " + String(nearest["label"]))
+	hint.visible = showing
+	if showing:
+		hint.text = String(nearest["label"])
+		var rr: Rect2 = nearest["rect"]
+		hint.position = Vector2(rr.get_center().x - hint.size.x / 2.0, rr.position.y - 14)
 	var plist: Array = []
 	for p in props:
 		plist.append({"id": p["id"], "label": p["label"], "stand": [p["stand"].x, p["stand"].y]})
@@ -148,6 +276,12 @@ func _physics_process(_delta: float) -> void:
 		"lane": Maps.LANE_Y, "flow": flow, "dialog": Game.debug_world.get("dialog", {}), "toast": Game.debug_world.get("toast", "")}
 	if Game.debug_world["dialog"].is_empty():
 		Game.debug_world.erase("dialog")
+
+func _process(delta: float) -> void:
+	_flicker += delta
+	if _fireplace != null and _flicker > 0.22:
+		_flicker = 0.0
+		_fireplace.texture = Art.tex("fireplace_%d" % (randi() % 2))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if Game.busy() or flow:
@@ -205,6 +339,8 @@ func _action(a: String) -> void:
 func _advance() -> void:
 	var r := Game.state.advance_phase()
 	if r["ok"] and r.get("night", false) and r.get("haunt", false):
+		Audio.sfx("bell", "[The reception bell rings, once]", -2.0)
+		_shake(2.0, 0.3)
 		await _play("haunt_bell")
 
 func _open_ledger() -> void:
@@ -216,6 +352,8 @@ func _menu() -> void:
 		var i: int = await box.ask("Paused", "", ["Save game", "Export save file", "Import save file",
 			"Reduce flashes: " + ("ON" if st["reduce_flashes"] else "off"),
 			"Reduce screen shake: " + ("ON" if st["reduce_shake"] else "off"),
+			"Sound captions: " + ("ON" if st["captions"] else "off"),
+			"Sound: " + ("ON" if st.get("sound", true) else "off"),
 			"Quit to title", "Resume"])
 		match i:
 			0:
@@ -232,7 +370,11 @@ func _menu() -> void:
 				return
 			3: st["reduce_flashes"] = not st["reduce_flashes"]
 			4: st["reduce_shake"] = not st["reduce_shake"]
-			5:
+			5: st["captions"] = not st["captions"]
+			6:
+				st["sound"] = not bool(st.get("sound", true))
+				Audio.set_enabled(st["sound"])
+			7:
 				_save()
 				get_tree().change_scene_to_file("res://scenes/Title.tscn")
 				return
@@ -280,7 +422,6 @@ func _interact(p: Dictionary) -> void:
 		"lamp": await _furniture_menu("lamp")
 		"picture": await _furniture_menu("wall")
 		"bedside": await _bedside()
-		"photo": await _say("Eleanor at the piano. The photograph seems warmer than the room around it.")
 		"mirror": await _mirror()
 		"owner_bed": await _sleep()
 		"fireplace": await _say("A small fire, always lit by the time you come back. You have stopped asking who lights it.")
@@ -300,6 +441,8 @@ func _door_103() -> void:
 		return
 	if s.can_enter_memory() and int(s.flags.get("door_beat_day", 0)) != s.day:
 		s.flags["door_beat_day"] = s.day
+		Audio.sfx("creak", "[A door creaks open by itself]", -3.0)
+		_shake(1.5, 0.4)
 		await _play("haunt_door")
 	_go("room_103")
 
@@ -426,12 +569,17 @@ func _bedside() -> void:
 		var i: int = await box.ask("Bedside table", "Set Eleanor's photograph here?", ["Place the photograph", "Not yet"])
 		if i == 0:
 			s.place_photo()
+	elif map_id == "room_103" and bool(s.flags.get("photo_placed", false)):
+		await _say("Eleanor at the piano. The photograph seems warmer than the room around it.")
 	else:
 		await _say("A bedside table with a faint ring where a glass once stood.")
 
 func _mirror() -> void:
 	var s := Game.state
 	if s.can_enter_memory():
+		Audio.sfx("sting", "[A low, wrong chord. The air goes cold]", -3.0)
+		_flash()
+		_shake(3.0, 0.5)
 		await _play("haunt_mirror")
 	else:
 		await _say("Your own reflection, tired but pleased. Nothing else.")

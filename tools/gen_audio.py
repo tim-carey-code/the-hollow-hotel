@@ -1,0 +1,171 @@
+"""Synthesizes all Hollow Hotel audio (draft source, original) into assets/audio as ogg via ffmpeg.
+Run: python3 tools/gen_audio.py   (stdlib + ffmpeg only)"""
+import math, os, random, struct, subprocess, wave, tempfile
+
+SR = 22050
+OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'audio')
+os.makedirs(OUT, exist_ok=True)
+TAU = 2 * math.pi
+
+def hz(midi): return 440.0 * 2 ** ((midi - 69) / 12)
+
+def write_ogg(name, buf, gain=0.85):
+    peak = max(1e-9, max(abs(x) for x in buf))
+    scale = gain / peak
+    with tempfile.TemporaryDirectory() as td:
+        wp = os.path.join(td, name + '.wav')
+        with wave.open(wp, 'wb') as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+            w.writeframes(b''.join(struct.pack('<h', int(max(-1, min(1, x * scale)) * 32000)) for x in buf))
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wp, '-c:a', 'libvorbis', '-q:a', '3', os.path.join(OUT, name + '.ogg')], check=True)
+
+def add(buf, start, samples, vol=1.0, wrap=False):
+    n = len(buf)
+    for i, v in enumerate(samples):
+        j = start + i
+        if j >= n:
+            if not wrap: break
+            j %= n
+        buf[j] += v * vol
+
+def tone(f, dur, partials, decay, attack=0.005, inharm=0.0):
+    n = int(dur * SR); out = []
+    for i in range(n):
+        t = i / SR
+        env = (min(1.0, t / attack)) * math.exp(-t * decay)
+        s = 0.0
+        for k, a in partials:
+            s += a * math.sin(TAU * f * k * (1 + inharm * k * k) * t)
+        out.append(s * env)
+    return out
+
+PIANO = [(1, 1.0), (2, 0.5), (3, 0.28), (4, 0.15), (5, 0.08)]
+BOX = [(1, 1.0), (3, 0.3), (5, 0.12)]
+CELLO = [(1, 1.0), (2, 0.7), (3, 0.45), (4, 0.3), (5, 0.2), (6, 0.12)]
+
+def lowpass(buf, a):
+    y = 0.0; out = []
+    for x in buf:
+        y += a * (x - y); out.append(y)
+    return out
+
+def noise(n, seed): 
+    r = random.Random(seed); return [r.uniform(-1, 1) for _ in range(n)]
+
+# -------- music: A minor theme, three moods (same notes, different state) --------
+MELODY = [(69, 1.5), (72, 0.5), (76, 1), (74, 1), (72, 1.5), (71, 0.5), (69, 2),
+          (67, 1.5), (71, 0.5), (74, 1), (72, 1), (71, 1.5), (69, 0.5), (67, 2),
+          (65, 1.5), (69, 0.5), (72, 1), (71, 1), (69, 1.5), (67, 0.5), (65, 2),
+          (64, 1), (67, 1), (71, 1), (69, 1), (68, 2), (69, 2)]
+BASS = [45, 45, 43, 43, 41, 41, 40, 45]   # one per 2 bars-ish
+
+def music(mood):
+    bpm = {'day': 76, 'night': 52, 'memory': 60}[mood]
+    beat = 60.0 / bpm
+    total_beats = sum(d for _, d in MELODY)
+    n = int(total_beats * beat * SR)
+    buf = [0.0] * n
+    t = 0.0
+    for m, d in MELODY:
+        note = m + (-12 if mood == 'night' else 0)
+        part = BOX if mood == 'memory' else PIANO
+        samples = tone(hz(note), d * beat * 2.2 + 1.0, part, 2.2 if mood != 'memory' else 1.6, inharm=0.0004 if mood == 'night' else 0.0)
+        add(buf, int(t * SR), samples, 0.5, wrap=True)
+        if mood == 'night' and int(t / beat) % 7 == 3:              # sparse dissonant notes
+            add(buf, int((t + beat * 0.5) * SR), tone(hz(note + 1), 2.5, BOX, 1.4), 0.22, wrap=True)
+        if mood == 'memory':                                          # echo
+            add(buf, int((t + beat * 0.75) * SR), samples, 0.18, wrap=True)
+        t += d * beat
+    bar = total_beats * beat / len(BASS)
+    for i, b in enumerate(BASS):
+        dur = bar * 1.15
+        pad = tone(hz(b + (0 if mood == 'day' else -0)), dur, CELLO, 0.5 if mood == 'day' else 0.35, attack=0.35)
+        add(buf, int(i * bar * SR), pad, 0.32 if mood != 'memory' else 0.18, wrap=True)
+        if mood == 'night':
+            add(buf, int(i * bar * SR), tone(hz(b + 6), dur, [(1, 1.0), (2, 0.3)], 0.3, attack=0.6), 0.14, wrap=True)  # tritone drone
+    if mood == 'night':
+        buf = lowpass(buf, 0.45)
+    if mood == 'memory':
+        buf = lowpass(buf, 0.6)
+    return buf
+
+def rain():
+    n = SR * 8; z = noise(n, 5)
+    for _ in range(2):                      # circular passes -> seamless loop
+        y = z[-1]; out = []
+        for x in z:
+            y += 0.28 * (x - y); out.append(y)
+        z = out
+    z = [v * 3.0 for v in z]
+    r = random.Random(9)
+    for _ in range(140):                    # droplets
+        s = r.randrange(n); f = r.uniform(1400, 3200); d = tone(f, 0.04, [(1, 1)], 90, attack=0.001)
+        add(z, s, d, 0.18, wrap=True)
+    return z
+
+def bell():
+    f = 880.0
+    parts = [(1, 1.0), (2.76, 0.6), (5.4, 0.35), (8.93, 0.2)]
+    out = [0.0] * int(3.2 * SR)
+    for k, a in parts:
+        add(out, 0, tone(f * k, 3.2, [(1, a)], 1.6 + k * 0.35, attack=0.001), 1.0)
+    return out
+
+def reversed_bell():
+    b = bell()[: int(2.2 * SR)]; b.reverse(); return b
+
+def step():
+    n = int(0.09 * SR); return [random.Random(3).uniform(-1, 1) * 0 + math.sin(TAU * 90 * i / SR) * math.exp(-i / SR * 40) * 0.8 + noise(n, 4)[i] * math.exp(-i / SR * 70) * 0.3 for i in range(n)]
+
+def creak():
+    n = int(0.7 * SR); out = []; ph = 0.0
+    for i in range(n):
+        t = i / SR
+        f = 90 + 70 * math.sin(TAU * 3 * t) + 40 * t
+        ph += TAU * f / SR
+        saw = ((ph / TAU) % 1.0) * 2 - 1
+        out.append(saw * 0.5 * math.sin(math.pi * t / 0.7) + random.Random(i).uniform(-0.1, 0.1))
+    return lowpass(out, 0.25)
+
+def click():
+    return tone(1200, 0.05, [(1, 1)], 70, attack=0.001)
+
+def pickup():
+    a = tone(hz(76), 0.12, BOX, 18); b = tone(hz(83), 0.2, BOX, 14)
+    out = [0.0] * int(0.35 * SR); add(out, 0, a); add(out, int(0.09 * SR), b); return out
+
+def coin():
+    out = [0.0] * int(0.5 * SR)
+    add(out, 0, tone(hz(88), 0.4, [(1, 1), (2.01, 0.4)], 9, attack=0.001))
+    add(out, int(0.07 * SR), tone(hz(95), 0.4, [(1, 1), (2.01, 0.4)], 8, attack=0.001)); return out
+
+def door():
+    out = [0.0] * int(0.9 * SR)
+    add(out, 0, [math.sin(TAU * 60 * i / SR) * math.exp(-i / SR * 14) for i in range(int(0.3 * SR))], 0.9)
+    add(out, int(0.1 * SR), creak(), 0.5); return out
+
+def sting():
+    out = [0.0] * int(3.0 * SR)
+    for m in (57, 58, 63, 64):
+        add(out, 0, tone(hz(m), 3.0, [(1, 1), (2, 0.3)], 1.2, attack=0.5), 0.3)
+    rb = reversed_bell(); add(out, 0, rb, 0.5)
+    return lowpass(out, 0.5)
+
+def fire():
+    n = SR * 6; z = [0.0] * n; r = random.Random(11)
+    for _ in range(220):
+        s = r.randrange(n); d = [r.uniform(-1, 1) * math.exp(-i / SR * r.uniform(60, 200)) for i in range(int(0.05 * SR))]
+        add(z, s, d, r.uniform(0.2, 0.9), wrap=True)
+    base = lowpass(noise(n, 12), 0.05)
+    return [a + b * 2 for a, b in zip(z, base)]
+
+def main():
+    jobs = {'rain': rain, 'bell': bell, 'step': step, 'creak': creak, 'click': click, 'pickup': pickup, 'coin': coin,
+            'door': door, 'sting': sting, 'fire': fire,
+            'music_day': lambda: music('day'), 'music_night': lambda: music('night'), 'music_memory': lambda: music('memory')}
+    for name, fn in jobs.items():
+        write_ogg(name, fn(), 0.9 if name.startswith('music') is False else 0.8)
+        print('wrote', name)
+
+if __name__ == '__main__':
+    main()

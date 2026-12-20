@@ -50,11 +50,17 @@ func save() -> void:
 func _process(delta: float) -> void:
 	if not _e2e:
 		return
+	# E2E-only command channel (needs ?e2e=1 in the URL): lets tests start from a prepared save.
+	var cmd := str(JavaScriptBridge.eval("(()=>{const c=window.__hh_cmd;window.__hh_cmd=null;return c||''})()", true))
+	if cmd.begins_with("load:") and import_text(cmd.substr(5)):
+		start_mode = "continue"
+		get_tree().change_scene_to_file("res://scenes/Hotel.tscn")
 	_timer += delta
 	if _timer < 0.1:
 		return
 	_timer = 0.0
 	var d := state.to_dict()
+	d["fps"] = Engine.get_frames_per_second()
 	d["ui_open"] = ui_open
 	d["world"] = debug_world
 	Platform.publish_debug(d)

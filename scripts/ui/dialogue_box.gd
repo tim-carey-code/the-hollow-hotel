@@ -77,6 +77,7 @@ func _pick(i: int) -> void:
 	if not _active:
 		return
 	_active = false
+	Audio.sfx("click", "", -10.0)
 	_panel.visible = false
 	Game.debug_world.erase("dialog")
 	# Release the UI lock a frame later so the same key press cannot also trigger the world.

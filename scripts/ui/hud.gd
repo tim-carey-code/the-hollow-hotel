@@ -10,6 +10,8 @@ var _bottom: Label
 var _prompt: Label
 var _toast: Label
 var _toast_time := 0.0
+var _cap: Label
+var _cap_time := 0.0
 
 func _ready() -> void:
 	layer = 10
@@ -44,6 +46,11 @@ func _ready() -> void:
 	_toast.size = Vector2(624, 20)
 	_toast.add_theme_color_override("font_color", Color("#83C0BA"))
 	root.add_child(_toast)
+	_cap = Label.new()
+	_cap.position = Vector2(8, 58)
+	_cap.size = Vector2(624, 20)
+	_cap.add_theme_color_override("font_color", Color("#E6D6B6"))
+	root.add_child(_cap)
 	Game.toast.connect(show_toast)
 
 func show_toast(text: String) -> void:
@@ -53,6 +60,10 @@ func show_toast(text: String) -> void:
 	_toast_time = 5.0
 	Game.debug_world["toast"] = text
 
+func show_caption(text: String) -> void:
+	_cap.text = text
+	_cap_time = 4.0
+
 func update_view(map_title: String, prompt: String) -> void:
 	var s := Game.state
 	var carry := "" if s.carrying == "" else "   Carrying: %s" % Content.data()["items"][s.carrying]
@@ -61,6 +72,10 @@ func update_view(map_title: String, prompt: String) -> void:
 	_prompt.text = prompt
 
 func _process(delta: float) -> void:
+	if _cap_time > 0.0:
+		_cap_time -= delta
+		if _cap_time <= 0.0:
+			_cap.text = ""
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		if _toast_time <= 0.0:

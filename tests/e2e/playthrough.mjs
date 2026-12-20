@@ -49,7 +49,10 @@ async function dialogs(prefs=[]){
 async function act(id, prefs=[]){ await goTo(id); await key('KeyE'); await dialogs(prefs); }
 async function tab(){ await key('Tab'); await dialogs(); await sleep(100); }
 const state = async () => await S();
+fs.mkdirSync('build/shots',{recursive:true});
+const shot = async n => { await sleep(500); await page.screenshot({path:`build/shots/${n}.png`}); };
 
+process.on('uncaughtException', async e => { try { fs.mkdirSync('build/shots',{recursive:true}); await page.screenshot({path:'build/shots/FAIL.png'}); fs.writeFileSync('build/shots/FAIL.json', JSON.stringify(await S(),null,1)); } catch {} console.error('FAILED:', e.message); process.exit(1); });
 // ---- boot ----
 await page.goto(URL); await page.waitForFunction(()=>true); await sleep(5000);
 await page.mouse.click(640,360); await sleep(300);
@@ -57,6 +60,7 @@ await key('KeyE'); // Title: focused button (New Game, no save yet)
 await until(s=>s.world && s.world.map==='lobby', 'lobby loaded');
 await dialogs();                                   // intro text
 let s=await state(); assert.equal(s.day,1); assert.equal(s.cash,100);
+await shot('01_lobby_morning');
 
 // ---- day 1 ----
 await act('ledger', [/Close/]);                    assert((await state()).clues.includes('clue_ledger'));
@@ -64,7 +68,7 @@ await act('wallpaper');                            assert((await state()).clues.
 await act('shelf', [/Take/]);                      assert.equal((await state()).carrying,'candle');
 await tab();                                       assert.equal((await state()).phase,1);
 await act('guest_waiting', [/Room 101/]);          assert.equal((await state()).rooms.room_101.condition,'occupied');
-await act('door_101'); await act('guest_room');    s=await state(); assert.equal(s.cash,120,'request reward');
+await act('door_101'); await shot('02_room101'); await act('guest_room');    s=await state(); assert.equal(s.cash,120,'request reward');
 await act('door_out'); await tab(); await tab();   assert.equal((await state()).phase,3);
 await act('door_owner'); await act('owner_bed',[/Sleep/]);
 s=await state(); assert.equal(s.day,2); assert.equal(s.phase,0);
@@ -87,12 +91,14 @@ await tab();                                        // afternoon: Margaret arriv
 await act('guest_waiting',[/Room 101/]);
 await tab(); await tab();                           // night, haunting begins (bell dialog handled inside tab)
 s=await state(); assert.equal(s.phase,3); assert.equal(s.haunt_tonight,true);
+await shot('03_lobby_night');
 
 // ---- Eleanor ----
 await act('door_103');                              // door-opens beat
 assert.equal((await state()).world.map,'room_103');
 await act('mirror',[/Turn around/]);                 // memory begins
 s=await state(); assert.equal(s.world.map,'memory_103'); assert.equal(s.memory_stage,'active');
+await shot('04_memory');
 await act('eleanor');                                // meet her
 await act('memory_letter');
 console.log('before decide', JSON.stringify((await state()).clues));
@@ -103,7 +109,7 @@ await act('door_out');
 assert((await state()).world.props.some(p=>p.id==='door_stair'),'sealed stairwell revealed');
 
 // ---- sleep through days 2 and 3 ----
-await act('door_owner'); await act('owner_bed',[/Sleep/]); s=await state(); assert.equal(s.day,3);
+await act('door_owner'); await shot('05_owner'); await act('owner_bed',[/Sleep/]); s=await state(); assert.equal(s.day,3);
 await goTo('door_out'); await key('KeyE'); await sleep(300);
 await act('guest_checkout',[/Settle/]);
 await tab(); await act('guest_waiting',[/Room 101/]);

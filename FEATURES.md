@@ -28,10 +28,16 @@ Status: done / in progress / todo. Verified by `godot --headless --path . --scri
 ## Phase 3: atmosphere and polish
 | Feature | Status |
 |---|---|
-| Pixel-art tiles/props/characters on the 32x32 grid and plan palette, asset manifest | todo |
-| Depth sorting, walk animations | todo |
-| Night/day lighting and memory-state look | todo |
-| Audio: rain, bell, piano, creaks, night dissonance (baked ogg), starts after first input | todo |
-| Accessibility: flash/shake settings honored by effects, captions for sounds | todo |
-| Responsive UI at other window sizes, no clipped dialogue | todo |
-| Web performance recorded (load size, FPS) | todo |
+| Pixel-art backgrounds, props, characters on the plan palette, asset manifest + validator (`tools/`, `assets/ASSETS.md`) | done (generated drafts; replace with hand-made art later) |
+| Depth sorting (y-sort), 4-direction 4-frame walk cycles, fireplace flicker, Eleanor bob | done |
+| Day/evening/night tint, warm lamp and cool window glow, spectral memory look, map fades | done |
+| Audio: rain, fire, bell, steps, creak, door, UI, coin, haunt sting; one theme in day/night/memory moods; starts only after the title-screen input | done (synthesized; levels checked, **not reviewed by ear**) |
+| Accessibility: reduce flashes, reduce screen shake, sound captions, sound mute, all persisted in the save | done |
+| Responsive layout: letterboxed integer scaling, dialogue and ledger fit at 800x600, 844x390, 1280x720, 1920x1080 | done |
+| Web performance recorded (`docs/PERFORMANCE.md`) | done (software GL only; real-GPU and other browsers not measured) |
+
+## Known gaps (not Phase 3 scope)
+- Touch controls, gamepad, native/mobile builds (Phases 7-8).
+- Save export/import pickers are untested in a real browser (logic is unit-tested).
+- Firefox/Safari/Edge not tested; no real-GPU frame rates recorded.
+- Town, relationships/romance, expansion (Phases 4-5).

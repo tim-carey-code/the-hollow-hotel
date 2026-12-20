@@ -142,7 +142,7 @@ func objective() -> String:
 	if memory_stage == "resolved":
 		return "Eleanor rests. Keep the hotel running: guests, repairs, decor."
 	if memory_stage == "active":
-		return "Examine the room's memories. Speak to Eleanor when ready (Esc to retreat)."
+		return "Examine the room's memories. Speak to Eleanor when ready, or use the door to step back."
 	if can_enter_memory():
 		return "Something is wrong in Room 103. Check the mirror."
 	if haunt_tonight:
@@ -381,7 +381,11 @@ func ledger_lines() -> Array[String]:
 	out.append("")
 	out.append("GUESTS")
 	var any := false
-	for sid: String in stays:
+	var ids: Array = stays.keys()
+	if ids.size() > 5:
+		out.append("  (%d earlier stays not shown)" % (ids.size() - 5))
+		ids = ids.slice(ids.size() - 5)
+	for sid: String in ids:
 		var s: Dictionary = stays[sid]
 		any = true
 		out.append("  %s. %s, Day %d (%s)" % [Content.guest(s["guest"])["name"], s["room"].replace("_", " ").capitalize(), s["checkin_day"], s["status"].replace("_", " ")])

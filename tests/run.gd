@@ -6,7 +6,7 @@ var failed := 0
 
 func _initialize() -> void:
 	for t: String in ["test_economy", "test_pay_once", "test_clues_once", "test_haunting_flow", "test_reload_no_duplicates",
-			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc"]:
+			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger"]:
 		var ok: Variant = call(t)
 		if ok != true:
 			failed += 1
@@ -179,4 +179,20 @@ func test_full_arc() -> bool:
 	g.sleep()
 	eq(g.day, 4, "three days played, continues")
 	eq(g.memory_stage, "resolved", "story state persists")
+	return true
+
+func test_settings_and_ledger() -> bool:
+	var g := fresh()
+	eq(g.settings["reduce_flashes"], false, "flashes default off")
+	g.settings["reduce_flashes"] = true
+	g.settings["reduce_shake"] = true
+	var h := GameState.new()
+	h.from_dict(JSON.parse_string(JSON.stringify(g.to_dict())))
+	eq(h.settings["reduce_flashes"], true, "accessibility settings persist")
+	eq(h.settings["reduce_shake"], true, "shake setting persists")
+	for i in 9:
+		g.stays["s%d" % i] = {"guest": "harold_pike", "room": "room_101", "checkin_day": i + 1, "status": "settled"}
+	var lines := g.ledger_lines()
+	eq(lines.size() < 30, true, "ledger stays short enough to fit the panel")
+	eq("\n".join(lines).contains("earlier stays not shown"), true, "ledger notes trimmed stays")
 	return true

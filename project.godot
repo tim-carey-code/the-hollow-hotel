@@ -8,6 +8,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 [autoload]
 
 Game="*res://scripts/autoload/game.gd"
+Audio="*res://scripts/autoload/audio.gd"
 
 [display]
 window/size/viewport_width=640
