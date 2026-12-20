@@ -26,6 +26,35 @@ static func migrate(d: Dictionary) -> Dictionary:
 		d["porter_choice"] = d.get("porter_choice", "")
 		d["porter_tonight"] = d.get("porter_tonight", false)
 		v = 2
+	if v < 3:
+		# v2 -> v3 (Phase 5): generic hauntings, relationship steps, wings, partner, staff.
+		var h: Dictionary = d.get("hauntings", {})
+		if not h.has("porter"):
+			h["porter"] = {"stage": d.get("porter_stage", "none"), "choice": d.get("porter_choice", ""), "tonight": d.get("porter_tonight", false)}
+		d["hauntings"] = h
+		for k: String in ["porter_stage", "porter_choice", "porter_tonight"]:
+			d.erase(k)
+		var rel2: Dictionary = d.get("relationships", {})
+		var flags2: Dictionary = d.get("flags", {})
+		if rel2.has("vivienne"):
+			var vr: Dictionary = rel2["vivienne"]
+			var steps: Array = vr.get("steps", [])
+			for step: String in ["sketch", "panel"]:
+				if flags2.get("vq_" + step, false) and not steps.has(step):
+					steps.append(step)
+			vr["steps"] = steps
+			vr["introduced"] = true
+			for k: String in ["dates", "commit", "commit_kind", "commit_day", "ceremony_day", "presence", "future_day"]:
+				if not vr.has(k):
+					vr[k] = Rel.default_state("vivienne")[k]
+		d["relationships"] = rel2
+		d["partner"] = d.get("partner", "")
+		d["wings"] = d.get("wings", {})
+		d["staff"] = d.get("staff", {})
+		d["festivals_seen"] = d.get("festivals_seen", [])
+		d["endgame"] = d.get("endgame", {"stage": "none", "legacy": ""})
+		d["stars_best"] = d.get("stars_best", 1)
+		v = 3
 	d["version"] = v
 	return d
 

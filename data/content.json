@@ -44,6 +44,15 @@
     "text": "Tea, if it is no trouble. I write badly without it."
    },
    "greeting": "I will need a quiet room. My pages do not like to be overheard."
+  },
+  "adrian": {
+   "name": "Adrian Thorne",
+   "pref": "elegant",
+   "request": {
+    "item": "candle",
+    "text": "A candle for the piano, if the house has one. I read better in warm light."
+   },
+   "greeting": "I hear there is a ballroom with a piano. I promise to be gentle with it."
   }
  },
  "reservations": {
@@ -138,7 +147,8 @@
   "candle": "a candle",
   "tea": "a cup of tea",
   "book": "a book",
-  "pastry": "a pastry"
+  "pastry": "a pastry",
+  "sheet_music": "sheet music"
  },
  "dialogue": {
   "intro_1": {
@@ -530,11 +540,228 @@
    "velvet_bed": 40,
    "antique_lamp": 25,
    "old_portrait": 30,
-   "book": 25
+   "book": 25,
+   "sheet_music": 10
   },
   "cafe": {
    "pastry": 8,
    "tea": 5
+  }
+ },
+ "candidates": {
+  "vivienne": {
+   "name": "Vivienne Ashcroft",
+   "prefix": "viv",
+   "kind": "guest",
+   "presence": "stay",
+   "intro": {
+    "always": true
+   },
+   "first_visit": 5,
+   "cadence": [
+    3,
+    4
+   ],
+   "letters": 3,
+   "talks": 5,
+   "love_talks": 5,
+   "gifts": {
+    "book": 8,
+    "tea": 5,
+    "pastry": 3,
+    "candle": 2,
+    "sheet_music": 2
+   },
+   "quest": {
+    "steps": [
+     {
+      "id": "corridor",
+      "source": {
+       "haunting": "porter",
+       "at_least": "walked"
+      }
+     },
+     {
+      "id": "sketch"
+     },
+     {
+      "id": "panel"
+     }
+    ]
+   },
+   "season": "autumn",
+   "commit": {
+    "kinds": [
+     "marriage",
+     "partnership"
+    ],
+    "venue": "ballroom",
+    "resident": true
+   }
+  },
+  "adrian": {
+   "name": "Adrian Thorne",
+   "prefix": "adr",
+   "kind": "guest",
+   "presence": "stay",
+   "intro": {
+    "wing": "ballroom"
+   },
+   "delay": 2,
+   "cadence": [
+    5
+   ],
+   "letters": 3,
+   "talks": 5,
+   "love_talks": 5,
+   "gifts": {
+    "sheet_music": 10,
+    "tea": 4,
+    "pastry": 3,
+    "candle": 2,
+    "book": 3
+   },
+   "quest": {
+    "steps": [
+     {
+      "id": "page1"
+     },
+     {
+      "id": "page2"
+     },
+     {
+      "id": "finale"
+     }
+    ]
+   },
+   "keepsake": {
+    "have": "eleanor_letter_found",
+    "done": "eleanor_letter_delivered",
+    "gain": 5
+   },
+   "season": "winter",
+   "commit": {
+    "kinds": [
+     "marriage",
+     "partnership"
+    ],
+    "venue": "ballroom",
+    "resident": true
+   }
+  }
+ },
+ "hauntings": {
+  "porter": {
+   "unlock": {
+    "all": [
+     {
+      "memory": "resolved"
+     },
+     {
+      "rel": "vivienne",
+      "hint": true
+     }
+    ]
+   }
+  },
+  "piano": {
+   "unlock": {
+    "all": [
+     {
+      "piano_ready": true
+     },
+     {
+      "memory": "resolved"
+     }
+    ]
+   },
+   "night_cue": "From somewhere below the Grand Hall, a single piano note sounds on its own.",
+   "clues": [
+    "clue_piano"
+   ],
+   "done_msg": "The waltz ends. The ballroom is only a ballroom again.",
+   "choices": {
+    "listen": {
+     "clues": [
+      "clue_piano"
+     ],
+     "flags": [
+      "piano_waltz_heard"
+     ]
+    }
+   }
+  }
+ },
+ "wings": {
+  "ballroom": {
+   "name": "ballroom",
+   "cost": 400,
+   "unlock": {
+    "all": [
+     {
+      "room_open": "room_105"
+     },
+     {
+      "haunting": "porter",
+      "at_least": "resolved"
+     }
+    ]
+   },
+   "locked_msg": "Room 105 must be repaired and Ambrose's story finished before the ballroom can be reopened.",
+   "parts": {
+    "strings": {
+     "name": "Piano strings",
+     "cost": 60,
+     "shop": "antique"
+    },
+    "action": {
+     "name": "Piano action and tuning",
+     "cost": 80,
+     "shop": "repair"
+    }
+   }
+  },
+  "library": {
+   "name": "library and tea room",
+   "cost": 350,
+   "unlock": {
+    "wing": "ballroom"
+   }
+  },
+  "kitchen": {
+   "name": "kitchen and dining room",
+   "cost": 450,
+   "unlock": {
+    "wing": "ballroom"
+   }
+  },
+  "courtyard": {
+   "name": "courtyard",
+   "cost": 250,
+   "unlock": {
+    "any": [
+     {
+      "wing": "library"
+     },
+     {
+      "wing": "kitchen"
+     }
+    ]
+   }
+  },
+  "west_wing": {
+   "name": "west wing",
+   "cost": 500,
+   "unlock": {
+    "wing": "courtyard"
+   }
+  },
+  "basement": {
+   "name": "basement",
+   "cost": 0,
+   "unlock": {
+    "flag": "basement_open"
+   }
   }
  }
 }
