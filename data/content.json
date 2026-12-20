@@ -815,6 +815,97 @@
      ]
     }
    }
+  },
+  "dumbwaiter": {
+   "unlock": {
+    "all": [
+     {
+      "wing": "kitchen"
+     },
+     {
+      "haunting": "piano",
+      "at_least": "resolved"
+     }
+    ]
+   },
+   "night_cue": "A faint rattle comes from the kitchen: a dumbwaiter, moving with no one at the rope.",
+   "clues": [
+    "clue_dumbwaiter"
+   ],
+   "choices": {
+    "carry": {
+     "clues": [
+      "clue_dumbwaiter"
+     ]
+    },
+    "leave": {
+     "clues": [
+      "clue_dumbwaiter"
+     ]
+    }
+   }
+  },
+  "well": {
+   "unlock": {
+    "all": [
+     {
+      "wing": "courtyard"
+     },
+     {
+      "haunting": "dumbwaiter",
+      "at_least": "resolved"
+     }
+    ]
+   },
+   "night_cue": "In the courtyard, the old well is murmuring in the dark.",
+   "clues": [
+    "clue_well"
+   ],
+   "choices": {
+    "listen": {
+     "clues": [
+      "clue_well"
+     ]
+    },
+    "cover": {
+     "clues": [
+      "clue_well"
+     ]
+    }
+   }
+  },
+  "landing": {
+   "unlock": {
+    "all": [
+     {
+      "wing": "west_wing"
+     },
+     {
+      "haunting": "well",
+      "at_least": "resolved"
+     },
+     {
+      "rel": "isolde"
+     }
+    ]
+   },
+   "night_cue": "In the west wing, a stair landing that is not on any plan is faintly lit.",
+   "clues": [],
+   "choices": {
+    "answer": {
+     "flags": [
+      "landing_answered"
+     ]
+    }
+   }
+  },
+  "undercroft": {
+   "unlock": {
+    "flag": "basement_open"
+   },
+   "night_cue": "",
+   "clues": [],
+   "choices": {}
   }
  },
  "wings": {
@@ -879,7 +970,10 @@
    "cost": 500,
    "unlock": {
     "wing": "courtyard"
-   }
+   },
+   "opens_rooms": [
+    "room_107"
+   ]
   },
   "basement": {
    "name": "basement",
@@ -887,6 +981,18 @@
    "unlock": {
     "flag": "basement_open"
    }
+  }
+ },
+ "staff": {
+  "housekeeper": {
+   "name": "Hettie Moss",
+   "stars": 2,
+   "wage": 15
+  },
+  "concierge": {
+   "name": "Beatrice Finch",
+   "stars": 3,
+   "wage": 20
   }
  }
 }

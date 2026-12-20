@@ -43,6 +43,8 @@ static func check(s: GameState, c: Variant) -> bool:
 		if d.has("ending"):
 			return r["ending"] == d["ending"]
 		return bool(r["introduced"])
+	if d.has("step"):
+		return Rel.v(s, d["step"]["rel"])["steps"].has(d["step"]["id"])
 	if d.has("room_open"):
 		return s.rooms.has(d["room_open"]) and s.rooms[d["room_open"]]["condition"] != "locked"
 	if d.has("piano_ready"):

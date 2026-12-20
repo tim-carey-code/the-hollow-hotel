@@ -29,6 +29,9 @@ static func restore(s: GameState, id: String) -> Dictionary:
 		return s._fail("Restoring the %s costs %d coins. You have %d." % [d["name"], cost, s.cash])
 	s.cash -= cost
 	st(s, id)["state"] = "restored"
+	for rid: String in d.get("opens_rooms", []):
+		if s.rooms.has(rid) and s.rooms[rid]["condition"] == "locked":
+			s.rooms[rid]["condition"] = "dirty"
 	return s._ok("The %s is restored. -%d coins." % [d["name"], cost])
 
 ## Parts (e.g. the piano's strings and action): bought once each, only after the wing is restored.

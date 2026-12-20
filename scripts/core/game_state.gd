@@ -17,6 +17,7 @@ var stays: Dictionary = {}
 var paid_stays: Array = []
 var stay_counter := 0
 var arrival: Dictionary = {"guest": "", "status": "none"}
+var arrival2: Dictionary = {"guest": "", "status": "none"}   # second daily arrival (once Room 107 is open)
 var errand_day := 0
 var last_settled_day := 0
 var carrying := ""
@@ -70,6 +71,7 @@ func new_game() -> void:
 	paid_stays = []
 	stay_counter = 0
 	errand_day = 0
+	arrival2 = {"guest": "", "status": "none"}
 	last_settled_day = 0
 	carrying = ""
 	clues = []
@@ -94,6 +96,9 @@ func new_game() -> void:
 		"room_101": {"condition": "ready", "stay_id": "", "furniture": {"bed": "plain_bed", "lamp": "reading_lamp", "wall": "seascape"}},
 		"room_103": {"condition": "locked", "stay_id": "", "furniture": {"bed": "plain_bed", "lamp": "oil_lamp", "wall": "blank_wall"}},
 		"room_105": {"condition": "locked", "stay_id": "", "furniture": {"bed": "plain_bed", "lamp": "oil_lamp", "wall": "blank_wall"}},
+		"room_107": {"condition": "locked", "stay_id": "", "furniture": {"bed": "plain_bed", "lamp": "oil_lamp", "wall": "blank_wall"}},
+		"room_109": {"condition": "locked", "stay_id": "", "furniture": {"bed": "plain_bed", "lamp": "oil_lamp", "wall": "blank_wall"}},
+		"room_111": {"condition": "locked", "stay_id": "", "furniture": {"bed": "plain_bed", "lamp": "oil_lamp", "wall": "blank_wall"}},
 	}
 	relationships = {Romance.ID: Romance.default_state()}
 	_start_day()
@@ -106,8 +111,16 @@ func _start_day() -> void:
 	if visitor != "":
 		gid = visitor
 	arrival = {"guest": gid, "status": "none"}
+	arrival2 = {"guest": "", "status": "none"}
+	if rooms.has("room_107") and rooms["room_107"]["condition"] != "locked":
+		var g2 := Content.guest_for_day(day + 2)
+		if g2 == gid or Rel.ids().has(g2):
+			g2 = Content.guest_for_day(day + 3)
+		if g2 != gid and not Rel.ids().has(g2):
+			arrival2 = {"guest": g2, "status": "none"}
 	haunt_tonight = false
 	Haunting.clear_tonight(self)
+	Staff.morning(self)
 	for id: String in stays:
 		var s: Dictionary = stays[id]
 		if s["status"] == "active" and int(s["checkout_day"]) <= day:
@@ -245,10 +258,21 @@ func advance_phase() -> Dictionary:
 	if phase == Balance.ARRIVAL_PHASE and arrival["status"] == "none" and arrival["guest"] != "":
 		arrival["status"] = "waiting"
 		note += " A guest arrives at the front desk."
+	if phase == Balance.ARRIVAL_PHASE and arrival2["status"] == "none" and arrival2["guest"] != "":
+		arrival2["status"] = "waiting"
+		note += " A second guest arrives."
+	if phase == Balance.EVENING:
+		var seated := Staff.evening(self)
+		if seated > 0:
+			note += " Miss Finch seats %d arriving guest%s." % [seated, "" if seated == 1 else "s"]
+		if Calendar.festival(day) != "":
+			note += " Tonight: %s." % Calendar.festival_name(Calendar.festival(day))
 	if phase == Balance.NIGHT:
-		if arrival["status"] == "waiting":
+		if arrival["status"] == "waiting" and not (Staff.holds_candidates(self) and Rel.ids().has(arrival["guest"])):
 			_guest_leaves()
 			note += " The waiting guest gave up and left."
+		if arrival2["status"] == "waiting":
+			arrival2["status"] = "left"
 		if haunt_ready():
 			haunt_tonight = true
 		if Porter.unlocked(self):
@@ -257,6 +281,9 @@ func advance_phase() -> Dictionary:
 		for cue: String in Haunting.on_night(self):
 			note += " " + cue
 	return _ok(note, {"night": phase == Balance.NIGHT, "haunt": haunt_tonight, "porter": porter_tonight})
+
+func arrival_slot(n: int) -> Dictionary:
+	return arrival if n == 1 else arrival2
 
 func _guest_leaves() -> void:
 	## An unserved guest leaves without penalty. Vivienne is rescheduled, never lost.
@@ -276,16 +303,21 @@ func sleep() -> Dictionary:
 			settled += 1
 	if arrival["status"] == "waiting":
 		_guest_leaves()
+	if arrival2["status"] == "waiting":
+		arrival2["status"] = "left"
 	if memory_stage == "active":
 		memory_stage = "none"
+	var wages := Staff.pay_wages(self)
+	cash += Endgame.nightly_perk(self)
 	day += 1
 	phase = 0
 	_start_day()
-	return _ok("Day %d begins." % day, {"settled": settled})
+	return _ok("Day %d begins." % day, {"settled": settled, "wages": wages})
 
 # ---------- guests and rooms ----------
 
-func assign_guest(room_id: String) -> Dictionary:
+func assign_guest(room_id: String, slot: int = 1) -> Dictionary:
+	var arrival: Dictionary = arrival_slot(slot)
 	if arrival["status"] != "waiting":
 		return _fail("No guest is waiting.")
 	if not rooms.has(room_id) or rooms[room_id]["condition"] != "ready":
@@ -371,7 +403,9 @@ func restock_room(room_id: String) -> Dictionary:
 	return _ok("The room is ready for a guest.")
 
 func repair_cost(room_id: String) -> int:
-	return {"room_103": Balance.ROOM_103_REPAIR, "room_105": Balance.ROOM_105_REPAIR}.get(room_id, 0)
+	if room_id == "room_111" and not Wings.restored(self, "west_wing"):
+		return 0
+	return {"room_103": Balance.ROOM_103_REPAIR, "room_105": Balance.ROOM_105_REPAIR, "room_111": Balance.ROOM_111_REPAIR}.get(room_id, 0)
 
 func repair_room(room_id: String) -> Dictionary:
 	if repair_cost(room_id) == 0 or rooms[room_id]["condition"] != "locked":
@@ -542,7 +576,7 @@ func ledger_lines() -> Array[String]:
 func to_dict() -> Dictionary:
 	return {"version": Balance.SAVE_VERSION, "day": day, "phase": phase, "cash": cash, "rooms": rooms.duplicate(true),
 		"stays": stays.duplicate(true), "paid_stays": paid_stays.duplicate(), "stay_counter": stay_counter,
-		"arrival": arrival.duplicate(), "errand_day": errand_day, "last_settled_day": last_settled_day,
+		"arrival": arrival.duplicate(), "arrival2": arrival2.duplicate(), "errand_day": errand_day, "last_settled_day": last_settled_day,
 		"carrying": carrying, "clues": clues.duplicate(), "flags": flags.duplicate(), "relics": relics.duplicate(),
 		"owned_furniture": owned_furniture.duplicate(), "met": met.duplicate(), "relationships": relationships.duplicate(true),
 		"memory_stage": memory_stage, "haunt_tonight": haunt_tonight, "hauntings": hauntings.duplicate(true), "partner": partner,
@@ -578,6 +612,7 @@ func from_dict(d: Dictionary) -> bool:
 	paid_stays = d.get("paid_stays", []).duplicate()
 	stay_counter = int(d.get("stay_counter", stays.size()))
 	arrival = (d["arrival"] as Dictionary).duplicate()
+	arrival2 = (d.get("arrival2", {"guest": "", "status": "none"}) as Dictionary).duplicate()
 	errand_day = int(d.get("errand_day", 0))
 	last_settled_day = int(d.get("last_settled_day", 0))
 	carrying = d.get("carrying", "")
@@ -597,6 +632,9 @@ func from_dict(d: Dictionary) -> bool:
 	festivals_seen = d.get("festivals_seen", []).duplicate()
 	endgame = (d.get("endgame", {"stage": "none", "legacy": ""}) as Dictionary).duplicate()
 	stars_best = int(d.get("stars_best", 1))
+	for extra: String in ["room_107", "room_109", "room_111"]:
+		if not rooms.has(extra):
+			rooms[extra] = {"condition": "locked", "stay_id": "", "furniture": {"bed": "plain_bed", "lamp": "oil_lamp", "wall": "blank_wall"}}
 	if not rooms.has("room_105"):
 		rooms["room_105"] = {"condition": "locked", "stay_id": "", "furniture": {"bed": "plain_bed", "lamp": "oil_lamp", "wall": "blank_wall"}}
 	for cid: String in relationships.keys():

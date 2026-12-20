@@ -48,6 +48,12 @@ static func migrate(d: Dictionary) -> Dictionary:
 				if not vr.has(k):
 					vr[k] = Rel.default_state("vivienne")[k]
 		d["relationships"] = rel2
+		var rooms3: Dictionary = d.get("rooms", {})
+		for extra: String in ["room_107", "room_109", "room_111"]:
+			if not rooms3.has(extra):
+				rooms3[extra] = {"condition": "locked", "stay_id": "", "furniture": {"bed": "plain_bed", "lamp": "oil_lamp", "wall": "blank_wall"}}
+		d["rooms"] = rooms3
+		d["arrival2"] = d.get("arrival2", {"guest": "", "status": "none"})
 		d["partner"] = d.get("partner", "")
 		d["wings"] = d.get("wings", {})
 		d["staff"] = d.get("staff", {})

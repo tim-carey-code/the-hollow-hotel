@@ -70,6 +70,10 @@ static func stage_name(r: Dictionary) -> String:
 		return "friendship"
 	return "acquaintance"
 
+## The phase in which a date, proposal or ceremony happens: evening for guests, night for spirits.
+static func moment_phase(id: String) -> int:
+	return Balance.NIGHT if String(def(id).get("presence", "stay")) == "night" else Balance.EVENING
+
 static func _gain(s: GameState, id: String, n: int) -> int:
 	var r := v(s, id)
 	var before: int = r["affinity"]
@@ -116,7 +120,10 @@ static func is_present(s: GameState, id: String) -> bool:
 		"resident":
 			return r["commit"] == "committed" and not partner_away(s)
 		"night":
-			return s.is_night() and Cond.check(s, def(id).get("present", {}))
+			var every := int(def(id).get("cadence", [3])[0])
+			return s.is_night() and (s.day + 1) % every == 0 and Cond.check(s, def(id).get("present", {}))
+		"gone":
+			return false
 	return room(s, id) != ""
 
 ## Everyone who can be spoken to right now in this place: ids.
@@ -259,7 +266,7 @@ static func answer_invitation(s: GameState, id: String, accept: bool) -> Diction
 
 static func date_available(s: GameState, id: String) -> bool:
 	var r := v(s, id)
-	return r["route"] == "dating" and r["ending"] == "" and is_present(s, id) and s.phase == Balance.EVENING and int(r["date_day"]) <= s.day
+	return r["route"] == "dating" and r["ending"] == "" and is_present(s, id) and s.phase == moment_phase(id) and int(r["date_day"]) <= s.day
 
 static func hold_date(s: GameState, id: String) -> Dictionary:
 	if not date_available(s, id):
@@ -271,7 +278,7 @@ static func hold_date(s: GameState, id: String) -> Dictionary:
 	return s._ok("")
 
 static func season_date_available(s: GameState, id: String) -> bool:
-	return _season_pending(s, id) and is_present(s, id) and s.phase == Balance.EVENING
+	return _season_pending(s, id) and is_present(s, id) and s.phase == moment_phase(id)
 
 static func hold_season_date(s: GameState, id: String) -> Dictionary:
 	if not season_date_available(s, id):
@@ -320,7 +327,7 @@ static func venue_ready(s: GameState, id: String) -> bool:
 	return Wings.restored(s, String(def(id).get("commit", {}).get("venue", "ballroom")))
 
 static func proposal_available(s: GameState, id: String) -> bool:
-	return v(s, id)["commit"] == "proposal" and venue_ready(s, id) and is_present(s, id) and s.phase == Balance.EVENING
+	return v(s, id)["commit"] == "proposal" and venue_ready(s, id) and is_present(s, id) and s.phase == moment_phase(id)
 
 static func make_proposal(s: GameState, id: String) -> Dictionary:
 	if not proposal_available(s, id):
@@ -332,7 +339,7 @@ static func make_proposal(s: GameState, id: String) -> Dictionary:
 
 static func ceremony_available(s: GameState, id: String) -> bool:
 	var r := v(s, id)
-	return r["commit"] == "engaged" and venue_ready(s, id) and is_present(s, id) and s.phase == Balance.EVENING \
+	return r["commit"] == "engaged" and venue_ready(s, id) and is_present(s, id) and s.phase == moment_phase(id) \
 		and s.day >= int(r["ceremony_day"]) and Calendar.festival(s.day) == ""
 
 static func hold_ceremony(s: GameState, id: String) -> Dictionary:
@@ -365,6 +372,45 @@ static func part(s: GameState) -> Dictionary:
 	r["presence"] = String(def(s.partner).get("presence", "stay"))
 	s.partner = ""
 	return s._ok("It ends gently. You are friends, and nothing the hotel owes either of you changes.")
+
+# ---------- keepsakes and spirit freedom ----------
+
+static func keepsake_available(s: GameState, id: String) -> bool:
+	var k: Dictionary = def(id).get("keepsake", {})
+	return not k.is_empty() and bool(s.flags.get(k["have"], false)) and not bool(s.flags.get(k["done"], false)) and is_present(s, id)
+
+## Hand over a thing once. The gain is a one-time authored story event, never repeatable.
+static func deliver_keepsake(s: GameState, id: String) -> Dictionary:
+	if not keepsake_available(s, id):
+		return s._fail("Nothing to give.")
+	var k: Dictionary = def(id)["keepsake"]
+	s.flags[k["done"]] = true
+	_gain(s, id, int(k.get("gain", 5)))
+	return s._ok("")
+
+## A spirit may stay or move on once her own story (quest) is done. Independent of dating; the player
+## only advises. Moving on ends any commitment as "remembered", never "parted", and frees the partner slot.
+static func spirit_choice_available(s: GameState, id: String) -> bool:
+	var r := v(s, id)
+	return String(def(id).get("kind", "guest")) == "spirit" and r["quest_done"] and r["ending"] != "remembered" and not bool(r.get("spirit_set", false)) and is_present(s, id)
+
+static func spirit_choice(s: GameState, id: String, stay: bool) -> Dictionary:
+	if not spirit_choice_available(s, id):
+		return s._fail("Not now.")
+	var r := v(s, id)
+	r["spirit_set"] = true
+	if stay:
+		r["spirit"] = "stay"
+		return s._ok("")
+	r["spirit"] = "moved_on"
+	r["presence"] = "gone"
+	r["ending"] = "remembered"
+	if s.partner == id:
+		s.partner = ""
+		r["commit"] = "remembered"
+	if id == "isolde" and s.rooms.has("room_109") and s.rooms["room_109"]["condition"] == "locked":
+		s.rooms["room_109"]["condition"] = "dirty"   # the Architect's Room becomes rentable
+	return s._ok("")
 
 # ---------- letters, talk selection, objective ----------
 
@@ -412,6 +458,10 @@ static func _objective_for(s: GameState, id: String) -> String:
 		return "The ballroom is ready. You could ask %s the question you have been carrying." % nm
 	if ceremony_available(s, id):
 		return "The ceremony can be held in the ballroom this evening."
+	if keepsake_available(s, id):
+		return "%s might want something you found." % nm
+	if spirit_choice_available(s, id):
+		return "%s's story is nearly told. Ask what she wants now." % nm
 	if r["commit"] == "engaged" and not venue_ready(s, id):
 		return "Restore the ballroom for the ceremony with %s." % nm
 	if future_ready(s, id):

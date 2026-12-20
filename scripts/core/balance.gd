@@ -31,3 +31,5 @@ const SHOP_NIGHT_PHASE := 3   # shops are closed at night
 const EVENING := 2
 const SEASONAL_DATE_GAIN := 10
 const AWAY_EVERY := 5   # a resident partner is away every Nth day (their own schedule)
+const KEEP_NIGHTLY := 10   # Keep the Lamps legacy: a small nightly lamp-round perk
+const ROOM_111_REPAIR := 200
