@@ -7,6 +7,7 @@ signal changed
 signal message(text: String)
 
 const SLOTS: Array[String] = ["bed", "lamp", "wall"]
+const ITEM_SOURCES := {"candle": "on the candle shelf in the lobby", "tea": "at the tea kettle in the lobby"}
 
 var day := 1
 var phase := 0
@@ -120,6 +121,15 @@ func room_traits(room_id: String) -> Array:
 			out.append(t)
 	return out
 
+## Unfulfilled requests of guests currently staying: [{guest, item, room, room_name}]
+func open_requests() -> Array:
+	var out: Array = []
+	for sid: String in stays:
+		var st: Dictionary = stays[sid]
+		if st["status"] in ["active", "pending_checkout"] and not st["request_done"]:
+			out.append({"guest": Content.guest(st["guest"])["name"], "item": st["request_item"], "room": st["room"], "room_name": String(st["room"]).replace("_", " ").capitalize()})
+	return out
+
 func errand_available() -> bool:
 	return errand_day != day
 
@@ -137,8 +147,18 @@ func objective() -> String:
 		return "A guest is ready to check out. Speak to them at the desk."
 	if arrival["status"] == "waiting":
 		return "A guest is waiting. Speak to them to choose a room."
+	var reqs := open_requests()
 	if carrying != "":
-		return "Bring %s to your guest's room." % Content.data()["items"][carrying]
+		var carried: String = Content.data()["items"][carrying]
+		for r: Dictionary in reqs:
+			if r["item"] == carrying:
+				return "Bring %s to %s in %s." % [carried, r["guest"], r["room_name"]]
+		if reqs.is_empty():
+			return "No guest has asked for %s. Put it back where you found it." % carried
+		return "%s wants %s, not %s. Put it back and fetch the right one." % [reqs[0]["guest"], Content.data()["items"][reqs[0]["item"]], carried]
+	if not reqs.is_empty():
+		var r0: Dictionary = reqs[0]
+		return "%s in %s would like %s. You'll find it %s." % [r0["guest"], r0["room_name"], Content.data()["items"][r0["item"]], ITEM_SOURCES.get(r0["item"], "in the lobby")]
 	if memory_stage == "resolved":
 		return "Eleanor rests. Keep the hotel running: guests, repairs, decor."
 	if memory_stage == "active":
@@ -229,7 +249,7 @@ func assign_guest(room_id: String) -> Dictionary:
 	if not met.has(gid):
 		met.append(gid)
 		relationships[gid] = {"affinity": 0, "stage": "acquaintance"}
-	return _ok("%s checks in to %s." % [g["name"], room_id.replace("_", " ").capitalize()], {"stay_id": sid, "matched": matched})
+	return _ok("%s checks in to %s and would like %s." % [g["name"], room_id.replace("_", " ").capitalize(), Content.data()["items"][g["request"]["item"]]], {"stay_id": sid, "matched": matched})
 
 func take_item(item: String) -> Dictionary:
 	if carrying != "":
@@ -391,6 +411,8 @@ func ledger_lines() -> Array[String]:
 		out.append("  %s. %s, Day %d (%s)" % [Content.guest(s["guest"])["name"], s["room"].replace("_", " ").capitalize(), s["checkin_day"], s["status"].replace("_", " ")])
 	if not any:
 		out.append("  (none yet)")
+	for r: Dictionary in open_requests():
+		out.append("  Request: %s in %s wants %s" % [r["guest"], r["room_name"], Content.data()["items"][r["item"]]])
 	var tomorrow := Content.guest_for_day(day + 1)
 	if tomorrow != "":
 		out.append("  Expected tomorrow: %s (prefers %s)" % [Content.guest(tomorrow)["name"], Content.guest(tomorrow)["pref"]])

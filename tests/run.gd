@@ -6,7 +6,7 @@ var failed := 0
 
 func _initialize() -> void:
 	for t: String in ["test_economy", "test_pay_once", "test_clues_once", "test_haunting_flow", "test_reload_no_duplicates",
-			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger"]:
+			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective"]:
 		var ok: Variant = call(t)
 		if ok != true:
 			failed += 1
@@ -195,4 +195,24 @@ func test_settings_and_ledger() -> bool:
 	var lines := g.ledger_lines()
 	eq(lines.size() < 30, true, "ledger stays short enough to fit the panel")
 	eq("\n".join(lines).contains("earlier stays not shown"), true, "ledger notes trimmed stays")
+	return true
+
+func test_request_objective() -> bool:
+	var g := fresh()
+	g.advance_phase()
+	g.take_item("tea")
+	eq(g.objective().contains("A guest is waiting"), true, "waiting guest takes priority")
+	g.put_back_item()
+	g.assign_guest("room_101")           # Harold wants a candle
+	g.take_item("tea")
+	var o := g.objective()
+	eq(o.contains("wants a candle, not a cup of tea"), true, "wrong item is called out: " + o)
+	g.put_back_item()
+	eq(g.objective().contains("candle shelf"), true, "request names where to find the item")
+	g.take_item("candle")
+	eq(g.objective().contains("Harold Pike in Room 101"), true, "right item names guest and room")
+	g.deliver_item("room_101")
+	eq(g.open_requests().is_empty(), true, "request closed after delivery")
+	g.take_item("tea")
+	eq(g.objective().contains("No guest has asked"), true, "unrequested item is not a quest")
 	return true
