@@ -60,7 +60,7 @@ MELODY = [(69, 1.5), (72, 0.5), (76, 1), (74, 1), (72, 1.5), (71, 0.5), (69, 2),
 BASS = [45, 45, 43, 43, 41, 41, 40, 45]   # one per 2 bars-ish
 
 def music(mood):
-    bpm = {'day': 76, 'night': 52, 'memory': 60}[mood]
+    bpm = {'day': 76, 'night': 52, 'memory': 60, 'waltz': 108}[mood]
     beat = 60.0 / bpm
     total_beats = sum(d for _, d in MELODY)
     n = int(total_beats * beat * SR)
@@ -162,7 +162,7 @@ def fire():
 def main():
     jobs = {'rain': rain, 'bell': bell, 'step': step, 'creak': creak, 'click': click, 'pickup': pickup, 'coin': coin,
             'door': door, 'sting': sting, 'fire': fire,
-            'music_day': lambda: music('day'), 'music_night': lambda: music('night'), 'music_memory': lambda: music('memory')}
+            'music_day': lambda: music('day'), 'music_night': lambda: music('night'), 'music_memory': lambda: music('memory'), 'music_waltz': lambda: music('waltz')}
     for name, fn in jobs.items():
         write_ogg(name, fn(), 0.9 if name.startswith('music') is False else 0.8)
         print('wrote', name)

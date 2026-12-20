@@ -230,6 +230,8 @@ func _apply_tint() -> void:
 		tint.color = [Color(1, 0.97, 0.9), Color(1, 1, 1), Color(0.78, 0.64, 0.66), Color(0.34, 0.4, 0.6)][Game.state.phase]
 	else:
 		tint.color = [Color(1, 0.97, 0.9), Color(1, 1, 1), Color(0.78, 0.64, 0.66), Color(0.34, 0.4, 0.6)][Game.state.phase]
+	if map_id in ["town", "courtyard", "seafront"]:
+		tint.color = tint.color * Calendar.tint(Game.state.day)   # seasonal wash outdoors only
 	_rebuild_lights()
 	_apply_audio()
 
@@ -240,6 +242,8 @@ func _apply_audio() -> void:
 		return
 	if map_id == "memory_103":
 		Audio.play_music("memory")
+	elif map_id == "ballroom" and Wings.piano_ready(Game.state) and Game.state.phase >= Balance.EVENING:
+		Audio.play_music("waltz")
 	elif Game.state.phase == Balance.NIGHT:
 		Audio.play_music("night")
 	else:

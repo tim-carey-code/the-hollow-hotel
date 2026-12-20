@@ -51,13 +51,27 @@ Story: `docs/PHASE4_STORY.md`. Rules: `scripts/core/romance.gd`, `scripts/core/p
 | Save version 2 with migration from version 1 (tested against real v1 fixtures in `tests/fixtures`) | done |
 | Playwright: `tests/e2e/phase4.mjs` (both Ambrose endings, retreat, friend and dating routes, reload, town and quest) | done |
 
-## Known gaps (not Phase 4 scope)
-- All new story text, the Vivienne and Ambrose portraits and the town art are first drafts for Tim to rewrite.
-- Vivienne is the only romance candidate; Phase 5 adds the others and the marriage scenes.
-- Quest rooms 2 and 3 are found without Vivienne's sketches being a world object beyond the antique-shop wall frame.
-- Shops are closed at night (purchases refused; walking in is still allowed).
+## Phase 5: expansion, staff, seasons, wider cast, the endgame
+Plan: `docs/PHASE5_PLAN.md`. Content contract: `docs/CONTENT_CONTRACT.md`. Rules: `scripts/core/{relationships,wings,staff,haunting,endgame,actions,calendar,cond}.gd`. World: `scripts/world/maps_p5.gd`, `scripts/world/flows5.gd`. Dialogue fragments: `data/dialogue_*.json` (about 700 nodes, all first drafts for Tim to rewrite).
+| Feature | Status |
+|---|---|
+| Data-driven relationships for four candidates (Vivienne, Adrian, Morgan, Isolde); `Romance` is a thin wrapper | done, unit-tested |
+| Calendar: 28-day seasons, ledger shows the date, Lantern Festival, Long Night, Spring Reopening, Summer Visitors; one seasonal date per candidate | done (festival scenes play on entering the Grand Hall in the evening) |
+| Grand Hall and wings: ballroom (piano parts, hosting evenings), library and tea room, kitchen and dining room, courtyard with Pip and the well, west wing (Rooms 107, 109, 111), seafront | done (generated art) |
+| Hauntings: piano waltz, dumbwaiter, well, landing (all with a "listen / leave" style choice, no jump scares above the plan's intensity) | done (scripted dialogue sequences, not corridor-style walks) |
+| Staff: housekeeper (2 stars) and concierge (3 stars), wages paid nightly, an unpaid wage is a day off, never debt; reputation stars are a high-water mark and never touch affinity | done |
+| Adrian, Morgan and Isolde routes: quests, friendship and dating endings, seasonal dates, letters, keepsake delivery, Isolde stays or moves on | done |
+| Commitment: Vivienne (marriage or partnership), Adrian and Morgan (marriage or partnership), Isolde (vow); one partner at a time, proposals and ceremonies at the right venue, other routes become complete friendships, parting available | done (ceremonies play in the venue map; Morgan's lighthouse variant is chosen by a flag) |
+| Second daily arrival once Room 107 is open | done |
+| Endgame "Below the Lamps": five wing clues plus Ambrose's three, the silver key, and the lamp-key or Ambrose on duty; relight eleven lamps; the Hollow; three legacies (Keep the Lamps, Open the House, Let It Rest); play continues afterwards | done |
+| Save version 3 with migration from versions 1 and 2 (real fixtures) | done |
+| Tests: 2098 rules assertions including a full game-loop soak (new game to legacy choice and every route ending, then ten more days, then save and load); `tests/e2e/phase5.mjs` (restore wings, piano parts, host, proposal, reload, staff, endgame); `phase4.mjs` and `playthrough.mjs` still pass | done |
 
-- Touch controls, gamepad, native/mobile builds (Phases 7-8).
-- Save export/import pickers are untested in a real browser (logic is unit-tested).
-- Firefox/Safari/Edge not tested; no real-GPU frame rates recorded.
-- Expansion wings, staff, the wider cast (Phase 5).
+## Known gaps
+- All story text, portraits and place art are first drafts; the art is generated and the new music (a waltz) is synthesized and **not reviewed by ear**.
+- The haunting walks for the dumbwaiter, well and landing are dialogue sequences, not the corridor-style walk of Phase 4.
+- Morgan's lighthouse ceremony is chosen by a flag but plays in the ballroom map.
+- Adrian's "settle or tour" answer (`adr_settle`, `adr_tour`) and the "I saw it coming" scenes (`adr_glad`, `viv_glad`) are written but not yet wired.
+- The browser E2E drives the new content in sections from prepared saves; the full 3-day opening still runs in `playthrough.mjs` and the whole-game soak runs in the headless suite.
+- The seasonal tint is a light wash outdoors only.
+- Touch controls, gamepad, native/mobile builds (Phases 7-8). Save export/import pickers are untested in a real browser. Firefox/Safari/Edge not tested; no real-GPU frame rates recorded.
