@@ -241,18 +241,31 @@ def character(skin, hair, coat, trim, dress=False):
             fr = Img(32, 48)
             bob = 1 if f in (1, 3) else 0
             sw = [0, 2, 0, -2][f]
-            # legs (swap per frame)
-            legs = 'shadow'
+            # legs: both legs always get a shoe; frames 1 and 3 lift one foot so the step reads
             if dress:
-                fr.rect(9, 30 - bob, 14, 16, coat); fr.rect(9, 42, 14, 2, trim)
-                fr.px(12 + sw // 2, 46, 'shadow'); fr.px(19 - sw // 2, 46, 'shadow')
+                fr.rect(9, 30 - bob, 14, 14, coat)
+                fr.rect(9, 42 - bob, 14, 2, trim)
+            lift_a = 3 if f == 1 else 0
+            lift_b = 3 if f == 3 else 0
+            if d in ('down', 'up'):
+                for lx, lift in ((9, lift_a), (17, lift_b)):
+                    if dress:
+                        fr.rect(lx + 1, 44 - lift, 5, 3, 'shadow')           # shoe peeking under the hem
+                        fr.rect(lx + 1, 46 - lift, 5, 1, 'black')
+                    else:
+                        fr.rect(lx + 1, 36, 5, 8 - lift, 'fog_dark')          # leg
+                        fr.rect(lx, 44 - lift, 7, 4, 'black')                 # shoe, wider than the leg
+                        fr.rect(lx + 1, 44 - lift, 5, 1, 'fog')               # toe highlight
             else:
-                if d in ('down', 'up'):
-                    fr.rect(10, 34, 5, 12 - (sw > 0) * 0, legs); fr.rect(17, 34, 5, 12, legs)
-                    fr.rect(10, 44 - max(0, sw), 5, 4 + max(0, sw) - bob, 'black'); fr.rect(17, 44 - max(0, -sw), 5, 4 + max(0, -sw) - bob, 'black')
-                else:
-                    fr.rect(13 + sw, 34, 6, 12, legs); fr.rect(14 - sw, 34, 6, 12, 'fog_dark')
-                    fr.rect(13 + sw, 45, 8, 3, 'black')
+                sgn = 1 if d == 'right' else -1
+                for lx, lift, col in ((10 - sw, lift_b, 'shadow'), (16 + sw, lift_a, 'fog_dark')):   # back leg first
+                    if dress:
+                        fr.rect(lx, 43 - lift, 6, 3, col)
+                    else:
+                        fr.rect(lx, 36, 5, 8 - lift, col)
+                    tx = lx if sgn > 0 else lx - 3
+                    fr.rect(tx, 44 - lift, 8, 4, 'black')                       # shoe points the way we face
+                    fr.rect(tx + (4 if sgn > 0 else 0), 44 - lift, 4, 1, 'fog')
             # torso
             fr.rect(8, 18 - bob, 16, 18, coat); fr.rect(8, 18 - bob, 16, 2, trim); fr.rect(8, 34 - bob, 16, 2, trim)
             # arms
