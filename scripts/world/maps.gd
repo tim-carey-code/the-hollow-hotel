@@ -8,6 +8,9 @@ const LANE_Y := 250.0
 
 const TITLES := {"lobby": "Lobby", "room_101": "Room 101", "room_103": "Room 103", "room_105": "Room 105", "owner": "Owner's quarters",
 	"memory_103": "Room 103, long ago", "town": "Town square", "cafe": "Cafe", "antique": "Antique shop", "repair": "Repair shop", "corridor": "The corridor"}
+
+static func title(id: String) -> String:
+	return Maps5.TITLES.get(id, TITLES.get(id, id))
 const CORRIDOR_LAMPS := [150.0, 240.0, 330.0, 420.0, 510.0]
 const CELLAR_X := 600.0
 
@@ -16,10 +19,14 @@ static func _p(id: String, label: String, rect: Rect2, tex: String, solid := fal
 	return {"id": id, "label": label, "rect": rect, "tex": tex, "solid": solid, "stand": st, "kind": kind}
 
 static func bg_name(map_id: String) -> String:
+	if Maps5.BGS.has(map_id):
+		return Maps5.BGS[map_id]
 	return {"lobby": "bg_lobby", "owner": "bg_owner", "town": "bg_town", "cafe": "bg_cafe", "antique": "bg_antique", "repair": "bg_repair", "corridor": "bg_corridor"}.get(map_id, "bg_room")
 
 ## Light sources for a map: [{pos, color, scale, energy(day), energy(night)}]
 static func lights(map_id: String, s: GameState) -> Array[Dictionary]:
+	if Maps5.handles(map_id):
+		return Maps5.lights(map_id, s)
 	var out: Array[Dictionary] = []
 	match map_id:
 		"lobby":
@@ -37,7 +44,7 @@ static func lights(map_id: String, s: GameState) -> Array[Dictionary]:
 		"corridor":
 			for lx: float in CORRIDOR_LAMPS:
 				out.append({"pos": Vector2(lx, 66), "color": Color("#F4C77D"), "scale": 3.2, "day": 1.0, "night": 1.0})
-		"room_101", "room_103", "room_105":
+		"room_101", "room_103", "room_105", "room_107", "room_111":
 			var lamp: String = s.rooms[map_id]["furniture"]["lamp"]
 			var e := 0.5 if lamp == "oil_lamp" else 0.8
 			out.append({"pos": Vector2(351, 100), "color": Color("#F4C77D"), "scale": 3.6, "day": 0.2 * e, "night": e + 0.3})
@@ -48,11 +55,16 @@ static func lights(map_id: String, s: GameState) -> Array[Dictionary]:
 	return out
 
 static func spawn_from(map_id: String, from_map: String) -> Vector2:
+	if Maps5.handles(map_id) and not (map_id in ["room_107", "room_109", "room_111"]):
+		return Maps5.spawn_from(map_id, from_map)
+	if map_id in ["room_107", "room_109", "room_111"]:
+		return Vector2(42, 130)
 	if map_id == "town":
 		match from_map:
 			"cafe": return Vector2(77, 130)
 			"antique": return Vector2(317, 130)
 			"repair": return Vector2(457, 130)
+			"seafront": return Vector2(197, 130)
 		return Vector2(577, 130)
 	if map_id == "corridor":
 		return Vector2(70, 130)
@@ -64,10 +76,14 @@ static func spawn_from(map_id: String, from_map: String) -> Vector2:
 			"owner": return Vector2(42, 130)
 			"room_101": return Vector2(487, 130)
 			"room_103": return Vector2(537, 130)
+			"hall": return Vector2(400, 130)
+			"undercroft": return Vector2(593, 130)
 		return Vector2(320, 210)
 	return Vector2(42, 130)
 
 static func props(map_id: String, s: GameState) -> Array[Dictionary]:
+	if Maps5.handles(map_id) and not (map_id in ["room_107", "room_111"]):
+		return Maps5.props(map_id, s)
 	var out: Array[Dictionary] = []
 	match map_id:
 		"lobby":
@@ -80,16 +96,19 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			out.append(_p("desk", "Reception desk", Rect2(270, 100, 110, 26), "desk", true, Vector2(325, 144)))
 			out.append(_p("ledger", "Guest ledger", Rect2(410, 100, 22, 26), "lectern", true))
 			out.append(_p("door_town", "Out to the town", Rect2(434, 60, 34, 36), "door_normal"))
+			out.append(_p("door_hall", "Grand Hall", Rect2(383, 60, 34, 36), "door_arch"))
 			out.append(_p("door_101", "Room 101", Rect2(470, 60, 34, 36), "door_normal"))
 			out.append(_p("cupboard", "Linen cupboard", Rect2(612, 60, 26, 36), "door_cupboard", false, Vector2(625, 118)))
 			var locked: bool = s.room_condition("room_103") == "locked"
 			out.append(_p("door_103", "Room 103 (locked)" if locked else "Room 103", Rect2(520, 60, 34, 36), "door_locked" if locked else "door_normal"))
-			if bool(s.flags.get("stairwell_revealed", false)):
+			if bool(s.flags.get("stairwell_revealed", false)) or Endgame.opened(s):
 				out.append(_p("door_stair", "Sealed stairwell", Rect2(576, 60, 34, 36), "door_stair"))
 			if Porter.on_duty(s) and s.is_night():
 				out.append(_p("ambrose", "Ambrose Quill (night porter)", Rect2(570, 160, 16, 28), "char_ambrose", false, Vector2(578, 200), "actor"))
 			if s.arrival["status"] == "waiting":
 				out.append(_p("guest_waiting", Content.guest(s.arrival["guest"])["name"], Rect2(430, 180, 16, 26), "char_" + String(s.arrival["guest"]), false, Vector2(438, 214), "actor"))
+			if s.arrival2["status"] == "waiting":
+				out.append(_p("guest_waiting2", Content.guest(s.arrival2["guest"])["name"], Rect2(380, 190, 16, 26), "char_" + String(s.arrival2["guest"]), false, Vector2(388, 224), "actor"))
 			var pend := s.pending_checkouts()
 			if not pend.is_empty():
 				out.append(_p("guest_checkout", Content.guest(s.stays[pend[0]]["guest"])["name"] + " (leaving)", Rect2(480, 180, 16, 26), "char_" + String(s.stays[pend[0]]["guest"]), false, Vector2(488, 214), "actor"))
@@ -102,6 +121,7 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			out.append(_p("door_cafe", "Cafe", Rect2(60, 60, 34, 36), "door_normal"))
 			out.append(_p("door_antique", "Antique shop", Rect2(300, 60, 34, 36), "door_normal"))
 			out.append(_p("door_repair", "Repair shop", Rect2(440, 60, 34, 36), "door_normal"))
+			out.append(_p("door_seafront", "Seafront", Rect2(180, 60, 34, 36), "door_normal"))
 			out.append(_p("door_hotel", "Back to the Hollow Hotel", Rect2(560, 60, 34, 36), "door_normal"))
 			out.append(_p("lamp_post", "", Rect2(120, 118, 26, 10), "lamp_post", true))
 		"cafe":
@@ -125,7 +145,7 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			out.append(_p("door_cellar", "Cellar door", Rect2(CELLAR_X - 17, 60, 34, 36), "door_stair"))
 			if s.porter_stage == "walked":
 				out.append(_p("ambrose", "Ambrose Quill", Rect2(CELLAR_X - 70, 164, 16, 28), "char_ambrose", false, Vector2(CELLAR_X - 62, 204), "actor"))
-		"room_101", "room_103", "room_105":
+		"room_101", "room_103", "room_105", "room_107", "room_111":
 			var id := map_id
 			var occupied: bool = s.room_condition(id) == "occupied"
 			out.append(_p("door_out", "Back to lobby", Rect2(24, 60, 36, 36), "door_normal"))

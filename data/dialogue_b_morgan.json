@@ -1,0 +1,207 @@
+{
+"mor_first": {"speaker": "", "text": "A guest comes in backwards, shouldering the door so as not to knock the tripod against the frame. They sign the ledger in quick, slanted capitals: MORGAN REED, THEY/THEM, PHOTOGRAPHER. Underneath, smaller: 'mostly harmless'.", "next": "mor_first_2"},
+"mor_first_2": {"speaker": "Morgan", "text": "Hi! Sorry. Hello. Is it true you've reopened a library in a hotel nobody's stayed in for forty years? Because that's either the best thing I've heard all year or the start of a very good ghost story, and honestly I'm here for either.", "next": "mor_first_3"},
+"mor_first_3": {"speaker": "Morgan", "text": "Practical question, and you can say no. Can I photograph your back stairs? Nobody photographs the back stairs. That's where buildings keep the truth. Front stairs are for being seen on. Back stairs are for carrying things.", "next": "mor_first_4"},
+"mor_first_4": {"speaker": "Morgan", "text": "I'll be quiet, I'll be careful, and you see every print before anyone else does. That last one's a promise. People have taken my pictures off me before, in a manner of speaking. I don't do that to other people's houses.", "next": ""},
+
+"mor_talk_1": {"speaker": "Morgan", "text": "Meet Agatha. Folding plate camera, older than both of us put together, bellows patched with the thumb of a glove. She's slow, she's heavy, and she sees about four times more than I do. Our relationship is mostly me apologising to her about the weather.", "next": ""},
+"mor_talk_2": {"speaker": "Morgan", "text": "People always ask if I hunt ghosts. I don't. I keep them company for about a thirtieth of a second. Longer if the light's bad. The light's usually bad. That's sort of the point.", "next": ""},
+"mor_talk_3": {"speaker": "Morgan", "text": "My photographs get called tricks a lot. Double exposures, smudges, a thumb. Some of them are! I'll tell you which. I am extremely honest about my thumb.", "next": "mor_talk_3b"},
+"mor_talk_3b": {"speaker": "Morgan", "text": "The ones that aren't, though. You get a figure on a staircase nobody else saw, and everyone wants to know if it's real. Nobody ever asks if it's all right.", "next": ""},
+"mor_talk_4": {"speaker": "Morgan", "text": "Your lobby has the best light in the county between four and five. It comes in low through the west windows and lies down on the floorboards like a cat. I've timed it. I've timed it three times. I'm completely normal about it.", "next": ""},
+"mor_talk_5": {"speaker": "Morgan", "text": "My great-uncle kept the lighthouse on the point. Edwin Reed. Ned Reed, to everyone, because his family had a sense of humour and no mercy.", "next": "mor_talk_5b"},
+"mor_talk_5b": {"speaker": "Morgan", "text": "He was the first person in my family to get my name right first time. On an envelope, in pencil. He said a keeper learns to call a light by what it does, not by what the chart says it ought to be. I think about that a lot.", "next": ""},
+
+"mor_love_1": {"speaker": "Morgan", "text": "I've started taking fewer pictures when you're around. Not on purpose. I keep forgetting to lift the camera. Agatha is furious with both of us.", "next": ""},
+"mor_love_2": {"speaker": "Morgan", "text": "Can I tell you a lens thing? It's relevant. A long lens flattens distance, so things far apart look like they're touching. You're the opposite. The closer I get, the more there is. That sounded better in my head. It's still true.", "next": ""},
+"mor_love_3": {"speaker": "Morgan", "text": "Nobody's ever asked me to be in a photograph with them. I'm always the one behind it. I'm telling you so you know it's a very big deal if I ever set the timer and run.", "next": ""},
+"mor_love_4": {"speaker": "Morgan", "text": "I wrote to my mum about you. She wrote back asking if you're 'the ghost one'. I said no, you're the one who looks after the ghosts. She said, 'Oh good. A job.'", "next": ""},
+"mor_love_5": {"speaker": "Morgan", "text": "When I'm away now I catch myself framing things for you. A harbour, a church with a lean, a gull with an attitude. Like I'm carrying windows back here. Is that all right? It feels like a lot. It's mostly gulls.", "next": ""},
+
+"mor_after_1": {"speaker": "Morgan", "text": "The scullery gallery had nine visitors today. Two of them were Hettie. One was a cat. I'm counting the cat. The cat looked at the candles print for a very long time.", "next": ""},
+"mor_after_2": {"speaker": "Morgan", "text": "I left a print on the desk this morning. It's only the kettle in the kitchen window at six. Nothing in it. No ghosts. I wanted us to have one that's just ours.", "next": ""},
+"mor_after_3": {"speaker": "Morgan", "text": "I'm off down the coast for a couple of days. There's a chapel with a bell nobody rings, and I'd like to ask it why. Don't let anyone tidy the darkroom. Don't let me come home to a cold kettle. Joking. Mostly.", "next": ""},
+"mor_after_4": {"speaker": "Morgan", "text": "Sometimes I wake up and I don't know which town I'm in. Then I hear the lobby clock and I know. That's never happened to me anywhere before. I keep waiting to get used to it. I hope I don't.", "next": ""},
+"mor_after_5": {"speaker": "Morgan", "text": "I finally set the timer and ran. It's on the gallery wall. You're laughing and I'm out of focus. It's my favourite photograph I've ever taken, and technically I didn't take it.", "next": ""},
+
+"mor_gift_film": {"speaker": "Morgan", "text": "Film! Oh, and it's the good stock. Do you know what this is? This is thirty-six chances to be wrong in an interesting way. Thank you. Really. I'm going to be insufferable in your stairwell.", "next": ""},
+"mor_gift_pastry": {"speaker": "Morgan", "text": "Is this from your kitchen? It's still warm. I'm eating it immediately, as a professional courtesy to the baker. Then I'm photographing the crumbs, because the light on them is ridiculous.", "next": ""},
+"mor_gift_tea": {"speaker": "Morgan", "text": "Tea! Thank you. I'll drink it while it's hot, which will be new. Usually I put it down to change a plate and find it an hour later, cold and judgemental.", "next": ""},
+"mor_gift_candle": {"speaker": "Morgan", "text": "A candle. That's lovely, actually. Candlelight is a nightmare to expose for, and it makes everybody look like they're keeping a secret. I'll find a use for it.", "next": ""},
+"mor_gift_book": {"speaker": "Morgan", "text": "A book. Thank you! Full disclosure, I only read captions. But I'll look at the pictures very seriously, and I might read the bits underneath.", "next": ""},
+"mor_gift_sheet_music": {"speaker": "Morgan", "text": "Sheet music? I can't read a note of it. It's beautiful, though. All those little black birds sitting on wires. Can I photograph it before I pass it on to someone who knows what it says?", "next": ""},
+"mor_gift_pencil": {"speaker": "Morgan", "text": "A pencil! I write exposure times on the backs of prints, and I've been using one I found in Ned's lamp-room drawer that's about an inch long. Thank you. This one is going to see some things.", "next": ""},
+"mor_gift_other": {"speaker": "Morgan", "text": "Oh! For me? Thank you. I've no idea what it is yet, which is my favourite way to be given things.", "next": ""},
+
+"mor_quest_start": {"speaker": "Morgan", "text": "Can I show you something? I haven't shown it to anyone here. It's a glass plate. Ned's last one, from the lighthouse, the night of the big storm.", "next": "mor_quest_start_2"},
+"mor_quest_start_2": {"speaker": "", "text": "The plate is cold and heavy in its wooden sleeve. Held up to the lamp it shows the cliff and the hotel above it, every window dark. And below the hotel, inside the rock, where there can be nothing at all: one small, steady light.", "next": "mor_quest_start_3"},
+"mor_quest_start_3": {"speaker": "Morgan", "text": "Ned wrote two words on the sleeve: 'Not ours.' Meaning not his beam. I've checked the angles more times than is reasonable. That light is in the cliff, under your hotel. He never took another photograph after that night. Kept the light thirty more years and never lifted a camera again.", "next": "mor_quest_start_4"},
+"mor_quest_start_4": {"speaker": "Morgan", "text": "Here's the embarrassing bit. I've been called a fraud my whole life, and I've got good at laughing. But what actually scares me is that the things I photograph are lonely, and that I'm the only one who sees them. That nobody else ever will.", "next": "mor_quest_start_5"},
+"mor_quest_start_5": {"speaker": "Morgan", "text": "So. Would you look with me, some nights? The library. The kitchen. The seafront, where Ned stood. I'll bring the prints back each visit. You don't have to believe anything. I'd just like someone to look.", "next": "", "action": "rel:quest_start:morgan"},
+
+"mor_inv_library": {"speaker": "", "text": "The library at night smells of dust and beeswax. Morgan sets Agatha's tripod square in front of the portrait over the fireplace, checks the level twice, and opens the shutter.", "next": "mor_inv_library_2"},
+"mor_inv_library_2": {"speaker": "Morgan", "text": "Four minutes. We have to keep very still. Talking's allowed, laughing isn't, so please don't be funny. I mean it. You have a face that's about to be funny.", "next": "mor_inv_library_3"},
+"mor_inv_library_3": {"speaker": "", "text": "You stand together in the dark while the shutter stays open. The clock ticks. Honora Pell looks down from her frame. For a moment the little key on her chain catches a light from no lamp you can see.", "next": "mor_inv_library_4"},
+"mor_inv_library_4": {"speaker": "Morgan", "text": "Did you see that? Don't answer. If you say yes I'll get excited and jog the tripod. Shutter's closed. I'll develop it at home and bring the print next visit. I'll try to be calm about it. I won't be.", "next": "", "action": "rel:step:morgan:library"},
+
+"mor_inv_kitchen": {"speaker": "", "text": "The kitchen is all copper and shadow. Morgan folds back the dumbwaiter doors on the dark shaft, sets the camera to look straight down it, and leans in a good deal further than you would like.", "next": "mor_inv_kitchen_2"},
+"mor_inv_kitchen_2": {"speaker": "Morgan", "text": "It goes down a long way. Further than the cellar. Further than your plans, I'd bet. Hello, down there! We come in peace, and we're mostly interested in your lighting.", "next": "mor_inv_kitchen_3"},
+"mor_inv_kitchen_3": {"speaker": "", "text": "Far below, the rope creaks once, as if something has been set down gently on the tray. Then nothing. The shutter stays open. Neither of you moves.", "next": "mor_inv_kitchen_4"},
+"mor_inv_kitchen_4": {"speaker": "Morgan", "text": "Right. Right! That's fine. That's great, actually. Six minutes on that one. You can hold my sleeve if you like. That's for you. Not for me. Mostly for you.", "next": "", "action": "rel:step:morgan:kitchen"},
+
+"mor_inv_seafront": {"speaker": "", "text": "Dusk on the seafront. The lighthouse stands dark on the point, and the hotel's windows glow on the cliff above you. Morgan counts paces up from the slipway, stops, and plants the tripod in the shingle.", "next": "mor_inv_seafront_2"},
+"mor_inv_seafront_2": {"speaker": "Morgan", "text": "Here. This is where Ned stood. Same tide, near enough. Same angle. Different hotel, because yours has its lamps lit.", "next": "mor_inv_seafront_3"},
+"mor_inv_seafront_3": {"speaker": "Morgan", "text": "Do you know what I keep thinking? He stood here alone in a storm and saw a light where there shouldn't be one, and there was nobody to turn to and say, are you seeing this? So he wrote 'Not ours' on a sleeve, and that was that, for thirty years.", "next": "mor_inv_seafront_4"},
+"mor_inv_seafront_4": {"speaker": "", "text": "The shutter stays open while the last colour drains out of the sky. The sea comes in and goes out again. Below the hotel the cliff is only a cliff, as far as your eyes can tell.", "next": "mor_inv_seafront_5"},
+"mor_inv_seafront_5": {"speaker": "Morgan", "text": "Thank you for standing here. Whatever comes out on the print, he's got someone next to him now. That sounds daft. I'm keeping it anyway.", "next": "", "action": "rel:step:morgan:seafront"},
+
+"mor_print_library": {"speaker": "Print from Morgan", "text": "Honora Pell's portrait, shot in the dark. In the print, the painted lamp behind her is lit, though it is not lit in the painting. The key on her chain is so bright it has burned a small white star into the emulsion. On the back: 'Four minutes. She wanted us to see the key. M.'", "next": "", "action": "clue:ctx_honora_key"},
+"mor_print_kitchen": {"speaker": "Print from Morgan", "text": "The open dumbwaiter, looking down. On the tray, which was empty, stand eleven lit candles in a careful ring, their flames perfectly still in a shaft full of draught. On the back, in shaky capitals: 'Six minutes. ELEVEN. Counted three times. M.'", "next": "", "action": "clue:ctx_eleven"},
+"mor_print_seafront": {"speaker": "Print from Morgan", "text": "Dusk, the cliff, the lit hotel. And low on the water, where the rock meets the sea, an opening in the cliff, lit from inside like a doorway with a lamp left on. On the back: 'Same as Ned's. It's a mouth. The sea goes in under your hotel. M.'", "next": "", "action": "clue:ctx_sea_mouth"},
+
+"mor_exhibit": {"speaker": "Morgan", "text": "All the prints are back. Honora's key. Eleven candles on a tray. A lit mouth in the cliff. And one more, face down, that I haven't shown anyone. Here's the question I've carried since I was a kid holding Ned's plate: what do we do with them? It's your house. I'd like to decide together.", "choices": [
+  {"text": "Hang them in the tea room. Let people see.", "next": "mor_exhibit_public", "action": "flag:exhibit_public"},
+  {"text": "Give them to the ledger, with the guests they belong to.", "next": "mor_exhibit_private", "action": "flag:exhibit_private"},
+  {"text": "Hang three. Keep the face-down one back.", "next": "mor_exhibit_keep", "action": "flag:exhibit_keep"},
+  {"text": "What's on the face-down print?", "next": "mor_exhibit_face"},
+  {"text": "Let me think about it.", "next": ""}
+]},
+"mor_exhibit_face": {"speaker": "Morgan", "text": "A woman. In the light in the cliff, holding a lamp up, the way you'd check it was properly lit. I know I'm not imagining her. I'm not going to say who I think she is, either. It feels like her name is hers to give.", "next": "mor_exhibit"},
+"mor_exhibit_public": {"speaker": "Morgan", "text": "Public. Frames on the tea-room wall, little cards underneath, no tricks, no explanations. People can make of it what they like. If one person stands in front of the candles a minute too long and feels a bit less alone, that's the whole job.", "next": "mor_exhibit_public_2"},
+"mor_exhibit_public_2": {"speaker": "", "text": "By evening the prints are up. A guest stops in front of the cliff light with a teacup going cold in their hand, and Morgan pretends very hard not to watch.", "next": "", "action": "rel:step:morgan:exhibit"},
+"mor_exhibit_private": {"speaker": "Morgan", "text": "The ledger. Yes. Each one tucked in on the night it belongs to. Not hidden: kept. They were guests here. They ought to be in the book.", "next": "mor_exhibit_private_2"},
+"mor_exhibit_private_2": {"speaker": "", "text": "Morgan slides the prints between the pages one at a time, as carefully as checking someone in. The ledger closes over them, and for a moment the cover is warm under your hand.", "next": "", "action": "rel:step:morgan:exhibit"},
+"mor_exhibit_keep": {"speaker": "Morgan", "text": "Three on the wall, and this one stays with us. Thank you. One day I'll show it to her, if she wants to see it. Or to you, once I know what I'm looking at.", "next": "mor_exhibit_keep_2"},
+"mor_exhibit_keep_2": {"speaker": "", "text": "The three prints go up in the tea room. The fourth goes into Agatha's case, face down behind the spare plates, where the light can't get at it.", "next": "", "action": "rel:step:morgan:exhibit"},
+
+"mor_quest_end": {"speaker": "Morgan", "text": "I counted, last night. Three rooms, one cliff, one face. And one person who stood next to me in the dark for every single one of them.", "next": "mor_quest_end_2"},
+"mor_quest_end_2": {"speaker": "Morgan", "text": "My whole life I've said 'look', and people have said 'trick'. You said 'where?' I don't think you know what that does to a person. Or maybe you do. You're very good at standing still in the dark.", "next": "mor_quest_end_3"},
+"mor_quest_end_3": {"speaker": "Morgan", "text": "I'm not so scared of the lonely thing any more. It's still there, but it's smaller. Turns out they're only that lonely if I'm the only one looking. Thank you. I mean it in the big way.", "next": "", "action": "rel:quest_finish:morgan"},
+
+"mor_invite": {"speaker": "Morgan", "text": "Okay. I rehearsed this on Agatha and she was unmoved. Come down to the seafront with me at dusk? Purely for photography. Also not. Mostly not. I'd like it to be a date, if you'd like that. And if you wouldn't, I'd still like to be here, being your friend and being strange about light.", "next": "", "choices": [
+  {"text": "Yes. I'd like that very much.", "next": "mor_accept", "action": "rel:accept:morgan"},
+  {"text": "I'd rather we stay friends. Is that all right?", "next": "mor_decline", "action": "rel:decline:morgan"},
+  {"text": "Let me think about it.", "next": ""}
+]},
+"mor_accept": {"speaker": "Morgan", "text": "Yes? Yes. Okay! Good. I'm going to go and stand in a corridor for a minute. The next evening I'm staying: the seafront, at dusk. Bring a coat. I'll bring everything else, including the nerves.", "next": ""},
+"mor_decline": {"speaker": "Morgan", "text": "Thank you for saying it straight. Honestly. That's rarer than you'd think. Friends, then, properly. You're still my favourite person to stand in the dark with, photographically speaking.", "next": ""},
+
+"mor_date": {"speaker": "", "text": "The seafront at dusk. The tide is out, the shingle still holds the day's warmth, and the hotel's lamps come on one by one on the cliff above you. Morgan has brought the camera. It stays in its case.", "next": "mor_date_2"},
+"mor_date_2": {"speaker": "Morgan", "text": "I'm not taking any pictures tonight. I wanted to see if I could manage it. It turns out to be very hard. Talk to me about anything, so my hands don't wander off to the shutter.", "next": "mor_date_3"},
+"mor_date_3": {"speaker": "", "text": "You walk to the end of the slipway and back, twice. They tell you about the worst photograph they ever took (a wedding, a pigeon, a cake). You tell them something you have never told a guest. The last of the light goes out of the water.", "next": "mor_date_4"},
+"mor_date_4": {"speaker": "Morgan", "text": "Can I hold your hand? You can say no, and we'll just keep walking, and it'll still be the best evening I've had in years.", "choices": [
+  {"text": "Yes.", "next": "mor_date_yes"},
+  {"text": "Let's just walk for now.", "next": "mor_date_walk"}
+]},
+"mor_date_yes": {"speaker": "Morgan", "text": "Oh. Okay. Hello. That's the picture, right there. I didn't take it, and I'm going to remember it better than anything I've ever printed.", "next": "", "action": "rel:date:morgan"},
+"mor_date_walk": {"speaker": "Morgan", "text": "Walking's good. Walking's lovely. Look, the lamps on your cliff are all reflected in the wet sand. I'm not even going to photograph it. I'm just going to stand here next to you and look.", "next": "", "action": "rel:date:morgan"},
+
+"mor_season": {"speaker": "", "text": "The shortest night of the year. The path out to the lighthouse is pale with sea-pinks, and the sky never quite gets dark, only deep blue. Morgan wears a key on a string around their neck.", "next": "mor_season_2"},
+"mor_season_2": {"speaker": "Morgan", "text": "Ned's key. The keepers' trust lets me up once a year if I promise not to touch anything. I've never once kept that promise. Mind the steps, there are ninety-one. Ninety-two. There's a trick one.", "next": "mor_season_3"},
+"mor_season_3": {"speaker": "", "text": "At the top the great lens sits dark, a beehive of glass. Morgan breathes on one prism and polishes it with their sleeve. Across the water the hotel's windows are lit, small and gold above the cliff.", "next": "mor_season_4"},
+"mor_season_4": {"speaker": "Morgan", "text": "He kept a log of your windows, you know. Every night for thirty years: 'Hotel: lamps lit. Nobody in.' Somebody over there never once let them go out. I think he'd have liked to see them with people behind them. I think he'd have liked you.", "next": "", "action": "rel:season_date:morgan"},
+
+"mor_friend_end": {"speaker": "Morgan", "text": "Can I make you an awkward proposal? Not that kind. A business kind. Your old scullery. A stone sink, no windows, a door that shuts properly. It is, without exaggeration, the most beautiful darkroom I've ever seen, and it doesn't know it yet.", "next": "mor_friend_end_2"},
+"mor_friend_end_2": {"speaker": "Morgan", "text": "A standing arrangement. I keep the red lamp and the trays in there, and the hotel's my base between trips. I come back, I develop, you see everything first. You get first look at every ghost on the coast. I get somewhere to come back to.", "next": "mor_friend_end_3"},
+"mor_friend_end_3": {"speaker": "Morgan", "text": "I've never had that. A place where the prints can dry and nobody calls them tricks. That's enough. That's more than enough. It's a good ending, I think. Or a good middle. Hard to tell, with long exposures.", "next": "", "action": "rel:friend_end:morgan"},
+
+"mor_letter_1": {"speaker": "Letter from Morgan", "text": "Clipped to a print of your back stairs: 'First one from the hotel! See the third step? There's a tea tray on it, cup and saucer. There was nothing on that step when I shot it, I swear on Agatha. I'm not saying it's a ghost. I'm saying someone in your house still carries things up. M.'", "next": ""},
+"mor_letter_2": {"speaker": "Letter from Morgan", "text": "Clipped to a print of the front desk: 'Eight-minute exposure, nobody in frame. Look at the bell. It's blurred, like it was ringing the whole time. I didn't touch it. You didn't touch it. I'm not frightened, I'm thrilled, which my mum says is the same thing with better posture. M.'", "next": ""},
+"mor_letter_3": {"speaker": "Letter from Morgan", "text": "Clipped to a print of the lobby at four o'clock: 'Nothing in this one. No trays, no bells. Just the light lying on the floor, and the edge of your sleeve where you walked through the shot. I've decided it's my favourite. Sometimes the thing in the picture is just someone who was there. M.'", "next": ""},
+
+"mor_future": {"speaker": "Morgan", "text": "Can we talk about, you know. Later. The future. I've been carrying it around like a plate I haven't developed. I don't know what's on it, and I'd like to find out with you, whatever it shows. I've cleaned this lens four times. Go on. I'm listening.", "choices": [
+  {"text": "Will you marry me?", "next": "mor_future_marriage", "action": "rel:future:morgan:marriage"},
+  {"text": "I'd like to make this permanent. Our own way.", "next": "mor_future_partnership", "action": "rel:future:morgan:partnership"},
+  {"text": "I'm happy as we are.", "next": "mor_future_asis", "action": "rel:future:morgan:as_we_are"},
+  {"text": "Not yet. I just wanted you to know I'm thinking about it.", "next": "mor_future_notyet", "action": "rel:future:morgan:not_yet"}
+]},
+"mor_future_marriage": {"speaker": "Morgan", "text": "Yes. Yes, obviously, yes. Can I ask one thing? A wedding feels like a photo I'm in instead of taking. Can we do it our way? Somewhere with real light in it. Ask me properly one evening and I'll show you what I mean.", "next": ""},
+"mor_future_partnership": {"speaker": "Morgan", "text": "Yes. Ours, our way, no hired suits. I'd like that more than I can say. I'm going to try to say it anyway, at length, possibly with diagrams.", "next": ""},
+"mor_future_asis": {"speaker": "Morgan", "text": "As we are. You know what? I like as we are. As we are is a really good photograph. We can talk about it again whenever you like, and it won't be a sad talk either way.", "next": ""},
+"mor_future_notyet": {"speaker": "Morgan", "text": "Not yet is a perfectly good answer. Plates keep. So do I. Bring it up again whenever, or don't. I'm not going anywhere, except down the coast on Tuesdays, for work.", "next": ""},
+
+"mor_proposal": {"speaker": "", "text": "Morgan is waiting by the tea-room window with the lamps turned low and Agatha folded shut on the table. For once, they are not holding a camera. You ask them properly. They were expecting it, and they still have to sit down.", "next": "mor_proposal_2"},
+"mor_proposal_2": {"speaker": "Morgan", "text": "Yes. Still yes. Yes in writing, if you want it. Now it's my turn to ask something. It's smaller, and it matters.", "next": "mor_proposal_3"},
+"mor_proposal_3": {"speaker": "Morgan", "text": "Where? The ballroom is lovely: everyone fits, the piano's in tune, Hettie can cry in comfort. Or the lighthouse at dawn. Ned's lamp room, first light coming over the water, and whoever can face ninety-two steps. Either is right. I mean that.", "choices": [
+  {"text": "The lighthouse, at dawn.", "next": "mor_proposal_light", "action": "flag:mor_venue_lighthouse"},
+  {"text": "The ballroom, with everyone.", "next": "mor_proposal_ball", "action": "flag:mor_venue_ballroom"},
+  {"text": "Let me think about where.", "next": ""}
+]},
+"mor_proposal_light": {"speaker": "Morgan", "text": "The lighthouse. Oh, Ned would have been insufferable about this. First light through the big lens, and it lands on us. I'm going to have to sit down again.", "next": "mor_proposal_end"},
+"mor_proposal_ball": {"speaker": "Morgan", "text": "The ballroom. With everyone. Your hotel in the picture, all its lamps lit. Yes. That's right. I didn't know how much I wanted a room full of people until you said it.", "next": "mor_proposal_end"},
+"mor_proposal_end": {"speaker": "Morgan", "text": "Then it's settled. I'm going to be calm and dignified for the rest of the evening. Starting now. Starting... now. Give me a minute.", "next": "", "action": "rel:propose:morgan"},
+
+"mor_ceremony": {"speaker": "", "text": "The ballroom is full of lamplight and people you know. Morgan has hung prints along the walls: the back stairs, the lobby in its four o'clock light, the kettle in the window. No ghosts. Just the hotel, the way the two of you found it.", "next": "mor_ceremony_2"},
+"mor_ceremony_2": {"speaker": "Morgan", "text": "Agatha's up on the balcony on a long exposure, so she gets all of it. Everyone will come out as a happy blur except us, if we stand still. So. Stand still with me.", "next": "mor_ceremony_vows"},
+"mor_ceremony_lighthouse": {"speaker": "", "text": "Dawn at the top of the lighthouse. The friends who made the climb stand pressed against the curved wall, out of breath and pleased with themselves. The sea is grey, then pearl, then gold, and the first light comes through the great lens and lays a bright stripe across the floor between you.", "next": "mor_ceremony_lighthouse_2"},
+"mor_ceremony_lighthouse_2": {"speaker": "Morgan", "text": "Agatha's on the railing, shutter open, so she gets all of it. Everyone else will come out a happy blur. Us too, probably. I don't mind. Stand in the light with me.", "next": "mor_ceremony_vows"},
+"mor_ceremony_vows": {"speaker": "Morgan", "text": "You first. I've rewritten mine eleven times and I'm going to ignore every one of them.", "choices": [
+  {"text": "I'll stand next to you in the dark. Every time.", "next": "mor_ceremony_v_dark"},
+  {"text": "I see what you see. You will never be the only one looking.", "next": "mor_ceremony_v_see"},
+  {"text": "I'll keep the kettle warm for whenever you come home.", "next": "mor_ceremony_v_kettle"}
+]},
+"mor_ceremony_v_dark": {"speaker": "Morgan", "text": "Every time. Even the dumbwaiter? Even the dumbwaiter. Okay. Okay, I'm holding you to that, and to your sleeve.", "next": "mor_ceremony_end"},
+"mor_ceremony_v_see": {"speaker": "Morgan", "text": "That's not fair. You can't say the exact thing. I had a whole plan for not crying, and you've walked straight through the middle of the shot.", "next": "mor_ceremony_end"},
+"mor_ceremony_v_kettle": {"speaker": "Morgan", "text": "Home. You said home. Everyone heard that. Agatha heard that. It's on a glass plate now, it's legally binding.", "next": "mor_ceremony_end"},
+"mor_ceremony_end": {"speaker": "Morgan", "text": "Mine's short. I used to take pictures so that something would stay. With you I don't have to. You stay. That's it. That's the vow. Agatha, you can close now.", "next": "", "action": "rel:ceremony:morgan"},
+
+"mor_part": {"speaker": "Morgan", "text": "You want to talk about us. I can tell, you've got your careful face on. It's all right. Say it plainly. I'd rather have it in focus.", "next": "mor_part_2"},
+"mor_part_2": {"speaker": "Morgan", "text": "Okay. Thank you for telling me straight. It hurts, and I'm glad it's you saying it. Can I keep the darkroom? As a friend. I'd still like to come back and show you what the coast is hiding. If that's too much, tell me, and I'll find another sink.", "next": "mor_part_3"},
+"mor_part_3": {"speaker": "", "text": "Morgan takes the print of the two of you down from the gallery wall and holds it for a while. Then they hang it back up, a little straighter than before.", "next": "", "action": "rel:part"},
+
+"mor_festival": {"speaker": "Morgan", "text": "Festivals are the only time a whole town stands still long enough for a long exposure. Everybody comes out a happy blur, and the lights come out sharp.", "next": ""},
+
+"seafront_intro": {"speaker": "", "text": "A cliff path drops from the square to the seafront: a slipway, a run of shingle, upturned boats and a bench with a brass plaque nobody has polished in years. Out on the point the old lighthouse stands dark. Above you, the hotel sits on its cliff and looks out to sea.", "next": "seafront_intro_2"},
+"seafront_intro_2": {"speaker": "", "text": "The plaque reads: 'Edwin Reed, keeper. He counted our lights.' Down here the sea is louder than you expected, and under the sound of the waves there is another, deeper sound, as if the cliff itself were breathing out.", "next": ""},
+
+"lib_intro": {"speaker": "", "text": "The library smells of dust, beeswax and very old paper. Rowan has rehung the shelves and the green reading lamps, and through the arch the tea room has a brass urn, a handful of small tables and a window full of grey sea.", "next": "lib_intro_2"},
+"lib_intro_2": {"speaker": "", "text": "Crates of unshelved books and ledgers wait by the catalogue desk. Over the fireplace, a woman in a dark dress looks down from a portrait with the air of someone checking your shoes for mud.", "next": "lib_intro_3"},
+"lib_intro_3": {"speaker": "", "text": "In the afternoons the urn will want filling and guests will want bringing tea. The lending shelf by the door is open to anyone with clean hands and good intentions, which you decide includes you.", "next": ""},
+
+"lib_register": {"speaker": "", "text": "Among the ledgers is a thin register bound in black cloth, its spine stamped with a single date: the storm night. The handwriting inside changes every few lines, as if the book was passed round a room in the dark.", "next": "lib_register_2"},
+"lib_register_2": {"speaker": "", "text": "A porter's column runs down the margin in small, upright letters. '11.58. Every lamp in the house out at once.' Further down, steadier: '3.10. Every lamp in the house lit again, all at once. Nobody struck a match. A.Q.'", "next": "lib_register_3"},
+"lib_register_3": {"speaker": "", "text": "The next morning's checkouts fill a whole page. Every guest signed out, one after another, many of them in shaking hands. Every guest but one. A single line, written by someone else and never closed: 'I. Fairfax, Room 109. No checkout.'", "next": "", "action": "clue:clue_register"},
+
+"lib_portrait": {"speaker": "", "text": "The brass plate on the frame reads: HONORA PELL, PROPRIETOR. She is painted older than you expected, grey hair pinned up, a shawl over a plain dark dress, one hand resting on the hotel's ledger as if it might try to leave.", "next": "lib_portrait_2"},
+"lib_portrait_2": {"speaker": "", "text": "On a chain at her neck, where another woman might wear a locket, hangs a key with a small lamp worked into its bow. The night porter's lamp-key. The painter has caught it with a single dab of light, as if it were warmer than the rest of her.", "next": "lib_portrait_3"},
+"lib_portrait_3": {"speaker": "", "text": "She did not put it on for the portrait, you think. She simply never took it off.", "next": "", "action": "clue:ctx_honora_key"},
+
+"kit_intro": {"speaker": "", "text": "The kitchen is scrubbed deal tables, copper pans and a black iron range that Rowan has coaxed back into breathing. Off one side is the old scullery: a stone sink, no window, a door that shuts tight. In the far wall is the small square hatch of a dumbwaiter.", "next": "kit_intro_2"},
+"kit_intro_2": {"speaker": "", "text": "The range is warm enough to bake one pastry a day, if you can resist opening the oven door. Through the swing door, the dining room waits with its tables laid for guests who have not yet arrived.", "next": ""},
+
+"kit_dumbwaiter": {"speaker": "", "text": "The dumbwaiter's doors fold back on a dark shaft and a wooden tray on ropes. A brass bell hangs on a coil of spring above the hatch. Painted beside it, in faded letters, are the floors it serves: KITCHEN. DINING. GROUND. And below them, half scrubbed out, one more.", "next": "kit_dumbwaiter_2"},
+"kit_dumbwaiter_2": {"speaker": "", "text": "You lean in. The ropes run down past the cellar, past where any plan you own says the building stops, into a cool breath that smells of salt. The bell does not ring. You get the impression it is being polite.", "next": ""},
+
+"dinner_intro": {"speaker": "", "text": "The dining room is set: white cloths, cruets, a lamp on every table. Each staying guest gets one dish, so it pays to know them. Broth for the quiet ones, pie for the warm, fish for the elegant, and black bread for anyone who signs the ledger in green ink.", "next": ""},
+
+"dumb_open": {"speaker": "", "text": "Past midnight, the dumbwaiter bell rings in the dark kitchen. Once. Then again, patiently, the way a guest rings who knows perfectly well you are awake. In the shaft, the ropes have begun to move.", "next": "dumb_open_2"},
+"dumb_open_2": {"speaker": "", "text": "Something is coming up from a long way below. The hatch is cold to the touch. Behind you, the kitchen clock has stopped at eleven minutes to midnight.", "next": ""},
+
+"dumb_walk": {"speaker": "", "text": "The kitchen around you is no longer yours. The range is roaring. Pans hang where you have hooks, rain hammers a window that Rowan bricked up years ago, and the room is full of the sounds of people working: knives, lids, a laugh. There is no one in it.", "next": "dumb_walk_2"},
+"dumb_walk_2": {"speaker": "", "text": "Plates rattle on a rack nobody is touching. Overhead a band is playing a waltz, and the floor carries it down like a drum. Then, all at once, every lamp in the kitchen goes out.", "next": "dumb_walk_3"},
+"dumb_walk_3": {"speaker": "", "text": "In the dark, the dumbwaiter bell rings. The tray rises into the hatch, and on it, in a careful ring, stand eleven lit candles. Their flames do not move at all, though the whole shaft is breathing cold.", "next": "dumb_walk_4"},
+"dumb_walk_4": {"speaker": "", "text": "The tray sinks away. The bell rings. It comes back up: eleven candles. Down. The bell. Up. Down. Someone below is sending the light up, again and again, and nobody up here is taking it.", "next": "dumb_walk_5"},
+"dumb_walk_5": {"speaker": "", "text": "The ropes are trembling. Not with weight. With hands. Somewhere very far down, someone is waiting for a tray to be carried where it was meant to go, and has been waiting for a very long time.", "next": "", "action": "haunt:reach_end:dumbwaiter"},
+
+"dumb_choice": {"speaker": "", "text": "The lamps come back. Your own kitchen settles around you, cold and quiet. On the tray in the hatch sits one cup of tea, still warm, and a kitchen ticket in a neat hand: 'Undercroft. 11 lamps.' The ropes are still. They are waiting.", "choices": [
+  {"text": "Carry the tray up.", "next": "dumb_carry", "action": "haunt:choose:dumbwaiter:carry"},
+  {"text": "Leave it where it is.", "next": "dumb_leave", "action": "haunt:choose:dumbwaiter:leave"},
+  {"text": "Not yet.", "next": ""}
+]},
+"dumb_carry": {"speaker": "", "text": "You pocket the ticket and carry the tray up through the dark hotel to the lobby, and set it on the front desk as if for a guest who rang. The cup is still warm when you put it down. Far below, very faintly, a bell rings once. Received, with thanks.", "next": ""},
+"dumb_leave": {"speaker": "", "text": "You take the ticket and leave the tray where it is. After a moment the ropes take the weight, and it goes down slowly, the way you would lower something precious. The bell does not ring again. Whatever it was, it has been answered enough for one night.", "next": ""},
+
+"beatrice_intro": {"speaker": "Beatrice Finch", "text": "Good afternoon. Finch. Beatrice. I was concierge at this desk when you would have needed a chair to see over it. I understand you're open again. About time. You have reservations outstanding.", "next": "beatrice_intro_2"},
+"beatrice_intro_2": {"speaker": "Beatrice Finch", "text": "Don't look like that. Guests who were promised rooms. Some of them have been waiting rather a long time, and I've kept the book. Somebody had to. Miss Pell had her hands full with the lamps.", "next": "beatrice_intro_3"},
+"beatrice_intro_3": {"speaker": "Beatrice Finch", "text": "I should like my desk back. Twenty a day, evenings. I seat the walk-ins, I hold anybody you'd be sorry to miss, and I never gossip, except to the ledger, which started it.", "next": "beatrice_intro_4"},
+"beatrice_intro_4": {"speaker": "Beatrice Finch", "text": "Hire me at the desk whenever you like. I'll do you the courtesy of pretending I wasn't waiting.", "next": ""},
+
+"beatrice_book": {"speaker": "", "text": "Beatrice sets a fat reservations book on the desk, its corners worn round. Most of its pages are ordinary: names, rooms, 'sea view, no feathers'. She opens it at a page marked with a faded lantern ribbon.", "next": "beatrice_book_2"},
+"beatrice_book_2": {"speaker": "Beatrice Finch", "text": "The Lantern Ball. Every room taken. I booked each one myself, at nineteen, in my best hand. Look at the west wing. Room 109: 'Miss I. Fairfax, architect. Open-ended. Until the lamps are finished.'", "next": "beatrice_book_3"},
+"beatrice_book_3": {"speaker": "Beatrice Finch", "text": "Everyone else was down by nine the next morning. White as milk, most of them, and paid in full. Miss Fairfax never came to the desk. So I kept her room. A concierge does not let a room that has not been checked out of.", "next": "", "action": "clue:ctx_storm_register"},
+
+"hettie_intro": {"speaker": "Hettie Moss", "text": "Hettie Moss. Housekeeper, if you'll have me. Rooms, linen, windows, and the bit behind the wardrobe nobody looks at, which is where a room keeps its opinions.", "next": "hettie_intro_2"},
+"hettie_intro_2": {"speaker": "Hettie Moss", "text": "Fifteen a day and a cup of tea at eleven. I'll turn round your dirty rooms of a morning, two at a time, and I'll not touch anything with a guest in it or a ghost on it. I've been at this long enough to know the difference.", "next": "hettie_intro_3"},
+"hettie_intro_3": {"speaker": "", "text": "She hums while she straightens the desk blotter. It is a hymn, you think, though the tune has wandered off somewhere on its own and she is following it gamely.", "next": "hettie_intro_4"},
+"hettie_intro_4": {"speaker": "Hettie Moss", "text": "Hire me at the desk when you're ready, love. And don't mind the singing. The Lord's heard worse, and so has this building.", "next": ""}
+}
