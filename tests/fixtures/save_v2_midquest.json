@@ -1,0 +1,102 @@
+{
+  "arrival": {
+    "guest": "harold_pike",
+    "status": "none"
+  },
+  "carrying": "",
+  "cash": 300,
+  "clues": [
+    "clue_ledger",
+    "clue_photo",
+    "clue_letter",
+    "clue_floorplan"
+  ],
+  "day": 9,
+  "epilogue_shown": false,
+  "errand_day": 0,
+  "flags": {
+    "vq_sketch": true
+  },
+  "haunt_tonight": false,
+  "intro_seen": true,
+  "last_settled_day": 0,
+  "location": {
+    "map": "lobby",
+    "x": 320.0,
+    "y": 210.0
+  },
+  "memory_stage": "resolved",
+  "met": [],
+  "owned_furniture": [
+    "plain_bed",
+    "oil_lamp",
+    "blank_wall",
+    "reading_lamp",
+    "seascape"
+  ],
+  "paid_stays": [],
+  "phase": 0,
+  "porter_choice": "",
+  "porter_stage": "none",
+  "porter_tonight": false,
+  "relationships": {
+    "vivienne": {
+      "affinity": 55,
+      "date_day": 0,
+      "declined": false,
+      "ending": "",
+      "gift_day": 0,
+      "hint_given": true,
+      "letter_read": 0,
+      "missed": false,
+      "next_visit": 12,
+      "quest": 1,
+      "quest_done": false,
+      "route": "none",
+      "stage": "acquaintance",
+      "talk_day": 0,
+      "talks": 0,
+      "visits": 2
+    }
+  },
+  "relics": [
+    "silver_key"
+  ],
+  "rooms": {
+    "room_101": {
+      "condition": "ready",
+      "furniture": {
+        "bed": "plain_bed",
+        "lamp": "reading_lamp",
+        "wall": "seascape"
+      },
+      "stay_id": ""
+    },
+    "room_103": {
+      "condition": "locked",
+      "furniture": {
+        "bed": "plain_bed",
+        "lamp": "oil_lamp",
+        "wall": "blank_wall"
+      },
+      "stay_id": ""
+    },
+    "room_105": {
+      "condition": "ready",
+      "furniture": {
+        "bed": "plain_bed",
+        "lamp": "oil_lamp",
+        "wall": "blank_wall"
+      },
+      "stay_id": ""
+    }
+  },
+  "settings": {
+    "captions": true,
+    "reduce_flashes": false,
+    "reduce_shake": false
+  },
+  "stay_counter": 0,
+  "stays": {},
+  "version": 2
+}
