@@ -209,7 +209,7 @@ func candidate(id: String) -> void:
 				await play_if(p + "_proposal")
 				return
 			"ceremony":
-				await play_if(p + "_ceremony")
+				await play_if("mor_ceremony_lighthouse" if id == "morgan" and st.flags.get("mor_venue_lighthouse", false) else p + "_ceremony")
 				await ceremony_cameos(id)
 				return
 			"spirit":
@@ -267,6 +267,7 @@ func morgan_step(step: String, node: String) -> void:
 	if Rel.introduced(st, "morgan") and Rel.v(st, "morgan")["quest"] >= 1 and not Rel.step_found(st, "morgan", step):
 		await play_if(node)
 		Rel.record_step(st, "morgan", step)
+		await play_if("mor_print_" + step)
 
 func portrait() -> void:
 	await play_if("lib_portrait")
