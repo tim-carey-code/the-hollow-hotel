@@ -53,6 +53,15 @@
     "text": "A candle for the piano, if the house has one. I read better in warm light."
    },
    "greeting": "I hear there is a ballroom with a piano. I promise to be gentle with it."
+  },
+  "morgan": {
+   "name": "Morgan Reed",
+   "pref": "mysterious",
+   "request": {
+    "item": "tea",
+    "text": "Tea, and a window that faces the sea if you have one. Light matters."
+   },
+   "greeting": "Morgan Reed. I photograph overlooked places. Your back stairs are going to be famous."
   }
  },
  "reservations": {
@@ -148,7 +157,9 @@
   "tea": "a cup of tea",
   "book": "a book",
   "pastry": "a pastry",
-  "sheet_music": "sheet music"
+  "sheet_music": "sheet music",
+  "film": "a roll of film",
+  "pencil": "a pencil"
  },
  "dialogue": {
   "intro_1": {
@@ -647,6 +658,120 @@
     ],
     "venue": "ballroom",
     "resident": true
+   }
+  },
+  "morgan": {
+   "name": "Morgan Reed",
+   "prefix": "mor",
+   "kind": "guest",
+   "presence": "stay",
+   "intro": {
+    "any": [
+     {
+      "wing": "library"
+     },
+     {
+      "wing": "kitchen"
+     }
+    ]
+   },
+   "delay": 2,
+   "cadence": [
+    3,
+    5
+   ],
+   "letters": 3,
+   "talks": 5,
+   "love_talks": 5,
+   "gifts": {
+    "film": 8,
+    "pastry": 5,
+    "tea": 3,
+    "candle": 2,
+    "book": 1
+   },
+   "quest": {
+    "steps": [
+     {
+      "id": "library"
+     },
+     {
+      "id": "kitchen"
+     },
+     {
+      "id": "seafront"
+     },
+     {
+      "id": "exhibit"
+     }
+    ]
+   },
+   "season": "summer",
+   "commit": {
+    "kinds": [
+     "marriage",
+     "partnership"
+    ],
+    "venue": "ballroom",
+    "resident": true
+   }
+  },
+  "isolde": {
+   "name": "Isolde Fairfax",
+   "prefix": "iso",
+   "kind": "spirit",
+   "presence": "night",
+   "intro": {
+    "wing": "courtyard"
+   },
+   "delay": 1,
+   "cadence": [
+    3
+   ],
+   "present": {
+    "always": true
+   },
+   "letters": 3,
+   "talks": 5,
+   "love_talks": 5,
+   "gifts": {
+    "candle": 8,
+    "pencil": 6,
+    "book": 3,
+    "tea": 1
+   },
+   "quest": {
+    "steps": [
+     {
+      "id": "sketch",
+      "source": {
+       "step": {
+        "rel": "vivienne",
+        "id": "sketch"
+       }
+      }
+     },
+     {
+      "id": "winch"
+     },
+     {
+      "id": "well"
+     },
+     {
+      "id": "ring"
+     },
+     {
+      "id": "landing"
+     }
+    ]
+   },
+   "season": "spring",
+   "commit": {
+    "kinds": [
+     "vow"
+    ],
+    "venue": "courtyard",
+    "resident": false
    }
   }
  },
