@@ -9,6 +9,9 @@ signal _done(index: int)
 var _panel: PanelContainer
 var _speaker: Label
 var _text: Label
+var _scroll: ScrollContainer
+var _speaker_base := ""
+const MAX_TEXT_H := 210.0
 var _opts: VBoxContainer
 var _buttons: Array[Button] = []
 var _active := false
@@ -34,10 +37,14 @@ func _ready() -> void:
 	_speaker = Label.new()
 	_speaker.add_theme_color_override("font_color", Color("#F4C77D"))
 	v.add_child(_speaker)
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.custom_minimum_size = Vector2(580, 0)
+	v.add_child(_scroll)
 	_text = Label.new()
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text.custom_minimum_size = Vector2(580, 0)
-	v.add_child(_text)
+	_text.custom_minimum_size = Vector2(570, 0)
+	_scroll.add_child(_text)
 	_opts = VBoxContainer.new()
 	_opts.add_theme_constant_override("separation", 2)
 	v.add_child(_opts)
@@ -48,10 +55,13 @@ func ask(speaker: String, text: String, options: Array = ["Continue"]) -> int:
 		return -1
 	_active = true
 	Game.ui_open += 1
+	_speaker_base = speaker
 	_speaker.text = speaker
 	_speaker.visible = speaker != ""
 	_text.text = text
-	_text.visible = text != ""
+	_scroll.visible = text != ""
+	_scroll.custom_minimum_size.y = 0.0
+	_scroll.scroll_vertical = 0
 	for b in _buttons:
 		b.queue_free()
 	_buttons.clear()
@@ -66,8 +76,24 @@ func ask(speaker: String, text: String, options: Array = ["Continue"]) -> int:
 	_panel.visible = true
 	_buttons[0].grab_focus.call_deferred()
 	Game.debug_world["dialog"] = {"speaker": speaker, "text": text, "options": options, "focus": 0}
+	_fit_text()
 	var idx: int = await _done
 	return idx
+
+func _fit_text() -> void:
+	## Long text (the ledger) scrolls inside a capped area instead of growing off the screen.
+	await get_tree().process_frame
+	if not _active:
+		return
+	var h := _text.get_combined_minimum_size().y
+	_scroll.custom_minimum_size.y = minf(h, MAX_TEXT_H)
+	if h > MAX_TEXT_H and _speaker_base != "":
+		_speaker.text = _speaker_base + "   (W/S or mouse wheel to scroll)"
+	if Game.debug_world.has("dialog"):
+		Game.debug_world["dialog"]["scrollable"] = h > MAX_TEXT_H
+
+func _scrollable() -> bool:
+	return _scroll.visible and _scroll.get_v_scroll_bar().max_value > _scroll.get_v_scroll_bar().page + 1.0
 
 func _publish(i: int) -> void:
 	if Game.debug_world.has("dialog"):
@@ -97,6 +123,10 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
 		_pick(_focus_index())
+	elif _buttons.size() == 1 and _scrollable() and (event.is_action_pressed("move_down") or event.is_action_pressed("ui_down") or event.is_action_pressed("move_up") or event.is_action_pressed("ui_up")):
+		get_viewport().set_input_as_handled()
+		var dir := 1 if (event.is_action_pressed("move_down") or event.is_action_pressed("ui_down")) else -1
+		_scroll.scroll_vertical += dir * 48
 	elif event.is_action_pressed("move_down") or event.is_action_pressed("ui_down"):
 		get_viewport().set_input_as_handled()
 		_buttons[(_focus_index() + 1) % _buttons.size()].grab_focus()
