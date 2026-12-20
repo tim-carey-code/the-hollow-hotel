@@ -6,7 +6,7 @@ var failed := 0
 
 func _initialize() -> void:
 	for t: String in ["test_economy", "test_pay_once", "test_clues_once", "test_haunting_flow", "test_reload_no_duplicates",
-			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective"]:
+			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops"]:
 		var ok: Variant = call(t)
 		if ok != true:
 			failed += 1
@@ -215,4 +215,205 @@ func test_request_objective() -> bool:
 	eq(g.open_requests().is_empty(), true, "request closed after delivery")
 	g.take_item("tea")
 	eq(g.objective().contains("No guest has asked"), true, "unrequested item is not a quest")
+	return true
+
+
+## Put Vivienne in a room on a given day, as if she had been checked in.
+func viv_stay(g: GameState) -> void:
+	g.relationships[Romance.ID] = Romance.default_state(g.day)
+	g.arrival = {"guest": Romance.ID, "status": "waiting"}
+	g.rooms["room_101"]["condition"] = "ready"
+	var r := g.assign_guest("room_101")
+	eq(r["ok"], true, "vivienne checks in")
+
+func test_affinity_once() -> bool:
+	var g := fresh()
+	viv_stay(g)
+	eq(Romance.talk(g)["ok"], true, "first talk")
+	var a: int = Romance.v(g)["affinity"]
+	eq(a, Balance.TALK_GAIN, "talk gain")
+	eq(Romance.talk(g)["ok"], false, "second talk same day refused")
+	g.carrying = "book"
+	eq(Romance.give_gift(g)["ok"], true, "first gift")
+	var b: int = Romance.v(g)["affinity"]
+	g.carrying = "tea"
+	eq(Romance.give_gift(g)["ok"], false, "second gift same day refused")
+	eq(g.carrying, "tea", "refused gift stays in hand")
+	# reload mid-day must not reopen today's allowance
+	var h := GameState.new()
+	h.from_dict(JSON.parse_string(JSON.stringify(g.to_dict())))
+	eq(Romance.talk(h)["ok"], false, "talk after reload still refused")
+	h.carrying = "book"
+	eq(Romance.give_gift(h)["ok"], false, "gift after reload still refused")
+	eq(Romance.v(h)["affinity"], b, "affinity unchanged by reload")
+	# next day it opens again
+	h.day += 1
+	eq(Romance.talk(h)["ok"], true, "talk next day")
+	return true
+
+func test_missed_visit() -> bool:
+	var g := fresh()
+	g.relationships[Romance.ID] = Romance.default_state(g.day)
+	g.arrival = {"guest": Romance.ID, "status": "waiting"}
+	g.advance_phase(); g.advance_phase(); g.advance_phase()
+	g.sleep()
+	var r: Dictionary = Romance.v(g)
+	eq(r["missed"], true, "unserved visit is marked missed")
+	eq(r["affinity"], 0, "no penalty to affinity")
+	eq(int(r["next_visit"]) > 1, true, "automatically offered again")
+	var d: int = g.day
+	eq(Romance.reschedule(g)["ok"], true, "can reschedule by letter")
+	eq(Romance.v(g)["next_visit"], d + 2, "rescheduled two days out")
+	eq(Romance.reschedule(g)["ok"], false, "nothing left to reschedule")
+	# the rescheduled day brings her back
+	g.day = int(Romance.v(g)["next_visit"]) - 1
+	g._start_day()
+	g.day += 1
+	g._start_day()
+	eq(g.arrival["guest"], Romance.ID, "she returns on the new day")
+	return true
+
+func _ready_to_date(g: GameState) -> void:
+	viv_stay(g)
+	var r := Romance.v(g)
+	r["affinity"] = 80
+	r["quest"] = 2
+	r["quest_done"] = true
+
+func test_declined_date() -> bool:
+	var g := fresh()
+	_ready_to_date(g)
+	eq(Romance.invitation_ready(g), true, "invitation ready")
+	var a: int = Romance.v(g)["affinity"]
+	eq(Romance.answer_invitation(g, false)["ok"], true, "can decline")
+	var r: Dictionary = Romance.v(g)
+	eq(r["route"], "friend", "declining keeps friendship")
+	eq(r["affinity"], a, "declining costs no affinity")
+	eq(Romance.invitation_ready(g), false, "not asked twice")
+	eq(Romance.friend_ending_available(g), true, "friend ending still reachable")
+	eq(Romance.do_friend_ending(g)["ok"], true, "friend ending plays")
+	eq(Romance.v(g)["ending"], "friend", "friend ending recorded")
+	# the story stays playable: she can still be talked to next day, hotel still runs
+	g.day += 1
+	eq(Romance.talk(g)["ok"], true, "still talks after declining")
+	# dating route works on its own copy
+	var h := fresh()
+	_ready_to_date(h)
+	eq(Romance.answer_invitation(h, true)["ok"], true, "accept")
+	h.phase = 2
+	eq(Romance.date_available(h), true, "date available in the evening")
+	eq(Romance.hold_date(h)["ok"], true, "date held")
+	eq(Romance.hold_date(h)["ok"], false, "date cannot be repeated for affinity")
+	eq(Romance.stage_name(Romance.v(h)), "together", "dating ending reached")
+	return true
+
+func test_review_not_romance() -> bool:
+	var g := fresh()
+	viv_stay(g)
+	g.carrying = ""
+	g.rooms["room_101"]["condition"] = "ready"
+	# a perfect stay: match preference, deliver the request, pay with a tip
+	g.take_item("tea")
+	g.deliver_item("room_101")
+	g.advance_phase(); g.advance_phase()
+	g.cash = 500
+	var before: int = Romance.v(g)["affinity"]
+	for st: String in g.stays.keys():
+		g.stays[st]["checkout_day"] = g.day
+	g.checkout(g.stays.keys()[0])
+	eq(Romance.v(g)["affinity"], before, "good service and a tip give no affinity")
+	eq(Romance.v(g)["route"], "none", "no romance route from a review")
+	eq(Romance.invitation_ready(g), false, "no invitation without a personal quest")
+	eq(Romance.date_available(g), false, "no date without invitation")
+	# affinity alone is not enough either
+	Romance.v(g)["affinity"] = 100
+	eq(Romance.invitation_ready(g), false, "high affinity without the quest does not invite")
+	return true
+
+func test_migration() -> bool:
+	for f: String in ["save_v1_night2", "save_v1_ledger"]:
+		var txt := FileAccess.get_file_as_string("res://tests/fixtures/%s.json" % f)
+		var d: Dictionary = SaveManager.migrate(JSON.parse_string(txt))
+		eq(GameState.validate(d), "", f + " migrates and validates")
+		var g := GameState.new()
+		eq(g.from_dict(d), true, f + " loads")
+		eq(g.rooms.has("room_105"), true, f + " gains room 105")
+		eq(g.rooms["room_105"]["condition"], "locked", f + " room 105 locked")
+		eq(Romance.v(g)["affinity"], 0, f + " vivienne starts at zero")
+		eq(int(Romance.v(g)["next_visit"]) > g.day, true, f + " first visit is in the future")
+		eq(g.cash >= 0, true, f + " cash kept")
+		eq(g.stays.size() > 0, true, f + " stays kept")
+		eq(g.relationships.has("harold_pike"), true, f + " harold kept")
+		eq(int(g.to_dict()["version"]), Balance.SAVE_VERSION, f + " resaves at current version")
+	# real save with relics/clues survives
+	var l: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/save_v1_ledger.json"))
+	var h := GameState.new()
+	h.from_dict(SaveManager.migrate(l))
+	eq(h.relics.has("silver_key"), true, "relic kept")
+	eq(h.clues.size(), 4, "clues kept")
+	return true
+
+func _porter_ready(g: GameState) -> void:
+	g.memory_stage = "resolved"
+	g.relationships[Romance.ID] = Romance.default_state(99)
+	Romance.v(g)["hint_given"] = true
+	g.phase = 2
+	g.advance_phase()
+	eq(g.is_night(), true, "it is night")
+
+func test_porter() -> bool:
+	var g := fresh()
+	eq(Porter.unlocked(g), false, "locked before Eleanor and Vivienne")
+	_porter_ready(g)
+	eq(g.porter_tonight, true, "cupboard opens at night once unlocked")
+	eq(Porter.enter(g)["ok"], true, "enter")
+	eq(g.porter_stage, "active", "active")
+	eq(Porter.choose(g, true)["ok"], false, "cannot choose before reaching the end")
+	eq(Porter.reach_end(g)["ok"], true, "reach end")
+	eq(Porter.reach_end(g)["ok"], false, "reach end only once")
+	eq(g.clues.count("clue_porter"), 1, "clue once")
+	eq(Porter.choose(g, true)["ok"], true, "keep him on")
+	eq(Porter.choose(g, false)["ok"], false, "choice is permanent")
+	eq(Porter.on_duty(g), true, "porter on duty")
+	eq(g.clues.has("clue_cellar_orders") and g.clues.has("clue_lamps_ritual"), true, "main mystery clues")
+	var h := GameState.new()
+	h.from_dict(JSON.parse_string(JSON.stringify(g.to_dict())))
+	eq(h.porter_stage, "resolved", "porter state survives reload")
+	eq(h.clues.count("clue_cellar_orders"), 1, "no duplicate clues after reload")
+	# leaving path gives the relic exactly once
+	var k := fresh()
+	_porter_ready(k)
+	Porter.enter(k); Porter.reach_end(k)
+	Porter.choose(k, false)
+	eq(k.relics.count("lamp_key"), 1, "relic once")
+	eq(Porter.on_duty(k), false, "not on duty after clocking off")
+	# retreat is free: entering then leaving changes nothing but stage
+	var m := fresh()
+	_porter_ready(m)
+	var cash: int = m.cash
+	Porter.enter(m)
+	eq(m.cash, cash, "no cost to entering")
+	eq(Porter.tonight(m), true, "corridor can be re-entered after retreat")
+	return true
+
+func test_shops() -> bool:
+	var g := fresh()
+	g.cash = 100
+	g.phase = 1
+	eq(g.shop_buy("cafe", "pastry")["ok"], true, "buy pastry")
+	eq(g.carrying, "pastry", "holding pastry")
+	eq(g.shop_buy("cafe", "tea")["ok"], false, "hands full")
+	g.carrying = ""
+	eq(g.shop_buy("antique", "velvet_bed")["ok"], true, "buy furniture")
+	eq(g.shop_buy("antique", "velvet_bed")["ok"], false, "cannot buy twice")
+	eq(g.owned_furniture.has("velvet_bed"), true, "owned")
+	g.phase = 3
+	eq(g.shop_buy("cafe", "tea")["ok"], false, "closed at night")
+	g.phase = 1
+	g.cash = 10
+	eq(g.shop_buy("antique", "antique_lamp")["ok"], false, "too poor")
+	g.cash = 250
+	eq(g.repair_room("room_105")["ok"], true, "repair 105")
+	eq(g.cash, 250 - Balance.ROOM_105_REPAIR, "105 repair cost")
+	eq(g.repair_room("room_105")["ok"], false, "repair once")
 	return true

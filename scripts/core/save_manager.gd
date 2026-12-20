@@ -10,8 +10,23 @@ static func _ensure_dir() -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
 
 static func migrate(d: Dictionary) -> Dictionary:
-	## Hook for future schema versions: upgrade step by step to Balance.SAVE_VERSION.
-	d["version"] = Balance.SAVE_VERSION
+	## Upgrade step by step to Balance.SAVE_VERSION. Never drop player progress.
+	var v := int(d.get("version", 1))
+	if v < 2:
+		# v1 -> v2 (Phase 4): Room 105, Vivienne's relationship, Porter haunting state.
+		var rooms: Dictionary = d.get("rooms", {})
+		if not rooms.has("room_105"):
+			rooms["room_105"] = {"condition": "locked", "stay_id": "", "furniture": {"bed": "plain_bed", "lamp": "oil_lamp", "wall": "blank_wall"}}
+		d["rooms"] = rooms
+		var rel: Dictionary = d.get("relationships", {})
+		if not rel.has("vivienne"):
+			rel["vivienne"] = Romance.default_state(maxi(Balance.FIRST_VISIT_DAY, int(d.get("day", 1)) + 1))
+		d["relationships"] = rel
+		d["porter_stage"] = d.get("porter_stage", "none")
+		d["porter_choice"] = d.get("porter_choice", "")
+		d["porter_tonight"] = d.get("porter_tonight", false)
+		v = 2
+	d["version"] = v
 	return d
 
 static func write(state: Dictionary) -> bool:

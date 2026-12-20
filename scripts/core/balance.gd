@@ -11,4 +11,18 @@ const PHASE_NAMES: Array[String] = ["Morning", "Afternoon", "Evening", "Night"]
 const PHASE_CLOCK: Array[String] = ["08:00", "12:00", "17:00", "21:00"]
 const ARRIVAL_PHASE := 1
 const NIGHT := 3
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
+
+# Phase 4
+const ROOM_105_REPAIR := 200
+const AFFINITY_MAX := 100
+const AFFINITY_FRIEND := 20
+const AFFINITY_CLOSE := 50
+const AFFINITY_DATING := 75
+const TALK_GAIN := 5
+const QUEST_START_GAIN := 10
+const QUEST_FINISH_GAIN := 15
+const DATE_GAIN := 10
+const FRIEND_ENDING_GAIN := 5
+const FIRST_VISIT_DAY := 5
+const SHOP_NIGHT_PHASE := 3   # shops are closed at night
