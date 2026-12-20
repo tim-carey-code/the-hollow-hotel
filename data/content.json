@@ -1,0 +1,44 @@
+{
+  "guests": {
+    "harold_pike": {"name": "Harold Pike", "pref": "quiet", "request": {"item": "candle", "text": "A candle for reading, if you have one."}, "greeting": "Quiet rooms are hard to find these days. I hope yours is one."},
+    "margaret_soames": {"name": "Margaret Soames", "pref": "warm", "request": {"item": "tea", "text": "A cup of tea would be lovely."}, "greeting": "I do like a room that feels lived in. Warm, if you can manage it."},
+    "oswin_tate": {"name": "Oswin Tate", "pref": "elegant", "request": {"item": "candle", "text": "Something to read by, perhaps? A candle."}, "greeting": "I trust the hotel still keeps up appearances."},
+    "clara_dunn": {"name": "Clara Dunn", "pref": "mysterious", "request": {"item": "tea", "text": "Tea, please. Strong."}, "greeting": "They say this place has stories. I'd like a room that looks like it has."}
+  },
+  "reservations": {"1": "harold_pike", "2": "margaret_soames", "3": "oswin_tate"},
+  "pool": ["clara_dunn", "harold_pike", "margaret_soames", "oswin_tate"],
+  "furniture": {
+    "plain_bed": {"slot": "bed", "name": "Plain bed", "trait": "", "cost": 0},
+    "quilt_bed": {"slot": "bed", "name": "Quilted bed", "trait": "warm", "cost": 25},
+    "brass_bed": {"slot": "bed", "name": "Brass bed", "trait": "elegant", "cost": 35},
+    "oil_lamp": {"slot": "lamp", "name": "Oil lamp", "trait": "", "cost": 0},
+    "candle_lamp": {"slot": "lamp", "name": "Candle lamp", "trait": "warm", "cost": 15},
+    "reading_lamp": {"slot": "lamp", "name": "Reading lamp", "trait": "quiet", "cost": 15},
+    "blank_wall": {"slot": "wall", "name": "Bare wall", "trait": "", "cost": 0},
+    "seascape": {"slot": "wall", "name": "Seascape", "trait": "quiet", "cost": 12},
+    "gilded_mirror": {"slot": "wall", "name": "Gilded mirror", "trait": "mysterious", "cost": 20}
+  },
+  "items": {"candle": "a candle", "tea": "a cup of tea"},
+  "dialogue": {
+    "intro_1": {"speaker": "", "text": "The Hollow Hotel has been closed for decades. You inherited it, along with a ring of keys that fit almost nothing.", "next": "intro_2"},
+    "intro_2": {"speaker": "", "text": "On your first evening, the front desk bell rang. Nobody was there. Today you will open for a guest anyway.", "next": "intro_3"},
+    "intro_3": {"speaker": "", "text": "Walk with WASD or arrows. Press E or Space to interact. Press Tab to move the day forward, J for the ledger, Esc for the menu.", "next": ""},
+    "haunt_bell": {"speaker": "", "text": "Downstairs, the reception bell rings once. You check the lobby. Nobody is there.", "next": ""},
+    "haunt_door": {"speaker": "", "text": "The door to Room 103 stands open. You are sure you locked it. Inside, the air is cold and smells of lavender.", "next": ""},
+    "haunt_mirror": {"speaker": "", "text": "In the mirror, a woman in a grey dress stands directly behind you. She is looking at the photograph on the bedside table.", "choices": [{"text": "Turn around", "next": "haunt_turn"}, {"text": "Step back to the lobby", "next": "", "action": "retreat"}]},
+    "haunt_turn": {"speaker": "", "text": "The room behind you is empty. Then the wallpaper warms, the lamp steadies, and the room remembers itself.", "next": "", "action": "begin_memory"},
+    "eleanor_1": {"speaker": "Eleanor", "text": "You can see the room as it was. Few ever do.", "next": "eleanor_2"},
+    "eleanor_2": {"speaker": "Eleanor", "text": "I wrote to him every night. There is one letter I never sent. It is on the desk, if you would read it with me.", "next": ""},
+    "eleanor_need_letter": {"speaker": "Eleanor", "text": "The letter is on the desk. Please. Read it first.", "next": ""},
+    "eleanor_decide": {"speaker": "Eleanor", "text": "Now that you have read it. What shall become of it?", "choices": [
+      {"text": "Let me carry it where it was always meant to go.", "next": "eleanor_end", "action": "resolve"},
+      {"text": "Perhaps it is kinder to leave it unsent.", "next": "eleanor_wrong1"},
+      {"text": "I will keep it safe. For myself.", "next": "eleanor_wrong2"},
+      {"text": "Give me a moment.", "next": ""}]},
+    "eleanor_wrong1": {"speaker": "Eleanor", "text": "Forty years unsent is long enough. I would sooner it were read than hidden.", "next": "eleanor_decide"},
+    "eleanor_wrong2": {"speaker": "Eleanor", "text": "It was never mine to keep. It was written to be delivered.", "next": "eleanor_decide"},
+    "eleanor_end": {"speaker": "Eleanor", "text": "Thank you. The key is yours. The old stairwell is behind the lobby wall. You will find it when you are ready.", "next": ""},
+    "eleanor_gone": {"speaker": "", "text": "She is gone. The room is Room 103 again, lit by one steady lamp. On the bedside table lies a small silver key.", "next": ""},
+    "epilogue": {"speaker": "", "text": "Three days at the Hollow Hotel. A guest paid, a room was restored and one spirit rested. The hotel keeps going. There are more rooms, and more guests, still to come.", "next": ""}
+  }
+}
