@@ -233,6 +233,8 @@ func candidate(id: String) -> void:
 
 func _to_venue(id: String) -> void:
 	var venue: String = Rel.def(id).get("commit", {}).get("venue", "ballroom")
+	if id == "morgan" and s().flags.get("mor_venue_lighthouse", false):
+		venue = "seafront"
 	if h.map_id != venue and Maps5.handles(venue):
 		h._go(venue)
 
@@ -240,6 +242,9 @@ func ceremony_cameos(id: String) -> void:
 	var st := s()
 	if st.partner != id:
 		return
+	for other: String in Rel.ids():
+		if other != id and Rel.introduced(st, other) and Rel.v(st, other)["ending"] == "friend":
+			await play_if(Rel.prefix(other) + "_glad")   # "I saw it coming. I'm glad."
 	await play_if("cer_ambrose_stay" if Porter.on_duty(st) else "cer_ambrose_leave")
 	await play_if("cer_friend")
 	await play_if("cer_pip")

@@ -76,7 +76,7 @@ static func spawn_from(map_id: String, from_map: String) -> Vector2:
 			"owner": return Vector2(42, 130)
 			"room_101": return Vector2(487, 130)
 			"room_103": return Vector2(537, 130)
-			"hall": return Vector2(400, 130)
+			"hall": return Vector2(383, 132)
 			"undercroft": return Vector2(593, 130)
 		return Vector2(320, 210)
 	return Vector2(42, 130)
@@ -93,10 +93,10 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			var locked105: bool = s.room_condition("room_105") == "locked"
 			out.append(_p("door_105", "Room 105 (locked)" if locked105 else "Room 105", Rect2(214, 60, 34, 36), "door_locked" if locked105 else "door_normal"))
 			out.append(_p("wallpaper", "Damaged wallpaper", Rect2(154, 56, 50, 40), "wallpaper_photo" if not s.clues.has("clue_photo") else "wallpaper_empty"))
-			out.append(_p("desk", "Reception desk", Rect2(270, 100, 110, 26), "desk", true, Vector2(325, 144)))
+			out.append(_p("desk", "Reception desk", Rect2(252, 100, 110, 26), "desk", true, Vector2(307, 144)))
 			out.append(_p("ledger", "Guest ledger", Rect2(410, 100, 22, 26), "lectern", true))
 			out.append(_p("door_town", "Out to the town", Rect2(434, 60, 34, 36), "door_normal"))
-			out.append(_p("door_hall", "Grand Hall", Rect2(383, 60, 34, 36), "door_arch"))
+			out.append(_p("door_hall", "Grand Hall", Rect2(366, 60, 34, 36), "door_arch"))
 			out.append(_p("door_101", "Room 101", Rect2(470, 60, 34, 36), "door_normal"))
 			out.append(_p("cupboard", "Linen cupboard", Rect2(612, 60, 26, 36), "door_cupboard", false, Vector2(625, 118)))
 			var locked: bool = s.room_condition("room_103") == "locked"

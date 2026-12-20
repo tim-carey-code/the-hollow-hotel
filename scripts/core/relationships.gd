@@ -355,8 +355,11 @@ static func hold_ceremony(s: GameState, id: String) -> Dictionary:
 	var r := v(s, id)
 	r["commit"] = "committed"
 	s.partner = id
-	if bool(def(id).get("commit", {}).get("resident", true)):
+	var tours: bool = id == "adrian" and bool(s.flags.get("adr_tour", false))   # his answer: keep touring, visit every fourth day
+	if bool(def(id).get("commit", {}).get("resident", true)) and not tours:
 		r["presence"] = "resident"
+	elif tours:
+		r["next_visit"] = s.day + 4
 	r["stage"] = stage_name(r)
 	# anyone else the player was dating gently becomes a friend; their friendship ending stays complete
 	for other: String in ids():

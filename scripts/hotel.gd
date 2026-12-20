@@ -142,7 +142,8 @@ func _build_map(id: String, pos: Vector2) -> void:
 	create_tween().tween_property(fade, "color:a", 0.0, 0.25)
 	if id == "corridor":
 		_enter_corridor_state()
-	elif Maps5.handles(id) and not flow:
+	elif Maps5.handles(id):
+		await get_tree().process_frame   # let the calling interaction finish before the first-visit scene starts
 		flow = true
 		await f5.on_enter(id)
 		flow = false
