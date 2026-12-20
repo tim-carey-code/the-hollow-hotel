@@ -57,6 +57,28 @@ func _initialize() -> void:
 				r["quest"] = 2
 				r["quest_done"] = true
 				g.location = {"map": "room_101", "x": 428.0, "y": 234.0}
+		"p5_rich", "p5_endgame":   # late game: rooms open, Ambrose resolved, plenty of coins, evening, Vivienne dating at 100
+			g.memory_stage = "resolved"
+			g.relics = ["silver_key"]
+			g.porter_stage = "resolved"
+			g.porter_choice = "leave"
+			g.rooms["room_105"]["condition"] = "ready"
+			g.rooms["room_101"]["condition"] = "ready"
+			g.cash = 3000
+			g.day = 22   # a quiet autumn day, the day after the Lantern Festival
+			Rel.introduce(g, "vivienne", g.day)
+			g.arrival = {"guest": "vivienne", "status": "waiting"}
+			g.assign_guest("room_101")
+			var rv := Rel.v(g, "vivienne")
+			rv.merge({"affinity": 100, "quest": 3, "quest_done": true, "route": "dating", "ending": "dating", "hint_given": true, "date_day": 5, "dates": ["autumn_y1"]}, true)
+			g.phase = 2
+			g.location = {"map": "lobby", "x": 400.0, "y": 130.0}
+			if args[0] == "p5_endgame":
+				for w: String in ["ballroom", "library", "kitchen", "courtyard", "west_wing"]:
+					Wings.st(g, w)["state"] = "restored"
+				g.clues.append_array(Endgame.WING_CLUES + Endgame.AMBROSE_CLUES)
+				g.relics.append("lamp_key")
+				g.flags["stairwell_revealed"] = true
 		_:
 			g.location = {"map": "room_103", "x": 485.0, "y": 118.0}
 
