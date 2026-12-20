@@ -692,6 +692,8 @@ func _furniture_menu(slot: String) -> void:
 
 func _bedside() -> void:
 	var s := Game.state
+	if map_id == "room_103" and await f5.drawer():
+		return
 	if map_id == "room_103" and bool(s.flags.get("photo_taken", false)) and not bool(s.flags.get("photo_placed", false)):
 		var i: int = await box.ask("Bedside table", "Set Eleanor's photograph here?", ["Place the photograph", "Not yet"])
 		if i == 0:

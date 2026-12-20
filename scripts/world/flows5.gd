@@ -74,9 +74,7 @@ func piano() -> void:
 		if Haunting.enter(st, "piano")["ok"] or Haunting.stage(st, "piano") == "active":
 			Audio.sfx("bell", "[A waltz begins with no one at the keys]", -4.0)
 			await h._play("piano_open")
-			await h._play("piano_waltz")
-			Haunting.reach_end(st, "piano")
-			await h._play("piano_choice")
+			await h._play("piano_waltz")   # chains into piano_choice (reach_end runs inside)
 			await bench_scene()
 			return
 	if not Wings.piano_ready(st):
@@ -97,7 +95,20 @@ func piano() -> void:
 				if Wings.piano_ready(st):
 					await h._say("The last string takes the tension. The piano is whole. Tonight, perhaps, it will not be alone.")
 		return
+	if Rel.introduced(st, "adrian") and Rel.is_present(st, "adrian") and st.phase == Balance.EVENING and Rel.step_found(st, "adrian", "page1") \
+			and Rel.step_found(st, "adrian", "page2") and not Rel.step_found(st, "adrian", "finale"):
+		await play_if("adr_performance")
+		if Rel.keepsake_available(st, "adrian"):
+			await play_if("adr_perf_letter")
+		return
 	await h._say("The piano is tuned and waiting. It plays best after dark.")
+
+func drawer() -> bool:
+	var st := s()
+	if Rel.introduced(st, "adrian") and Rel.step_found(st, "adrian", "page1") and not Rel.step_found(st, "adrian", "page2"):
+		await play_if("adr_drawer")
+		return true
+	return false
 
 func bench_scene() -> void:
 	var st := s()
@@ -303,10 +314,7 @@ func well() -> void:
 	var st := s()
 	if Haunting.tonight(st, "well") and Haunting.stage(st, "well") in ["none", "active"]:
 		Haunting.enter(st, "well")
-		await h._play("well_open")
-		await h._play("well_walk")
-		Haunting.reach_end(st, "well")
-		await h._play("well_choice")
+		await h._play("well_open")   # chains through the walk and the choice
 		return
 	await play_if("iso_well" if Rel.introduced(st, "isolde") and not Rel.step_found(st, "isolde", "well") and Rel.v(st, "isolde")["quest"] >= 1 else "")
 	if not Rel.introduced(st, "isolde") or Rel.step_found(st, "isolde", "well"):
@@ -325,10 +333,7 @@ func landing() -> void:
 	var st := s()
 	if Haunting.tonight(st, "landing") and Haunting.stage(st, "landing") in ["none", "active"]:
 		Haunting.enter(st, "landing")
-		await h._play("landing_open")
-		await h._play("landing_walk")
-		Haunting.reach_end(st, "landing")
-		await h._play("landing_choice")
+		await h._play("landing_open")   # chains through the walk and the choice
 		return
 	await h._say("Plaster. For a moment you thought you saw a stair.")
 

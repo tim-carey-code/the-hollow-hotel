@@ -1,0 +1,691 @@
+{
+ "iso_first": {
+  "speaker": "",
+  "text": "The courtyard is dark except near the well, where a woman sits on the rim giving off a little light of her own, the colour of sea glass. She is dressed for an evening forty years gone. She is looking up at the west wing's boarded windows as if checking them against a drawing only she can see.",
+  "next": "iso_first_2"
+ },
+ "iso_first_2": {
+  "speaker": "Isolde",
+  "text": "You'll be the owner. You have the walk of someone who has just counted the lamps. I'm waiting for my room. They tell me it isn't finished. I'm inclined to agree with them.",
+  "next": "iso_first_3"
+ },
+ "iso_first_3": {
+  "speaker": "Isolde",
+  "text": "Fairfax. Isolde Fairfax. You'll have seen it in the ledger, I expect; I'm told I sign it. Room 109. No, don't go looking for it. Is the west wing still shut? Then so am I, for now. You keep the lamps lit. Good. Someone should.",
+  "next": ""
+ },
+ "iso_talk_1": {
+  "speaker": "Isolde",
+  "text": "Do you know why this courtyard feels larger than it is? The walls on the sea side are a hand's width lower than the others. The eye forgives what it can't measure. Most of a building is persuading people of things. What do you suppose your lobby persuades them of?",
+  "next": ""
+ },
+ "iso_talk_2": {
+  "speaker": "Isolde",
+  "text": "You want to ask what I am. Do you ask every guest that, or only the ones who arrive after midnight? I'm a guest who doesn't use the towels. May we leave it there for now? I'd rather be a good guest than an interesting one.",
+  "next": ""
+ },
+ "iso_talk_3": {
+  "speaker": "Isolde",
+  "text": "How many lamps did you light tonight? And how many did you count on the way back? Always count twice. A lamp that's gone out is a question, and if you don't answer it, something else will.",
+  "next": ""
+ },
+ "iso_talk_4": {
+  "speaker": "Isolde",
+  "text": "Did you know the west wing was the last part of the house to be built? It was meant to face the sea at dusk. Somebody made a great many careful decisions about it and then wasn't around to see them carried out. Careless of her, wouldn't you say?",
+  "next": ""
+ },
+ "iso_talk_5": {
+  "speaker": "Isolde",
+  "text": "Have you ever lost an hour? Not slept through one. Lost it, the way one loses a glove: you know exactly where you had it last. I had mine on a stair. That's all I can tell you. It's all I can tell myself.",
+  "next": ""
+ },
+ "iso_quest_start": {
+  "speaker": "Isolde",
+  "text": "I'd like to ask a favour, and I dislike asking. Will you hear the whole of it before you answer? I drew this wing. And the ceiling over your ballroom, and the well, and something underneath all three that I'd rather describe by daylight, if I still had any.",
+  "next": "iso_quest_start_2"
+ },
+ "iso_quest_start_2": {
+  "speaker": "Isolde",
+  "text": "There were four drawings. A stair landing with no door. The counterweight plan for the chandelier. The well. And a ring. They were scattered after; buildings shed paper the way trees shed leaves. If you find them, I think I'll remember what I did with that last hour. Will you look? One of them may already have found you.",
+  "next": "",
+  "action": "rel:quest_start:isolde"
+ },
+ "iso_winch": {
+  "speaker": "",
+  "text": "Up on the ballroom gallery, the chandelier winch has a brass drum the size of a hatbox. Wedged in its housing, folded small and dry as a leaf, is a sheet of tracing paper: the counterweight plan for the ceiling, every load arrow drawn in one confident hand.",
+  "next": "iso_winch_2"
+ },
+ "iso_winch_2": {
+  "speaker": "",
+  "text": "In the corner, in the same hand: 'Hang the light so that one person can lower it alone, in the dark. Assume no help.' It is initialled I.F.",
+  "next": "",
+  "action": "rel:step:isolde:winch"
+ },
+ "iso_well": {
+  "speaker": "",
+  "text": "Beside the well, one capstone sits a little proud of the others. Under it, wrapped in oilcloth, is the well plan: a section drawing, the shaft dropping straight through the cliff into a space the paper doesn't trouble to measure. The space is labelled only 'below'.",
+  "next": "iso_well_2"
+ },
+ "iso_well_2": {
+  "speaker": "",
+  "text": "A pencilled note runs down the shaft like a plumb line: 'It breathes with the tide. Cap it or don't; it will breathe either way. A house should know what it stands on.' Initialled I.F.",
+  "next": "",
+  "action": "rel:step:isolde:well"
+ },
+ "iso_ring": {
+  "speaker": "",
+  "text": "You lift the four brass weights from the ring plan in Room 109, one at a time. They are warm, as if someone has only just taken their hands off them. Under the last weight, where the paper has been hidden from the light for forty years, there is one more line of pencil.",
+  "next": "iso_ring_2"
+ },
+ "iso_ring_2": {
+  "speaker": "",
+  "text": "Below 'Seal the stair behind them', smaller, and written later, in a hand that is trying very hard to stay level: 'Me, then.' You roll the plan carefully and take it with you.",
+  "next": "",
+  "action": "rel:step:isolde:ring"
+ },
+ "iso_landing_answer": {
+  "speaker": "",
+  "text": "You tell her what the storm-night register says. Every guest checked out the next morning, one line after another, in a steady hand. Every guest but one: 'I. Fairfax, Room 109, no checkout.' Nobody followed her down. The ring held.",
+  "next": "iso_landing_answer_2"
+ },
+ "iso_landing_answer_2": {
+  "speaker": "Isolde",
+  "text": "Then it held.",
+  "next": "iso_landing_answer_3"
+ },
+ "iso_landing_answer_3": {
+  "speaker": "",
+  "text": "She says it the way a surveyor reads a measurement back, twice, to be certain. Then she sits down on the third step, which you suspect she has not let herself do in forty years, and sets the lantern beside her.",
+  "next": "iso_landing_answer_4"
+ },
+ "iso_landing_answer_4": {
+  "speaker": "Isolde",
+  "text": "No checkout. Well. That's accurate, at least; I always meant to settle the bill. Thank you. I've been standing on this stair a very long time, waiting for someone to tell me nobody else was on it.",
+  "next": "iso_landing_answer_5"
+ },
+ "iso_landing_answer_5": {
+  "speaker": "",
+  "text": "When she climbs back up the three steps, the landing goes with her. The corridor is only a corridor again, and every lamp in it is lit.",
+  "next": "",
+  "action": "rel:step:isolde:landing"
+ },
+ "iso_quest_end": {
+  "speaker": "Isolde",
+  "text": "I've been sitting with it. Is that the expression? Everyone came back up. Everyone except the one who was meant to stay down. I'd call that a building that did what it was drawn to do.",
+  "next": "iso_quest_end_2"
+ },
+ "iso_quest_end_2": {
+  "speaker": "Isolde",
+  "text": "I owe you four drawings and an hour. The hour I can't give back; it's down there with the tide. The drawings you may keep. A good plan ought to outlive its author. Mine have had rather a head start.",
+  "next": "iso_quest_end_3"
+ },
+ "iso_quest_end_3": {
+  "speaker": "Isolde",
+  "text": "There's a new question now, and it's a better problem than the old one. I'm not waiting for my room any more. So what am I waiting for? Ask me some night. Not tonight. Tonight I'd like simply to have been right.",
+  "next": "",
+  "action": "rel:quest_finish:isolde"
+ },
+ "iso_invite": {
+  "speaker": "Isolde",
+  "text": "Walk the west wing with me tonight. I'd like to show you what it was supposed to be. I should be precise about what I'm asking, since I've never been anything else: not as architect and client. The other thing. I know what I am. I can't promise warm hands or a long anything. I'm asking anyway. Will you?",
+  "choices": [
+   {
+    "text": "Yes. Show me.",
+    "next": "iso_accept",
+    "action": "rel:accept:isolde"
+   },
+   {
+    "text": "I'd rather we stay friends. I hope that's all right.",
+    "next": "iso_decline",
+    "action": "rel:decline:isolde"
+   },
+   {
+    "text": "Let me think about it.",
+    "next": ""
+   }
+  ]
+ },
+ "iso_accept": {
+  "speaker": "Isolde",
+  "text": "Good. Then I can stop drafting what I'd say if you'd refused; I had three versions, all of them dignified and none of them true. Come to the west wing on a night I'm here. Bring a lamp. I'll bring the rest of the building.",
+  "next": ""
+ },
+ "iso_decline": {
+  "speaker": "Isolde",
+  "text": "Thank you for answering plainly. Clear instructions are the kindest thing you can give an architect. Friends, then, and I mean the word at full load. Nothing about the drawings changes, or the lamps, or midnight. Are you worried you've hurt me? You haven't. You've told me the truth, and I prefer it.",
+  "next": ""
+ },
+ "iso_date": {
+  "speaker": "",
+  "text": "At midnight the west wing changes its mind. The plaster is new and smells of lime. The lamps along the corridor burn at the intervals she chose, each pool of light just touching the next, so that there is never a dark step between them.",
+  "next": "iso_date_2"
+ },
+ "iso_date_2": {
+  "speaker": "Isolde",
+  "text": "Here. Do you see it? No one walks from light into dark and back again. Every step is lit by the lamp behind you and the lamp ahead. I drew it for guests who were frightened of corridors. I was one of them.",
+  "next": "iso_date_3"
+ },
+ "iso_date_3": {
+  "speaker": "",
+  "text": "She shows you window seats angled for the sunset, the door of 111 hung a degree off true so it closes on its own, and a small arched niche low in the wall. When you ask what it's for, she says it was for a cat. When you ask which cat, she smiles and does not answer.",
+  "next": "iso_date_4"
+ },
+ "iso_date_4": {
+  "speaker": "Isolde",
+  "text": "I showed this to builders, and to the client, and to an inspector who called it extravagant. I never showed it to anyone for the pleasure of it. You're the first. May I take your hand? It will feel cold. Leave it there a moment anyway, if you don't mind.",
+  "next": "",
+  "action": "rel:date:isolde"
+ },
+ "iso_season": {
+  "speaker": "",
+  "text": "Spring, and a full moon over the courtyard. For an hour the hotel forgets which year it is. The planters are young. The lanterns on the wall are the old brass ones. Somewhere above, a window stands open on a party you weren't invited to and don't mind missing.",
+  "next": "iso_season_2"
+ },
+ "iso_season_2": {
+  "speaker": "Isolde",
+  "text": "It does this in spring. The moon climbs high enough to clear the east roof, so the light comes straight down into the courtyard, like a well in reverse. I planned for that. I called it a detail. Can one fall in love with one's own detail? Don't answer. I'm watching you look at it.",
+  "next": "iso_season_3"
+ },
+ "iso_season_3": {
+  "speaker": "Isolde",
+  "text": "Will you stand just there? The second flagstone from the well. That's the spot. I chose it on paper forty years ago and never once stood on it with anyone.",
+  "next": "iso_season_4"
+ },
+ "iso_season_4": {
+  "speaker": "",
+  "text": "You stand there. In the moonlight she is almost solid, almost warm, and for a long minute neither of you says anything precise at all.",
+  "next": "",
+  "action": "rel:season_date:isolde"
+ },
+ "iso_friend_end": {
+  "speaker": "Isolde",
+  "text": "I've been deciding what to call us. Architects label everything, or the builders guess. I've settled on 'friend'. It's an old word, and it carries a great deal of weight without showing the strain.",
+  "next": "iso_friend_end_2"
+ },
+ "iso_friend_end_2": {
+  "speaker": "Isolde",
+  "text": "So, the arrangement. The hour after midnight is yours, every night I'm here, for lamp counts and impertinent questions. And if a night comes when I won't be here, you'll hear it from me first, not from an empty courtyard. Is that acceptable? Good. I'll draw it up.",
+  "next": "",
+  "action": "rel:friend_end:isolde"
+ },
+ "iso_letter_1": {
+  "speaker": "Note in the ledger",
+  "text": "On tracing paper, tucked into tonight's page, in a narrow upright hand: The lantern by the courtyard gate is half an inch low on its bracket. You'll never notice. I notice every night. Please don't have it fixed; I've grown fond of it. I.F.",
+  "next": ""
+ },
+ "iso_letter_2": {
+  "speaker": "Note in the ledger",
+  "text": "Folded between two arrivals: You asked what I miss, and I answered with a question, which was rude. North light on paper at nine in the morning. Being tired in a way that sleep mends. That's two. I owe you the third. I.F.",
+  "next": ""
+ },
+ "iso_letter_3": {
+  "speaker": "Note in the ledger",
+  "text": "On the back of a drawing of the lobby, seen from your desk: I drew you counting the lamps. I left out the face. I was never good at faces and I didn't want to get yours wrong. Keep it or don't. It was the drawing I enjoyed most this year. I.F.",
+  "next": ""
+ },
+ "iso_gift_candle": {
+  "speaker": "Isolde",
+  "text": "A candle. Do you know what you've done? I can't hold a flame, but I can stand beside one, and light matters to me more than I can sensibly explain. Light it here, on the well rim, where I can see it from my side. Thank you. That isn't a small thing.",
+  "next": ""
+ },
+ "iso_gift_pencil": {
+  "speaker": "Isolde",
+  "text": "A pencil. Sharpened with a knife, not a machine; you asked someone, didn't you? It takes me most of a night to make a single mark with anything. I'll make it a good one. Shall I draw you something pretty, or something true?",
+  "next": ""
+ },
+ "iso_gift_book": {
+  "speaker": "Isolde",
+  "text": "A book. Turning pages costs me more than it should, so I'll read it a page a night, like a serial in a newspaper. Is it good? Don't tell me. I'd like to find out at the speed of a ghost.",
+  "next": ""
+ },
+ "iso_gift_tea": {
+  "speaker": "Isolde",
+  "text": "I can't drink it. I like holding it. Thank you. It stays warm in my hands far longer than it ought to. I've stopped asking why.",
+  "next": ""
+ },
+ "iso_gift_pastry": {
+  "speaker": "Isolde",
+  "text": "Laminated pastry. Someone folded butter into that dough again and again, and it held its shape. That's construction. I can't eat it. May I just look at it for a while? Then give it to someone who can.",
+  "next": ""
+ },
+ "iso_gift_sheet_music": {
+  "speaker": "Isolde",
+  "text": "Sheet music. I read it the way I read plans: I can see the shape, but I can't hear the building. Someone in your ballroom ought to have this. I'll hold it until you find them.",
+  "next": ""
+ },
+ "iso_gift_film": {
+  "speaker": "Isolde",
+  "text": "Film. I'm told I come out as a smudge on the negative, or a thumbprint of light. Photograph the west wing instead. It sits still, and it has better bones than I do.",
+  "next": ""
+ },
+ "iso_gift_other": {
+  "speaker": "Isolde",
+  "text": "For me? I can't use it. But I notice you chose it, and I'll keep it where I can see it. That's most of what a gift is, isn't it?",
+  "next": ""
+ },
+ "iso_love_1": {
+  "speaker": "Isolde",
+  "text": "Do you ever wonder what you're doing, courting someone who can't take your arm on the stairs? I do. Then I notice I've been looking forward to midnight since the lamps came on, and I stop wondering. Does that answer it?",
+  "next": ""
+ },
+ "iso_love_2": {
+  "speaker": "Isolde",
+  "text": "I used to think love was a load calculation: so much weight, so much support, a margin for weather. It isn't. It's a window. You put it where the light is, and then you live with what you see through it.",
+  "next": ""
+ },
+ "iso_love_3": {
+  "speaker": "Isolde",
+  "text": "When you stand close, I'm clearer. Have you noticed? Anyone sensible would say it's the lamps. I'd say a good deal more, if I were braver. I'm not, yet. Stay there a minute longer.",
+  "next": ""
+ },
+ "iso_love_4": {
+  "speaker": "Isolde",
+  "text": "I should tell you what I can't give, so it never surprises you. I can't sit at your table. I can't grow old with you; I've done all of that I'm going to. I can be here, every night I choose to be, and mean it. Is that a bargain you want to keep making? You may say no any night. I'd rather you did than pretended.",
+  "next": ""
+ },
+ "iso_love_5": {
+  "speaker": "Isolde",
+  "text": "I drew the hotel again tonight, from memory and from now, both at once. The two drawings disagree in a hundred places, and every one of the changes is yours. I find I prefer the new one. Don't let it go to your head. Well. A little.",
+  "next": ""
+ },
+ "iso_future": {
+  "speaker": "Isolde",
+  "text": "You want to talk about the future. So do I, which surprises me; I haven't had one in some time. I can't marry you. There's no registrar for my side of the ledger, and I won't put you through a ceremony built for the living. But I could make you a vow. In the courtyard, by moonlight, before whoever is awake. What would you like?",
+  "choices": [
+   {
+    "text": "Make the vow with me.",
+    "next": "iso_future_vow",
+    "action": "rel:future:isolde:vow"
+   },
+   {
+    "text": "I'm happy as we are.",
+    "next": "iso_future_asis",
+    "action": "rel:future:isolde:as_we_are"
+   },
+   {
+    "text": "Not yet.",
+    "next": "iso_future_notyet",
+    "action": "rel:future:isolde:not_yet"
+   }
+  ]
+ },
+ "iso_future_vow": {
+  "speaker": "Isolde",
+  "text": "Then we'll do it properly, which is to say simply. A few nights from now, the courtyard, moonlight if the weather agrees. I'll write mine and I won't show you. And understand this, because a vow should stand on true ground: it doesn't bind me to the house, and it doesn't bind you to a ghost. It binds us to telling each other the truth.",
+  "next": ""
+ },
+ "iso_future_asis": {
+  "speaker": "Isolde",
+  "text": "As we are. Yes. I spent forty years waiting for a room to be finished; I can spend a while liking one that isn't. Ask me again whenever you like, or never. This is already a good building.",
+  "next": ""
+ },
+ "iso_future_notyet": {
+  "speaker": "Isolde",
+  "text": "Not yet. A sensible answer; I never trusted a client who signed on the first visit. Nothing changes. I'll be here at midnight, exactly as difficult as usual.",
+  "next": ""
+ },
+ "iso_proposal": {
+  "speaker": "Isolde",
+  "text": "I'm not going to kneel. Partly dignity, and partly that the flagstones go straight through me. Instead I'll tell you where we'll stand: the second flagstone from the well, where the moonlight falls straight down. I measured that spot a long time ago for no reason I could name. I think I know the reason now.",
+  "next": "",
+  "action": "rel:propose:isolde"
+ },
+ "iso_ceremony": {
+  "speaker": "",
+  "text": "Moonlight comes straight down into the courtyard, the way she drew it. Every lantern on the wall is lit. Whoever is awake has come out in coats and slippers. Pip sits on the well rim, which is either a blessing or a comment.",
+  "next": "iso_ceremony_2"
+ },
+ "iso_ceremony_2": {
+  "speaker": "Isolde",
+  "text": "I said I'd write my vow, and I have. It's short; I've always distrusted long specifications. I will be here every night I choose to be, and I will always choose honestly. I will tell you the truth about what I am. I will never ask you to keep me. Now yours. You needn't be clever. Only true.",
+  "choices": [
+   {
+    "text": "I'll keep a light for you. Every night, whatever comes.",
+    "next": "iso_ceremony_light"
+   },
+   {
+    "text": "Whatever we build next, I'll hold the other end of the tape.",
+    "next": "iso_ceremony_build"
+   },
+   {
+    "text": "I'll never ask you to stay for my sake. Only for yours.",
+    "next": "iso_ceremony_free"
+   },
+   {
+    "text": "Say nothing. Hold out your hand.",
+    "next": "iso_ceremony_quiet"
+   }
+  ]
+ },
+ "iso_ceremony_light": {
+  "speaker": "Isolde",
+  "text": "A light. Of course. That's the whole of it, isn't it? That's what this house was always for.",
+  "next": "iso_ceremony_end"
+ },
+ "iso_ceremony_build": {
+  "speaker": "Isolde",
+  "text": "The other end of the tape. That is the most romantic thing anyone has said to me in either century. Hold it straight.",
+  "next": "iso_ceremony_end"
+ },
+ "iso_ceremony_free": {
+  "speaker": "Isolde",
+  "text": "Only for mine. Yes. That's the one I hoped for and didn't dare draw.",
+  "next": "iso_ceremony_end"
+ },
+ "iso_ceremony_quiet": {
+  "speaker": "",
+  "text": "You don't say anything. You hold out your hand. She lays hers in it, cold as well water, and leaves it there, and that is apparently answer enough.",
+  "next": "iso_ceremony_end"
+ },
+ "iso_ceremony_end": {
+  "speaker": "",
+  "text": "There is no ring; she couldn't wear one. Instead someone carries the ledger out to the bench, and she writes beneath tonight's date, slowly, one line: two names and the word 'vow'. Then, smaller, a room number and one more word: '109. Staying.'",
+  "next": "",
+  "action": "rel:ceremony:isolde"
+ },
+ "iso_after_1": {
+  "speaker": "Isolde",
+  "text": "Do you know what I did tonight? Nothing. I sat in Room 109 and didn't wait for anything. It's very restful. I'd recommend it to anyone who has spent forty years waiting.",
+  "next": ""
+ },
+ "iso_after_2": {
+  "speaker": "Isolde",
+  "text": "Our vow says I tell you the truth, so: I was jealous of the moon tonight. It had the courtyard all evening and I only arrived at midnight. That's the whole confession. It isn't a large one.",
+  "next": ""
+ },
+ "iso_after_3": {
+  "speaker": "Isolde",
+  "text": "I've started redrawing the west wing's lamps. Warmer wicks, lower brackets. The old scheme was for keeping something quiet. This one is for people coming home late. Can you tell the difference on paper? I couldn't, once.",
+  "next": ""
+ },
+ "iso_after_4": {
+  "speaker": "Isolde",
+  "text": "Guests feel me pass in the corridor and pull their collars up. I've started saying good evening. Most of them say it back without knowing why. That's your doing, I think. You've made this a house where people answer.",
+  "next": ""
+ },
+ "iso_after_5": {
+  "speaker": "Isolde",
+  "text": "One day I may want to go on. Not soon. Perhaps not ever. If it comes, you'll hear it from me, at midnight, plainly, as we promised. And it won't mean the vow failed. A building that's finished hasn't failed. Will you believe that? I need you to, a little.",
+  "next": ""
+ },
+ "iso_part": {
+  "speaker": "Isolde",
+  "text": "You've come to tell me something, and you rehearsed it on the stairs; I could hear the rehearsal. Say it plainly. That's the kind way.",
+  "next": "iso_part_2"
+ },
+ "iso_part_2": {
+  "speaker": "",
+  "text": "You tell her. She listens all the way through without interrupting, which she has never once done before.",
+  "next": "iso_part_3"
+ },
+ "iso_part_3": {
+  "speaker": "Isolde",
+  "text": "Thank you for the truth. That was our whole vow, and you've kept it. So: friends, and I'll still count the lamps with you, if you'll let me. No, don't apologise. A plan that changes isn't a mistake. It's a revision.",
+  "next": "",
+  "action": "rel:part"
+ },
+ "iso_festival": {
+  "speaker": "Isolde",
+  "text": "Look at them, lighting things for one another. That's all a festival is, really. I designed brackets for a dozen of them and never once stayed for the party.",
+  "next": ""
+ },
+ "iso_moveon_ask": {
+  "speaker": "Isolde",
+  "text": "What do I want now? You'd think I'd have an answer ready; I've had forty years to draft one. I have two. Neither is finished.",
+  "next": "iso_moveon_ask_2"
+ },
+ "iso_moveon_ask_2": {
+  "speaker": "Isolde",
+  "text": "I could stay. Room 109, the drafting table, the west wing's lamps done properly this time. Not waiting for anything; living here, in my fashion. Or I could go on. The ring held. Nobody followed. The thing that kept me on that stair is answered, and some part of me has been quietly packing ever since.",
+  "next": "iso_moveon_ask_3"
+ },
+ "iso_moveon_ask_3": {
+  "speaker": "Isolde",
+  "text": "I'd like your view. I'll weigh it the way I'd weigh a surveyor's report: carefully, and then I'll decide for myself. That isn't a slight. It's the only way this can be mine. So. What would you advise?",
+  "choices": [
+   {
+    "text": "You talk about those lamps as if they're yours to finish. Stay, if that's true.",
+    "next": "iso_moveon_stay",
+    "action": "rel:stay:isolde"
+   },
+   {
+    "text": "You said part of you has been packing. Go on, if that's true. I'll keep the lamps lit.",
+    "next": "iso_moveon_go",
+    "action": "rel:moveon:isolde"
+   },
+   {
+    "text": "I want you to stay.",
+    "next": "iso_moveon_wish"
+   },
+   {
+    "text": "Take your time. There's no hurry.",
+    "next": "iso_moveon_wait"
+   }
+  ]
+ },
+ "iso_moveon_wish": {
+  "speaker": "Isolde",
+  "text": "I know. Thank you for saying it; it matters more than you think. But that's a wish, not advice, and it's a lovely one, and I can't build on it. If I stayed because you wanted me to, I'd only be waiting for a room again. Tell me what you think I should do. Not what you'd like. Can you?",
+  "next": "iso_moveon_ask_3"
+ },
+ "iso_moveon_wait": {
+  "speaker": "Isolde",
+  "text": "There isn't, is there? How strange. All right. Ask me again some midnight. I'll have drafted further.",
+  "next": ""
+ },
+ "iso_moveon_stay": {
+  "speaker": "",
+  "text": "She doesn't answer at once. She crosses to the west wing door and rests her palm flat against it, the way a builder feels a wall for damp, and stays like that for a while.",
+  "next": "iso_moveon_stay_2"
+ },
+ "iso_moveon_stay_2": {
+  "speaker": "Isolde",
+  "text": "I'm staying. Not to please you; you'd have been glad either way, I can see that, and it helps. Because those lamps are wrong and I'm the only one who knows how to put them right. Because I'd like to find out what I'm like when I'm not waiting. Room 109 is mine, then. By choice. Write that down.",
+  "next": "iso_stay_scene"
+ },
+ "iso_moveon_go": {
+  "speaker": "",
+  "text": "She doesn't answer at once. She walks the courtyard once round, touching each lantern bracket as she passes, the way a builder signs off a site.",
+  "next": "iso_moveon_go_2"
+ },
+ "iso_moveon_go_2": {
+  "speaker": "Isolde",
+  "text": "I'm going on. Not because you told me to: you told me I could, which is a different instruction. The ring held. My room is finished. I'd like to leave the way a guest should, in the morning, with the bill settled. Sit up with me till dawn, if you like. You needn't.",
+  "next": "iso_moveon_scene"
+ },
+ "iso_stay_scene": {
+  "speaker": "",
+  "text": "Later that night a lamp comes on in Room 109 and stays on. Through the window you can see her at the drafting table, a fresh sheet pinned square, redrawing the west wing's lights one bracket at a time, lower and warmer than before.",
+  "next": "iso_stay_scene_2"
+ },
+ "iso_stay_scene_2": {
+  "speaker": "",
+  "text": "In the morning there is a new line in the ledger, in the narrow upright hand: 'I. Fairfax, Room 109. Staying, by choice.'",
+  "next": ""
+ },
+ "iso_moveon_scene": {
+  "speaker": "",
+  "text": "Dawn comes into the courtyard sideways: grey first, then gold along the top of the east wall. She is sitting on the well rim, as she was on the first night. She is fainter than you have ever seen her, and for the first time she looks unhurried.",
+  "next": "iso_moveon_scene_2"
+ },
+ "iso_moveon_scene_2": {
+  "speaker": "Isolde",
+  "text": "I never once stayed up for a sunrise here. I designed the whole courtyard around it and was always somewhere else. It's good. A little to the left of where I drew it. Everything is.",
+  "next": "iso_moveon_scene_3"
+ },
+ "iso_moveon_scene_3": {
+  "speaker": "Isolde",
+  "text": "Whatever we were to each other, and you know what we were, I'm not walking away from it. I'm finishing it. Those are different things, and I'd like you to remember which one this is. Give 109 to someone who's tired in the ordinary way.",
+  "next": "iso_moveon_scene_4"
+ },
+ "iso_moveon_scene_4": {
+  "speaker": "",
+  "text": "The light reaches the well. When it reaches her, there is nothing on the rim but a sheet of paper under a pebble: the hotel, drawn as it is this morning, every lamp lit, every window you mended. In the corner, signed and dated: 'I. Fairfax, architect.'",
+  "next": "iso_moveon_scene_5"
+ },
+ "iso_moveon_scene_5": {
+  "speaker": "",
+  "text": "In the ledger, beside the old line that said 'no checkout', someone has written a time.",
+  "next": ""
+ },
+ "court_intro": {
+  "speaker": "",
+  "text": "Rowan's crew has cleared forty years of bramble from the courtyard. What's left is a square of old flagstones open to the sky, a well in the middle under a slate lid, and three bare places along the wall that look as if they're waiting for something: a bench, a planter, a lantern.",
+  "next": "court_intro_2"
+ },
+ "court_intro_2": {
+  "speaker": "",
+  "text": "Across the flagstones, the west wing's windows are still boarded. The air smells of salt and turned earth. Somewhere, a cat is watching you. You can feel it before you see it.",
+  "next": ""
+ },
+ "pip_1": {
+  "speaker": "",
+  "text": "A small black cat sits on the wall with its paws tucked under, considering you the way a landlord considers late rent. When you hold out a hand it sniffs once, decides something, and drops down to walk a slow circle round your ankles. Its collar tag says PIP, in letters worn almost smooth.",
+  "next": ""
+ },
+ "pip_2": {
+  "speaker": "",
+  "text": "Pip is sitting very upright, facing something you can't see, tail wrapped neatly over its feet. It isn't startled. It is waiting, the way a cat waits outside a door it fully expects someone to open.",
+  "next": ""
+ },
+ "pip_3": {
+  "speaker": "",
+  "text": "Pip walks a few paces ahead of you, stops, looks back to make sure you're following, and walks on. When you catch up it sits down beside something and begins washing a paw with great ceremony, as if it had nothing whatever to do with any of this.",
+  "next": ""
+ },
+ "pip_4": {
+  "speaker": "",
+  "text": "Pip has stopped well short of something and will go no closer. Its ears are flat and its tail is as fat as a bottle brush. It doesn't hiss. It only looks at you, then at the thing, then at you again, as if to say it has done its part.",
+  "next": ""
+ },
+ "pip_5": {
+  "speaker": "",
+  "text": "Pip is asleep in the warmest pool of lamplight it could find, one paw over its nose. When you kneel, it purrs without opening its eyes, a sound like a kettle a long way off. For once it isn't pointing at anything. Perhaps there's nothing left here to point at.",
+  "next": ""
+ },
+ "west_intro": {
+  "speaker": "",
+  "text": "The west wing opens with a sigh of cold air and plaster dust. It is the best-built corridor in the hotel; you can tell at once, though you couldn't say how. The floor doesn't creak. The windows line up with the sea. The lamp brackets are spaced so exactly that the light of each one just meets the next.",
+  "next": "west_intro_2"
+ },
+ "west_intro_2": {
+  "speaker": "",
+  "text": "Three doors: 107, 109, 111. Two of them are ordinary. The handle of 109 has no dust on it at all.",
+  "next": ""
+ },
+ "room109_intro": {
+  "speaker": "",
+  "text": "Room 109 isn't locked. It is sealed the way a held breath is sealed, and when you turn the handle it gives with a small sound, like someone setting down a pen. Inside: a drafting table under the north window, a stool, a lamp, and a teacup on the sill, clean and dry. There is no bed. It was never a bedroom.",
+  "next": "room109_intro_2"
+ },
+ "room109_intro_2": {
+  "speaker": "",
+  "text": "Pinned to the table under four brass weights is a plan: eleven lamps in a careful ring around a dark shape lettered 'the Hollow', the last lamp alone on a narrow causeway. In the margin, in pencil: 'If the ring fails, someone must go down with a light. Seal the stair behind them.'",
+  "next": "",
+  "action": "clue:clue_lamp_ring"
+ },
+ "rowan_west": {
+  "speaker": "Rowan",
+  "text": "Whoever drew this wing knew the trade. Every joist is where I'd want it, and two are where I'd never have thought to put them, and they're right. I'd buy them a drink, if I knew where to send it.",
+  "next": "rowan_west_2"
+ },
+ "rowan_west_2": {
+  "speaker": "Rowan",
+  "text": "One thing. Room 109. Lock's sound, hinges are sound, and I still can't get that door to stay open while I work. Closes itself, gentle as you like. I've stopped arguing with it. The rest of the wing is done. That one isn't mine to fix.",
+  "next": ""
+ },
+ "well_open": {
+  "speaker": "",
+  "text": "Night in the courtyard. The slate lid of the well has been pushed a hand's width aside, though nobody here could lift it alone. Pip is up on the far wall, as far from the well as the courtyard allows, and will not come down.",
+  "next": "well_walk"
+ },
+ "well_walk": {
+  "speaker": "",
+  "text": "As you cross the flagstones you hear it: a long, slow breath, in and out, rising up the shaft. Not wind. It is too patient for wind. It keeps time with something far below, and after a while you understand that it is the tide.",
+  "next": "well_walk_2"
+ },
+ "well_walk_2": {
+  "speaker": "",
+  "text": "You lean over the rim. The stone is cold and wet and smells of the sea, though the sea is a cliff's height away. Far down, a light is moving: a single lantern, going down and down, swinging a little, as if someone were carrying it carefully down a stair that has no business being there.",
+  "next": "well_walk_3"
+ },
+ "well_walk_3": {
+  "speaker": "",
+  "text": "The light grows smaller. It does not stop. You light a candle stub from your pocket and let it fall. It drops a long way without guttering. At the bottom, for one moment before the water takes it, it shows you a ring of lamps standing in black water, every one of them dark.",
+  "next": "well_choice",
+  "action": "haunt:reach_end:well"
+ },
+ "well_choice": {
+  "speaker": "",
+  "text": "The well breathes in. The breath out, when it comes, sounds almost like a word.",
+  "choices": [
+   {
+    "text": "Lean closer and listen.",
+    "next": "well_choice_listen",
+    "action": "haunt:choose:well:listen"
+   },
+   {
+    "text": "Slide the lid back over it.",
+    "next": "well_choice_cover",
+    "action": "haunt:choose:well:cover"
+   }
+  ]
+ },
+ "well_choice_listen": {
+  "speaker": "",
+  "text": "You listen. Under the tide there is a house: cutlery, a door, a bell at a front desk, someone counting lamps under their breath and losing their place at nine. Then only the sea. When you straighten up, Pip has come down off the wall and is sitting at your feet.",
+  "next": ""
+ },
+ "well_choice_cover": {
+  "speaker": "",
+  "text": "You set your shoulder to the slate and slide it home. The breathing goes on underneath, slower and muffled, like someone asleep in the next room. It isn't a bad sound. Pip comes down off the wall, walks once across the lid, and sits on it, satisfied.",
+  "next": ""
+ },
+ "landing_open": {
+  "speaker": "",
+  "text": "Night in the west wing. Between 107 and 109, where there was plain wall this afternoon, there is an opening. Beyond it is a stair landing: oak boards, a square of moonlight, a banister going down into the dark. You know it. You've seen it in pencil, in a drawer at Lucien's. There is no door. There was never meant to be one.",
+  "next": "landing_walk"
+ },
+ "landing_walk": {
+  "speaker": "",
+  "text": "Isolde stands at the head of the stair as if she has been there for some time. She is holding a lantern, which you have never seen her carry. It is lit, and it lights nothing but her hands.",
+  "next": "landing_walk_2"
+ },
+ "landing_walk_2": {
+  "speaker": "Isolde",
+  "text": "Don't come down after me. That was rather the point of this stair. Stay on the landing, please. And count for me.",
+  "next": "landing_walk_3"
+ },
+ "landing_walk_3": {
+  "speaker": "",
+  "text": "One step down. Behind you, every lamp in the corridor dims a little, all together, the way a room goes quiet when someone stands to speak. Two. From far below comes the sound of the tide. Three. She stops.",
+  "next": "landing_walk_4"
+ },
+ "landing_walk_4": {
+  "speaker": "Isolde",
+  "text": "I remember. The ring was out, and the house was full of people hearing their names called from under the floor. So I went down with a light. I lit them in order, one and then the next, all the way round. The eleventh stands out on a causeway. The water was over my shoes. I remember the wick taking.",
+  "next": "landing_walk_5"
+ },
+ "landing_walk_5": {
+  "speaker": "Isolde",
+  "text": "And then I don't remember anything at all. Then there's the courtyard, and a ledger asking for my name, and forty years of being early for a room.",
+  "next": "landing_choice",
+  "action": "haunt:reach_end:landing"
+ },
+ "landing_choice": {
+  "speaker": "Isolde",
+  "text": "I told Honora to seal the stair behind me so that no one would follow the voices. I never knew whether she managed it. Answer me from something written down, please, not from kindness. Did anyone else go down?",
+  "choices": [
+   {
+    "text": "Tell her what the storm-night register says.",
+    "next": "iso_landing_answer",
+    "action": "haunt:choose:landing:answer"
+   },
+   {
+    "text": "Read her the register, every line, to the last one.",
+    "next": "iso_landing_answer",
+    "action": "haunt:choose:landing:answer"
+   }
+  ]
+ }
+}
