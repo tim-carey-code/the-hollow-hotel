@@ -6,7 +6,7 @@ var failed := 0
 
 func _initialize() -> void:
 	for t: String in ["test_economy", "test_pay_once", "test_clues_once", "test_haunting_flow", "test_reload_no_duplicates",
-			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops"]:
+			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops", "test_dialogue_graph"]:
 		var ok: Variant = call(t)
 		if ok != true:
 			failed += 1
@@ -416,4 +416,23 @@ func test_shops() -> bool:
 	eq(g.repair_room("room_105")["ok"], true, "repair 105")
 	eq(g.cash, 250 - Balance.ROOM_105_REPAIR, "105 repair cost")
 	eq(g.repair_room("room_105")["ok"], false, "repair once")
+	return true
+
+## Dialogue graph sanity: every next/choice target exists, so a story beat cannot dead-end.
+func test_dialogue_graph() -> bool:
+	var D: Dictionary = Content.data()["dialogue"]
+	for id: String in D:
+		var n: Dictionary = D[id]
+		var targets: Array = [n.get("next", "")]
+		for c: Dictionary in n.get("choices", []):
+			targets.append(c.get("next", ""))
+		for t: String in targets:
+			eq(t == "" or D.has(t), true, "%s -> %s exists" % [id, t])
+	# the Porter choice must never be reachable from the reveal chain (the end has to be registered first)
+	var seen := {}
+	var cur: String = "porter_reveal"
+	while cur != "" and not seen.has(cur):
+		seen[cur] = true
+		cur = D[cur].get("next", "")
+	eq(seen.has("porter_choice"), false, "reveal chain stops before the choice")
 	return true

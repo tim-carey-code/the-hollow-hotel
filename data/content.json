@@ -453,7 +453,7 @@
   "porter_ask": {
    "speaker": "Ambrose Quill",
    "text": "I wonder, and it is a great liberty, if you would be so good as to finish the round with me. Just this once. I would take it as a courtesy to the house.",
-   "next": "porter_choice"
+   "next": ""
   },
   "porter_choice": {
    "speaker": "Ambrose Quill",
