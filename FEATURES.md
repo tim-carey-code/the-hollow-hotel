@@ -69,7 +69,7 @@ Plan: `docs/PHASE5_PLAN.md`. Content contract: `docs/CONTENT_CONTRACT.md`. Rules
 
 ## Known gaps
 - All story text, portraits and place art are first drafts; the art is generated and the new waltz is synthesized and **not reviewed by ear**.
-- The browser total-loop (`tests/e2e/fullgame.mjs`, about 40 minutes under software GL) plays all four routes key by key (Vivienne to a ceremony; Adrian, Morgan and Isolde to their friendship or remembered endings, including the landing haunting and Isolde moving on) but takes six logged time shortcuts (coins, affinities, arrivals). The dating-date and seasonal-date scenes for Adrian, Morgan and Isolde, Isolde staying, and the other two legacies are covered by headless tests only.
+- The browser total-loop (`tests/e2e/fullgame.mjs`, about 40 minutes under software GL) plays all four routes key by key but takes six logged time shortcuts (coins, affinities, arrivals) because the real calendar would need weeks of game days. `tests/e2e/phase5b.mjs` covers, from prepared saves, Adrian's and Morgan's invitation, date and seasonal dates (winter and summer), Isolde staying, and the Open the House and Let It Rest legacies. Adrian's and Isolde's spring date and Isolde's vow ceremony are headless-tested only.
 - Guided walks are simple (walk to a marked spot); only Ambrose's corridor has the full lamps-and-silhouette dread.
 - Morgan's lighthouse ceremony plays on the seafront map with no dedicated art. Seasonal tint is a light wash outdoors only.
 - Touch controls, gamepad, native/mobile builds (Phases 7-8). Save export/import pickers are untested in a real browser. Firefox/Safari/Edge not tested; no real-GPU frame rates recorded.
