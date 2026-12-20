@@ -10,6 +10,18 @@ func _init(hotel: Node) -> void:
 func s() -> GameState:
 	return Game.state
 
+var walking := false
+
+## A short guided walk: the player is freed to move until they reach target_x (the haunting waits for them).
+func walk_gate(target_x: float, msg: String) -> void:
+	Game.toast.emit(msg)
+	walking = true
+	h.flow = false
+	while absf(h.player.position.x - target_x) > 18.0 and is_instance_valid(h):
+		await h.get_tree().process_frame
+	h.flow = true
+	walking = false
+
 func play_if(id: String) -> void:
 	if not Content.dialogue(id).is_empty():
 		await h._play(id)
@@ -293,6 +305,7 @@ func dumbwaiter() -> void:
 	if Haunting.tonight(st, "dumbwaiter") and Haunting.stage(st, "dumbwaiter") in ["none", "active"]:
 		Haunting.enter(st, "dumbwaiter")
 		await h._play("dumb_open")
+		await walk_gate(540.0, "The sound is leading along the wall. Follow it.")
 		await h._play("dumb_walk")
 		Haunting.reach_end(st, "dumbwaiter")
 		await h._play("dumb_choice")
@@ -324,7 +337,9 @@ func well() -> void:
 	var st := s()
 	if Haunting.tonight(st, "well") and Haunting.stage(st, "well") in ["none", "active"]:
 		Haunting.enter(st, "well")
-		await h._play("well_open")   # chains through the walk and the choice
+		await h._play("well_open")
+		await walk_gate(150.0, "The murmuring drifts across the stones. Follow it.")
+		await h._play("well_walk")   # chains through to the choice
 		return
 	await play_if("iso_well" if Rel.introduced(st, "isolde") and not Rel.step_found(st, "isolde", "well") and Rel.v(st, "isolde")["quest"] >= 1 else "")
 	if not Rel.introduced(st, "isolde") or Rel.step_found(st, "isolde", "well"):
@@ -343,7 +358,9 @@ func landing() -> void:
 	var st := s()
 	if Haunting.tonight(st, "landing") and Haunting.stage(st, "landing") in ["none", "active"]:
 		Haunting.enter(st, "landing")
-		await h._play("landing_open")   # chains through the walk and the choice
+		await h._play("landing_open")
+		await walk_gate(330.0, "The landing is pulling you down the corridor. Follow the light.")
+		await h._play("landing_walk")   # chains through to the choice
 		return
 	await h._say("Plaster. For a moment you thought you saw a stair.")
 

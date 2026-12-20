@@ -323,7 +323,7 @@ func _process(delta: float) -> void:
 		_fireplace.texture = Art.tex("fireplace_%d" % (randi() % 2))
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Game.busy() or flow:
+	if Game.busy() or flow or f5.walking:
 		return
 	if event.is_action_pressed("interact") and not nearest.is_empty():
 		get_viewport().set_input_as_handled()

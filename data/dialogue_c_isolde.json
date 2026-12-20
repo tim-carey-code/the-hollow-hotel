@@ -597,7 +597,7 @@
  "well_open": {
   "speaker": "",
   "text": "Night in the courtyard. The slate lid of the well has been pushed a hand's width aside, though nobody here could lift it alone. Pip is up on the far wall, as far from the well as the courtyard allows, and will not come down.",
-  "next": "well_walk"
+  "next": ""
  },
  "well_walk": {
   "speaker": "",
@@ -644,7 +644,7 @@
  "landing_open": {
   "speaker": "",
   "text": "Night in the west wing. Between 107 and 109, where there was plain wall this afternoon, there is an opening. Beyond it is a stair landing: oak boards, a square of moonlight, a banister going down into the dark. You know it. You've seen it in pencil, in a drawer at Lucien's. There is no door. There was never meant to be one.",
-  "next": "landing_walk"
+  "next": ""
  },
  "landing_walk": {
   "speaker": "",

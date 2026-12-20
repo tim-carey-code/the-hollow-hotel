@@ -284,7 +284,7 @@ if(!process.env.START || ['full_stage1','full_stage2a','full_stage3'].includes(p
 }
 
 // ---------- 5. Library, kitchen, courtyard, west wing: the clue chain and the other cast ----------
-if(!['full_stage5'].includes(process.env.START)){
+if(!['full_stage5','full_stage6'].includes(process.env.START)){
   if(process.env.START==='full_stage4'){ /* resume point */ }
   s=await S(); assert.equal(s.partner,'vivienne');
   await sleepToNextDay(); await settleCheckouts();
@@ -298,9 +298,9 @@ if(!['full_stage5'].includes(process.env.START)){
   for(let night=0; night<6 && !(await S()).clues.includes('clue_well'); night++){
     await advanceTo(3); s=await S();
     if(s.hauntings.dumbwaiter && s.hauntings.dumbwaiter.tonight && !['resolved'].includes(s.hauntings.dumbwaiter.stage)){
-      await toMap('kitchen'); await act('dumbwaiter',[/Carry the tray/]); await until(x=>x.hauntings.dumbwaiter.stage==='resolved','dumbwaiter',30000); console.log('dumbwaiter resolved');
+      await toMap('kitchen'); await goTo('dumbwaiter'); await key('KeyE'); await dialogs(); await moveAxis('y',(await S()).world.lane); await moveAxis('x',540); await dialogs([/Carry the tray/]); await until(x=>x.hauntings.dumbwaiter.stage==='resolved','dumbwaiter',30000); console.log('dumbwaiter resolved');
     } else if(s.hauntings.well && s.hauntings.well.tonight && s.hauntings.well.stage!=='resolved'){
-      await toMap('courtyard'); await act('well',[/Lean closer/]); await until(x=>x.hauntings.well.stage==='resolved','well',30000); console.log('well resolved');
+      await toMap('courtyard'); await goTo('well'); await key('KeyE'); await dialogs(); await moveAxis('y',(await S()).world.lane); await moveAxis('x',150); await dialogs([/Lean closer/]); await until(x=>x.hauntings.well.stage==='resolved','well',30000); console.log('well resolved');
     }
     if(!(await S()).clues.includes('clue_well')){ await toMap('lobby'); await sleepToNextDay(); await settleCheckouts(); }
   }
@@ -310,7 +310,7 @@ if(!['full_stage5'].includes(process.env.START)){
 }
 
 // ---------- 6. The rest of the cast, then the basement ----------
-{
+if(process.env.START!=='full_stage6'){
   s=await S();
   for(const who of ['adrian','morgan']){
     await toMap('lobby'); await sleepToNextDay(); await settleCheckouts(); await tidyRooms();
@@ -351,6 +351,76 @@ if(!['full_stage5'].includes(process.env.START)){
   s=await S(); assert.deepEqual({day:s.day,legacy:s.endgame.legacy,partner:s.partner,stars:s.stars_best},before,'the finished game survives reload');
   await page.screenshot({path:'build/shots/full_end.png'});
   console.log('STAGE 6c post-legacy day and reload OK');
+  fs.writeFileSync('build/saves/full_stage6.json', JSON.stringify((({world,ui_open,fps,...r})=>r)(await S())));
+}
+
+// ---------- 7. The three other routes, played key by key (committed to Vivienne, so friendship endings) ----------
+{
+  async function summon(who, aff){
+    await toMap('lobby'); await sleepToNextDay(); await settleCheckouts(); await tidyRooms();
+    await patch(who+' arrives (affinity '+aff+')', d=>{ d.arrival={guest:who,status:'waiting'}; const r=d.relationships[who]; r.introduced=true; r.affinity=Math.max(r.affinity,aff); });
+    await toMap('lobby'); for(let k=0;k<4 && (await S()).arrival.status!=='waiting';k++) await tab();
+    await act('guest_waiting',[/Room 10/]);
+    const st=await S(); const rm=Object.keys(st.rooms).find(r=>st.rooms[r].stay_id && st.stays[st.rooms[r].stay_id]?.guest===who); assert(rm, who+' in a room'); return rm;
+  }
+  const rel = async id => (await S()).relationships[id];
+  // ----- Adrian -----
+  let rm = await summon('adrian', 60);
+  await toMap(rm); await act('guest_room',[/Ask about/]); await until(x=>x.relationships.adrian.quest>=1,'adrian quest started',20000);
+  await toMap('ballroom'); await act('piano_bench'); await until(x=>x.relationships.adrian.steps.includes('page1'),'page 1 on the bench',20000);
+  await toMap('room_103'); await act('bedside'); await until(x=>x.relationships.adrian.steps.includes('page2'),'page 2 in the drawer',20000);
+  if((await S()).phase<2) await advanceTo(2);
+  await toMap('ballroom'); await act('piano',[/Give it to him now/]); await until(x=>x.relationships.adrian.steps.includes('finale'),'the performance',30000);
+  await toMap(rm); await act('guest_room',[/Tell them what you found/, /what you found/, /Sit with them/]);
+  let a=await until(x=>x.relationships.adrian.ending==='friend','adrian friendship ending',30000);
+  assert(a.relationships.adrian.quest_done && a.partner==='vivienne');
+  console.log('STAGE 7a Adrian: quest, performance, keepsake and friendship ending (real UI) OK, affinity', a.relationships.adrian.affinity);
+  // ----- Morgan -----
+  await toMap(rm); await advanceTo(3); await sleepToNextDay(); await settleCheckouts();
+  rm = await summon('morgan', 60);
+  await toMap(rm); await act('guest_room',[/Ask about/]); await until(x=>x.relationships.morgan.quest>=1,'morgan quest started',20000);
+  await toMap('library'); await act('register'); await until(x=>x.relationships.morgan.steps.includes('library'),'morgan library step',20000);
+  await toMap('kitchen'); await act('dumbwaiter'); await until(x=>x.relationships.morgan.steps.includes('kitchen'),'morgan kitchen step',20000);
+  await toMap('seafront'); await act('tripod'); await until(x=>x.relationships.morgan.steps.includes('seafront'),'morgan seafront step',20000);
+  await act('tripod',[/Hang them in the tea room/]); await until(x=>x.relationships.morgan.steps.includes('exhibit'),'morgan exhibition choice',20000);
+  await toMap(rm); await act('guest_room',[/Tell them what you found/, /Sit with them/]);
+  a=await until(x=>x.relationships.morgan.ending==='friend','morgan friendship ending',30000);
+  assert(a.relationships.morgan.quest_done && a.flags.exhibit_public);
+  console.log('STAGE 7b Morgan: four-part quest, exhibition choice and friendship ending (real UI) OK');
+  // ----- Isolde: nights, all five steps including the landing haunting, then stay or move on -----
+  await patch('Isolde affinity 60', d=>{ d.relationships.isolde.affinity=Math.max(d.relationships.isolde.affinity,60); });
+  async function isoldeNight(){
+    for(let n=0;n<8;n++){
+      await advanceTo(3); await toMap('courtyard');
+      if((await S()).world.props.some(p=>p.id==='cand_isolde')) return;
+      await toMap('lobby'); await sleepToNextDay(); await settleCheckouts();
+    }
+    throw new Error('Isolde never appeared');
+  }
+  await toMap('lobby'); await sleepToNextDay(); await settleCheckouts();
+  await isoldeNight(); await act('cand_isolde',[/Ask about/]); await until(x=>x.relationships.isolde.quest>=1,'isolde quest started',20000);
+  await toMap('ballroom'); await act('winch'); await until(x=>x.relationships.isolde.steps.includes('winch'),'isolde winch',20000);
+  await toMap('courtyard'); await act('well'); await until(x=>x.relationships.isolde.steps.includes('well'),'isolde well',20000);
+  await toMap('room_109'); await act('drafting_table'); await until(x=>x.relationships.isolde.steps.includes('ring'),'isolde ring',20000);
+  // the landing haunting appears in the west wing on a night after she is introduced
+  for(let n=0;n<6 && !(await S()).hauntings.landing?.stage?.match(/walked|resolved/);n++){
+    await toMap('lobby'); if((await S()).phase!==3) { await advanceTo(3); }
+    const h=(await S()).hauntings.landing;
+    if(h && h.tonight){ await toMap('west'); await goTo('landing'); await key('KeyE'); await dialogs(); await moveAxis('y',(await S()).world.lane); await moveAxis('x',330); await dialogs([/register/]); await until(x=>x.relationships.isolde.steps.includes('landing'),'isolde landing',30000); break; }
+    await toMap('lobby'); await sleepToNextDay(); await settleCheckouts();
+  }
+  assert((await S()).relationships.isolde.steps.includes('landing'),'landing haunting answered');
+  console.log('STAGE 7c Isolde: winch, well, ring and the landing haunting (real UI) OK');
+  // she answers on her own night; the quest ends; she chooses
+  await isoldeNight();
+  await act('cand_isolde',[/Tell them what you found/, /Ask what she wants now/, /packing/]);
+  a=await until(x=>x.relationships.isolde.quest_done && x.relationships.isolde.spirit==='moved_on','isolde moves on',40000);
+  assert.equal(a.relationships.isolde.ending,'remembered'); assert.equal(a.partner,'vivienne'); assert.equal(a.rooms.room_109.condition,'dirty');
+  console.log('STAGE 7d Isolde: quest end and moving on (real UI) OK; Room 109 is rentable');
+  await sleep(2500); await page.reload(); await sleep(5000); await page.mouse.click(640,360); await sleep(300);
+  await key('KeyE'); await until(x=>x.world && x.world.map,'reloaded'); await dialogs();
+  a=await S(); assert(a.relationships.adrian.ending==='friend' && a.relationships.morgan.ending==='friend' && a.relationships.isolde.ending==='remembered' && a.partner==='vivienne' && a.endgame.legacy==='keep','all four stories and the legacy persist');
+  console.log('STAGE 7e every route complete and persisted OK');
 }
 
 assert.deepEqual(errs, [], 'console errors: '+errs.join(' | '));
