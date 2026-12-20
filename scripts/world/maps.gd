@@ -107,11 +107,11 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 		"cafe":
 			out.append(_p("door_out", "Back to the square", Rect2(24, 60, 36, 36), "door_normal"))
 			out.append(_p("counter", "", Rect2(250, 100, 110, 26), "counter", true))
-			out.append(_p("barista", "Barista", Rect2(297, 84, 16, 26), "char_barista", false, Vector2(305, 146), "actor"))
+			out.append(_p("barista", "Barista", Rect2(297, 94, 16, 26), "char_barista", false, Vector2(305, 140), "actor"))
 		"antique":
 			out.append(_p("door_out", "Back to the square", Rect2(24, 60, 36, 36), "door_normal"))
 			out.append(_p("counter", "", Rect2(250, 100, 110, 26), "counter", true))
-			out.append(_p("lucien", "Lucien Blackwood", Rect2(297, 84, 16, 26), "char_lucien", false, Vector2(305, 146), "actor"))
+			out.append(_p("lucien", "Lucien Blackwood", Rect2(297, 94, 16, 26), "char_lucien", false, Vector2(305, 140), "actor"))
 			out.append(_p("sketch", "Framed sketch", Rect2(440, 60, 36, 30), "sketch", false, Vector2(458, 116)))
 			out.append(_p("display", "", Rect2(80, 64, 44, 32), "shelf", true))
 		"repair":

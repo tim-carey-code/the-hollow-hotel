@@ -6,7 +6,7 @@ var failed := 0
 
 func _initialize() -> void:
 	for t: String in ["test_economy", "test_pay_once", "test_clues_once", "test_haunting_flow", "test_reload_no_duplicates",
-			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops", "test_dialogue_graph"]:
+			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops", "test_dialogue_graph", "test_vivienne_cadence"]:
 		var ok: Variant = call(t)
 		if ok != true:
 			failed += 1
@@ -435,4 +435,32 @@ func test_dialogue_graph() -> bool:
 		seen[cur] = true
 		cur = D[cur].get("next", "")
 	eq(seen.has("porter_choice"), false, "reveal chain stops before the choice")
+	return true
+
+func test_vivienne_cadence() -> bool:
+	var g := fresh()
+	var first := -1
+	var visits: Array[int] = []
+	for i in 40:
+		if g.arrival["guest"] == Romance.ID and g.arrival["status"] == "none":
+			visits.append(g.day)
+		# play the day: serve Vivienne if she is here, otherwise let the day pass
+		g.advance_phase()
+		if g.arrival["guest"] == Romance.ID and g.arrival["status"] == "waiting":
+			g.rooms["room_101"]["condition"] = "ready"
+			if g.rooms["room_101"]["stay_id"] != "":
+				g.rooms["room_101"]["condition"] = "dirty"
+			else:
+				g.assign_guest("room_101")
+		g.advance_phase(); g.advance_phase()
+		g.sleep()
+		for sid: String in g.pending_checkouts():
+			g.checkout(sid)
+		if visits.size() >= 4:
+			break
+	eq(visits.size() >= 4, true, "she keeps coming back")
+	eq(visits[0], Balance.FIRST_VISIT_DAY, "first visit on day %d" % Balance.FIRST_VISIT_DAY)
+	for i in range(1, visits.size()):
+		var gap := visits[i] - visits[i - 1]
+		eq(gap >= 3 and gap <= 6, true, "gap %d between visits %d and %d is a few days" % [gap, visits[i - 1], visits[i]])
 	return true

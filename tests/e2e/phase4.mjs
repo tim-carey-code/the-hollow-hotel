@@ -56,11 +56,13 @@ async function reload(){
   await page.reload(); await sleep(5000); await page.mouse.click(640,360); await sleep(300);
   await key('KeyE'); await until(s=>s.world && s.world.map, 'reloaded');
 }
+let s, v;
 const viv = async () => (await S()).relationships.vivienne;
 
+if(!process.env.ONLY4){
 // ---------- 1. Porter's Corridor ----------
 await load('porter');
-let s = await S();
+s = await S();
 assert.equal(s.porter_tonight, true, 'cupboard is lit tonight');
 assert(s.world.props.find(p=>p.id==='cupboard'));
 await act('cupboard');
@@ -110,7 +112,7 @@ await act('guest_room',[/^Talk$/, /^Tal/]);              // second talk the same
 s = await S(); assert.equal((await viv()).affinity, 85, 'two talks in one day give affinity once');
 assert.equal((await viv()).talks, 1);
 await act('guest_room',[/want a word/, /stay friends/, /Sit with her/]);
-let v = await viv();
+v = await viv();
 assert.equal(v.route,'friend'); assert.equal(v.declined,true); assert.equal(v.ending,'friend');
 await reload();
 v = await viv(); assert.equal(v.ending,'friend'); assert.equal(v.affinity, 85+5, 'reload does not repeat the ending reward');
@@ -126,6 +128,7 @@ v = await viv(); assert.equal(v.affinity, aff, 'reload does not repeat the date 
 await page.screenshot({path:'build/shots/vivienne_dating.png'});
 console.log('dating route OK');
 
+}
 // ---------- 4. Town loop and Vivienne's quest ----------
 await load('viv_quest');
 s = await S(); const cash0 = s.cash;
@@ -133,23 +136,23 @@ await act('door_town'); await until(x=>x.world.map==='town','town');
 await page.screenshot({path:'build/shots/town.png'});
 await act('door_cafe'); await until(x=>x.world.map==='cafe','cafe');
 await act('barista',[/Buy a pastry/]);
-s = await S(); assert.equal(s.carrying,'pastry'); assert(s.cash < cash0,'the cafe sells things');
+s = await until(x=>x.carrying==='pastry','bought a pastry'); assert(s.cash < cash0,'the cafe sells things');
 await act('door_out'); await until(x=>x.world.map==='town','back in town');
 await act('door_antique'); await until(x=>x.world.map==='antique','antique');
 await act('sketch');
 await dialogs();
-s = await S(); assert(s.flags.vq_sketch,'sketch clue found');
+s = await until(x=>x.flags.vq_sketch,'sketch clue found');
 await act('door_out'); await act('door_repair'); await until(x=>x.world.map==='repair','repair');
 await act('rowan',[/Room 105/]);
-s = await S(); assert.notEqual(s.rooms.room_105.condition,'locked','Rowan repaired Room 105');
+s = await until(x=>x.rooms.room_105.condition!=='locked','Rowan repaired Room 105');
 await act('door_out'); await act('door_hotel'); await until(x=>x.world.map==='lobby','hotel');
 await act('door_105'); await until(x=>x.world.map==='room_105','room 105');
-await act('panel'); s = await S(); assert(s.flags.vq_panel,'panel clue found');
+await act('panel'); s = await until(x=>x.flags.vq_panel,'panel clue found');
 await act('door_out'); await until(x=>x.world.map==='lobby','lobby again');
 // Vivienne is in room 101: give her the pastry, then report the three rooms
 await act('door_101'); await until(x=>x.world.map==='room_101','room 101');
 await act('guest_room',[/Give her/, /Tell her about/]);
-v = await viv(); assert.equal(v.quest_done,true); assert(v.affinity > 55,'quest and gift raised affinity');
+await until(x=>x.relationships.vivienne.quest_done,'quest finished'); v = await viv(); assert.equal(v.quest_done,true); assert(v.affinity > 55,'quest and gift raised affinity');
 await page.screenshot({path:'build/shots/viv_quest_done.png'});
 console.log('town + quest OK');
 
