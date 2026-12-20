@@ -65,13 +65,12 @@ Plan: `docs/PHASE5_PLAN.md`. Content contract: `docs/CONTENT_CONTRACT.md`. Rules
 | Second daily arrival once Room 107 is open | done |
 | Endgame "Below the Lamps": five wing clues plus Ambrose's three, the silver key, and the lamp-key or Ambrose on duty; relight eleven lamps; the Hollow; three legacies (Keep the Lamps, Open the House, Let It Rest); play continues afterwards | done |
 | Save version 3 with migration from versions 1 and 2 (real fixtures) | done |
-| Tests: 2098 rules assertions including a full game-loop soak (new game to legacy choice and every route ending, then ten more days, then save and load); `tests/e2e/phase5.mjs` (restore wings, piano parts, host, proposal, reload, staff, endgame); `phase4.mjs` and `playthrough.mjs` still pass | done |
+| Tests: 2098 rules assertions including a full game-loop soak (new game to legacy choice and every route ending, then ten more days, then save and load); `tests/e2e/fullgame.mjs` is the **total game loop in one browser session**: title screen, the 3-day opening, Room 105 via Rowan, Vivienne arriving, Ambrose in the real corridor, ballroom and piano parts and the piano haunting, library, kitchen and courtyard and west wing, housekeeper and concierge hired, proposal and ceremony, register, ring plan, dumbwaiter and well hauntings, Adrian, Morgan and Isolde met, the basement with eleven lamps, the legacy choice and epilogue, a further day, and a reload. Six logged time shortcuts (coins, Vivienne affinity, two arrivals) skip slow grinding; everything else is played with the keyboard. `phase5.mjs`, `phase4.mjs` and `playthrough.mjs` also pass | done |
 
 ## Known gaps
-- All story text, portraits and place art are first drafts; the art is generated and the new music (a waltz) is synthesized and **not reviewed by ear**.
-- The haunting walks for the dumbwaiter, well and landing are dialogue sequences, not the corridor-style walk of Phase 4.
-- Morgan's lighthouse ceremony is chosen by a flag but plays in the ballroom map.
-- Adrian's "settle or tour" answer (`adr_settle`, `adr_tour`) and the "I saw it coming" scenes (`adr_glad`, `viv_glad`) are written but not yet wired.
-- The browser E2E drives the new content in sections from prepared saves; the full 3-day opening still runs in `playthrough.mjs` and the whole-game soak runs in the headless suite.
-- The seasonal tint is a light wash outdoors only.
+- All story text, portraits and place art are first drafts; the art is generated and the new waltz is synthesized and **not reviewed by ear**.
+- The dumbwaiter, well and landing hauntings are dialogue sequences, not corridor-style walks.
+- Adrian, Morgan and Isolde's full quests and endings are covered by the headless soak and unit tests, not played key by key in the browser (the browser run meets each of them and talks).
+- Morgan's lighthouse ceremony plays on the seafront map; no dedicated art for it. Adrian's "settle or tour" answer sets residence or a four-day touring cadence; `mor_glad`/`iso_glad` scenes were not written (only Adrian and Vivienne have them).
+- Seasonal tint is a light wash outdoors only. First-visit and festival scenes play on entering a map (a bug that skipped them was found and fixed by the browser run).
 - Touch controls, gamepad, native/mobile builds (Phases 7-8). Save export/import pickers are untested in a real browser. Firefox/Safari/Edge not tested; no real-GPU frame rates recorded.
