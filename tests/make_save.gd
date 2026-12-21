@@ -1,12 +1,17 @@
 extends SceneTree
 ## godot --headless --path . --script res://tests/make_save.gd -- <scenario> <out>
-## Writes a prepared save for E2E tests. Scenarios: night2 (haunting ready, player at the Room 103 mirror).
+## Writes a prepared save for E2E tests. The v3_* scenarios were captured with the v3 serializer.
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var g := GameState.new()
 	g.new_game()
 	g.intro_seen = true
+	if args[0] in ["v3_morning", "v3_waiting"]:
+		if args[0] == "v3_waiting":
+			g.advance_phase()
+		_write_save(g, args[1])
+		return
 	g.advance_phase()
 	g.assign_guest("room_101")
 	g.take_item("candle")
@@ -20,6 +25,17 @@ func _initialize() -> void:
 	g.place_photo()
 	g.advance_phase(); g.advance_phase(); g.advance_phase()
 	match args[0]:
+		"v3_midgame":
+			g.day = 18
+			g.memory_stage = "resolved"
+			g.relics = ["silver_key"]
+			Wings.st(g, "ballroom")["state"] = "restored"
+			Rel.introduce(g, "adrian", g.day)
+			g.arrival = {"guest": "adrian", "status": "waiting"}
+			g.rooms["room_101"]["condition"] = "ready"
+			g.assign_guest("room_101")
+			g.phase = Balance.EVENING
+			g.location = {"map": "ballroom", "x": 320.0, "y": 220.0}
 		"ledger":
 			for i in 9:
 				g.stays["extra_%d" % i] = {"guest": "harold_pike", "room": "room_101", "checkin_day": i + 1, "checkout_day": i + 2, "matched": true, "request_item": "candle", "request_done": false, "paid": true, "status": "active"}
@@ -119,7 +135,14 @@ func _initialize() -> void:
 		_:
 			g.location = {"map": "room_103", "x": 485.0, "y": 118.0}
 
-	var f := FileAccess.open(args[1], FileAccess.WRITE)
-	f.store_string(JSON.stringify(g.to_dict()))
+	_write_save(g, args[1])
+
+func _write_save(g: GameState, path: String) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		push_error("Cannot write prepared save: " + path)
+		quit(1)
+		return
+	var ok := f.store_string(JSON.stringify(g.to_dict()))
 	f.close()
-	quit(0)
+	quit(0 if ok else 1)
