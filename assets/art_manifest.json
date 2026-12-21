@@ -1,4 +1,11 @@
 {
+ "bg_harbour.png": {
+  "export_hash": "1b18f943cd514845649f8ee41cddd76c02172a2842fda85c85a9a5fcd67ed018",
+  "hash": "aad20c94ed4bd484b987364b1359b1e8334f8aff5f00eafb8854f201df545afb",
+  "kind": "scene",
+  "path": "art_src/scenes/bg_harbour.aseprite",
+  "source": "aseprite"
+ },
  "char_adrian.png": {
   "export_hash": "b0b80ed6754f1a4030f836129168df5146eced04eccd818317bdb7c2ef27aeba",
   "hash": "0f5619de3536853891fae15c7c3dcb763f666443d2dcd30ce6328dd3cf870f87",
@@ -137,6 +144,27 @@
   "hash": "4b6ffb66ba195d843f52c9047e9bfd43f1912f3ea9ad117b28bfb9dbfc314972",
   "kind": "character",
   "path": "art_src/characters/vivienne.aseprite",
+  "source": "aseprite"
+ },
+ "ferry_0.png": {
+  "export_hash": "23675085ec14e083582aa3d9ec941096ad2e660910567631ca02aafae858465b",
+  "hash": "b08165f95fe9b3320414feb745234a9d4267210f064c25d1f642361b7181340c",
+  "kind": "prop",
+  "path": "art_src/props/ferry.aseprite",
+  "source": "aseprite"
+ },
+ "ferry_1.png": {
+  "export_hash": "464493ea869c08c17820cf9b226d1ecad13541865a1604291f0326a115d29bdd",
+  "hash": "b08165f95fe9b3320414feb745234a9d4267210f064c25d1f642361b7181340c",
+  "kind": "prop",
+  "path": "art_src/props/ferry.aseprite",
+  "source": "aseprite"
+ },
+ "nell_stall.png": {
+  "export_hash": "4cff256d8e8c28c12207157d9843e5cf6fdc7706a039e1324953a922a5f994e0",
+  "hash": "119caf1d044714cbce50696b0cd1595552f88502a4762c2e059a98b97ea8f8e9",
+  "kind": "prop",
+  "path": "art_src/props/nell_stall.aseprite",
   "source": "aseprite"
  },
  "portrait_adrian.png": {

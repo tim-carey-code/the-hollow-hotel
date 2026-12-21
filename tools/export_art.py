@@ -9,10 +9,13 @@ Layout (docs/PHASE6_PLAN.md section 2.2):
   art_src/characters/<id>.aseprite  indexed 32x48, 16 frames in tag order down,left,right,up
   art_src/portraits/<id>.aseprite   64x64 busts
   art_src/ui/<id>.aseprite          single-frame UI textures (9-slice frames, plates)
+  art_src/scenes/bg_<id>.aseprite   640x360 exterior backgrounds (section 3.8), all layers flattened
+  art_src/props/<id>.aseprite       props; one frame exports as <id>.png, N frames as <id>_0 .. <id>_(N-1)
 Outputs:
   assets/art/char_<id>.png         128x192 rows sheet (4 columns x 4 rows of 32x48)
   assets/art/portrait_<id>.png     64x64
   assets/art/ui_<id>.png           UI texture
+  assets/art/bg_<id>.png           640x360 opaque background
   assets/art_manifest.json         per asset: source kind, source path, hash (of the .aseprite source) and export_hash (of the PNG)
 """
 import hashlib
@@ -77,6 +80,26 @@ def export_portrait(path: str, name: str) -> str:
     return out
 
 
+def frame_count(path: str) -> int:
+    r = subprocess.run([ASEPRITE, '-b', path, '--list-tags', '--data', '/dev/stdout', '--format', 'json-array'],
+                       capture_output=True, text=True)
+    import re
+    return max(1, len(re.findall(r'"filename"', r.stdout)))
+
+
+def prop_outputs(path: str, aid: str) -> list:
+    n = frame_count(path)
+    return [aid] if n == 1 else ['%s_%d' % (aid, i) for i in range(n)]
+
+
+def export_prop(path: str, aid: str) -> list:
+    names = prop_outputs(path, aid)
+    for i, name in enumerate(names):
+        run_aseprite(['-b', '--frame-range', '%d,%d' % (i, i), path, '--color-mode', 'rgb',
+                      '--save-as', os.path.join(OUT, name + '.png')])
+    return names
+
+
 def load_manifest() -> dict:
     if os.path.exists(MANIFEST):
         return json.load(open(MANIFEST))
@@ -99,6 +122,7 @@ def main() -> None:
         ('characters', 'character', 'char_%s', export_character),
         ('portraits', 'portrait', 'portrait_%s', export_portrait),
         ('ui', 'ui', 'ui_%s', export_portrait),
+        ('scenes', 'scene', '%s', export_portrait),
     ):
         d = os.path.join(SRC, sub)
         if not os.path.isdir(d):
@@ -117,6 +141,23 @@ def main() -> None:
             fn(src, name)
             m[name + '.png'] = {'source': 'aseprite', 'kind': kind,
                                 'path': os.path.relpath(src, ROOT),
+                                'hash': sha256(src), 'export_hash': sha256(out)}
+            print('exported', name)
+    d = os.path.join(SRC, 'props')
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if not f.endswith('.aseprite'):
+            continue
+        src = os.path.join(d, f)
+        aid = f[:-len('.aseprite')]
+        if check_only:
+            for name in prop_outputs(src, aid):
+                out = os.path.join(OUT, name + '.png')
+                if not os.path.exists(out) or os.path.getmtime(src) > os.path.getmtime(out):
+                    stale.append(name)
+            continue
+        for name in export_prop(src, aid):
+            out = os.path.join(OUT, name + '.png')
+            m[name + '.png'] = {'source': 'aseprite', 'kind': 'prop', 'path': os.path.relpath(src, ROOT),
                                 'hash': sha256(src), 'export_hash': sha256(out)}
             print('exported', name)
     if check_only:

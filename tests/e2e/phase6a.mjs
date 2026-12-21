@@ -253,7 +253,7 @@ try {
   await choose('Rest until evening (17:00)');
   const evening = await until(s => free(s) && s.phase === 2, 'armchair rest reaches evening');
   assert(evening.minute >= 1020 && evening.minute <= 1021);
-  assert.deepEqual(evening.fired_today, ['shop_open', 'arrivals', 'evening']);
+  assert.deepEqual(evening.fired_today, ['shop_open', 'boat', 'arrivals', 'evening'], 'resting fires each skipped event once, including the 6c boat');
   await interact('rest_chair');
   const laterRest = await until(s => s.world.dialog?.options?.includes('Rest until night (21:00)'), 'armchair offers remaining rest time');
   assert(!laterRest.world.dialog.options.includes('Rest until evening (17:00)'));
