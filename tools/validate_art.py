@@ -19,7 +19,7 @@ ALLOWED = {rgb(n)[:3] for n in PAL}
 # (docs/PHASE6_PLAN.md section 2.4). Phase 6b empties this set.
 PORTRAITS_PENDING = {
     'adrian', 'ambrose', 'beatrice', 'clara_dunn', 'hettie',
-    'isolde', 'lucien', 'margaret_soames', 'morgan', 'oswin_tate', 'rowan',
+    'isolde', 'lucien', 'margaret_soames', 'morgan', 'oswin_tate', 'rowan', 'barista', 'honora', 'hollow',
 }
 ALLOWED = {rgb(n)[:3] for n in PAL}
 
@@ -94,6 +94,7 @@ SPEAKER_PORTRAIT = {
     'Adrian Thorne': 'adrian', 'Morgan Reed': 'morgan', 'Isolde Fairfax': 'isolde',
     'Harold Pike': 'harold_pike', 'Margaret Soames': 'margaret_soames',
     'Oswin Tate': 'oswin_tate', 'Clara Dunn': 'clara_dunn',
+    'Tilly Penn': 'barista', 'Honora Pell': 'honora', 'The Hollow': 'hollow',
 }
 if os.path.exists(CONTENT):
     c = json.load(open(CONTENT))

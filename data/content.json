@@ -533,8 +533,8 @@
    "next": ""
   },
   "cafe_talk": {
-   "speaker": "",
-   "text": "The barista slides a cup across the counter. \"Tea, if you are bringing it back to someone. Pastries for the ones who will not ask.\"",
+   "speaker": "Tilly Penn",
+   "text": "She slides a cup across the counter. \"Tea, if you are bringing it back to someone. Pastries for the ones who will not ask.\"",
    "next": ""
   }
  },
@@ -1047,6 +1047,6 @@
   "Hettie Moss": "hettie", "Beatrice Finch": "beatrice",
   "Harold Pike": "harold_pike", "Margaret Soames": "margaret_soames",
   "Oswin Tate": "oswin_tate", "Clara Dunn": "clara_dunn",
-  "Barista": "barista", "Pip": "pip"
+  "Tilly Penn": "barista", "Honora Pell": "honora", "The Hollow": "hollow"
  }
 }

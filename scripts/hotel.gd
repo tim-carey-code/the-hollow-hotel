@@ -602,7 +602,7 @@ func _interact(p: Dictionary) -> void:
 		"door_105": await _door_105()
 		"cupboard": await _cupboard()
 		"door_cellar": await _door_cellar()
-		"barista": await _shop_talk("cafe", "Barista", "cafe_talk")
+		"barista": await _shop_talk("cafe", "Tilly Penn", "cafe_talk")
 		"lucien": await _lucien()
 		"rowan": await _rowan()
 		"sketch": await _sketch()
@@ -885,7 +885,15 @@ func _mirror() -> void:
 		Audio.sfx("sting", "[A low, wrong chord. The air goes cold]", -3.0)
 		_flash()
 		_shake(3.0, 0.5)
+		var refl := CharacterSprite.new()       # Eleanor's reflection, standing in the mirror behind the player
+		refl.setup("char_eleanor")
+		refl.position = Vector2(485, 98)
+		refl.scale = Vector2(0.75, 0.75)
+		refl.z_index = 4
+		actors.add_child(refl)
 		await _play("haunt_mirror")
+		if is_instance_valid(refl):
+			refl.dissolve_out()
 	else:
 		await _say("Your own reflection, tired but pleased. Nothing else.")
 

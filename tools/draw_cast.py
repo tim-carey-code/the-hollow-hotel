@@ -22,7 +22,8 @@ def main():
         mod = L.load(cid)
         frames = L.derive_frames(mod)
         pc = L.Canvas(64, 64)
-        mod.portrait(pc)
+        if hasattr(mod, 'portrait'):
+            mod.portrait(pc)
         L.preview(frames, pc, '/tmp/cast_%s.png' % cid, mod)
         if pv_only:
             print('preview', cid)
@@ -31,7 +32,10 @@ def main():
         ppath = os.path.join(L.ROOT, 'art_src', 'portraits', cid + '.aseprite')
         os.makedirs(os.path.dirname(cpath), exist_ok=True)
         os.makedirs(os.path.dirname(ppath), exist_ok=True)
-        for path, fn in ((cpath, lambda: L.write_character(frames, cpath)), (ppath, lambda: L.write_portrait(pc, ppath))):
+        todo = [(cpath, lambda: L.write_character(frames, cpath))]
+        if hasattr(mod, 'portrait'):
+            todo.append((ppath, lambda: L.write_portrait(pc, ppath)))
+        for path, fn in todo:
             if os.path.exists(path) and not force:
                 print('skip', os.path.relpath(path, L.ROOT), '(exists; --force to redraw)')
             else:

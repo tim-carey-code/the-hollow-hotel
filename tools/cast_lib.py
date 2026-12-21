@@ -15,6 +15,8 @@ Module contract (module-level names):
   def portrait(c)  paint the bust onto Canvas c (64x64)
   optional  def side(c)  paint a RIGHT-facing profile; default is the mirrored down view for left/right
   optional  def back(c)  paint the back view; default derives it from down()
+  optional  def frames()  return all 16 pixel dicts yourself ({(x, y): (colour, layer)}); then KIND/BACK/HEAD_Y are unused
+  portrait is optional (Pip has none)
 Layers per pixel: body, outfit, hair, headwear, prop (draw_portraits.Canvas calls take layer=...).
 """
 import os
@@ -89,6 +91,8 @@ def _walk(px, mod, f):
 
 
 def derive_frames(mod):
+    if hasattr(mod, 'frames'):
+        return mod.frames()      # custom 16 frames (Pip the cat, the Hollow)
     c = new_fig()
     mod.down(c)
     down = c.px
