@@ -27,6 +27,10 @@ for (let n=0;n<runs;n++){
              await p.keyboard.press('KeyE'); }
   }
   const s = await S(); console.log(`run ${n}: map=${s.world.map} memory=${s.memory_stage} ui_open=${s.ui_open}`);
+  assert.equal(s.world.map, 'memory_103', 'the mirror opens the memory');
+  assert.equal(s.memory_stage, 'active');
+  await sleep(2300);
+  assert.equal((await S()).minute, s.minute, 'the clock stops throughout the memory set piece');
   if (logs.some(l=>/error/i.test(l))) console.log(logs.filter(l=>/error/i.test(l)).slice(0,5).join('\n'));
   await p.screenshot({path:`build/shots/haunt_${n}.png`});
   await p.close();

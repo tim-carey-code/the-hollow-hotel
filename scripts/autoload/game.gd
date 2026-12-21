@@ -5,20 +5,39 @@ var state := GameState.new()
 var ui_open := 0
 var start_mode := "new"      # new | continue
 var debug_world: Dictionary = {}
-var _e2e := false
+var e2e := false
+var window_focused := true
+var page_visible := true
+var clock_focus_revision := 0
 var _timer := 0.0
 
 signal toast(text: String)
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	e2e = Platform.e2e_enabled()
+	Platform.watch_visibility(_on_visibility_changed)
 	_ensure_actions()
 	state.message.connect(func(t: String) -> void: toast.emit(t))
 	state.new_game()
-	_e2e = Platform.e2e_enabled()
+
+func _exit_tree() -> void:
+	Platform.stop_watching_visibility()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		window_focused = what == NOTIFICATION_APPLICATION_FOCUS_IN
+		clock_focus_revision += 1
+
+func _on_visibility_changed(visible: bool) -> void:
+	page_visible = visible
+	clock_focus_revision += 1
 
 func _ensure_actions() -> void:
-	for pair: Array in [["advance", KEY_TAB], ["ledger", KEY_J]]:
+	var actions := [["ledger", KEY_J]]
+	if e2e:
+		actions.append(["advance", KEY_TAB])
+	for pair: Array in actions:
 		if not InputMap.has_action(pair[0]):
 			InputMap.add_action(pair[0])
 			var ev := InputEventKey.new()
@@ -48,7 +67,7 @@ func save() -> void:
 	SaveManager.write(state.to_dict())
 
 func _process(delta: float) -> void:
-	if not _e2e:
+	if not e2e:
 		return
 	# E2E-only command channel (needs ?e2e=1 in the URL): lets tests start from a prepared save.
 	var cmd := str(JavaScriptBridge.eval("(()=>{const c=window.__hh_cmd;window.__hh_cmd=null;return c||''})()", true))
@@ -60,6 +79,7 @@ func _process(delta: float) -> void:
 		return
 	_timer = 0.0
 	var d := state.to_dict()
+	d["phase"] = state.phase  # Derived in v4; keep it in the test feed, not the save file.
 	d["fps"] = Engine.get_frames_per_second()
 	d["ui_open"] = ui_open
 	d["world"] = debug_world

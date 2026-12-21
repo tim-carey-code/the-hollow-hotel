@@ -48,6 +48,8 @@ async function dialogs(prefs=[]){
 }
 async function act(id, prefs=[]){ await goTo(id); await key('KeyE'); await dialogs(prefs); }
 async function tab(){ await key('Tab'); await dialogs(); await sleep(100); }
+// Tab jumps to noon, not 13:30. Let the real clock bring the guest in.
+const waitForArrival = () => until(s=>s.arrival.status==='waiting' && s.world.props.some(p=>p.id==='guest_waiting'), '13:30 arrival', 150000);
 const state = async () => await S();
 fs.mkdirSync('build/shots',{recursive:true});
 const shot = async n => { await sleep(500); await page.screenshot({path:`build/shots/${n}.png`}); };
@@ -67,6 +69,7 @@ await act('ledger', [/Close/]);                    assert((await state()).clues.
 await act('wallpaper');                            assert((await state()).clues.includes('clue_photo'));
 await act('shelf', [/Take/]);                      assert.equal((await state()).carrying,'candle');
 await tab();                                       assert.equal((await state()).phase,1);
+await waitForArrival();
 await act('guest_waiting', [/Room 101/]);          assert.equal((await state()).rooms.room_101.condition,'occupied');
 await act('door_101'); await shot('02_room101'); await act('guest_room');    s=await state(); assert.equal(s.cash,120,'request reward');
 await act('door_out'); await tab(); await tab();   assert.equal((await state()).phase,3);
@@ -87,7 +90,7 @@ await act('door_103'); await act('bedside',[/Place/]); assert((await state()).fl
 await act('door_out');
 // Clean and restock room 101 for Margaret.
 await act('door_101'); await act('bed',[/Clean/]); await act('tray',[/Restock/]); await act('door_out');
-await tab();                                        // afternoon: Margaret arrives
+await tab(); await waitForArrival();                // Margaret arrives at 13:30
 await act('guest_waiting',[/Room 101/]);
 await tab(); await tab();                           // night, haunting begins (bell dialog handled inside tab)
 s=await state(); assert.equal(s.phase,3); assert.equal(s.haunt_tonight,true);
@@ -112,7 +115,7 @@ assert((await state()).world.props.some(p=>p.id==='door_stair'),'sealed stairwel
 await act('door_owner'); await shot('05_owner'); await act('owner_bed',[/Sleep/]); s=await state(); assert.equal(s.day,3);
 await goTo('door_out'); await key('KeyE'); await sleep(300);
 await act('guest_checkout',[/Settle/]);
-await tab(); await act('guest_waiting',[/Room 101/]);
+await tab(); await waitForArrival(); await act('guest_waiting',[/Room 101/]);
 await tab(); await tab();
 await act('door_owner'); await act('owner_bed',[/Sleep/]); // epilogue plays inside dialogs()
 s=await state(); assert.equal(s.day,4); assert.equal(s.memory_stage,'resolved'); assert.equal(s.epilogue_shown,true);

@@ -69,9 +69,11 @@ await act('cupboard');
 s = await until(x=>x.world.map==='corridor','entered corridor');
 assert.equal(s.hauntings.porter.stage,'active');
 await sleep(500);
-// stand still: the silhouette gains ground
-let a = (await S()).world.cor.sil[0]; await sleep(3500); let b = (await S()).world.cor.sil[0];
+// Stand still: the silhouette gains ground, but the hotel clock is paused.
+const corridorStart = await S();
+let a = corridorStart.world.cor.sil[0]; await sleep(3500); s = await S(); let b = s.world.cor.sil[0];
 assert(b < a - 20, `silhouette approaches while still (${a} -> ${b})`);
+assert.equal(s.minute, corridorStart.minute, 'the corridor set piece holds the clock');
 // move: lamps ahead go out, silhouette stops gaining
 await page.keyboard.down('KeyD'); await sleep(1800); await page.keyboard.up('KeyD');
 s = await S(); assert(s.world.cor.out >= 1, 'a lamp has gone out'); 

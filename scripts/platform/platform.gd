@@ -5,7 +5,22 @@ static func is_web() -> bool:
 	return OS.has_feature("web")
 
 static func e2e_enabled() -> bool:
-	return is_web() and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).has('e2e')", true))
+	return is_web() and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('e2e') === '1'", true))
+
+static var _visibility_cb: JavaScriptObject
+
+static func watch_visibility(on_visible: Callable) -> void:
+	if not is_web():
+		return
+	var doc := JavaScriptBridge.get_interface("document")
+	_visibility_cb = JavaScriptBridge.create_callback(func(_args: Array) -> void: on_visible.call(not bool(doc.hidden)))
+	doc.addEventListener("visibilitychange", _visibility_cb)
+	on_visible.call(not bool(doc.hidden))
+
+static func stop_watching_visibility() -> void:
+	if _visibility_cb != null:
+		JavaScriptBridge.get_interface("document").removeEventListener("visibilitychange", _visibility_cb)
+		_visibility_cb = null
 
 static func publish_debug(d: Dictionary) -> void:
 	if is_web():

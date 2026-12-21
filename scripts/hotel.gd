@@ -25,6 +25,13 @@ var _fireplace: Sprite2D
 var _flicker := 0.0
 var _last_cash := -1
 var _last_carry := ""
+var _clock_elapsed := 0.0
+var _clock_sample_usec := 0
+var _clock_was_running := false
+var _clock_focus_revision := -1
+var _stepping_clock := false
+var _map_entry := false
+var _fade_tween: Tween
 # Porter's Corridor walk (intensity-4 sequence). Pure presentation: rules live in Porter.
 var _sil: CharacterSprite
 var _sil_pos := Vector2.ZERO
@@ -90,7 +97,6 @@ func _ready() -> void:
 	flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fx.add_child(flash_rect)
-	hud.advance_pressed.connect(func() -> void: _run(_advance))
 	hud.ledger_pressed.connect(func() -> void: _run(_open_ledger))
 	hud.menu_pressed.connect(func() -> void: _run(_menu))
 	Audio.caption.connect(hud.show_caption)
@@ -118,6 +124,14 @@ func _save() -> void:
 	Game.save()
 
 func _on_state_changed() -> void:
+	# A clock step may run several events (and sleep). Refresh once with the final
+	# state, without overwriting the doze-off wakeup position with the old map.
+	if _stepping_clock:
+		return
+	_refresh_state()
+	_save()   # persist at every meaningful state transition, not only when a flow ends
+
+func _refresh_state() -> void:
 	var s := Game.state
 	if _last_cash >= 0 and s.cash > _last_cash:
 		Audio.sfx("coin")
@@ -127,7 +141,6 @@ func _on_state_changed() -> void:
 	_last_carry = s.carrying
 	_rebuild_props()
 	_apply_tint()
-	_save()   # persist at every meaningful state transition, not only when a flow ends
 
 # ---------- map ----------
 
@@ -139,16 +152,25 @@ func _build_map(id: String, pos: Vector2) -> void:
 	_apply_tint()
 	_save()
 	fade.color.a = 1.0
-	create_tween().tween_property(fade, "color:a", 0.0, 0.25)
+	_fade_to(0.0)
 	if id == "corridor":
 		_enter_corridor_state()
-	elif Maps5.handles(id):
+	elif Maps5.handles(id) and id != "undercroft":
+		_map_entry = true
 		await get_tree().process_frame   # let the calling interaction finish before the first-visit scene starts
-		flow = true
 		await f5.on_enter(id)
-		flow = false
+		_map_entry = false
+		_save()
+
+func _fade_to(alpha: float) -> void:
+	if _fade_tween != null and _fade_tween.is_valid():
+		_fade_tween.kill()
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(fade, "color:a", alpha, 0.25)
+	await _fade_tween.finished
 
 func _rebuild_props() -> void:
+	nearest = {}
 	for c in world.get_children():
 		c.queue_free()
 	for n in _gen:
@@ -283,7 +305,7 @@ func _distance_to_rect(pt: Vector2, r: Rect2) -> float:
 	return pt.distance_to(Vector2(cx, cy))
 
 func _physics_process(_delta: float) -> void:
-	player.frozen = Game.busy() or flow
+	player.frozen = _controls_locked()
 	nearest = {}
 	var best := INF
 	_corridor_tick(_delta)
@@ -298,7 +320,7 @@ func _physics_process(_delta: float) -> void:
 		if d < best:
 			best = d
 			nearest = p
-	var showing := not nearest.is_empty() and not Game.busy() and not flow
+	var showing := not nearest.is_empty() and not _controls_locked() and not f5.walking
 	hud.update_view(Maps.title(map_id), "" if not showing else "[E] " + String(nearest["label"]))
 	hint.visible = showing
 	if showing:
@@ -321,9 +343,67 @@ func _process(delta: float) -> void:
 	if _fireplace != null and _flicker > 0.22:
 		_flicker = 0.0
 		_fireplace.texture = Art.tex("fireplace_%d" % (randi() % 2))
+	_tick_clock()
+
+func _controls_locked() -> bool:
+	return Game.busy() or flow or _map_entry or fade.color.a > 0.0
+
+func _tick_clock() -> void:
+	var now := Time.get_ticks_usec()
+	var delta := float(now - _clock_sample_usec) / 1_000_000.0
+	_clock_sample_usec = now
+	var blocked := _controls_locked() or f5.walking or map_id in ["memory_103", "corridor", "undercroft"]
+	var running := Clock.can_tick(blocked, Game.window_focused, Game.page_visible)
+	var resumed := not _clock_was_running or _clock_focus_revision != Game.clock_focus_revision
+	_clock_was_running = running
+	_clock_focus_revision = Game.clock_focus_revision
+	if not running or resumed:
+		return  # The first frame after a pause can include time from before we resumed.
+	var s := Game.state
+	var seconds := Balance.RELAXED_SECONDS_PER_GAME_MINUTE if s.settings.get("clock_speed", "normal") == "relaxed" else Balance.SECONDS_PER_GAME_MINUTE
+	_clock_elapsed += delta
+	var minutes := int(_clock_elapsed / seconds)
+	if minutes == 0:
+		return
+	_clock_elapsed -= minutes * seconds
+	if s.minute + minutes >= Balance.DAY_END:
+		_doze_off(minutes)
+	else:
+		var r := _step_clock(minutes)
+		var events: Array = r["events"]
+		if _has_clock_cue(events):
+			_run(_play_clock_cue.bind(events))
+
+func _step_clock(minutes: int, advance := false) -> Dictionary:
+	var phase_before := Game.state.phase
+	_stepping_clock = true
+	var r := Game.state.advance_phase() if advance else Clock.tick(Game.state, minutes)
+	_stepping_clock = false
+	if not r.get("day_ended", false) and (Game.state.phase != phase_before or not r.get("events", []).is_empty()):
+		_refresh_state()
+		_save()
+	return r
+
+func _doze_off(minutes: int) -> void:
+	flow = true
+	_clock_elapsed = 0.0
+	await _fade_to(1.0)
+	var r := _step_clock(minutes)
+	if r.get("day_ended", false):
+		var loc := Game.state.location
+		_last_cash = Game.state.cash
+		_last_carry = Game.state.carrying
+		_build_map(loc["map"], Vector2(loc["x"], loc["y"]))
+		await _fade_tween.finished
+		Game.toast.emit("You wake in your own bed. Someone put a blanket over you.")
+		await _morning_epilogue()
+		_save()
+	else:
+		await _fade_to(0.0)
+	flow = false
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Game.busy() or flow or f5.walking:
+	if _controls_locked() or f5.walking:
 		return
 	if event.is_action_pressed("interact") and not nearest.is_empty():
 		get_viewport().set_input_as_handled()
@@ -331,7 +411,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		await _interact(nearest)
 		flow = false
 		_save()
-	elif event.is_action_pressed("advance"):
+	elif Game.e2e and event.is_action_pressed("advance"):
+		get_viewport().set_input_as_handled()
 		_run(_advance)
 	elif event.is_action_pressed("ledger"):
 		_run(_open_ledger)
@@ -339,6 +420,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_run(_menu)
 
 func _run(f: Callable) -> void:
+	if _controls_locked() or f5.walking:
+		return
 	flow = true
 	await f.call()
 	flow = false
@@ -387,14 +470,48 @@ func _action(a: String) -> void:
 		"porter_leave": Porter.choose(Game.state, false)
 
 func _advance() -> void:
-	var r := Game.state.advance_phase()
-	if r["ok"] and r.get("night", false) and r.get("haunt", false):
+	_clock_elapsed = 0.0
+	var r := _step_clock(0, true)
+	await _play_clock_cue(r.get("events", []))
+
+func _has_clock_cue(events: Array) -> bool:
+	var s := Game.state
+	return (events.has("night") and (s.haunt_tonight or s.porter_tonight)) or (events.has("evening") and map_id == "hall")
+
+func _play_clock_cue(events: Array) -> void:
+	var s := Game.state
+	if events.has("evening") and map_id == "hall":
+		await f5.festival()
+	if events.has("night") and s.haunt_tonight:
 		Audio.sfx("bell", "[The reception bell rings, once]", -2.0)
 		_shake(2.0, 0.3)
 		await _play("haunt_bell")
-	elif r["ok"] and r.get("night", false) and r.get("porter", false):
+	elif events.has("night") and s.porter_tonight:
 		Audio.sfx("creak", "[Somewhere, a cupboard door settles]", -6.0)
 		Game.toast.emit("A thin line of light shows under the linen cupboard door.")
+
+func _rest(title: String) -> void:
+	var minute := Game.state.minute
+	var targets: Array[int] = []
+	var opts: Array = []
+	if minute < Balance.EVENING_START:
+		targets.append(Balance.EVENING_START)
+		opts.append("Rest until evening (17:00)")
+	if minute < Balance.NIGHT_START:
+		targets.append(Balance.NIGHT_START)
+		opts.append("Rest until night (21:00)")
+	if targets.is_empty():
+		await _say("It’s already night. Your bed is ready when you are.", title)
+		return
+	opts.append("Never mind")
+	var i: int = await box.ask(title, "Sit for a while?", opts)
+	if i < 0 or i >= targets.size():
+		return
+	await _fade_to(1.0)
+	_clock_elapsed = 0.0
+	var r := _step_clock(targets[i] - minute)
+	await _fade_to(0.0)
+	await _play_clock_cue(r["events"])
 
 func _open_ledger() -> void:
 	await box.ask("Guest ledger", "\n".join(Game.state.ledger_lines()), ["Close"])
@@ -407,6 +524,7 @@ func _menu() -> void:
 			"Reduce screen shake: " + ("ON" if st["reduce_shake"] else "off"),
 			"Sound captions: " + ("ON" if st["captions"] else "off"),
 			"Sound: " + ("ON" if st.get("sound", true) else "off"),
+			"Clock speed: " + String(st.get("clock_speed", "normal")).capitalize(),
 			"Quit to title", "Resume"])
 		match i:
 			0:
@@ -428,6 +546,9 @@ func _menu() -> void:
 				st["sound"] = not bool(st.get("sound", true))
 				Audio.set_enabled(st["sound"])
 			7:
+				st["clock_speed"] = "normal" if st.get("clock_speed", "normal") == "relaxed" else "relaxed"
+				_clock_elapsed = 0.0
+			8:
 				_save()
 				get_tree().change_scene_to_file("res://scenes/Title.tscn")
 				return
@@ -448,9 +569,9 @@ func _interact(p: Dictionary) -> void:
 		"door_owner": _go("owner")
 		"door_town": _go("town")
 		"door_hotel": _go("lobby")
-		"door_cafe": _go("cafe")
-		"door_antique": _go("antique")
-		"door_repair": _go("repair")
+		"door_cafe": await _enter_shop("cafe")
+		"door_antique": await _enter_shop("antique")
+		"door_repair": await _enter_shop("repair")
 		"door_105": await _door_105()
 		"cupboard": await _cupboard()
 		"door_cellar": await _door_cellar()
@@ -479,13 +600,13 @@ func _interact(p: Dictionary) -> void:
 		"winch": await f5.winch()
 		"register": await f5.register()
 		"portrait": await f5.portrait()
-		"tea_urn": await _item_source("tea", "The tea urn. Afternoon tea is always a little ahead of the clock.")
+		"tea_urn": await _tea_urn()
 		"lib_shelf": await _say("Shelves of damp-spined books. A few have been put back in the wrong order, on purpose.")
 		"beatrice": await f5.staff_talk("concierge", "beatrice_intro")
 		"hettie": await f5.staff_talk("housekeeper", "hettie_intro")
 		"stove": await f5.stove()
 		"dumbwaiter": await f5.dumbwaiter()
-		"dining": await f5.dining()
+		"dining": await _dinner()
 		"well": await f5.well()
 		"pip": await f5.pip(0)
 		"landing": await f5.landing()
@@ -536,6 +657,7 @@ func _interact(p: Dictionary) -> void:
 		"bedside": await _bedside()
 		"mirror": await _mirror()
 		"owner_bed": await _sleep()
+		"rest_chair", "rest_bench": await _rest(p["label"])
 		"fireplace": await _say("A small fire, always lit by the time you come back. You have stopped asking who lights it.")
 		"memory_letter":
 			s.inspect_clue("clue_letter")
@@ -608,6 +730,28 @@ func _item_source(item: String, flavor: String) -> void:
 			s.put_back_item()
 	else:
 		await _say("Your hands are full. (Put your item back at its shelf, or deliver it.)")
+
+func _tea_urn() -> void:
+	var s := Game.state
+	var flavor := "The tea urn. Afternoon tea is served from 14:00 to 17:00."
+	if not s.service_available("tea"):
+		await _item_source("tea", flavor)
+		return
+	var i: int = await box.ask("Tea urn", flavor, ["Serve afternoon tea", "Tea for a guest", "Never mind"])
+	if i == 0:
+		s.serve("tea")
+	elif i == 1:
+		await _item_source("tea", flavor)
+
+func _dinner() -> void:
+	var s := Game.state
+	var flavor := "Dinner is served from 17:00 to 20:00."
+	if not s.service_available("dinner"):
+		await _say(flavor, "Dining room")
+		return
+	var i: int = await box.ask("Dining room", flavor, ["Serve dinner", "Not yet"])
+	if i == 0 and s.serve("dinner")["ok"]:
+		await f5.dining()
 
 func _check_in(slot: int = 1) -> void:
 	var s := Game.state
@@ -740,12 +884,23 @@ func _sleep() -> void:
 	var r := s.sleep()
 	if not r["ok"]:
 		return
+	_clock_elapsed = 0.0
 	_save()
+	await _morning_epilogue()
+
+func _morning_epilogue() -> void:
+	var s := Game.state
 	if s.day >= 4 and not s.epilogue_shown:
 		s.epilogue_shown = true
 		await _play("epilogue")
 
 # ---------- Phase 4: town, Vivienne, the corridor ----------
+
+func _enter_shop(shop: String) -> void:
+	if Clock.shop_open(Game.state):
+		_go(shop)
+	else:
+		await _say("Closed. Opens at 09:00.", Maps.title(shop))
 
 func _door_105() -> void:
 	var s := Game.state
@@ -772,7 +927,7 @@ func _shop(shop: String, who: String) -> void:
 			var nm: String = Content.furniture(item)["name"] if is_f else String(Content.data()["items"][item])
 			opts.append("Buy %s (%d coins)" % [nm.to_lower(), int(stock[item])])
 		opts.append("Leave")
-		var i: int = await box.ask(who, "Coins: %d. %s" % [s.cash, "Closed for the night." if s.phase == Balance.SHOP_NIGHT_PHASE else ""], opts)
+		var i: int = await box.ask(who, "Coins: %d." % s.cash, opts)
 		if i >= ids.size():
 			return
 		var r := s.shop_buy(shop, ids[i])
