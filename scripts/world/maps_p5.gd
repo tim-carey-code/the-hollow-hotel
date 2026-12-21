@@ -83,7 +83,7 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			out.append(_p("chandelier", "", Rect2(290, 40, 60, 40), "chandelier"))
 			out.append(_p("winch", "Chandelier winch", Rect2(560, 100, 22, 26), "lectern", true))
 			out.append(_p("host_stand", "Host the evening", Rect2(110, 100, 22, 26), "lectern", true))
-			if Haunting.tonight(s, "piano") and Haunting.stage(s, "piano") in ["none", "active"]:
+			if Haunting.resume_point(s, "piano") != "":
 				out.append(_p("eleanor_piano", "Eleanor", Rect2(340, 150, 16, 28), "char_eleanor", false, Vector2(348, 192), "actor"))
 			var slot := 0
 			for cid: String in Rel.present_ids(s):
@@ -120,7 +120,7 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 				var locked := cond == "locked"
 				var lbl: String = rid.replace("_", " ").capitalize() + (" (sealed)" if locked and rid != "room_109" else "")
 				out.append(_p("door_" + rid.substr(5), lbl, Rect2(pair[1], 60, 34, 36), "door_locked" if locked and rid != "room_109" else "door_normal"))
-			if Haunting.tonight(s, "landing") and Haunting.stage(s, "landing") in ["none", "active"]:
+			if Haunting.resume_point(s, "landing") != "":
 				out.append(_p("landing", "A stair landing that is on no plan", Rect2(560, 60, 34, 36), "door_stair"))
 		"room_109":
 			out.append(_p("door_out", "Back to the west wing", Rect2(24, 60, 36, 36), "door_normal"))

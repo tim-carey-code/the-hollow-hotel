@@ -40,6 +40,17 @@ static func clear_tonight(s: GameState) -> void:
 static func tonight(s: GameState, id: String) -> bool:
 	return bool(st(s, id)["tonight"]) and s.is_night() and stage(s, id) != "resolved"
 
+## What the haunting offers right now: "open" (begin or restart the set piece), "choice" (it was
+## left at stage "walked", e.g. "Step back into the hall."; offer the choice again) or "" (nothing).
+## Same night and every later night: `tonight` is re-armed at 21:00 while the haunting is unresolved.
+static func resume_point(s: GameState, id: String) -> String:
+	if not tonight(s, id):
+		return ""
+	match stage(s, id):
+		"none", "active": return "open"
+		"walked": return "choice"
+	return ""
+
 static func enter(s: GameState, id: String) -> Dictionary:
 	if not tonight(s, id):
 		return s._fail("Nothing stirs.")
