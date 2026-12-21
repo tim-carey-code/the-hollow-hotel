@@ -1,11 +1,21 @@
 """Generates all Hollow Hotel pixel art (draft source) into assets/art. Run: python3 tools/gen_art.py"""
-import os, sys
+import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from pixel import Img, rng
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'art')
+MANIFEST = os.path.join(os.path.dirname(__file__), '..', 'assets', 'art_manifest.json')
 os.makedirs(OUT, exist_ok=True)
-def save(img, name): img.save(os.path.join(OUT, name + '.png'))
+
+# Assets drawn in Aseprite (art_src/, recorded in the manifest) are never overwritten here.
+_DRAWN = {}
+if os.path.exists(MANIFEST):
+    _DRAWN = {k for k, v in json.load(open(MANIFEST)).items() if v.get('source') == 'aseprite'}
+
+def save(img, name):
+    if name + '.png' in _DRAWN:
+        return  # drawn art: exported by tools/export_art.py, not generated
+    img.save(os.path.join(OUT, name + '.png'))
 
 # ---------------- backgrounds (640x360) ----------------
 def planks(im, y0, y1, seed, base='wood', dark='wood_dark', light='wood_light'):
@@ -585,7 +595,7 @@ def main():
     save(mirror(), 'mirror'); save(tray(True), 'tray_stocked'); save(tray(False), 'tray_empty')
     for f in (0, 1): save(fireplace(f), 'fireplace_%d' % f)
     save(letter_desk(), 'letter_desk')
-    save(character('skin', 'wood_dark', 'fog', 'fog_light'), 'char_player_sheet')
+    save(character('skin', 'wood_dark', 'fog', 'fog_light'), 'char_player')
     save(character('skin', 'plum_dark', 'wood', 'wood_dark'), 'char_harold_pike')
     save(character('skin_dark', 'fog_light', 'plum', 'plum_light', dress=True), 'char_margaret_soames')
     save(character('skin', 'black', 'burg_dark', 'candle_dark'), 'char_oswin_tate')

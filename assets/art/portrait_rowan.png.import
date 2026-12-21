@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cagw4up8t2nbn"
-path="res://.godot/imported/char_player_sheet.png-3867ab0437ba3174ebea1279d20bf4cc.ctex"
+uid="uid://uynaf8juq56l"
+path="res://.godot/imported/portrait_rowan.png-a4dd4093fc163af9a0049b8c2416d56d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/char_player_sheet.png"
-dest_files=["res://.godot/imported/char_player_sheet.png-3867ab0437ba3174ebea1279d20bf4cc.ctex"]
+source_file="res://assets/art/portrait_rowan.png"
+dest_files=["res://.godot/imported/portrait_rowan.png-a4dd4093fc163af9a0049b8c2416d56d.ctex"]
 
 [params]
 

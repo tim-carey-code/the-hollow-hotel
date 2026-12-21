@@ -34,6 +34,8 @@ var _map_entry := false
 var _fade_tween: Tween
 # Porter's Corridor walk (intensity-4 sequence). Pure presentation: rules live in Porter.
 var _sil: CharacterSprite
+var _actors_map := ""            # map the current actor nodes were built for
+var _actors_shown: Dictionary = {}   # actor textures already on that map (so rebuilds skip the spirit fade-in)
 var _sil_pos := Vector2.ZERO
 var _lamp_out: Array[bool] = []
 var _cor_started := false
@@ -75,8 +77,10 @@ func _ready() -> void:
 	rs.size = Vector2(14, 10)
 	cs.shape = rs
 	player.add_child(cs)
+	# The shadow goes in first: the body draws nothing, so show_behind_parent cannot sort it, tree order does.
+	player.add_child(Art.make_shadow(22.0))
 	var spr := CharacterSprite.new()
-	spr.setup("char_player_sheet")
+	spr.setup("char_player")
 	player.add_child(spr)
 	player.sprite = spr
 	player.stepped.connect(func() -> void: Audio.sfx("step", "", -14.0))
@@ -97,6 +101,18 @@ func _ready() -> void:
 	flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fx.add_child(flash_rect)
+	if Game.e2e:
+		Game.e2e_spawn.connect(func(tex: String, x: float, y: float) -> void:
+			var spawned := CharacterSprite.new()
+			spawned.setup(tex)
+			if not spawned.spirit:
+				spawned.add_child(Art.make_shadow(22.0))
+			spawned.position = Vector2(x, y)
+			actors.add_child(spawned)
+			_gen.append(spawned))
+		Game.e2e_say.connect(func(who: String, text: String) -> void:
+			if not flow and not Game.busy():
+				_run(func() -> void: await box.ask(who, text, ["Continue"])))
 	hud.ledger_pressed.connect(func() -> void: _run(_open_ledger))
 	hud.menu_pressed.connect(func() -> void: _run(_menu))
 	Audio.caption.connect(hud.show_caption)
@@ -184,19 +200,19 @@ func _rebuild_props() -> void:
 	for r in Maps.SOLIDS:
 		_solid(sb, r)
 	props = Maps.props(map_id, Game.state)
+	var shown := {}
 	for p in props:
 		var r: Rect2 = p["rect"]
 		var node: Node2D
 		if p["kind"] == "actor":
 			var cs := CharacterSprite.new()
-			cs.setup(p["tex"])
+			# A rebuild (every state change) must not replay a spirit's fade-in: only spirits new to this map fade in.
+			cs.setup(p["tex"], not (_actors_map == map_id and _actors_shown.has(p["tex"])))
+			shown[p["tex"]] = true
 			cs.position = Vector2(r.get_center().x, r.end.y)
-			if p["tex"] == "char_eleanor":
-				cs.modulate = Color(1, 1, 1, 0.8)
-				var tw := cs.create_tween().set_loops()
-				tw.tween_property(cs, "offset:y", -49.0, 1.2)
-				tw.tween_property(cs, "offset:y", -47.0, 1.2)
 			node = cs
+			if not cs.spirit:
+				cs.add_child(Art.make_shadow(22.0))
 		else:
 			var t := Art.tex(p["tex"])
 			var sp := Sprite2D.new()
@@ -207,10 +223,14 @@ func _rebuild_props() -> void:
 			if String(p["tex"]).begins_with("fireplace"):
 				_fireplace = sp
 			node = sp
+			if p["solid"] and r.size.x >= 12.0:
+				sp.add_child(Art.make_shadow(minf(float(t.get_width()), r.size.x) * 0.9, 0.2))
 		actors.add_child(node)
 		_gen.append(node)
 		if p["solid"]:
 			_solid(sb, r)
+	_actors_map = map_id
+	_actors_shown = shown
 	_rebuild_lights()
 
 func _solid(sb: StaticBody2D, r: Rect2) -> void:
@@ -330,12 +350,17 @@ func _physics_process(_delta: float) -> void:
 	var plist: Array = []
 	for p in props:
 		plist.append({"id": p["id"], "label": p["label"], "stand": [p["stand"].x, p["stand"].y]})
+	var spirits: Array = []
+	for n in actors.get_children():
+		if n is CharacterSprite and n.spirit and not n.is_queued_for_deletion():
+			spirits.append({"tex": n.sheet_id, "reveal": n.reveal_amount()})
 	var cor := {}
 	if map_id == "corridor":
 		cor = {"sil": [_sil_pos.x, _sil_pos.y] if _sil != null else [], "out": _lamp_out.count(true), "reveal": _cor_reveal}
 	Game.debug_world = {"cor": cor, "map": map_id, "player": [player.position.x, player.position.y], "props": plist,
 		"lane": Maps.LANE_Y, "flow": flow, "dialog": Game.debug_world.get("dialog", {}), "toast": Game.debug_world.get("toast", ""),
-		"caption": Game.debug_world.get("caption", ""), "clock_late": Game.debug_world.get("clock_late", false)}
+		"caption": Game.debug_world.get("caption", ""), "clock_late": Game.debug_world.get("clock_late", false),
+		"spirit_pulse": Game.debug_world.get("spirit_pulse", -1.0), "spirits": spirits}
 	if Game.debug_world["dialog"].is_empty():
 		Game.debug_world.erase("dialog")
 
@@ -589,7 +614,7 @@ func _interact(p: Dictionary) -> void:
 		"door_105": await _door_105()
 		"cupboard": await _cupboard()
 		"door_cellar": await _door_cellar()
-		"barista": await _shop_talk("cafe", "Barista", "cafe_talk")
+		"barista": await _shop_talk("cafe", "Tilly Penn", "cafe_talk")
 		"lucien": await _lucien()
 		"rowan": await _rowan()
 		"sketch": await _sketch()
@@ -872,7 +897,15 @@ func _mirror() -> void:
 		Audio.sfx("sting", "[A low, wrong chord. The air goes cold]", -3.0)
 		_flash()
 		_shake(3.0, 0.5)
+		var refl := CharacterSprite.new()       # Eleanor's reflection in the mirror; y-sort puts her behind the player
+		refl.setup("char_eleanor")
+		refl.position = Vector2(485, 98)
+		refl.scale = Vector2(0.75, 0.75)
+		actors.add_child(refl)
+		_gen.append(refl)   # a rebuild (e.g. the choice that opens memory_103) clears her with the other props
 		await _play("haunt_mirror")
+		if is_instance_valid(refl):
+			refl.dissolve_out()
 	else:
 		await _say("Your own reflection, tired but pleased. Nothing else.")
 
@@ -1041,7 +1074,6 @@ func _enter_corridor_state() -> void:
 	if s.porter_stage == "active":
 		_sil = CharacterSprite.new()
 		_sil.setup("char_ambrose")
-		_sil.modulate = Color(1, 1, 1, 0.55)
 		_sil_pos = Vector2(Maps.CELLAR_X - 50.0, 170.0)
 		_sil.position = _sil_pos
 		_sil.face(Vector2.LEFT, false)
@@ -1092,7 +1124,6 @@ func _cor_reveal_flow() -> void:
 	_cor_reveal = true
 	for i in _lamp_out.size():
 		_lamp_out[i] = false
-	_sil.modulate = Color(1, 1, 1, 0.85)
 	_sil.position = Vector2(Maps.CELLAR_X - 60.0, 190.0)
 	_apply_tint()
 	Audio.play_music("night")

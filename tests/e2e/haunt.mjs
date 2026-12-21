@@ -29,7 +29,15 @@ for (let n=0;n<runs;n++){
   const s = await S(); console.log(`run ${n}: map=${s.world.map} memory=${s.memory_stage} ui_open=${s.ui_open}`);
   assert.equal(s.world.map, 'memory_103', 'the mirror opens the memory');
   assert.equal(s.memory_stage, 'active');
-  await sleep(2300);
+  // Eleanor's mirror reflection must not leak into the memory: exactly one Eleanor, now and after it settles.
+  const eleanors = x => x.world.spirits.filter(o => o.tex === 'char_eleanor').length;
+  assert.equal(eleanors(s), 1, 'one Eleanor on arrival in memory_103 (no leaked reflection)');
+  await sleep(400);
+  assert.equal(eleanors(await S()), 1, 'one Eleanor 400 ms after arrival (no leaked reflection)');
+  await sleep(1900);
+  // a spirit does not replay its fade-in on rebuilds: once settled it stays fully visible
+  assert((await S()).world.spirits.every(o => o.reveal === 1), 'spirits fully revealed after the fade-in');
+  await sleep(0);
   assert.equal((await S()).minute, s.minute, 'the clock stops throughout the memory set piece');
   if (logs.some(l=>/error/i.test(l))) console.log(logs.filter(l=>/error/i.test(l)).slice(0,5).join('\n'));
   await p.screenshot({path:`build/shots/haunt_${n}.png`});

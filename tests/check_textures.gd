@@ -24,5 +24,19 @@ func _initialize() -> void:
 	for m: String in Maps.TITLES:
 		if not ResourceLoader.exists("res://assets/art/%s.png" % Maps.bg_name(m)):
 			bad += 1
+	# Every character sheet and every named speaker's portrait must exist.
+	for m: String in Maps.TITLES:
+		for p in Maps.props(m, g):
+			if p["kind"] == "actor" and not ResourceLoader.exists("res://assets/art/%s.png" % p["tex"]):
+				bad += 1
+	for tex: String in Content.data().get("spirits", []):
+		if not ResourceLoader.exists("res://assets/art/%s.png" % tex):
+			bad += 1
+			push_error("missing spirit sheet: " + tex)
+	for speaker: String in Content.data().get("portraits", {}):
+		var id: String = Content.data()["portraits"][speaker]
+		if not ResourceLoader.exists("res://assets/art/portrait_%s.png" % id):
+			bad += 1
+			push_error("missing portrait for %s: portrait_%s" % [speaker, id])
 	print("texture check: %d missing" % bad)
 	quit(1 if bad > 0 else 0)

@@ -135,7 +135,7 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			out.append(_p("door_out", "Back to the square", Rect2(24, 60, 36, 36), "door_normal"))
 			out.append(_p("counter", "", Rect2(250, 100, 110, 26), "counter", true))
 			if _scheduled_at(s, "barista", map_id, "counter"):
-				out.append(_p("barista", "Barista", Rect2(297, 94, 16, 26), "char_barista", false, Vector2(305, 140), "actor"))
+				out.append(_p("barista", "Tilly Penn (barista)", Rect2(297, 94, 16, 26), "char_barista", false, Vector2(305, 140), "actor"))
 		"antique":
 			out.append(_p("door_out", "Back to the square", Rect2(24, 60, 36, 36), "door_normal"))
 			out.append(_p("counter", "", Rect2(250, 100, 110, 26), "counter", true))

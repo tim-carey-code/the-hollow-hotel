@@ -8,6 +8,10 @@ signal _done(index: int)
 
 var _panel: PanelContainer
 var _speaker: Label
+var _plate: PanelContainer
+var _portrait: TextureRect
+var _portrait_tex := ""
+const PORTRAIT_MIN_HEIGHT := 400   # window pixels; below this the portrait hides (844x390 phones)
 var _text: Label
 var _scroll: ScrollContainer
 var _speaker_base := ""
@@ -25,30 +29,47 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	_panel = PanelContainer.new()
+	_panel.add_theme_stylebox_override("panel", UiTheme.frame_box())
 	_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_panel.offset_left = 16
 	_panel.offset_right = -16
 	_panel.offset_bottom = -12
 	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	root.add_child(_panel)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_panel.add_child(row)
+	_portrait = TextureRect.new()
+	_portrait.custom_minimum_size = Vector2(64, 64)
+	_portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP
+	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_portrait.visible = false
+	row.add_child(_portrait)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
-	_panel.add_child(v)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(v)
+	_plate = PanelContainer.new()
+	_plate.add_theme_stylebox_override("panel", UiTheme.nameplate_box())
+	_plate.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	v.add_child(_plate)
 	_speaker = Label.new()
 	_speaker.add_theme_color_override("font_color", Color("#F4C77D"))
-	v.add_child(_speaker)
+	_plate.add_child(_speaker)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.custom_minimum_size = Vector2(580, 0)
+	_scroll.custom_minimum_size = Vector2(500, 0)
 	v.add_child(_scroll)
 	_text = Label.new()
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text.custom_minimum_size = Vector2(570, 0)
+	_text.custom_minimum_size = Vector2(490, 0)
 	_scroll.add_child(_text)
 	_opts = VBoxContainer.new()
 	_opts.add_theme_constant_override("separation", 2)
 	v.add_child(_opts)
 	_panel.visible = false
+	get_window().size_changed.connect(_refresh_portrait)
 
 func ask(speaker: String, text: String, options: Array = ["Continue"]) -> int:
 	if _active:
@@ -57,7 +78,9 @@ func ask(speaker: String, text: String, options: Array = ["Continue"]) -> int:
 	Game.ui_open += 1
 	_speaker_base = speaker
 	_speaker.text = speaker
-	_speaker.visible = speaker != ""
+	_plate.visible = speaker != ""
+	_portrait_tex = Content.portrait_for(speaker)
+	_refresh_portrait()
 	_text.text = text
 	_scroll.visible = text != ""
 	_scroll.custom_minimum_size.y = 0.0
@@ -75,10 +98,23 @@ func ask(speaker: String, text: String, options: Array = ["Continue"]) -> int:
 		_buttons.append(b)
 	_panel.visible = true
 	_buttons[0].grab_focus.call_deferred()
-	Game.debug_world["dialog"] = {"speaker": speaker, "text": text, "options": options, "focus": 0}
+	Game.debug_world["dialog"] = {"speaker": speaker, "text": text, "options": options, "focus": 0,
+		"portrait": _portrait.visible, "portrait_tex": _portrait_tex}
 	_fit_text()
 	var idx: int = await _done
 	return idx
+
+
+func _refresh_portrait() -> void:
+	## Portrait slot: a named speaker with a drawn 64x64 bust, and only on windows tall enough for it.
+	var tall := DisplayServer.window_get_size().y >= PORTRAIT_MIN_HEIGHT
+	_portrait.visible = _portrait_tex != "" and tall
+	if _portrait_tex != "":
+		_portrait.texture = Art.tex(_portrait_tex)
+	_scroll.custom_minimum_size.x = 500.0 if _portrait.visible else 572.0
+	_text.custom_minimum_size.x = 490.0 if _portrait.visible else 562.0
+	if Game.debug_world.has("dialog"):
+		Game.debug_world["dialog"]["portrait"] = _portrait.visible
 
 func _fit_text() -> void:
 	## Long text (the ledger) scrolls inside a capped area instead of growing off the screen.

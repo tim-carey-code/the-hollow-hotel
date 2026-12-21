@@ -25,3 +25,26 @@ static func make() -> Theme:
 	panel.set_content_margin_all(8)
 	t.set_stylebox("panel", "PanelContainer", panel)
 	return t
+
+## The 24x24 dark-wood frame (art_src/ui/frame.aseprite), 9-sliced: 8 px corners, 8 px interior.
+static func frame_box() -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = Art.tex("ui_frame")
+	sb.set_texture_margin_all(8.0)
+	sb.set_content_margin_all(10.0)
+	sb.draw_center = true
+	return sb
+
+## The speaker name plate (art_src/ui/nameplate.aseprite), 32x14: 6 px sides, 5 px top and bottom.
+static func nameplate_box() -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = Art.tex("ui_nameplate")
+	sb.texture_margin_left = 6.0
+	sb.texture_margin_right = 6.0
+	sb.texture_margin_top = 5.0
+	sb.texture_margin_bottom = 5.0
+	sb.content_margin_left = 7.0
+	sb.content_margin_right = 7.0
+	sb.content_margin_top = 1.0
+	sb.content_margin_bottom = 1.0
+	return sb
