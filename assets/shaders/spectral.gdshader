@@ -1,6 +1,6 @@
 shader_type canvas_item;
 // Spirit look (docs/PHASE6_PLAN.md 2.5): the sprite's brightness is remapped onto the spectral ramp so a
-// ghost looks made of light, it fades to nothing over its bottom third, gets a 1 px outer glow, a sub-pixel
+// ghost looks made of light, it fades to nothing over its bottom third, gets a 1 px outer glow (alpha-blended here; the additive halo is CharacterSprite's glow sprite), a sub-pixel
 // sideways shimmer and a slow pulse. `reveal` is the 1 s fade-in, `dissolve` the exit into motes.
 // "Reduce flashes" sets `pulse` to 0 (CharacterSprite does it); the shimmer is a slow sine, not a flash.
 

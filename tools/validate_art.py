@@ -15,10 +15,6 @@ MANIFEST = os.path.join(ROOT, 'assets', 'art_manifest.json')
 CONTENT = os.path.join(ROOT, 'data', 'content.json')
 ALLOWED = {rgb(n)[:3] for n in PAL}
 
-# Portrait ids whose speaker is expected in game but whose portrait is not drawn yet
-# (docs/PHASE6_PLAN.md section 2.4). Phase 6b empties this set.
-PORTRAITS_PENDING: set = set()
-ALLOWED = {rgb(n)[:3] for n in PAL}
 
 def read_png(path):
     d = open(path, 'rb').read()
@@ -79,31 +75,34 @@ if os.path.exists(MANIFEST):
             print('FAIL manifest', k, 'missing source', v.get('path')); bad += 1
         elif not os.path.exists(out):
             print('FAIL manifest', k, 'export missing, run tools/export_art.py'); bad += 1
-        elif hashlib.sha256(open(out, 'rb').read()).hexdigest() != v.get('hash'):
-            print('FAIL manifest', k, 'export out of date with source, run tools/export_art.py'); bad += 1
+        elif hashlib.sha256(open(src, 'rb').read()).hexdigest() != v.get('hash'):
+            print('FAIL manifest', k, 'source edited since the last export, run tools/export_art.py'); bad += 1
+        elif hashlib.sha256(open(out, 'rb').read()).hexdigest() != v.get('export_hash'):
+            print('FAIL manifest', k, 'PNG differs from its export (hand-edited?), run tools/export_art.py'); bad += 1
 
-# ---- every named speaker has a portrait (section 2.6) ----
-SPEAKER_PORTRAIT = {
-    # dialogue speaker name -> portrait id
-    'Vivienne': 'vivienne', 'Eleanor': 'eleanor', 'Rowan': 'rowan',
-    'Lucien Blackwood': 'lucien', 'Ambrose Quill': 'ambrose',
-    'Hettie Moss': 'hettie', 'Beatrice Finch': 'beatrice',
-    'Adrian Thorne': 'adrian', 'Morgan Reed': 'morgan', 'Isolde Fairfax': 'isolde',
-    'Harold Pike': 'harold_pike', 'Margaret Soames': 'margaret_soames',
-    'Oswin Tate': 'oswin_tate', 'Clara Dunn': 'clara_dunn',
-    'Tilly Penn': 'barista', 'Honora Pell': 'honora', 'The Hollow': 'hollow',
-}
+# ---- every named speaker has a portrait (section 2.6); the speaker -> portrait map is content.json "portraits" ----
 if os.path.exists(CONTENT):
     c = json.load(open(CONTENT))
+    speakers = dict(c.get('portraits', {}))
     for sec in ('staff', 'candidates', 'guests'):
         for aid, v in c.get(sec, {}).items():
             name = v.get('name') if isinstance(v, dict) else v
-            if name and name not in SPEAKER_PORTRAIT:
-                SPEAKER_PORTRAIT[name] = aid
-    for name, pid in sorted(SPEAKER_PORTRAIT.items()):
-        if pid in PORTRAITS_PENDING: continue
+            if name and name not in speakers:
+                print('FAIL portrait: speaker', repr(name), 'is not in content.json portraits'); bad += 1
+    for name, pid in sorted(speakers.items()):
         if not os.path.exists(os.path.join(ART, 'portrait_' + pid + '.png')):
             print('FAIL portrait: speaker', repr(name), 'has no portrait_' + pid + '.png'); bad += 1
+
+    # ---- spirit sheets need a 1 px transparent border in every cell (glow and shimmer sample neighbours) ----
+    for tex in c.get('spirits', []):
+        path = os.path.join(ART, tex + '.png')
+        if not os.path.exists(path):
+            print('FAIL spirit', tex, 'has no sheet'); bad += 1; continue
+        w, h, rows = read_png(path)
+        edge = sum(1 for y in range(h) for x in range(w)
+                   if rows[y][x * 4 + 3] and (x % 32 in (0, 31) or y % 48 in (0, 47)))
+        if edge:
+            print('FAIL spirit', tex, '%d opaque pixels on cell edges; run tools/pad_margin.py' % edge); bad += 1
 
 # ---- the look-alike guard (section 2.2): down-idle silhouettes must differ ----
 # While Phase 6b is in flight, pairs of two still-generated draft sheets are skipped:

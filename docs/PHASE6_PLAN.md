@@ -227,7 +227,7 @@ The board is shown in game over the real lobby at 1x and 2x. Tim and the playtes
 - **Shader:** new `assets/shaders/spectral.gdshader` (canvas_item; the Compatibility renderer supports it). It does five things:
   1. alpha about 0.65, fading to 0 over the bottom third,
   2. the sprite's brightness remapped onto the spectral ramp (`#5A8A86` → `#83C0BA` → `#F7F0E0`), so a ghost looks made of light, not like a teal person,
-  3. a 1 px additive outer glow,
+  3. a 1 px outer glow (alpha-blended in the shader; the additive part is the glow sprite below),
   4. a sub-pixel sideways shimmer,
   5. a slow pulse, switched off by "Reduce flashes".
 - **Presence:** a soft glow sprite through the existing additive `Art.glow()`, plus at most 12 drifting motes (`CPUParticles2D`).

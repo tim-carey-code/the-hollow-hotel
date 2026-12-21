@@ -10,6 +10,7 @@ var _panel: PanelContainer
 var _speaker: Label
 var _plate: PanelContainer
 var _portrait: TextureRect
+var _portrait_tex := ""
 const PORTRAIT_MIN_HEIGHT := 400   # window pixels; below this the portrait hides (844x390 phones)
 var _text: Label
 var _scroll: ScrollContainer
@@ -103,7 +104,6 @@ func ask(speaker: String, text: String, options: Array = ["Continue"]) -> int:
 	var idx: int = await _done
 	return idx
 
-var _portrait_tex := ""
 
 func _refresh_portrait() -> void:
 	## Portrait slot: a named speaker with a drawn 64x64 bust, and only on windows tall enough for it.

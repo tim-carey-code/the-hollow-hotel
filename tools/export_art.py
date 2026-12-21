@@ -13,7 +13,7 @@ Outputs:
   assets/art/char_<id>.png         128x192 rows sheet (4 columns x 4 rows of 32x48)
   assets/art/portrait_<id>.png     64x64
   assets/art/ui_<id>.png           UI texture
-  assets/art_manifest.json         per asset: source kind, source path, source hash
+  assets/art_manifest.json         per asset: source kind, source path, hash (of the .aseprite source) and export_hash (of the PNG)
 """
 import hashlib
 import json
@@ -116,7 +116,8 @@ def main() -> None:
                 continue
             fn(src, name)
             m[name + '.png'] = {'source': 'aseprite', 'kind': kind,
-                                'path': os.path.relpath(src, ROOT), 'hash': sha256(out)}
+                                'path': os.path.relpath(src, ROOT),
+                                'hash': sha256(src), 'export_hash': sha256(out)}
             print('exported', name)
     if check_only:
         if stale:
@@ -129,7 +130,8 @@ def main() -> None:
         src = os.path.join(ROOT, m[k]['path'])
         if not os.path.exists(src):
             del m[k]
-            os.remove(os.path.join(OUT, k))
+            if os.path.exists(os.path.join(OUT, k)):
+                os.remove(os.path.join(OUT, k))
             print('removed stale entry', k)
     save_manifest(m)
 

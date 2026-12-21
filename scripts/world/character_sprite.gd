@@ -7,6 +7,7 @@ const DIRS: Array[String] = ["down", "left", "right", "up"]
 static var _cache: Dictionary = {}
 var facing := "down"
 var spirit := false
+var sheet_id := ""
 var _mat: ShaderMaterial
 var _pulse := -1.0
 var _glow: Sprite2D
@@ -37,13 +38,15 @@ static func frames_for(tex_name: String) -> SpriteFrames:
 	_cache[tex_name] = sf
 	return sf
 
-func setup(tex_name: String) -> void:
-	sprite_frames = frames_for(tex_name)
+func setup(sheet: String, fade_in := true) -> void:
+	sheet_id = sheet
+	set_process(false)   # only spirits need the per-frame pulse check
+	sprite_frames = frames_for(sheet)
 	centered = false
 	offset = Vector2(-16, -47)
 	play("idle_down")
-	if Content.is_spirit(tex_name):
-		_make_spirit()
+	if Content.is_spirit(sheet):
+		_make_spirit(fade_in)
 
 func face(dir: Vector2, moving: bool) -> void:
 	if dir.length() > 0.1:
@@ -53,17 +56,21 @@ func face(dir: Vector2, moving: bool) -> void:
 		play(anim)
 
 ## Spirits (content.json -> spirits): spectral shader, a soft glow, drifting motes, a 1 s fade-in and a gentle bob.
-func _make_spirit() -> void:
+func _make_spirit(fade_in: bool) -> void:
 	spirit = true
+	set_process(true)
 	if _spectral == null:
 		_spectral = load("res://assets/shaders/spectral.gdshader")
 	_mat = ShaderMaterial.new()
 	_mat.shader = _spectral
 	material = _mat
 	_apply_pulse()
-	_mat.set_shader_parameter("reveal", 0.0)
 	_mat.set_shader_parameter("dissolve", 0.0)
-	create_tween().tween_property(_mat, "shader_parameter/reveal", 1.0, 1.0)
+	if fade_in:
+		_mat.set_shader_parameter("reveal", 0.0)
+		create_tween().tween_property(_mat, "shader_parameter/reveal", 1.0, 1.0)
+	else:
+		_mat.set_shader_parameter("reveal", 1.0)
 	var bob := create_tween().set_loops()
 	bob.tween_property(self, "offset:y", -49.0, 1.2).set_trans(Tween.TRANS_SINE)
 	bob.tween_property(self, "offset:y", -47.0, 1.2).set_trans(Tween.TRANS_SINE)
@@ -99,6 +106,10 @@ func _make_spirit() -> void:
 	ramp.set_color(ramp.get_point_count() - 1, Color(1, 1, 1, 0))
 	_motes.color_ramp = ramp
 	add_child(_motes)
+
+## E2E/debug: how far the spirit's fade-in has got (1.0 = fully visible; non-spirits are always 1.0).
+func reveal_amount() -> float:
+	return float(_mat.get_shader_parameter("reveal")) if _mat != null else 1.0
 
 func _process(_delta: float) -> void:
 	if spirit:
