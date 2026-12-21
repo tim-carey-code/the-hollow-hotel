@@ -1,11 +1,11 @@
 # Asset manifest
 
-All assets are original (no third-party art, audio or fonts shipped; the UI uses Godot's built-in default font under the MIT licence). Characters, portraits and the dialogue frame (Phase 6b), and the exterior tileset, `bg_harbour` and the harbour props (Phase 6c) are **Aseprite sources** in `art_src/`; every other sprite, background and prop is still a generated **draft** in the intended style until redrawn by hand.
+All assets are original (no third-party art, audio or fonts shipped; the UI uses Godot's built-in default font under the MIT licence). Characters, portraits and the dialogue frame (Phase 6b), and the exterior tileset, the Harbour, Shore and town backgrounds, their props and the find icons (Phase 6c) are **Aseprite sources** in `art_src/`; every other sprite, background and prop is still a generated **draft** in the intended style until redrawn by hand.
 
 | Path | Source | Licence |
 |---|---|---|
 | `art_src/**/*.aseprite` | Authored in Aseprite (bootstrapped by `tools/draw_*.py` / `tools/draw_cast.py` / `tools/draw_scenes.py`, then owned by hand); cast sources INDEXED to `art_src/hollow.gpl`, exterior sources RGB in the same palette | Project-owned, original |
-| `assets/art/char_*.png`, `portrait_*.png`, `ui_*.png`, `bg_harbour.png`, harbour props (`ferry_0/1`, `nell_stall`, `harbour_board`, `trolley`, `trolley_full`, `mailbag`, `gulls`) | `python3 tools/export_art.py` (Aseprite batch CLI) from the sources above | Project-owned, original |
+| `assets/art/char_*.png`, `portrait_*.png`, `ui_*.png`, `bg_harbour.png`, `bg_shore.png`, `bg_shore_low.png`, `bg_town.png`, `find_*.png` and every prop with a source in `art_src/props/` | `python3 tools/export_art.py` (Aseprite batch CLI) from the sources above | Project-owned, original |
 | other `assets/art/*.png` | `python3 tools/gen_art.py` (stdlib pixel canvas); it skips every asset the manifest marks `aseprite` | Project-owned, original |
 | `assets/art_manifest.json` | Written by `export_art.py`: per asset its source kind, Aseprite path, `hash` (of the `.aseprite` source) and `export_hash` (of the exported PNG); `validate_art.py` checks both, so an edited-but-unexported source and a hand-edited PNG both fail | n/a |
 | `assets/audio/*.ogg` | `python3 tools/gen_audio.py` (additive synthesis, ffmpeg/libvorbis encode) | Project-owned, original |
@@ -35,7 +35,10 @@ Generated draft props: wooden lobby bench (`rest_bench`, 64×32) and upholstered
 - **Look-alike guard:** `validate_art.py` compares down-idle silhouettes of every pair of `char_*` sheets (IoU above 0.9 fails; the cast's worst pair is about 0.8). Draft-draft pairs are skipped while draft sheets remain.
 
 ## Exteriors (Phase 6c, `docs/PHASE6_PLAN.md` section 3.8)
-- `art_src/tiles/exterior.aseprite`: 32 16x16 tiles on one 128x64 sheet (order in `tools/draw_scenes.py` `TILES`). Drawn in RGB because the Aseprite MCP pixel tools write RGB values; every colour is a `PAL` colour.
+- `art_src/tiles/exterior.aseprite`: 48 16x16 tiles on one 128x96 sheet (order in `tools/draw_scenes.py` `TILES`). Drawn in RGB because the Aseprite MCP pixel tools write RGB values; every colour is a `PAL` colour.
 - `art_src/scenes/bg_<id>.aseprite`: 640x360, layers sky and far (painted), ground and structures (tilemaps over a copy of the sheet; `tools/draw_scenes.py scene <id>` lays them out from the gameplay map) and detail (painted). Exported flattened to `assets/art/bg_<id>.png`.
 - `art_src/props/<id>.aseprite`: one frame exports `<id>.png`, N frames export `<id>_0..N-1.png` (the ferry's smoke).
-- Still generated drafts: `bg_shore`, `bg_shore_low`, `bg_town`, the Shore props and the find icons, until Tim approves the harbour style board.
+- A scene with a `tide` layer (the Shore) also exports `bg_<id>_low.png` with that layer hidden. The deep-water blocker at high tide has no sprite.
+- `art_src/icons/find_<item>.aseprite`: the 16x16 find icons.
+- **Provenance (AI disclosure).** The 6c exterior art was drawn on 2026-12-21 by an AI coding agent (Claude) scripting Aseprite through its MCP server, from Tim's written direction and `docs/PHASE6_PLAN.md` section 3.8; no image generator and no third-party art was used. Tim approved the harbour style board that day; the Shore, town, props and icons follow it and await his review.
+- The doors on the exterior maps are the shared generated door sprites.

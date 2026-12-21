@@ -35,6 +35,8 @@ func _initialize() -> void:
 			g6.phase = Clock.phase_at(minute)
 			for m: String in ["harbour", "seafront"]:
 				for p in Maps.props(m, g6):
+					if p["tex"] == "" and p["solid"] and p["label"] == "":
+						continue   # an invisible blocker (deep water at high tide)
 					if not ResourceLoader.exists("res://assets/art/%s.png" % p["tex"]):
 						bad += 1
 						push_error("missing texture: %s (%s)" % [p["tex"], m])

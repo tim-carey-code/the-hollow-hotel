@@ -23,7 +23,7 @@ async function shot(name, w, h, mods, want) {
   const errors = []; p.on('pageerror', e => errors.push(String(e)));
   await p.goto('http://localhost:8097/?e2e=1'); await sleep(4000); await p.mouse.click(w / 2, h / 2);
   await p.evaluate(s => { window.__hh_cmd = 'load:' + s; }, save(mods));
-  await p.waitForFunction(() => window.__hh?.world?.map === 'harbour', null, { timeout: 60000 });
+  await p.waitForFunction(m => window.__hh?.world?.map === m, mods.location.map, { timeout: 60000 });
   await sleep(1500);
   const s = await p.evaluate(() => window.__hh);
   const ids = s.world.props.map(q => q.id);
@@ -37,5 +37,10 @@ const day = { day: 2, minute: 800, location: { map: 'harbour', x: 300, y: 150 },
 await shot('harbour_2x', 1280, 720, day, ['ferry', 'stall', 'nell']);
 await shot('harbour_1x', 640, 360, day, ['ferry', 'stall', 'nell']);
 await shot('harbour_night_2x', 1280, 720, { ...day, minute: 1290, fired_today: ['shop_open', 'boat', 'arrivals', 'evening', 'shop_close'] }, ['stall']);
+const at = (map, minute, x, y) => ({ ...day, minute, location: { map, x, y } });
+for (const [n, m] of [['a', 540], ['b', 860]]) await shot('shore_' + n + '_2x', 1280, 720, { ...at('seafront', m, 320, 180), fired_today: m > 780 ? ['shop_open', 'boat'] : ['shop_open'] }, []);
+await shot('town_2x', 1280, 720, at('town', 800, 320, 200), []);
+// Day 11: low water about 21:20, so the cave mouth shows.
+await shot('shore_cave_2x', 1280, 720, { ...at('seafront', 1290, 320, 180), day: 11, fired_today: ['shop_open', 'boat', 'arrivals', 'evening', 'shop_close'] }, ['cave']);
 await b.close(); srv.close();
 console.log('gate shots: build/shots/gate/');

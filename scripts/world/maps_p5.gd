@@ -11,6 +11,17 @@ const BGS := {"hall": "bg_hall", "ballroom": "bg_ballroom", "library": "bg_libra
 	"west": "bg_west", "seafront": "bg_shore", "undercroft": "bg_undercroft", "harbour": "bg_harbour"}
 const RING_X := [120.0, 160.0, 205.0, 255.0, 310.0, 370.0, 425.0, 475.0, 520.0, 560.0, 595.0]
 
+const QUAY_CLUTTER := [
+	["clutter_boat", Rect2(142, 188, 62, 14), "rowboat"],
+	["clutter_pots", Rect2(262, 186, 42, 14), "lobster_pots"],
+	["clutter_net", Rect2(412, 188, 60, 10), "net_rack"],
+	["clutter_crates", Rect2(526, 186, 56, 18), "quay_crates"],
+	["clutter_barrels", Rect2(4, 296, 36, 16), "quay_barrels"],
+	["clutter_barrels2", Rect2(596, 298, 36, 16), "quay_barrels"],
+	["clutter_pots2", Rect2(420, 302, 42, 14), "lobster_pots"],
+	["clutter_crates2", Rect2(140, 300, 56, 16), "quay_crates"],
+]
+
 static func handles(map_id: String) -> bool:
 	return map_id in IDS
 
@@ -150,13 +161,17 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			if Ferry.boat_in(s):
 				out.append(_p("ferry", "The ferry", Rect2(430, 40, 140, 56), "ferry_0", false, Vector2(500, 118)))
 			out.append(_p("gulls", "", Rect2(410, 96, 30, 12), "gulls"))
+			# Quay clutter: solid, unlabelled. The rect is the footprint (the sprite stands up from it) and leaves
+			# the columns under every interactable and the y 226-284 walking lane clear.
+			for c: Array in QUAY_CLUTTER:
+				out.append(_p(c[0], "", c[1], c[2], true))
 			out.append(_p("door_shore", "Down to the shore", Rect2(592, 60, 34, 36), "door_stair"))
 		"seafront":
 			out.append(_p("door_out", "Up to the harbour", Rect2(24, 60, 36, 36), "door_stair"))
 			if not Shore.is_low(s.day, s.minute):
-				out.append(_p("high_water", "", Rect2(0, 270, 640, 60), "shore_high_water", true))
+				out.append(_p("high_water", "", Rect2(0, 270, 640, 60), "", true))   # no sprite: the high-tide background already shows the water
 			out.append(_p("bench", "Ned's bench", Rect2(96, 104, 40, 20), "ned_bench", true, Vector2(116, 150)))
-			out.append(_p("tripod", "Morgan's tripod (a long exposure)", Rect2(200, 120, 50, 52), "easel", false, Vector2(225, 190)))
+			out.append(_p("tripod", "Morgan's tripod (a long exposure)", Rect2(200, 120, 50, 52), "tripod", false, Vector2(225, 190)))
 			var spots := Shore.spots_now(s)
 			for spot: String in Shore.TIDE_SPOTS:
 				if spots.has(spot):

@@ -218,6 +218,10 @@ func _rebuild_props() -> void:
 	for p in props:
 		var r: Rect2 = p["rect"]
 		var node: Node2D
+		if p["tex"] == "":   # an invisible blocker, e.g. deep water at high tide
+			if p["solid"]:
+				_solid(sb, r)
+			continue
 		if p["kind"] == "actor":
 			var cs := CharacterSprite.new()
 			# A rebuild (every state change) must not replay a spirit's fade-in: only spirits new to this map fade in.

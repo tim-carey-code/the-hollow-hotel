@@ -658,16 +658,6 @@ def _shore(low):
     finish_floor(im)
     return im
 
-def shore_high_water():
-    im = Img(640, 60)
-    im.rect(0, 0, 640, 60, 'fog')
-    for y in range(3, 60, 5):
-        off = (y * 11) % 19
-        for x in range(off, 640, 19): im.rect(x, y, 7, 1, 'fog_light' if (x + y) % 3 else 'spec_dark')
-    im.rect(0, 0, 640, 1, 'white')
-    for x in range(0, 640, 9): im.px(x + (x // 9 % 3), 1, 'parchment')
-    return im
-
 def ferry(frame):
     im = Img(140, 56)
     im.rect(4, 34, 132, 14, 'shadow'); im.rect(8, 48, 124, 4, 'black')                  # hull
@@ -794,7 +784,6 @@ def find_icon(item):
 
 def crossing_art():
     save(bg_harbour(), 'bg_harbour'); save(_shore(False), 'bg_shore'); save(_shore(True), 'bg_shore_low')
-    save(shore_high_water(), 'shore_high_water')
     for f in (0, 1): save(ferry(f), 'ferry_%d' % f)
     save(lighthouse(), 'lighthouse'); save(nell_stall(), 'nell_stall'); save(trolley(False), 'trolley'); save(trolley(True), 'trolley_full')
     save(mailbag(), 'mailbag'); save(harbour_board(), 'harbour_board'); save(ned_bench(), 'ned_bench'); save(tideline_find(), 'tideline_find')

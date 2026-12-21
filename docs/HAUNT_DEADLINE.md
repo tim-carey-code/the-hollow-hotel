@@ -106,7 +106,7 @@ Add ~25% for vertical moves and imperfect paths: the worst case is about **35 s,
 | 23:30 → 01:00 with nothing pending (`phase6a.mjs`) | 63 s real, 703 ms per game minute against a measured 718 ms Normal cadence |
 | Eleanor's mirror → `memory_103` (`haunt.mjs`) | the clock does not move for 2.3 s inside the memory |
 | **Re-measured in 6c** (`haunt.mjs` D1): owner's armchair to the west wing landing | 63 game minutes, 45.4 s real |
-| **New worst case in 6c** (`phase6c.mjs` F): the far end of the Shore to the west wing landing (Shore → Harbour → square → hotel → Grand Hall → courtyard → west wing → landing) | **89 game minutes, 64.3 s real**. The old 23:30 warning left 90 minutes, a margin of one. The 23:00 warning leaves 120, a margin of 31 game minutes (about 22 s at Normal). |
+| **New worst case in 6c** (`phase6c.mjs` F): the far end of the Shore to the west wing landing (Shore → Harbour → square → hotel → Grand Hall → courtyard → west wing → landing) | **89-90 game minutes, 64.3 s real**. The old 23:30 warning left 90 minutes, a margin of one. The 23:00 warning leaves 120, a margin of 31 game minutes (about 22 s at Normal). |
 
 The estimates above were about 20% optimistic because the real route has doors, fades, a lane change in each room and the bot's polling; the margin is still comfortable. The piano's 523 words are the longest haunting by reading time, but its cost in game time is zero like the others.
 

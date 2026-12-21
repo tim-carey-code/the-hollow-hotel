@@ -1,9 +1,44 @@
 {
  "bg_harbour.png": {
-  "export_hash": "1b18f943cd514845649f8ee41cddd76c02172a2842fda85c85a9a5fcd67ed018",
-  "hash": "aad20c94ed4bd484b987364b1359b1e8334f8aff5f00eafb8854f201df545afb",
+  "export_hash": "d4fa8ebbd1563d13d7d7e595cfaeaee95f575a7a9458e32eb92288036e81fb96",
+  "hash": "c164d9b89fa07b2483cd54fdb0abd42bc004f129cfac8ed3270f0db301c68444",
   "kind": "scene",
   "path": "art_src/scenes/bg_harbour.aseprite",
+  "source": "aseprite"
+ },
+ "bg_shore.png": {
+  "export_hash": "f99e3f9748c121456c9488fe348c464e5fc602d3882c73cfcf8bcd8bff21a8f9",
+  "hash": "b30de56e1ed956ac1e18749b3bcaede14f503b48590f2d5e7832a67dc646fdb5",
+  "kind": "scene",
+  "path": "art_src/scenes/bg_shore.aseprite",
+  "source": "aseprite"
+ },
+ "bg_shore_low.png": {
+  "export_hash": "96ad62aa466cc4b88a179bd6c3e4ba0ebdb7987a1d9ee491492d8b6fbb226c8b",
+  "hash": "b30de56e1ed956ac1e18749b3bcaede14f503b48590f2d5e7832a67dc646fdb5",
+  "kind": "scene",
+  "path": "art_src/scenes/bg_shore.aseprite",
+  "source": "aseprite"
+ },
+ "bg_town.png": {
+  "export_hash": "5ea7a0891dcb4d67dbf76882df61ec184a253bb09064f5e720c2ab5f9bf670cc",
+  "hash": "cad7f720cef79a12db39e803672550ac9a75c971a8fb091fcf0b1c8731c215e1",
+  "kind": "scene",
+  "path": "art_src/scenes/bg_town.aseprite",
+  "source": "aseprite"
+ },
+ "bottle.png": {
+  "export_hash": "7674f561230235972b8a11aba31a0e5620875bbeb18b235f0cccc77da4c0c854",
+  "hash": "038f07c7bbfaa5dd99b2f3401742aeb8d32576a14ee2aecb6d45e35d3da4471f",
+  "kind": "prop",
+  "path": "art_src/props/bottle.aseprite",
+  "source": "aseprite"
+ },
+ "cave_mouth.png": {
+  "export_hash": "596039cd36c7513dd756bda7855796f0645e44df386537aab837a5caa1ad06c1",
+  "hash": "eb6077e91faf1e7f8741d5db771ca06709ce6cb651389b76a5945b074ce2014a",
+  "kind": "prop",
+  "path": "art_src/props/cave_mouth.aseprite",
   "source": "aseprite"
  },
  "char_adrian.png": {
@@ -160,6 +195,62 @@
   "path": "art_src/props/ferry.aseprite",
   "source": "aseprite"
  },
+ "find_amber.png": {
+  "export_hash": "231399dd55c4095d88f73b7938a86f4b31dab9f58f6a98e9ab1fabc8baa26321",
+  "hash": "063e99a6caaba06d4e15e62378ac2eff34b0953b975ff442c97dba85beb4e95f",
+  "kind": "icon",
+  "path": "art_src/icons/find_amber.aseprite",
+  "source": "aseprite"
+ },
+ "find_cockle_shell.png": {
+  "export_hash": "4aa4ab308b2807072c5b1eabea67a635dd5cfe129b4557347dc5572f44958acf",
+  "hash": "944292904c8c6db01db2b0605e0330f917bf758a91496df7db4c0f664b2c12e5",
+  "kind": "icon",
+  "path": "art_src/icons/find_cockle_shell.aseprite",
+  "source": "aseprite"
+ },
+ "find_driftwood.png": {
+  "export_hash": "18ff06fe852e45e32203f12e0ace4085b28db4c4b3b0ee165d027f80a234666d",
+  "hash": "1c5603262fde9d29fa7666c71691a398e9e2f162c2e44e3350368edcce97668e",
+  "kind": "icon",
+  "path": "art_src/icons/find_driftwood.aseprite",
+  "source": "aseprite"
+ },
+ "find_gull_egg.png": {
+  "export_hash": "0d892258ea0014da0546d16a284dfbd3058a9489f724b4ff65e31a0e3f4d2883",
+  "hash": "28fcd023823e8c43f7efa130f78b3ea2615fd48bc7493839d79db0e978cd83f1",
+  "kind": "icon",
+  "path": "art_src/icons/find_gull_egg.aseprite",
+  "source": "aseprite"
+ },
+ "find_gull_feather.png": {
+  "export_hash": "a1002da72cd3c4b2d513029f896e5a6b347ecf2a0cbc5868116b16b153121b56",
+  "hash": "e75bacfcfcfaadf3131f90124a3a6cd3e112842c8a54fa508bfb309d3986d914",
+  "kind": "icon",
+  "path": "art_src/icons/find_gull_feather.aseprite",
+  "source": "aseprite"
+ },
+ "find_lantern_scrap.png": {
+  "export_hash": "32601bc91b7201ecd082838c5583f3586cb6428d5b85583cc8cdace8a8a484d3",
+  "hash": "5f0e5b89305ea4580669e7e9b1c3a9b3cf0b7159c4170708fee256afc1dd3f3d",
+  "kind": "icon",
+  "path": "art_src/icons/find_lantern_scrap.aseprite",
+  "source": "aseprite"
+ },
+ "find_sea_glass.png": {
+  "export_hash": "f42b09ea7d6c676a1ea600eac3bbe8d3868f01ead8263fad55808634c2328f7f",
+  "hash": "cd92c892c681ee03a65429216761b7c1c1f7253e56eae1f7a36743ed275f437d",
+  "kind": "icon",
+  "path": "art_src/icons/find_sea_glass.aseprite",
+  "source": "aseprite"
+ },
+ "find_starfish.png": {
+  "export_hash": "5373c5515f56dd0a40fbac225ddbdf06bb33635fbe46fa42f3fd744a901b3cc0",
+  "hash": "9f9c88e9fbfafa47109ba72e902c742bc3b3f0760564d08844fefa5561c85717",
+  "kind": "icon",
+  "path": "art_src/icons/find_starfish.aseprite",
+  "source": "aseprite"
+ },
  "gulls.png": {
   "export_hash": "93e11ded23bbfa192567aa0b21530a8bbe162bc38c83c66a69b0334d81a639c5",
   "hash": "ccb2badd0046e6a70bb9f8164c3f36321d0315524549e23c913cfa210f0d90c0",
@@ -174,6 +265,34 @@
   "path": "art_src/props/harbour_board.aseprite",
   "source": "aseprite"
  },
+ "harbour_sign.png": {
+  "export_hash": "512a1f94d2a8386f9884b790af3c7f96e8482911e2c023d674b725a77754e336",
+  "hash": "4498317cf93942b93eaa0c1dc66d378f2ed8805079d2e7a5e9d5e33c6e2c31c7",
+  "kind": "prop",
+  "path": "art_src/props/harbour_sign.aseprite",
+  "source": "aseprite"
+ },
+ "lamp_post.png": {
+  "export_hash": "de7fd983ecc0d16f2c3e78001d852c59ff2f14102b3e276eba2048279892a36a",
+  "hash": "3731d803b776df4e490b0ce5d9f973389795fa494ba0519e415c5bddf9e75bcf",
+  "kind": "prop",
+  "path": "art_src/props/lamp_post.aseprite",
+  "source": "aseprite"
+ },
+ "lighthouse.png": {
+  "export_hash": "a2c4b25846dff8fa39a9d927afc1ceac4ad92bddf9bfca94a042428c74b0872e",
+  "hash": "28b4582f8f1c8a62084a7249452662497fb6d1e04c2449735d374c8ba082bb53",
+  "kind": "prop",
+  "path": "art_src/props/lighthouse.aseprite",
+  "source": "aseprite"
+ },
+ "lobster_pots.png": {
+  "export_hash": "af13552de9888bba79139260ebf5905578bfd616d1de16e618130a1445069e66",
+  "hash": "2f481bf73a570237c0546597c4d00294b1f2120e45006b3049574c1857babd6c",
+  "kind": "prop",
+  "path": "art_src/props/lobster_pots.aseprite",
+  "source": "aseprite"
+ },
  "mailbag.png": {
   "export_hash": "ab0aa857c1b062bb9ff9000d5e30f02b9d89647972ab71acd5a9bd07b23972b2",
   "hash": "466c988f8b77ad84b8b6a55abf7735bd7086dcdfe1ebe782d5926ef819bd14c4",
@@ -181,11 +300,25 @@
   "path": "art_src/props/mailbag.aseprite",
   "source": "aseprite"
  },
+ "ned_bench.png": {
+  "export_hash": "4c7b0bb1c5546bfb98bcf8f24d211a5c096d42ce6ace68569990c88bce6f01b3",
+  "hash": "cfb27364c72116138f8625aee2334403fdcc2487cb769f660e0a854b07487a88",
+  "kind": "prop",
+  "path": "art_src/props/ned_bench.aseprite",
+  "source": "aseprite"
+ },
  "nell_stall.png": {
   "export_hash": "4cff256d8e8c28c12207157d9843e5cf6fdc7706a039e1324953a922a5f994e0",
   "hash": "119caf1d044714cbce50696b0cd1595552f88502a4762c2e059a98b97ea8f8e9",
   "kind": "prop",
   "path": "art_src/props/nell_stall.aseprite",
+  "source": "aseprite"
+ },
+ "net_rack.png": {
+  "export_hash": "726793d337e7d6b37818f6fc2e4b676678ac39c1de132eac1e382dd1c8e3df61",
+  "hash": "72ef739eb97b92d52f11363c70fe2f40f50f5cf3652bc1154d684506c0683f29",
+  "kind": "prop",
+  "path": "art_src/props/net_rack.aseprite",
   "source": "aseprite"
  },
  "portrait_adrian.png": {
@@ -319,6 +452,48 @@
   "hash": "1195d93b41ce32e5809aa6e9f4886f085b8d4302ed5eb0f787d9034652748306",
   "kind": "portrait",
   "path": "art_src/portraits/vivienne.aseprite",
+  "source": "aseprite"
+ },
+ "quay_barrels.png": {
+  "export_hash": "6a38cdc16159e51c618157378d14e50a741fb444625b9c1d036879ec2d215fcf",
+  "hash": "ca22741bdd64b205947107e3498f1b49c69db665645ba280fac8f14294e4d3b5",
+  "kind": "prop",
+  "path": "art_src/props/quay_barrels.aseprite",
+  "source": "aseprite"
+ },
+ "quay_crates.png": {
+  "export_hash": "f4b3ef38541e92a1016c2ee018a4340a4ef824ade0cca9cc94d77072284f869c",
+  "hash": "86f3415cb1196280d77be2074cfab6ed9235f808e8634ceec916d4acc5d7ef26",
+  "kind": "prop",
+  "path": "art_src/props/quay_crates.aseprite",
+  "source": "aseprite"
+ },
+ "rock_pools.png": {
+  "export_hash": "c5021de6e38d9b9aa563da3747f1c88cae995150c60890459abb9371ca42207e",
+  "hash": "51ec43e3cb033a3333de98ba9bdce73e895037076ac1f2f000029ddec5daad7a",
+  "kind": "prop",
+  "path": "art_src/props/rock_pools.aseprite",
+  "source": "aseprite"
+ },
+ "rowboat.png": {
+  "export_hash": "91860cb3bf4666bb3b76f1a4324503423752f0ebf0a809221ce3e0d76fe81d22",
+  "hash": "c784486167c6f9bc747c7302f48828af46ad668ff89dfe10a9ef351dd12f33eb",
+  "kind": "prop",
+  "path": "art_src/props/rowboat.aseprite",
+  "source": "aseprite"
+ },
+ "tideline_find.png": {
+  "export_hash": "b88135afeec0c40e2852fe4ba07e37dc369ce95ef83fab68c5c6058b6a8ff0cc",
+  "hash": "eda1c5f3de43e526e85ad81992b04d5c6d3f12a09ee5cc07d2c0fe6cafb354c6",
+  "kind": "prop",
+  "path": "art_src/props/tideline_find.aseprite",
+  "source": "aseprite"
+ },
+ "tripod.png": {
+  "export_hash": "f206900c7138aa21209f2f105bd81166776e5331d30c3cfe4cb81972693b9ab4",
+  "hash": "3c9e8f231b3278a3936750f8f542263e951ab3cf4f87771face87846c1340470",
+  "kind": "prop",
+  "path": "art_src/props/tripod.aseprite",
   "source": "aseprite"
  },
  "trolley.png": {

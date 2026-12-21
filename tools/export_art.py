@@ -9,7 +9,9 @@ Layout (docs/PHASE6_PLAN.md section 2.2):
   art_src/characters/<id>.aseprite  indexed 32x48, 16 frames in tag order down,left,right,up
   art_src/portraits/<id>.aseprite   64x64 busts
   art_src/ui/<id>.aseprite          single-frame UI textures (9-slice frames, plates)
-  art_src/scenes/bg_<id>.aseprite   640x360 exterior backgrounds (section 3.8), all layers flattened
+  art_src/scenes/bg_<id>.aseprite   640x360 exterior backgrounds (section 3.8), all layers flattened. A scene with a
+                                   "tide" layer also exports bg_<id>_low.png without it (low water)
+  art_src/icons/<id>.aseprite       16x16 icons
   art_src/props/<id>.aseprite       props; one frame exports as <id>.png, N frames as <id>_0 .. <id>_(N-1)
 Outputs:
   assets/art/char_<id>.png         128x192 rows sheet (4 columns x 4 rows of 32x48)
@@ -80,6 +82,18 @@ def export_portrait(path: str, name: str) -> str:
     return out
 
 
+def export_scene(path: str, name: str) -> str:
+    out = export_portrait(path, name)
+    if has_tide(path):
+        run_aseprite(['-b', '--ignore-layer', 'tide', path, '--color-mode', 'rgb', '--save-as', os.path.join(OUT, name + '_low.png')])
+    return out
+
+
+def has_tide(path: str) -> bool:
+    r = subprocess.run([ASEPRITE, '-b', '--list-layers', path], capture_output=True, text=True)
+    return 'tide' in r.stdout.split()
+
+
 def frame_count(path: str) -> int:
     r = subprocess.run([ASEPRITE, '-b', path, '--list-tags', '--data', '/dev/stdout', '--format', 'json-array'],
                        capture_output=True, text=True)
@@ -122,7 +136,8 @@ def main() -> None:
         ('characters', 'character', 'char_%s', export_character),
         ('portraits', 'portrait', 'portrait_%s', export_portrait),
         ('ui', 'ui', 'ui_%s', export_portrait),
-        ('scenes', 'scene', '%s', export_portrait),
+        ('scenes', 'scene', '%s', export_scene),
+        ('icons', 'icon', '%s', export_portrait),
     ):
         d = os.path.join(SRC, sub)
         if not os.path.isdir(d):
@@ -133,16 +148,19 @@ def main() -> None:
             aid = f[:-len('.aseprite')]
             src = os.path.join(d, f)
             name = namefmt % aid
-            out = os.path.join(OUT, name + '.png')
-            if check_only:
-                if not os.path.exists(out) or os.path.getmtime(src) > os.path.getmtime(out):
-                    stale.append(name)
-                continue
-            fn(src, name)
-            m[name + '.png'] = {'source': 'aseprite', 'kind': kind,
-                                'path': os.path.relpath(src, ROOT),
-                                'hash': sha256(src), 'export_hash': sha256(out)}
-            print('exported', name)
+            names = [name, name + '_low'] if kind == 'scene' and has_tide(src) else [name]
+            if not check_only:
+                fn(src, name)
+            for name in names:
+                out = os.path.join(OUT, name + '.png')
+                if check_only:
+                    if not os.path.exists(out) or os.path.getmtime(src) > os.path.getmtime(out):
+                        stale.append(name)
+                    continue
+                m[name + '.png'] = {'source': 'aseprite', 'kind': kind,
+                                    'path': os.path.relpath(src, ROOT),
+                                    'hash': sha256(src), 'export_hash': sha256(out)}
+                print('exported', name)
     d = os.path.join(SRC, 'props')
     for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
         if not f.endswith('.aseprite'):

@@ -1,11 +1,13 @@
 """Bootstraps the exterior art sources in Aseprite (docs/PHASE6_PLAN.md section 3.8).
 
-  python3 tools/draw_scenes.py tileset          art_src/tiles/exterior.aseprite: an empty 128x64 RGB sheet (project palette loaded),
-                                                8x4 cells of 16x16 on layer "sheet", named in TILES below.
+  python3 tools/draw_scenes.py tileset          art_src/tiles/exterior.aseprite: an empty 128x96 RGB sheet (project palette loaded),
+                                                8x6 cells of 16x16 on layer "sheet", named in TILES below.
                                                 The tiles are then drawn by hand (Aseprite MCP or the editor).
   python3 tools/draw_scenes.py scene <id>       art_src/scenes/bg_<id>.aseprite: 640x360 RGB (project palette loaded), layers
-                                                sky, far (painted), ground, structures, tide (tilemap layers
-                                                over a tileset copied from the sheet) and detail (painted).
+                                                sky, far (painted), ground, structures (tilemap layers over a
+                                                tileset copied from the sheet) and detail (painted). A tidal
+                                                scene also gets low (painted, what the sea uncovers) and tide
+                                                (tilemap, high water) between structures and detail.
                                                 The tilemap layers get a first layout from LAYOUTS, which
                                                 follows the map code in scripts/world/maps_p5.gd (walkable
                                                 ground, doors and props stay where the gameplay put them).
@@ -26,7 +28,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), '..'))
 SRC = os.path.join(ROOT, 'art_src')
 ASEPRITE = os.environ.get('ASEPRITE_CLI', os.path.join(ROOT, 'third_party', 'aseprite-install', 'bin', 'aseprite'))
 TILE = 16
-SHEET_COLS, SHEET_ROWS = 8, 4
+SHEET_COLS, SHEET_ROWS = 8, 6
 
 # Cell order on the sheet (index = row * 8 + col). Tile id in a scene tileset = index + 1 (0 is empty).
 TILES = [
@@ -34,6 +36,8 @@ TILES = [
     'sea_a', 'sea_b', 'sea_foot', 'surf', 'wet_sand', 'sand', 'shingle_a', 'shingle_b',
     'wall_top', 'wall_face', 'wall_foot', 'rail', 'cliff_top', 'cliff_a', 'cliff_b', 'rock',
     'plaster', 'stone', 'roof', 'ridge', 'win_lit', 'win_dark', 'door', 'sea_deep',
+    'surf_up', 'shingle_low', 'wrack', 'flag_a', 'flag_b', 'boards', 'shop_l', 'shop_r',
+    'awning_burg', 'awning_spec', 'fascia', 'plaster_plum', 'cornice', 'boulder', 'sand_b', 'grass',
 ]
 T = {n: i + 1 for i, n in enumerate(TILES)}
 COLS, ROWS = 40, 23   # 640x368 in tiles; the last row is cropped by the 360 canvas
@@ -93,7 +97,104 @@ def harbour():
     return {'ground': g, 'structures': st}
 
 
-LAYOUTS = {'harbour': harbour}
+def shore():
+    # Gameplay: the stair up to the harbour in the wall band at x24, bench x96, tripod x200, finds on the
+    # tideline at y206-222, rock pools x430-502 y262-290 (low tide), lighthouse x500-564 standing on y128,
+    # the cave mouth x586-626 y70-110. The water's edge is at y~232 at high tide and y~292 at low tide, and at
+    # high tide the player is stopped at y270. Row 5 is the sound behind the point, washing the back of the beach.
+    g, st, tide = {}, {}, {}
+    for y in range(ROWS):
+        for x in range(COLS):
+            h = _hash(x, y)
+            if 3 <= y <= 4:
+                g[x, y] = T['sea_a'] if h % 4 else T['sea_b']
+            elif y == 5:
+                g[x, y] = T['surf']
+            elif y == 6:
+                g[x, y] = T['shingle_low']
+            elif 7 <= y <= 12:
+                # shingle banked against the cliffs at both ends, sand between; the edge wanders
+                bank = 6 + _hash(0, y) % 3
+                far = COLS - 9 - _hash(1, y) % 3
+                stony = x < bank or x > far
+                g[x, y] = _alt('shingle_a', 'shingle_b')(x, y) if stony else (T['sand_b'] if h % 9 == 0 else T['sand'])
+            elif y == 13:
+                g[x, y] = T['wrack']
+            elif 14 <= y <= 17:
+                g[x, y] = T['shingle_low'] if h % 6 == 0 else T['wet_sand']
+            elif y == 18:
+                g[x, y] = T['surf_up']
+            elif 19 <= y <= 20:
+                g[x, y] = T['sea_a'] if h % 4 else T['sea_b']
+            elif y >= 21:
+                g[x, y] = T['sea_deep']
+            if y == 14:
+                tide[x, y] = T['surf_up']
+            elif 15 <= y <= 20:
+                tide[x, y] = T['sea_a'] if h % 4 else T['sea_b']
+    for x, y in ((3, 16), (4, 16), (12, 17), (20, 15), (35, 16), (36, 16), (37, 15)):   # rocks the tide leaves
+        st[x, y] = T['boulder']
+    for x in range(0, 5):            # the harbour cliff, left, with the stair
+        st[x, 0] = T['grass']
+        for y in range(1, 6):
+            st[x, y] = T['cliff_a'] if _hash(x, y) % 2 else T['cliff_b']
+    for x in range(30, 40):          # the point, right: a low shelf, then the headland over the cave
+        top = 3 if x < 35 else 0
+        st[x, top] = T['grass']
+        for y in range(top + 1, 6):
+            st[x, y] = T['cliff_a'] if _hash(x, y) % 2 else T['cliff_b']
+    st[29, 5], st[5, 5] = T['rock'], T['rock']
+    return {'ground': g, 'structures': st, 'tide': tide}
+
+
+def town():
+    # Gameplay (scripts/world/maps.gd): doors in the wall band at x60 (cafe), x300 (antiques), x440 (repairs) and
+    # x560 (the hotel); the lane to the harbour is the gap at x160-240 with its sign at x180; lamp post at x120-146.
+    g, st = {}, {}
+    for y in range(6, ROWS):
+        for x in range(COLS):
+            if y == 6:
+                g[x, y] = _alt('flag_a', 'flag_b')(x, y)
+            elif y == 7:
+                g[x, y] = T['kerb']
+            elif y <= 19:
+                paved = 15 <= x <= 24 and 11 <= y <= 15
+                path = (x in (11, 12) and y <= 13) or (x in (13, 14) and y in (12, 13))   # the way to the harbour lane
+                g[x, y] = _alt('flag_a', 'flag_b')(x, y) if paved or path else _alt('cobble_a', 'cobble_b')(x, y)
+            elif y == 20:
+                g[x, y] = T['kerb']
+            else:
+                g[x, y] = T['wall_top'] if y == 21 else T['wall_face']
+
+    def front(x0, x1, wall, sign, awning, base, lit, dark, shops):
+        for x in range(x0, x1 + 1):
+            st[x, 0] = T['roof']
+            st[x, 1] = T['win_lit'] if x in lit else (T['win_dark'] if x in dark else T[wall])
+            st[x, 2] = T[sign]
+            st[x, 3] = T[awning]
+            st[x, 4] = T[wall]
+            st[x, 5] = T[base]
+        for x in shops:
+            st[x, 4], st[x + 1, 4] = T['shop_l'], T['shop_r']
+
+    front(0, 9, 'plaster_plum', 'fascia', 'awning_burg', 'stone', (1, 7), (4,), (0, 6, 8))
+    front(15, 24, 'boards', 'fascia', 'awning_spec', 'boards', (19, 23), (16, 21), (15, 21, 23))
+    front(25, 32, 'wall_face', 'cornice', 'cornice', 'wall_face', (30,), (26, 28), (25, 30))
+    for x in range(33, 40):          # the hotel's own corner, taller than its neighbours
+        st[x, 0] = T['win_lit'] if x in (34, 38) else T['plaster']
+        st[x, 1] = T['cornice']
+        st[x, 2] = T['win_lit'] if x in (34, 38) else (T['win_dark'] if x == 36 else T['plaster'])
+        st[x, 3] = T['cornice']
+        st[x, 4] = T['win_lit'] if x in (33, 39) else T['plaster']
+        st[x, 5] = T['stone']
+    for x in range(10, 15):          # the lane falls away to the harbour, the sound beyond
+        st[x, 2] = T['sea_a']
+        st[x, 3] = T['sea_b'] if x % 2 else T['sea_a']
+        st[x, 4], st[x, 5] = T['steps'], T['steps']
+    return {'ground': g, 'structures': st}
+
+
+LAYOUTS = {'harbour': harbour, 'shore': shore, 'town': town}
 
 
 def _palette_lua():
@@ -155,6 +256,8 @@ def scene(sid, force=False):
     lines.append('local ts = nil')
     lines.append('local maps = {}')
     for ln in tile_layers:
+        if ln == 'tide':
+            lines.append('do local l = spr:newLayer(); l.name = "low"; app.layer = l end')
         lines.append('app.command.NewLayer{ name="%s", tilemap=true, gridBounds=Rectangle(0,0,%d,%d) }' % (ln, TILE, TILE))
         lines.append('maps["%s"] = app.layer' % ln)
         # Every tilemap layer shares the first layer's tileset (the sheet, copied in order).
