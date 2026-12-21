@@ -1,1 +1,50 @@
-{}
+{
+ "char_eleanor.png": {
+  "hash": "f20bdec30ba04fbc9e1e08a89432f897d0509d774813a26b1ef4286183f9070a",
+  "kind": "character",
+  "path": "art_src/characters/eleanor.aseprite",
+  "source": "aseprite"
+ },
+ "char_player.png": {
+  "hash": "3453dea206904dffe7b280b1cb1ffd5db01ba7535186bf7e6f3abefbd3445116",
+  "kind": "character",
+  "path": "art_src/characters/player.aseprite",
+  "source": "aseprite"
+ },
+ "char_vivienne.png": {
+  "hash": "e79d45fe946ed952a2a11d2ffeaecb0151ca223a6b7c8491ae52a7fe9be100af",
+  "kind": "character",
+  "path": "art_src/characters/vivienne.aseprite",
+  "source": "aseprite"
+ },
+ "portrait_eleanor.png": {
+  "hash": "cedf4f6274bce6a3ec0a01eadfe0f4e3a529fe99c5465aece74ca6f7e3340539",
+  "kind": "portrait",
+  "path": "art_src/portraits/eleanor.aseprite",
+  "source": "aseprite"
+ },
+ "portrait_player.png": {
+  "hash": "7f7acece3a628d9e85f4dc047fd0190c6686b203eb2dac59cf160a00c7c37a86",
+  "kind": "portrait",
+  "path": "art_src/portraits/player.aseprite",
+  "source": "aseprite"
+ },
+ "portrait_vivienne.png": {
+  "hash": "c02edc3059a2b3c26abc2dfc43e5cbf03a50184b73114fe6d8e40ce693695cdc",
+  "kind": "portrait",
+  "path": "art_src/portraits/vivienne.aseprite",
+  "source": "aseprite"
+ },
+ "ui_frame.png": {
+  "hash": "2511eabb1bdf667ea96c7cad8612cebd93c9dd30911f3c83e951d013b6441a63",
+  "kind": "ui",
+  "path": "art_src/ui/frame.aseprite",
+  "source": "aseprite"
+ },
+ "ui_nameplate.png": {
+  "hash": "70041a187dc51ac04c5db6917cee31bb69763a3f4237f0c8ca6a8d218960ce03",
+  "kind": "ui",
+  "path": "art_src/ui/nameplate.aseprite",
+  "source": "aseprite"
+ }
+}

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cagw4up8t2nbn"
-path="res://.godot/imported/char_player_sheet.png-3867ab0437ba3174ebea1279d20bf4cc.ctex"
+uid="uid://d1g8806aci0de"
+path="res://.godot/imported/portrait_vivienne.png-ab2ab9e6c277f008c9c4d308af44c415.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/char_player_sheet.png"
-dest_files=["res://.godot/imported/char_player_sheet.png-3867ab0437ba3174ebea1279d20bf4cc.ctex"]
+source_file="res://assets/art/portrait_vivienne.png"
+dest_files=["res://.godot/imported/portrait_vivienne.png-ab2ab9e6c277f008c9c4d308af44c415.ctex"]
 
 [params]
 

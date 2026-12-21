@@ -595,7 +595,7 @@ def main():
     save(mirror(), 'mirror'); save(tray(True), 'tray_stocked'); save(tray(False), 'tray_empty')
     for f in (0, 1): save(fireplace(f), 'fireplace_%d' % f)
     save(letter_desk(), 'letter_desk')
-    save(character('skin', 'wood_dark', 'fog', 'fog_light'), 'char_player_sheet')
+    save(character('skin', 'wood_dark', 'fog', 'fog_light'), 'char_player')
     save(character('skin', 'plum_dark', 'wood', 'wood_dark'), 'char_harold_pike')
     save(character('skin_dark', 'fog_light', 'plum', 'plum_light', dress=True), 'char_margaret_soames')
     save(character('skin', 'black', 'burg_dark', 'candle_dark'), 'char_oswin_tate')

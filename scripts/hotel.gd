@@ -76,7 +76,7 @@ func _ready() -> void:
 	cs.shape = rs
 	player.add_child(cs)
 	var spr := CharacterSprite.new()
-	spr.setup("char_player_sheet")
+	spr.setup("char_player")
 	player.add_child(spr)
 	player.sprite = spr
 	player.stepped.connect(func() -> void: Audio.sfx("step", "", -14.0))

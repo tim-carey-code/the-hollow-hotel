@@ -18,8 +18,8 @@ ALLOWED = {rgb(n)[:3] for n in PAL}
 # Portrait ids whose speaker is expected in game but whose portrait is not drawn yet
 # (docs/PHASE6_PLAN.md section 2.4). Phase 6b empties this set.
 PORTRAITS_PENDING = {
-    'adrian', 'ambrose', 'beatrice', 'clara_dunn', 'eleanor', 'harold_pike', 'hettie',
-    'isolde', 'lucien', 'margaret_soames', 'morgan', 'oswin_tate', 'rowan', 'vivienne',
+    'adrian', 'ambrose', 'beatrice', 'clara_dunn', 'harold_pike', 'hettie',
+    'isolde', 'lucien', 'margaret_soames', 'morgan', 'oswin_tate', 'rowan',
 }
 ALLOWED = {rgb(n)[:3] for n in PAL}
 
@@ -33,7 +33,24 @@ def read_png(path):
         if t == b'IDAT': idat += body
         pos += 12 + ln
     raw = zlib.decompress(idat); stride = w * 4
-    return w, h, [raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)] for y in range(h)]
+    # Aseprite (and other encoders) use PNG scanline filters; undo them
+    rows, prev = [], bytearray(stride)
+    for y in range(h):
+        ft = raw[y * (stride + 1)]
+        cur = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        for i in range(stride):
+            a = cur[i - 4] if i >= 4 else 0
+            b = prev[i]
+            c = prev[i - 4] if i >= 4 else 0
+            if ft == 1: cur[i] = (cur[i] + a) & 255
+            elif ft == 2: cur[i] = (cur[i] + b) & 255
+            elif ft == 3: cur[i] = (cur[i] + ((a + b) >> 1)) & 255
+            elif ft == 4:
+                p = a + b - c; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pr = a if pa <= pb and pa <= pc else (b if pb <= pc else c)
+                cur[i] = (cur[i] + pr) & 255
+        rows.append(bytes(cur)); prev = cur
+    return w, h, rows
 
 bad = 0
 for f in sorted(os.listdir(ART)):
@@ -120,10 +137,10 @@ for i in range(len(sheets)):
             for x in range(32):
                 na += a[y][x]; nb += b[y][x]
                 inter += a[y][x] and b[y][x]
-        smaller = min(na, nb)
-        if smaller and inter > 0.9 * smaller:
+        union = na + nb - inter  # overlap = intersection over union of the two black shapes
+        if union and inter > 0.9 * union:
             print('FAIL look-alike guard:', sheets[i], 'and', sheets[j],
-                  'silhouettes overlap %.0f%%' % (100.0 * inter / smaller)); bad += 1
+                  'silhouettes overlap %.0f%%' % (100.0 * inter / union)); bad += 1
 draft_left = [s for s in sheets if s not in DRAWN]
 if draft_left:
     print('note: look-alike guard skips %d draft sheet pairs while %d generated sheets remain: %s'

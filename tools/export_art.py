@@ -8,9 +8,11 @@ Layout (docs/PHASE6_PLAN.md section 2.2):
   art_src/hollow.gpl               the project palette, generated from tools/pixel.py PAL
   art_src/characters/<id>.aseprite  indexed 32x48, 16 frames in tag order down,left,right,up
   art_src/portraits/<id>.aseprite   64x64 busts
+  art_src/ui/<id>.aseprite          single-frame UI textures (9-slice frames, plates)
 Outputs:
   assets/art/char_<id>.png         128x192 rows sheet (4 columns x 4 rows of 32x48)
   assets/art/portrait_<id>.png     64x64
+  assets/art/ui_<id>.png           UI texture
   assets/art_manifest.json         per asset: source kind, source path, source hash
 """
 import hashlib
@@ -65,13 +67,13 @@ def run_aseprite(args: list) -> None:
 
 def export_character(path: str, name: str) -> str:
     out = os.path.join(OUT, name + '.png')
-    run_aseprite(['-b', path, '--sheet', out, '--sheet-type', 'rows', '--sheet-width', '128'])
+    run_aseprite(['-b', path, '--color-mode', 'rgb', '--sheet', out, '--sheet-type', 'rows', '--sheet-width', '128'])
     return out
 
 
 def export_portrait(path: str, name: str) -> str:
     out = os.path.join(OUT, name + '.png')
-    run_aseprite(['-b', path, '--save-as', out])
+    run_aseprite(['-b', path, '--color-mode', 'rgb', '--save-as', out])
     return out
 
 
@@ -96,6 +98,7 @@ def main() -> None:
     for sub, kind, namefmt, fn in (
         ('characters', 'character', 'char_%s', export_character),
         ('portraits', 'portrait', 'portrait_%s', export_portrait),
+        ('ui', 'ui', 'ui_%s', export_portrait),
     ):
         d = os.path.join(SRC, sub)
         if not os.path.isdir(d):
