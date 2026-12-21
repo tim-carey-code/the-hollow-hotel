@@ -11,6 +11,7 @@ static func _ensure_dir() -> void:
 
 static func migrate(d: Dictionary) -> Dictionary:
 	## Upgrade step by step to Balance.SAVE_VERSION. Never drop player progress.
+	d = d.duplicate(true)
 	var v := int(d.get("version", 1))
 	if v < 2:
 		# v1 -> v2 (Phase 4): Room 105, Vivienne's relationship, Porter haunting state.
@@ -61,6 +62,17 @@ static func migrate(d: Dictionary) -> Dictionary:
 		d["endgame"] = d.get("endgame", {"stage": "none", "legacy": ""})
 		d["stars_best"] = d.get("stars_best", 1)
 		v = 3
+	if v < 4:
+		# v3 -> v4: inherit the old display time; don't replay events as part of loading.
+		var old_phase := clampi(int(d.get("phase", 0)), 0, Balance.NIGHT)
+		var minute: int = [480, 720, 1020, 1260][old_phase]
+		d["minute"] = minute
+		d["fired_today"] = Clock.events_through(int(d.get("day", 1)), minute)
+		d.erase("phase")
+		var settings: Dictionary = d.get("settings", {})
+		settings["clock_speed"] = "normal"
+		d["settings"] = settings
+		v = 4
 	d["version"] = v
 	return d
 
@@ -82,7 +94,8 @@ static func parse(text: String) -> Dictionary:
 	var parsed: Variant = j.data
 	if GameState.validate(parsed) != "":
 		return {}
-	return migrate(parsed)
+	var upgraded := migrate(parsed)
+	return upgraded if GameState.validate(upgraded) == "" else {}
 
 static func _read_file(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):

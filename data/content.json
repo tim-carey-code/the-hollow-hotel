@@ -174,7 +174,7 @@
   },
   "intro_3": {
    "speaker": "",
-   "text": "Walk with WASD or arrows. Press E or Space to interact. Press Tab to move the day forward, J for the ledger, Esc for the menu.",
+   "text": "Walk with WASD or arrows. Press E or Space to interact, J for the ledger, and Esc for the menu. Time passes as you play; take a seat to rest until evening or night.",
    "next": ""
   },
   "haunt_bell": {
@@ -546,7 +546,17 @@
    "candle": 2
   }
  },
- "shop": {
+  "schedules": {
+   "barista": [{"from": "09:00", "to": "18:00", "map": "cafe", "spot": "counter", "shop_hours": true}],
+   "lucien": [{"from": "09:00", "to": "18:00", "map": "antique", "spot": "counter", "shop_hours": true}],
+   "rowan": [{"from": "09:00", "to": "18:00", "map": "repair", "spot": "workbench", "shop_hours": true}],
+   "ambrose": [{"from": "21:00", "to": "01:00", "map": "lobby", "spot": "porter"}],
+   "vivienne": [{"from": "17:00", "to": "21:00", "map": "ballroom", "spot": "guest_floor"}],
+   "adrian": [{"from": "17:00", "to": "21:00", "map": "ballroom", "spot": "guest_floor"}],
+   "morgan": [{"from": "17:00", "to": "21:00", "map": "ballroom", "spot": "guest_floor"}],
+   "isolde": [{"from": "21:00", "to": "01:00", "map": "courtyard", "spot": "well"}]
+  },
+  "shop": {
   "antique": {
    "velvet_bed": 40,
    "antique_lamp": 25,

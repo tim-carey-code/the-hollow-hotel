@@ -28,7 +28,7 @@ static func on_night(s: GameState) -> Array:
 	for id: String in Content.data().get("hauntings", {}):
 		if id == "porter":
 			continue   # the Porter keeps its own cue logic (Porter.unlocked)
-		if unlocked(s, id) and String(def(id).get("night_cue", "")) != "":
+		if not st(s, id)["tonight"] and unlocked(s, id) and String(def(id).get("night_cue", "")) != "":
 			st(s, id)["tonight"] = true
 			cues.append(def(id).get("night_cue", ""))
 	return cues

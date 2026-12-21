@@ -87,7 +87,8 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 				out.append(_p("eleanor_piano", "Eleanor", Rect2(340, 150, 16, 28), "char_eleanor", false, Vector2(348, 192), "actor"))
 			var slot := 0
 			for cid: String in Rel.present_ids(s):
-				if Rel.room(s, cid) != "" and s.phase == Balance.EVENING:
+				var scheduled := Clock.where(s, cid)
+				if Rel.room(s, cid) != "" and scheduled.get("map") == map_id and scheduled.get("spot") == "guest_floor":
 					out.append(_p("cand_" + cid, Rel.def(cid)["name"], Rect2(190 + slot * 70, 190, 16, 26), "char_" + cid, false, Vector2(198 + slot * 70, 226), "actor"))
 					slot += 1
 		"library":
@@ -109,7 +110,7 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			out.append(_p("well", "The old well", Rect2(290, 110, 56, 50), "well", true, Vector2(318, 184)))
 			out.append(_p("pip", "Pip", Rect2(430, 160, 16, 24), "char_pip", false, Vector2(438, 200), "actor"))
 			out.append(_wing_door(s, "west_wing", "door_west", "West wing", 560))
-			if Rel.is_present(s, "isolde"):
+			if Rel.is_present(s, "isolde") and (Rel.v(s, "isolde")["presence"] == "resident" or Clock.where(s, "isolde").get("map") == map_id):
 				out.append(_p("cand_isolde", "Isolde Fairfax", Rect2(220, 170, 16, 28), "char_isolde", false, Vector2(228, 210), "actor"))
 		"west":
 			out.append(_p("door_out", "Back to the courtyard", Rect2(24, 60, 36, 36), "door_normal"))
