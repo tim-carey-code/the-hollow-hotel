@@ -42,6 +42,16 @@ async function dialogs(prefs=[]){
   throw new Error('dialog loop did not end');
 }
 async function act(id, prefs=[]){ await goTo(id); await key('KeyE'); await dialogs(prefs); }
+// From the Shore, Harbour or square back up to a guest room: door_out until the square, the hotel door, then the room.
+async function walkBack(room, roomDoor){
+  for(let guard=0; guard<8; guard++){
+    const s=await S(); const map=s.world.map;
+    if(map===room) return;
+    const door = map==='lobby' ? roomDoor : map==='town' ? 'door_hotel' : 'door_out';
+    await act(door); await until(x=>x.world.map!==map && x.ui_open===0,'left '+map,30000); await sleep(300);
+  }
+  throw new Error('could not walk back to '+room);
+}
 async function load(name){
   if(page) await page.close();
   page = await browser.newPage({ viewport:{width:1280,height:720} });
@@ -79,6 +89,7 @@ st=await S(); const rm2=Object.keys(st.rooms).find(r=>st.rooms[r].stay_id && st.
 await act('door_103'); await until(x=>x.world.map===rm2,'morgan room (summer)');
 await act('guest_room',[/want a word/, /Yes\./]); await until(x=>x.relationships.morgan.route==='dating','morgan accepted (summer)',30000);
 await act('guest_room',[/evening together/]); await until(x=>x.relationships.morgan.ending==='dating','morgan date (summer)',40000);
+await walkBack(rm2, 'door_103');   // since 6c Morgan's date is on the Shore; walk back to her room the real way
 await act('guest_room',[/season/i]); st=await until(x=>x.relationships.morgan.dates.includes('summer_y1'),'morgan summer date',40000);
 console.log('Morgan: summer date OK');
 // ---------- B. Isolde stays ----------
