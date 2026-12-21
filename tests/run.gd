@@ -1152,7 +1152,7 @@ func test_clock_jump_in_order() -> bool:
 	eq(Clock.jump(lantern, 22 * 60 + 59)["events"], ["boat", "arrivals", "evening", "night", "guest_leaves"], "festival skips the usual closing event")
 	eq(Clock.shop_open(lantern), true, "Lantern Festival shops still open at 22:59")
 	eq(Clock.where(lantern, "lucien").get("map", ""), "antique", "festival extends the shopkeeper's schedule")
-	eq(Clock.tick(lantern, 1)["events"], ["festival_shop_close"], "festival shops close at exactly 23:00")
+	eq(Clock.tick(lantern, 1)["events"], ["festival_shop_close", "late"], "festival shops close at exactly 23:00, then the haunt warning passes")
 	eq(Clock.shop_open(lantern), false, "festival shops now closed")
 	eq(Clock.where(lantern, "lucien"), {}, "shopkeeper leaves at festival closing")
 	Clock.jump(lantern, 24 * 60 + 59)
@@ -1628,8 +1628,8 @@ func test_haunt_resume_walked() -> bool:
 	return true
 
 func test_haunt_late_warning() -> bool:
-	eq(Balance.HAUNT_WARN, 1410, "the warning is at 23:30")
-	eq(Clock.format_time(Balance.HAUNT_WARN), "23:30", "1410 is 23:30")
+	eq(Balance.HAUNT_WARN, 1380, "the warning is at 23:00")
+	eq(Clock.format_time(Balance.HAUNT_WARN), "23:00", "1380 is 23:00")
 	var ids: Array[String] = []
 	for event: Array in Clock.EVENTS:
 		ids.append(event[1])
@@ -1640,11 +1640,11 @@ func test_haunt_late_warning() -> bool:
 	eq(times, sorted_times, "the event table stays time-sorted")
 	# Pending: the warning speaks once, with a toast.
 	var g := _haunt_night("piano")
-	eq(Haunting.late_now(g), false, "no amber before 23:30")
+	eq(Haunting.late_now(g), false, "no amber before 23:00")
 	var before := Clock.jump(g, Balance.HAUNT_WARN - 1)
-	eq(before["events"].has("late"), false, "nothing at 23:29")
+	eq(before["events"].has("late"), false, "nothing at 22:59")
 	var r := Clock.jump(g, Balance.HAUNT_WARN)
-	eq(r["events"], ["late"], "'late' fires at 23:30")
+	eq(r["events"], ["late"], "'late' fires at 23:00")
 	eq(String(r["msg"]).contains("night is getting on"), true, "the warning names the time pressure")
 	eq(String(r["msg"]).contains("ballroom piano"), true, "and the haunting that is waiting")
 	eq(Haunting.late_now(g), true, "the HUD clock turns amber while pending")
@@ -1654,11 +1654,11 @@ func test_haunt_late_warning() -> bool:
 	Clock.jump(early, Balance.HAUNT_WARN - 5)
 	var loaded := GameState.new()
 	loaded.from_dict(SaveManager.parse(JSON.stringify(early.to_dict())))
-	eq(Clock.jump(loaded, Balance.HAUNT_WARN)["events"], ["late"], "a reload before 23:30 still gets the warning once")
+	eq(Clock.jump(loaded, Balance.HAUNT_WARN)["events"], ["late"], "a reload before 23:00 still gets the warning once")
 	var after := GameState.new()
 	after.from_dict(SaveManager.parse(JSON.stringify(loaded.to_dict())))
 	eq(after.fired_today.has("late"), true, "'late' is recorded in fired_today")
-	eq(Clock.jump(after, Balance.HAUNT_WARN + 20)["events"], [], "a reload after 23:30 never refires it")
+	eq(Clock.jump(after, Balance.HAUNT_WARN + 20)["events"], [], "a reload after 23:00 never refires it")
 	eq(Haunting.late_now(after), true, "the tint survives a reload while pending")
 	# Not pending: silent (the event is still recorded, so nothing refires later).
 	var quiet := fresh()
@@ -1666,7 +1666,7 @@ func test_haunt_late_warning() -> bool:
 	eq(q["events"].has("late"), true, "'late' still passes on a quiet night")
 	eq(String(q["msg"]).contains("getting on"), false, "but says nothing when nothing is pending")
 	eq(Haunting.late_now(quiet), false, "and the clock stays gold")
-	# Resolved before 23:30: silent.
+	# Resolved before 23:00: silent.
 	var done := _haunt_night("piano")
 	Haunting.enter(done, "piano"); Haunting.reach_end(done, "piano"); Haunting.choose(done, "piano", "listen")
 	var d := Clock.jump(done, Balance.HAUNT_WARN)
@@ -1685,7 +1685,7 @@ func test_haunt_late_warning() -> bool:
 	Clock.jump(lantern, Balance.HAUNT_WARN + 5)
 	var order: Array = Clock.EVENTS.map(func(ev: Array) -> String: return ev[1]).filter(func(id: String) -> bool: return lantern.fired_today.has(id))
 	eq(lantern.fired_today, order, "fired_today stays time-ordered")
-	eq(lantern.fired_today.back(), "late", "'late' comes last at 23:35")
+	eq(lantern.fired_today.back(), "late", "'late' comes last at 23:05")
 	return true
 
 func test_haunt_objective_tonight() -> bool:

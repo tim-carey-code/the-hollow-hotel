@@ -556,7 +556,7 @@ func _play_clock_cue(events: Array) -> void:
 				var d := Haunting.def(id)
 				Audio.sfx(String(d.get("cue_sound", "creak")), String(d.get("cue_caption", "")), -7.0)
 	if events.has("late") and not Haunting.pending_tonight(s).is_empty():
-		Audio.sfx("bell", "[A clock somewhere strikes half past eleven]", -12.0)
+		Audio.sfx("bell", "[A clock somewhere strikes eleven]", -12.0)
 
 func _rest(title: String) -> void:
 	var minute := Game.state.minute

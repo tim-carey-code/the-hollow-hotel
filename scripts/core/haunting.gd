@@ -152,7 +152,7 @@ static func day_objective(s: GameState) -> String:
 		line += " Rest on the lobby bench if you like."
 	return line
 
-## 23:30: speaks only while something is pending.
+## 23:00: speaks only while something is pending.
 static func late_note(s: GameState) -> String:
 	var ids := pending_tonight(s)
 	if ids.is_empty():
@@ -172,6 +172,6 @@ static func missed_note(ids: Array) -> String:
 	var names := _places(typed)
 	return "%s went unvisited. They will return tonight." % (names.substr(0, 1).to_upper() + names.substr(1))
 
-## True while the 23:30 warning applies, for the HUD clock tint.
+## True while the 23:00 warning applies, for the HUD clock tint.
 static func late_now(s: GameState) -> bool:
 	return s.minute >= Balance.HAUNT_WARN and not pending_tonight(s).is_empty()

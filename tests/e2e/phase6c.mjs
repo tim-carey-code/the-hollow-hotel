@@ -6,7 +6,7 @@
 //   C. Nell buys a find and sells a fish.
 //   D. The satchel survives a reload.
 //   E. No boat on the Long Night (day 48 fixture).
-//   F. The worst-case night walk from the Shore to the west wing landing, against the 23:30 warning
+//   F. The worst-case night walk from the Shore to the west wing landing, against the 23:00 warning
 //      (needs build/saves/full_stage6.json).
 import { chromium } from 'playwright';
 import http from 'http'; import fs from 'fs'; import path from 'path'; import assert from 'assert';
@@ -211,8 +211,8 @@ if (fs.existsSync('build/saves/full_stage6.json')) { // ---- F. the worst-case n
   s = await g.S();
   const walkMin = s.minute - m0, walkSec = (Date.now() - t0) / 1000;
   console.log(`F: worst-case night walk, far end of the Shore -> west wing landing: ${walkMin} game minutes, ${walkSec.toFixed(1)} s real`);
-  // Recorded in docs/HAUNT_DEADLINE.md: about 89 minutes against the 90 the 23:30 warning leaves. A miss is soft (nothing lost).
-  assert(walkMin > 0 && walkMin < 120, 'the longest route stays within two hours: ' + walkMin);
+  // Recorded in docs/HAUNT_DEADLINE.md: about 89 minutes against the 120 the 23:00 warning leaves. A miss is soft (nothing lost).
+  assert(walkMin > 0 && walkMin < 120, 'the longest route fits inside the 120 minutes the 23:00 warning leaves: ' + walkMin);
   assert.deepEqual(g.errors, [], 'browser errors in F'); await g.p.close();
 }
 await b.close(); srv.close();

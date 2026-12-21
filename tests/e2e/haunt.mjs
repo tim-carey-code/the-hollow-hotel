@@ -46,8 +46,8 @@ for (let n=0;n<runs;n++){
 
 // ---------------------------------------------------------------------------------------------
 // Phase 6a follow-up: the soft 01:00 deadline (docs/HAUNT_DEADLINE.md). Real clock, real UI.
-//   A. 23:30 warning: caption, toast, amber clock and the night objective, while Eleanor is pending.
-//   B. A reload after 23:30 never refires it.
+//   A. 23:00 warning: caption, toast, amber clock and the night objective, while Eleanor is pending.
+//   B. A reload after 23:00 never refires it.
 //   C. A miss through the 01:00 doze: morning toast, nothing lost, "Tonight from 21:00", then a catch-up
 //      the next night through the real doors to the mirror.
 //   D. Measurements for docs/HAUNT_DEADLINE.md section 4 (skipped without build/saves/full_stage6.json).
@@ -114,35 +114,35 @@ async function talk(g, want = null, limit = 60) {
   throw new Error('dialogue did not end');
 }
 
-{ // ---- A. the 23:30 warning, from a real clock
-  const g = await newPage(seed({ minute: 1409, arrival: GONE, fired_today: NIGHT_FIRED }));
+{ // ---- A. the 23:00 warning, from a real clock
+  const g = await newPage(seed({ minute: 1379, arrival: GONE, fired_today: NIGHT_FIRED }));
   let s = await g.S();
   assert.equal(s.day, 2); assert.equal(s.haunt_tonight, true);
   assert.equal(s.fired_today.includes('late'), false, 'the warning has not fired yet');
   assert(/Room 103/.test(s.objective) && /before 01:00/.test(s.objective), 'night objective names the place and the deadline: ' + s.objective);
-  assert.equal(s.world.clock_late, false, 'gold clock before 23:30');
+  assert.equal(s.world.clock_late, false, 'gold clock before 23:00');
   let sawCaption = '', sawToast = '', sawAmber = false;
   const end = Date.now() + 20000;
   while (Date.now() < end) {
     s = await g.S();
-    if (/half past eleven/.test(s.caption)) sawCaption = s.caption;
+    if (/strikes eleven/.test(s.caption)) sawCaption = s.caption;
     if (/night is getting on/.test(s.world.toast)) sawToast = s.world.toast;
     if (s.world.clock_late) sawAmber = true;
     if (s.fired_today.includes('late') && sawCaption && sawToast && sawAmber) break;
     await sleep(25);
   }
-  assert(s.fired_today.includes('late'), "'late' is recorded in fired_today"); assert(sawCaption, 'caption at 23:30'); assert(sawToast, 'toast at 23:30'); assert(sawAmber, 'HUD clock turns amber');
+  assert(s.fired_today.includes('late'), "'late' is recorded in fired_today"); assert(sawCaption, 'caption at 23:00'); assert(sawToast, 'toast at 23:00'); assert(sawAmber, 'HUD clock turns amber');
   assert(/Room 103/.test(sawToast), 'the toast names the haunting: ' + sawToast);
-  assert(s.minute >= 1410 && s.minute < 1420, 'it fired at 23:30, not later: ' + s.minute);
+  assert(s.minute >= 1380 && s.minute < 1390, 'it fired at 23:00, not later: ' + s.minute);
   await g.p.screenshot({ path: 'build/shots/haunt_late.png' });
-  console.log('A: 23:30 warning OK:', sawToast);
+  console.log('A: 23:00 warning OK:', sawToast);
   assert.deepEqual(g.errors, [], 'browser errors in A'); await g.p.close();
 }
-{ // ---- B. reload after 23:30: no second warning, and the amber stays while pending
-  const g0 = await newPage(seed({ minute: 1409, arrival: GONE, fired_today: NIGHT_FIRED }));
+{ // ---- B. reload after 23:00: no second warning, and the amber stays while pending
+  const g0 = await newPage(seed({ minute: 1379, arrival: GONE, fired_today: NIGHT_FIRED }));
   await until(g0.S, s => s.fired_today.includes('late'), 'warning fired');
   const after = strip(await g0.S()); await g0.p.close();
-  const g = await newPage(JSON.stringify({ ...after, minute: 1425 }));
+  const g = await newPage(JSON.stringify({ ...after, minute: 1395 }));
   const s0 = await g.S(); assert.equal(s0.world.toast, '', 'a fresh page shows no toast'); 
   assert.equal(s0.world.clock_late, true, 'still amber after a reload while pending');
   for (let i = 0; i < 60; i++) { const s = await g.S(); assert.equal(s.caption, '', 'no caption after reload'); assert(!/getting on/.test(s.world.toast), 'no toast after reload'); await sleep(50); }
@@ -193,7 +193,7 @@ if (fs.existsSync('build/saves/full_stage6.json')) { // ---- D. measurements: th
   s = await g.S();
   const walkMin = s.minute - m0, walkSec = (Date.now() - t0) / 1000;
   console.log(`D1 worst-case walk, owner's armchair -> west wing landing: ${walkMin} game minutes, ${walkSec.toFixed(1)} s real`);
-  assert(walkMin > 0 && walkMin < 90, 'the longest route fits inside the 90 minutes the 23:30 warning leaves: ' + walkMin);
+  assert(walkMin > 0 && walkMin < 120, 'the longest route fits inside the 120 minutes the 23:00 warning leaves: ' + walkMin);
   const m1 = s.minute, t1 = Date.now();
   await press(g.p, 'KeyE');
   let frozen = true, last = m1;
