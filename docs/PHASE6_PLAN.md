@@ -316,6 +316,22 @@ Morgan's seafront investigation and date venue move to the Shore (`scripts/world
 - New keys: `satchel: {}`, `shore: {day: 0, taken: [], bottles_read: []}`, and `arrival.luggage` / `arrival2.luggage` (`""`, `"quay"`, `"carried"` or `"sent"`).
 - The migration fills these defaults.
 
+### 3.8 Exterior art in Aseprite (D-013, widened 2026-12-21)
+Exteriors are **authored in tiles inside Aseprite and exported as flat backgrounds** (option A, chosen by Tim on 2026-12-21). This is how tile-based pixel games build maps, but the runtime doesn't change: each map still shows one 640x360 `bg_<id>.png`. Whether interiors move to Godot `TileMapLayer` at runtime (option B, the original `GAME_PLAN.md` intent) is decided when 6e starts.
+
+| Piece | What |
+|---|---|
+| `art_src/tiles/exterior.aseprite` | The exterior tileset, 16x16 tiles (two per 32-px world tile), indexed to the project palette: shingle, sand, wet-sand edge, sea and surf edge, cliff rock (faces, tops, corners), quay stone and planks, steps, railing, harbour wall, cobbles, town shopfronts, roofs and windows. Tested as a 3x3 repeat for seams. 6e's interiors tileset will sit beside it |
+| `art_src/scenes/bg_<id>.aseprite` | One 640x360 indexed file per exterior. **Tilemap layers** (`ground`, `structures`, `tide`) are placed from the shared tileset. **Painted layers** (`sky`, `far` for the distant sea, mainland and skyline, and `detail` for hand-placed wear, highlights and anything that shouldn't look tiled) are drawn directly. `tools/draw_scenes.py` bootstraps a scene once, copying the tileset in and laying out a first map from the map's layout in `scripts/world/maps_p5.gd`. It refuses to overwrite an existing file without `--force`. Claude finishes it through the MCP, and Tim can rearrange tiles or repaint by hand |
+| `art_src/props/<id>.aseprite` | Props that are interactable, animated or cast a shadow stay separate sprites rather than painted into the background: ferry (tag `smoke`, 2 frames), lighthouse, Nell's stall, harbour board and sign, rock pools, trolley (empty and full), mailbag, gulls (flap frames), Ned's bench, the cave mouth glow, bottles |
+| `art_src/icons/<id>.aseprite` | 16x16 find icons |
+| `tools/export_art.py` | Gains scenes, props and icons. A scene flattens to `assets/art/bg_<id>.png`. The `tide` layer exports the Shore's tide variants in whatever form the map code uses (two backgrounds or a high-water overlay), so a tide change only swaps a texture |
+
+- **Placeholders while the gameplay is built:** `gen_art.py` drafts of the Harbour, Shore, town and props may stand in while the maps, interactions and tests are built, because they fix the layout (walkable ground, door and prop positions). Each drawn scene must keep that layout. Every draft is replaced before 6c is done.
+- **Exterior style board (an approval gate):** `bg_harbour`, with the ferry, stall and Nell, shown in game at 1x and 2x beside the drawn cast. Tim approves it before the Shore and the town are drawn.
+- **This slice:** `bg_harbour`, the Shore with its tide variants, and a redrawn `bg_town`. `bg_seafront` retires when the Harbour and Shore replace it. Any other exterior still generated goes to 6f.
+- **Checks:** `validate_art.py` already covers palette, alpha, sizes and the manifest. Scenes add one check: an exported background is exactly 640x360 and fully opaque.
+
 ---
 
 ## 4. Every Guest Matters: requests, guests, stories (6d)
@@ -518,6 +534,7 @@ Ned Reed counted the hotel's lit windows every hour of the storm night, until mi
   - itch.io with butler (the `itch-publish` skill),
   - first as a **restricted, password-protected** page for playtesters,
   - going public is Tim's call.
+- **One art style:** every background, prop, icon and HUD sprite the player sees is drawn in Aseprite, or is listed in `FEATURES.md` as a known gap that Tim has accepted. This covers whatever 6c to 6e didn't reach, such as the courtyard, outdoor props, item icons and the HUD clock icons.
 - **Release materials:** credits, and `assets/ASSETS.md` with provenance for every asset (drawn, generated or synthesized).
 - **Release gate:** the playtester plays from a fresh start on the hosted build, and her notes go into `FEATURES.md`.
 
@@ -640,7 +657,9 @@ Plus `responsive.mjs`, and `fps.mjs` within 10% of the recorded floor (about 33 
 - no boat on the Long Night (fixture at day 48).
 
 **Art:**
-- `bg_harbour`, `bg_shore` (with low- and high-tide variants or an overlay), a redrawn `bg_town`,
+All drawn in Aseprite (section 3.8); nothing new in this slice comes from `gen_art.py`.
+- the exterior tileset (`art_src/tiles/exterior.aseprite`),
+- `bg_harbour` (the exterior style board, approved by Tim first), `bg_shore` and `bg_shore_low`, a redrawn `bg_town`,
 - ferry (2 smoke frames), lighthouse, stall, rock pools, trolley, mailbag, gulls,
 - finds icons (16x16),
 - Nell's sheet and portrait.
@@ -650,7 +669,7 @@ Plus `responsive.mjs`, and `fps.mjs` within 10% of the recorded floor (about 33 
 **Risk:** the island changes lore lines Tim wrote. Mitigation: every rewrite is a draft he approves before it merges.
 
 **Suggested `/goal` text for 6c:**
-> Build Phase 6c per `docs/PHASE6_PLAN.md` section 3. Done when: (1) `GAME_PLAN.md` describes Hollowwick as an island reached by ferry and every road, train and drive line found by the audit has a Tim-approved rewrite; (2) the square leads to a Harbour (quay, board, Nell's stall, luggage trolley, mailbag) and a Shore (tideline, rock pools, the lighthouse, Ned's bench, Morgan's tripod spot, the cave mouth at night at low tide), with Morgan's investigation and date moved there; (3) guests come on the 13:00 boat, their luggage can optionally be carried up for a one-time +5 that never affects affinity, and no boat runs on the Long Night; (4) a derived tide changes the Shore, finds appear deterministically and can be taken once a day into a satchel capped at 5 per kind, and authored bottles are read once; (5) Nell sells fish and buys finds; (6) save v5 migrates every older version from real fixtures; (7) the section 7 6c headless tests and `phase6c.mjs` pass, with every earlier e2e script still green. Update FEATURES.md and commit per feature.
+> Build Phase 6c per `docs/PHASE6_PLAN.md` section 3. Done when: (1) `GAME_PLAN.md` describes Hollowwick as an island reached by ferry and every road, train and drive line found by the audit has a Tim-approved rewrite; (2) the square leads to a Harbour (quay, board, Nell's stall, luggage trolley, mailbag) and a Shore (tideline, rock pools, the lighthouse, Ned's bench, Morgan's tripod spot, the cave mouth at night at low tide), with Morgan's investigation and date moved there; (3) guests come on the 13:00 boat, their luggage can optionally be carried up for a one-time +5 that never affects affinity, and no boat runs on the Long Night; (4) a derived tide changes the Shore, finds appear deterministically and can be taken once a day into a satchel capped at 5 per kind, and authored bottles are read once; (5) Nell sells fish and buys finds; (6) save v5 migrates every older version from real fixtures; (7) the Harbour, Shore (high and low tide), town, props and find icons are drawn in Aseprite per section 3.8 from a shared exterior tileset, with `bg_harbour` approved by Tim as the exterior style board before the rest; (8) the section 7 6c headless tests and `phase6c.mjs` pass, with every earlier e2e script still green. Update FEATURES.md and ASSETS.md and commit per feature.
 
 ### 6d: Every Guest Matters
 **Scope:**
@@ -750,7 +769,7 @@ Plus `responsive.mjs`, and `fps.mjs` within 10% of the recorded floor (about 33 
 **Haunt-deadline follow-up:** include the 23:30 caption in the captions check. If the playtester still misses hauntings, add an optional "Night waits for ghosts" setting (default off) that stops the clock while a haunting is pending and reachable.
 
 **Suggested `/goal` text for 6f:**
-> Release Phase 6 per `docs/PHASE6_PLAN.md` section 6. Done when: (1) every FEATURES known gap is closed or explicitly cut; (2) the migration chain loads real fixtures of every save version and export/import works in a real browser; (3) smoke and playthrough pass on Chromium, Firefox and WebKit and Tim has checked Safari by hand; (4) real-GPU frame rates and first-load size are recorded in `docs/PERFORMANCE.md` within budget; (5) captions, Reduce flashes, the clock-speed and text-size settings and board focus are verified; (6) the build is on a restricted itch.io page with credits and full asset provenance; (7) the playtester has played it from a fresh start and her notes are in FEATURES.md.
+> Release Phase 6 per `docs/PHASE6_PLAN.md` section 6. Done when: (1) every FEATURES known gap is closed or explicitly cut; (2) the migration chain loads real fixtures of every save version and export/import works in a real browser; (3) smoke and playthrough pass on Chromium, Firefox and WebKit and Tim has checked Safari by hand; (4) real-GPU frame rates and first-load size are recorded in `docs/PERFORMANCE.md` within budget; (5) captions, Reduce flashes, the clock-speed and text-size settings and board focus are verified; (6) the build is on a restricted itch.io page with credits and full asset provenance; (7) every background, prop, icon and HUD sprite is drawn in Aseprite or is a known gap Tim has accepted; (8) the playtester has played it from a fresh start and her notes are in FEATURES.md.
 
 ---
 
