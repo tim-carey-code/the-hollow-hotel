@@ -82,5 +82,7 @@ func _process(delta: float) -> void:
 	d["phase"] = state.phase  # Derived in v4; keep it in the test feed, not the save file.
 	d["fps"] = Engine.get_frames_per_second()
 	d["ui_open"] = ui_open
+	d["objective"] = state.objective()
+	d["caption"] = str(debug_world.get("caption", ""))
 	d["world"] = debug_world
 	Platform.publish_debug(d)

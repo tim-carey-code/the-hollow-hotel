@@ -786,7 +786,15 @@
   }
  },
  "hauntings": {
+  "eleanor": {
+   "place": "Room 103",
+   "objective": "Something is wrong in Room 103. Check the mirror before 01:00.",
+   "missed": "Room 103's mirror clouded and cleared, unseen. Eleanor will return tonight."
+  },
   "porter": {
+   "place": "the linen cupboard",
+   "objective": "Light shows under the linen cupboard door. Open it before 01:00.",
+   "missed": "The linen cupboard light went out unseen. It will return tonight.",
    "unlock": {
     "all": [
      {
@@ -800,6 +808,11 @@
    }
   },
   "piano": {
+   "place": "the ballroom piano",
+   "objective": "A piano is playing in the ballroom. Go before 01:00.",
+   "missed": "The piano played to an empty ballroom. It will try again tonight.",
+   "cue_sound": "bell",
+   "cue_caption": "[A single piano note sounds far below]",
    "unlock": {
     "all": [
      {
@@ -827,6 +840,11 @@
    }
   },
   "dumbwaiter": {
+   "place": "the kitchen dumbwaiter",
+   "objective": "The dumbwaiter is moving in the kitchen. Go before 01:00.",
+   "missed": "The dumbwaiter rattled with no one to hear. It will try again tonight.",
+   "cue_sound": "creak",
+   "cue_caption": "[Ropes shift inside the kitchen wall]",
    "unlock": {
     "all": [
      {
@@ -856,6 +874,11 @@
    }
   },
   "well": {
+   "place": "the courtyard well",
+   "objective": "The well is murmuring in the courtyard. Go before 01:00.",
+   "missed": "The well murmured to an empty courtyard. It will try again tonight.",
+   "cue_sound": "creak",
+   "cue_caption": "[Something murmurs out in the courtyard]",
    "unlock": {
     "all": [
      {
@@ -885,6 +908,11 @@
    }
   },
   "landing": {
+   "place": "the west wing landing",
+   "objective": "A stair landing is lit in the west wing. Go before 01:00.",
+   "missed": "The west wing landing glowed unseen. It will try again tonight.",
+   "cue_sound": "bell",
+   "cue_caption": "[A faint chime from the west wing]",
    "unlock": {
     "all": [
      {

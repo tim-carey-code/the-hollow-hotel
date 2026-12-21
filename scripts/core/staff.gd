@@ -52,7 +52,8 @@ static func morning(s: GameState) -> int:
 			n += 1
 	return n
 
-## Evening: the concierge seats waiting POOL guests in the best ready room (never a romance candidate).
+## Evening: the concierge seats waiting POOL guests in the best ready room (never a romance candidate,
+## and never Room 103 while Eleanor is due: haunt_ready()).
 static func evening(s: GameState) -> int:
 	if not on_duty(s, "concierge"):
 		return 0
@@ -64,6 +65,8 @@ static func evening(s: GameState) -> int:
 		var pref: String = Content.guest(a["guest"])["pref"]
 		var best := ""
 		for rid: String in s.ready_rooms():
+			if rid == "room_103" and s.haunt_ready():
+				continue   # Eleanor is due tonight: Room 103 stays free for her
 			if best == "" or (s.room_traits(rid).has(pref) and not s.room_traits(best).has(pref)):
 				best = rid
 		if best != "" and s.assign_guest(best, slot)["ok"]:

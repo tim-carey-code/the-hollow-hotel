@@ -198,6 +198,9 @@ func objective() -> String:
 		return "A guest is ready to check out. Speak to them at the desk."
 	if arrival["status"] == "waiting":
 		return "A guest is waiting. Speak to them to choose a room."
+	var night_haunt := Haunting.night_objective(self)
+	if night_haunt != "":
+		return night_haunt   # the 01:00 deadline outranks requests (they wait for tomorrow)
 	var reqs := open_requests()
 	if carrying != "":
 		var carried: String = Content.data()["items"][carrying]
@@ -222,6 +225,9 @@ func objective() -> String:
 	var po := Porter.objective(self)
 	if po != "":
 		return po
+	var tonight_line := Haunting.day_objective(self)
+	if tonight_line != "":
+		return tonight_line
 	if memory_stage == "resolved":
 		return "Eleanor rests. Keep the hotel running: guests, repairs, decor."
 	if memory_stage == "active":
@@ -229,7 +235,7 @@ func objective() -> String:
 	if can_enter_memory():
 		return "Something is wrong in Room 103. Check the mirror."
 	if haunt_tonight:
-		return "Room 103 must be empty for Eleanor to appear."
+		return "Room 103 is occupied tonight. Keep it free and Eleanor will come tomorrow night."
 	if bool(flags.get("photo_placed", false)):
 		return "Visit Room 103 at 21:00. Rest on the lobby bench if you like."
 	if bool(flags.get("photo_taken", false)):
@@ -285,6 +291,10 @@ func on_clock_event(id: String) -> Array[String]:
 				porter_tonight = true
 				notes.append("A thin line of light shows under the linen cupboard door.")
 			notes.append_array(Haunting.on_night(self))
+		"late":
+			var warning := Haunting.late_note(self)
+			if warning != "":
+				notes.append(warning)
 		"guest_leaves":
 			if arrival["status"] == "waiting" and not (Staff.holds_candidates(self) and Rel.ids().has(arrival["guest"])):
 				_guest_leaves()
@@ -318,6 +328,7 @@ func sleep(wake_message: String = "") -> Dictionary:
 		var r := checkout(sid)
 		if r["ok"]:
 			settled += 1
+	var missed := Haunting.pending_tonight(self)   # still waiting at the end of the night; nothing is lost
 	if arrival["status"] == "waiting":
 		_guest_leaves()
 	if arrival2["status"] == "waiting":
@@ -328,7 +339,7 @@ func sleep(wake_message: String = "") -> Dictionary:
 	cash += Endgame.nightly_perk(self)
 	day += 1
 	_start_day()
-	return _ok("Day %d begins." % day if wake_message.is_empty() else wake_message, {"settled": settled, "wages": wages})
+	return _ok("Day %d begins." % day if wake_message.is_empty() else wake_message, {"settled": settled, "wages": wages, "missed": missed})
 
 # ---------- guests and rooms ----------
 

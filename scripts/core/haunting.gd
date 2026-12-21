@@ -4,6 +4,8 @@ class_name Haunting
 ## this holds the shared state and unlock logic for the Phase 5 hauntings.
 
 const ORDER: Array[String] = ["none", "active", "walked", "resolved"]
+## Own their rules and state elsewhere (GameState.haunt_tonight, Porter); content.json only holds their texts.
+const SPECIAL: Array[String] = ["eleanor", "porter"]
 
 static func def(id: String) -> Dictionary:
 	return Content.data().get("hauntings", {}).get(id, {})
@@ -26,8 +28,8 @@ static func unlocked(s: GameState, id: String) -> bool:
 static func on_night(s: GameState) -> Array:
 	var cues: Array = []
 	for id: String in Content.data().get("hauntings", {}):
-		if id == "porter":
-			continue   # the Porter keeps its own cue logic (Porter.unlocked)
+		if id in SPECIAL:
+			continue   # Eleanor and the Porter keep their own cue logic (haunt_ready, Porter.unlocked)
 		if not st(s, id)["tonight"] and unlocked(s, id) and String(def(id).get("night_cue", "")) != "":
 			st(s, id)["tonight"] = true
 			cues.append(def(id).get("night_cue", ""))
@@ -87,3 +89,89 @@ static func choose(s: GameState, id: String, choice: String) -> Dictionary:
 	for f: String in ch.get("flags", []):
 		s.flags[f] = true
 	return s._ok(String(d.get("done_msg", "")))
+
+# ---------- the soft deadline: what is waiting tonight, and how the player is told ----------
+
+static func place(id: String) -> String:
+	return String(def(id).get("place", id))
+
+## Every haunting the player can still visit tonight, in a stable order: Eleanor, the Porter, then
+## the generic hauntings in content order. Eleanor only counts while Room 103 is free to enter.
+static func pending_tonight(s: GameState) -> Array[String]:
+	var out: Array[String] = []
+	if not s.is_night():
+		return out
+	if s.can_enter_memory():
+		out.append("eleanor")
+	if Porter.tonight(s):
+		out.append("porter")
+	for id: String in Content.data().get("hauntings", {}):
+		if not id in SPECIAL and tonight(s, id):
+			out.append(id)
+	return out
+
+## Hauntings that will arm at the next 21:00 (the day's "Tonight from 21:00" line).
+static func upcoming(s: GameState) -> Array[String]:
+	var out: Array[String] = []
+	if s.haunt_ready():
+		out.append("eleanor")
+	if Porter.unlocked(s):
+		out.append("porter")
+	for id: String in Content.data().get("hauntings", {}):
+		if not id in SPECIAL and unlocked(s, id) and String(def(id).get("night_cue", "")) != "":
+			out.append(id)
+	return out
+
+static func _places(ids: Array[String]) -> String:
+	var names: Array[String] = []
+	for id: String in ids:
+		names.append(place(id))
+	return ", ".join(names)
+
+## The night objective: one line per haunting if alone, otherwise a short list of places.
+static func night_objective(s: GameState) -> String:
+	var ids: Array[String] = []
+	for id: String in pending_tonight(s):
+		if id == "eleanor" and s.memory_stage == "active":
+			continue   # already inside her memory: the memory's own objective applies
+		ids.append(id)
+	if ids.is_empty():
+		return ""
+	if ids.size() == 1:
+		return String(def(ids[0]).get("objective", "%s is waiting. Go before 01:00." % place(ids[0])))
+	return "Before 01:00: %s." % _places(ids)
+
+static func day_objective(s: GameState) -> String:
+	if s.is_night():
+		return ""
+	var ids := upcoming(s)
+	if ids.is_empty():
+		return ""
+	var line := "Tonight from 21:00: %s." % _places(ids)
+	if ids.size() == 1 and s.minute < Balance.NIGHT_START:
+		line += " Rest on the lobby bench if you like."
+	return line
+
+## 23:30: speaks only while something is pending.
+static func late_note(s: GameState) -> String:
+	var ids := pending_tonight(s)
+	if ids.is_empty():
+		return ""
+	var names := _places(ids)
+	return "The night is getting on. %s will not wait past one." % (names.substr(0, 1).to_upper() + names.substr(1))
+
+## Morning after a miss. Derived from the ids sleep() reports; nothing is saved.
+static func missed_note(ids: Array) -> String:
+	if ids.is_empty():
+		return ""
+	if ids.size() == 1:
+		return String(def(ids[0]).get("missed", "%s went unvisited. It will return tonight." % place(ids[0])))
+	var typed: Array[String] = []
+	for id: String in ids:
+		typed.append(id)
+	var names := _places(typed)
+	return "%s went unvisited. They will return tonight." % (names.substr(0, 1).to_upper() + names.substr(1))
+
+## True while the 23:30 warning applies, for the HUD clock tint.
+static func late_now(s: GameState) -> bool:
+	return s.minute >= Balance.HAUNT_WARN and not pending_tonight(s).is_empty()

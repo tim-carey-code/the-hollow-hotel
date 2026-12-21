@@ -22,6 +22,7 @@ const DINNER_END := 1200
 const NIGHT_START := 1260
 const GUEST_LEAVES := 1320
 const FESTIVAL_SHOP_CLOSE := 1380
+const HAUNT_WARN := 1410   # 23:30: one warning while a haunting is still pending
 const PHASE_STARTS: Array[int] = [DAY_START, AFTERNOON_START, EVENING_START, NIGHT_START]
 const NIGHT := 3
 const SAVE_VERSION := 4

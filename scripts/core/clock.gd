@@ -10,6 +10,7 @@ const EVENTS := [
 	[Balance.NIGHT_START, "night"],
 	[Balance.GUEST_LEAVES, "guest_leaves"],
 	[Balance.FESTIVAL_SHOP_CLOSE, "festival_shop_close"],
+	[Balance.HAUNT_WARN, "late"],
 	[Balance.DAY_END, "doze"],
 ]
 

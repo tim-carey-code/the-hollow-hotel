@@ -55,6 +55,4 @@ static func objective(s: GameState) -> String:
 		return ""
 	if tonight(s):
 		return "A thin line of light shows under the linen cupboard door. Open it."
-	if unlocked(s):
-		return "Something strange waits behind the linen cupboard. Wait for nightfall."
 	return ""

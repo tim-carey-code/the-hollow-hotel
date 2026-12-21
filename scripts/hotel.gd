@@ -397,6 +397,7 @@ func _doze_off(minutes: int) -> void:
 		await _fade_tween.finished
 		Game.toast.emit("You wake in your own bed. Someone put a blanket over you.")
 		await _morning_epilogue()
+		Game.toast.emit(Haunting.missed_note(r.get("missed", [])))
 		_save()
 	else:
 		await _fade_to(0.0)
@@ -476,7 +477,11 @@ func _advance() -> void:
 
 func _has_clock_cue(events: Array) -> bool:
 	var s := Game.state
-	return (events.has("night") and (s.haunt_tonight or s.porter_tonight)) or (events.has("evening") and map_id == "hall")
+	if events.has("night") and (s.haunt_tonight or not Haunting.pending_tonight(s).is_empty()):
+		return true
+	if events.has("late") and not Haunting.pending_tonight(s).is_empty():
+		return true
+	return events.has("evening") and map_id == "hall"
 
 func _play_clock_cue(events: Array) -> void:
 	var s := Game.state
@@ -489,6 +494,14 @@ func _play_clock_cue(events: Array) -> void:
 	elif events.has("night") and s.porter_tonight:
 		Audio.sfx("creak", "[Somewhere, a cupboard door settles]", -6.0)
 		Game.toast.emit("A thin line of light shows under the linen cupboard door.")
+	if events.has("night"):
+		# Every other haunting's cue also gets a sound and a caption (the toast comes from its night_cue).
+		for id: String in Haunting.pending_tonight(s):
+			if not id in Haunting.SPECIAL:
+				var d := Haunting.def(id)
+				Audio.sfx(String(d.get("cue_sound", "creak")), String(d.get("cue_caption", "")), -7.0)
+	if events.has("late") and not Haunting.pending_tonight(s).is_empty():
+		Audio.sfx("bell", "[A clock somewhere strikes half past eleven]", -12.0)
 
 func _rest(title: String) -> void:
 	var minute := Game.state.minute
@@ -887,6 +900,7 @@ func _sleep() -> void:
 	_clock_elapsed = 0.0
 	_save()
 	await _morning_epilogue()
+	Game.toast.emit(Haunting.missed_note(r.get("missed", [])))
 
 func _morning_epilogue() -> void:
 	var s := Game.state

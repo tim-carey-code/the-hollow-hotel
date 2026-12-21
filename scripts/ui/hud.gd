@@ -79,12 +79,16 @@ func show_toast(text: String) -> void:
 func show_caption(text: String) -> void:
 	_cap.text = text
 	_cap_time = 4.0
+	Game.debug_world["caption"] = text
 
 func update_view(map_title: String, prompt: String) -> void:
 	var s := Game.state
 	var carry := "" if s.carrying == "" else "   Carrying: %s" % Content.data()["items"][s.carrying]
 	_clock_icon.texture = _clock_icons[s.phase]
 	_clock.text = "%s %s" % [s.clock(), s.phase_name()]
+	var late := Haunting.late_now(s)
+	_clock.add_theme_color_override("font_color", Color("#E8963C") if late else Color("#F4C77D"))
+	Game.debug_world["clock_late"] = late
 	_top.text = "Day %d   Coins: %d%s   [%s]" % [s.day, s.cash, carry, map_title]
 	_bottom.text = "Next: " + s.objective()
 	_prompt.text = prompt
@@ -94,6 +98,7 @@ func _process(delta: float) -> void:
 		_cap_time -= delta
 		if _cap_time <= 0.0:
 			_cap.text = ""
+			Game.debug_world["caption"] = ""
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		if _toast_time <= 0.0:
