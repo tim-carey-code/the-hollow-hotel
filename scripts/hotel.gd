@@ -334,7 +334,8 @@ func _physics_process(_delta: float) -> void:
 	if map_id == "corridor":
 		cor = {"sil": [_sil_pos.x, _sil_pos.y] if _sil != null else [], "out": _lamp_out.count(true), "reveal": _cor_reveal}
 	Game.debug_world = {"cor": cor, "map": map_id, "player": [player.position.x, player.position.y], "props": plist,
-		"lane": Maps.LANE_Y, "flow": flow, "dialog": Game.debug_world.get("dialog", {}), "toast": Game.debug_world.get("toast", "")}
+		"lane": Maps.LANE_Y, "flow": flow, "dialog": Game.debug_world.get("dialog", {}), "toast": Game.debug_world.get("toast", ""),
+		"caption": Game.debug_world.get("caption", ""), "clock_late": Game.debug_world.get("clock_late", false)}
 	if Game.debug_world["dialog"].is_empty():
 		Game.debug_world.erase("dialog")
 

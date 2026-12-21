@@ -80,7 +80,7 @@ async function interact(id) {
 
 async function saveSeed(s, minute, location = s.location) {
   // phase/world/UI are debug observations, not part of the saved game.
-  const { phase, world, fps, ui_open, ...save } = s;
+  const { phase, world, fps, ui_open, objective, caption, ...save } = s;
   await page.evaluate(seed => { window.__hh_cmd = 'load:' + JSON.stringify(seed); }, { ...save, minute, location });
 }
 
@@ -199,6 +199,31 @@ try {
   assert(night.minute >= 1260 && night.minute <= 1261);
   assert.deepEqual(night.fired_today, ['shop_open', 'arrivals', 'evening', 'shop_close', 'night']);
   await shot('03_after_rest');
+
+  // Phase 6a follow-up: with nothing pending, 23:30 is silent. 23:30 to 01:00 is 90 game minutes of real clock.
+  assert.equal(night.haunt_tonight, false); assert.equal(night.hauntings.porter?.tonight ?? false, false);
+  assert(!/before 01:00/.test(night.objective), 'no haunting line when nothing is pending: ' + night.objective);
+  await saveSeed({ ...night, settings: { ...night.settings, clock_speed: 'normal' } }, 1405);
+  await until(s => free(s) && s.minute >= 1405 && s.minute < 1410, 'live night clock before 23:30');
+  let quietCaption = '', quietToast = '', quietAmber = false, t1 = 0, t2 = 0, lateAt = 0;
+  const quietEnd = Date.now() + 240000;
+  for (;;) {
+    const s = await state();
+    if (s.caption) quietCaption = s.caption;
+    if (/getting on/.test(s.world?.toast ?? '')) quietToast = s.world.toast;
+    if (s.world?.clock_late) quietAmber = true;
+    if (!t1 && s.minute >= 1410 && s.day === night.day) { t1 = performance.now(); lateAt = s.minute; assert(s.fired_today.includes('late'), "'late' still passes on a quiet night"); }
+    if (s.day === night.day + 1) { t2 = performance.now(); break; }
+    if (Date.now() > quietEnd) throw new Error('night never ended: ' + JSON.stringify([s.day, s.minute]));
+    await sleep(30);
+  }
+  assert.equal(quietCaption, '', 'no 23:30 caption when nothing is pending');
+  assert.equal(quietToast, '', 'no 23:30 toast when nothing is pending');
+  assert.equal(quietAmber, false, 'the HUD clock stays gold when nothing is pending');
+  const lateSpan = t2 - t1, expected = (1500 - lateAt) * normalCadence;
+  assert(Math.abs(lateSpan / expected - 1) < 0.25, `23:30 -> 01:00 takes about 90 x cadence: ${lateSpan.toFixed()} ms vs ${expected.toFixed()} ms`);
+  console.log(`23:30 -> 01:00 took ${(lateSpan / 1000).toFixed(1)} s (${(lateSpan / (1500 - lateAt)).toFixed()} ms/min, normal cadence ${normalCadence.toFixed()} ms/min)`);
+  await until(s => free(s) && s.world.map === 'owner', 'awake in the owner quarters');
 
   // Preserve a normal active stay that is not due to check out tomorrow, so any
   // change to cash or its contents would be a doze penalty, not ordinary settlement.

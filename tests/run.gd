@@ -11,6 +11,9 @@ func _initialize() -> void:
 	for t: String in ["test_economy", "test_pay_once", "test_clues_once", "test_haunting_flow", "test_reload_no_duplicates",
 			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops", "test_dialogue_graph", "test_vivienne_cadence", "test_calendar_seasons", "test_festival_days", "test_candidate_defs_valid", "test_porter_after_refactor", "test_migration_v2_v3", "test_visit_collision", "test_season_end_pull", "test_seasonal_date_once", "test_wing_restore_once", "test_piano_parts", "test_piano_memory_once", "test_ballroom_event_once_per_day", "test_adrian_intro_and_cadence", "test_adrian_routes", "test_letter_delivery_once", "test_commit_gate", "test_commit_not_yet_and_as_we_are", "test_commit_flow_marriage", "test_commit_exclusive", "test_commit_reload", "test_commit_gate_friend_never", "test_ceremony_reschedule", "test_review_not_romance_adrian", "test_stars_never_affinity", "test_staff_rules", "test_concierge_holds_candidates", "test_second_arrival", "test_spirit_choice", "test_endgame_gate", "test_endgame_flow", "test_actions_vocabulary", "test_content_contract", "test_maps_build", "test_full_game_loop"]:
 		run_test(t)
+	for t: String in ["test_haunt_miss_keeps_progress", "test_haunt_resume_walked", "test_haunt_late_warning", "test_haunt_objective_tonight",
+			"test_room_103_occupied_waits", "test_concierge_skips_103", "test_sleep_reports_missed"]:
+		run_test(t)
 	for t: String in clock_tests:
 		run_test(t)
 	print("Results: %d passed, %d failed" % [passed, failed])
@@ -1473,4 +1476,337 @@ func test_full_game_loop() -> bool:
 		print("  ", id, " ", Rel.v(g, id).get("affinity"), " quest ", Rel.v(g, id).get("quest"), " introduced ", Rel.introduced(g, id), " visits ", Rel.v(g, id).get("visits"), " next ", Rel.v(g, id).get("next_visit"))
 	print("cash ", g.cash, " wings ", g.wings.keys().map(func(k): return k + ":" + g.wings[k]["state"]))
 	print("full loop: endgame day ", endgame_day, ", all routes ended by day ", d0, ", ceremonies ", stats["ceremonies"], ", partner ", g.partner, ", stars ", g.stars_best)
+	return true
+
+
+# ---------- Phase 6a follow-up: the soft haunting deadline (docs/HAUNT_DEADLINE.md) ----------
+
+const HAUNT_CHAIN: Array[String] = ["piano", "dumbwaiter", "well", "landing"]
+
+## A world in which every Phase 5 haunting up to `id` could be unlocked: earlier ones in the chain
+## are resolved, `id` itself is unlocked and waiting. The clock is left on day 1, early morning.
+func _haunt_world(g: GameState, id: String) -> void:
+	g.memory_stage = "resolved"
+	g.cash = 5000
+	for w: String in ["ballroom", "kitchen", "courtyard", "west_wing"]:
+		Wings.st(g, w)["state"] = "restored"
+	Wings.buy_part(g, "ballroom", "strings")
+	Wings.buy_part(g, "ballroom", "action")
+	Rel.v(g, "isolde")["introduced"] = true
+	for earlier: String in HAUNT_CHAIN:
+		if earlier == id:
+			break
+		Haunting.st(g, earlier)["stage"] = "resolved"
+
+func _haunt_night(id: String) -> GameState:
+	var g := fresh()
+	_haunt_world(g, id)
+	Clock.jump(g, Balance.NIGHT_START)
+	return g
+
+func test_haunt_miss_keeps_progress() -> bool:
+	# Eleanor: the memory is not entered; the photo, clues and cash stay and she returns at 21:00.
+	var e := fresh()
+	reach_night_with_photo(e)
+	eq(e.haunt_tonight, true, "Eleanor waits tonight")
+	var e_clues: Array = e.clues.duplicate()
+	var e_cash: int = e.cash
+	var r := Clock.jump(e, Balance.DAY_END)
+	eq(r["day_ended"], true, "the night ends at 01:00")
+	eq(e.day, 2, "day 2")
+	eq(e.haunt_tonight, false, "a missed cue clears")
+	eq(e.flags["photo_placed"], true, "the photograph stays where it was placed")
+	eq(e.clues, e_clues, "a miss loses no clue")
+	eq(e.cash, e_cash, "a miss costs nothing")
+	Clock.jump(e, Balance.NIGHT_START)
+	eq(e.haunt_tonight, true, "Eleanor returns at the next 21:00")
+	eq(e.can_enter_memory(), true, "and the mirror still opens the memory")
+	# The Porter: even a half-finished corridor walk keeps its stage.
+	var p := fresh()
+	_porter_ready(p)
+	Porter.enter(p)
+	Porter.reach_end(p)
+	var p_clues: Array = p.clues.duplicate()
+	Clock.jump(p, Balance.DAY_END)
+	eq(p.porter_tonight, false, "the Porter's cue clears")
+	eq(p.porter_stage, "walked", "his stage is kept")
+	eq(p.clues, p_clues, "his clue is kept")
+	Clock.jump(p, Balance.NIGHT_START)
+	eq(p.porter_tonight, true, "the Porter returns at the next 21:00")
+	# Every generic haunting, left half-way.
+	for id: String in HAUNT_CHAIN:
+		var g := _haunt_night(id)
+		eq(Haunting.tonight(g, id), true, "%s stirs tonight" % id)
+		Haunting.enter(g, id)
+		var stage := Haunting.stage(g, id)
+		var clues: Array = g.clues.duplicate()
+		var relics: Array = g.relics.duplicate()
+		var cash: int = g.cash
+		Clock.jump(g, Balance.DAY_END)
+		eq(Haunting.tonight(g, id), false, "%s: the cue clears after a miss" % id)
+		eq(Haunting.stage(g, id), stage, "%s: stage kept" % id)
+		eq(g.clues, clues, "%s: clues kept" % id)
+		eq(g.relics, relics, "%s: relics kept" % id)
+		eq(g.cash, cash, "%s: cash kept" % id)
+		Clock.jump(g, Balance.NIGHT_START)
+		eq(Haunting.tonight(g, id), true, "%s returns at the next 21:00" % id)
+	return true
+
+func test_haunt_resume_walked() -> bool:
+	for id: String in ["piano", "dumbwaiter"]:
+		var g := _haunt_night(id)
+		eq(Haunting.resume_point(g, id), "open", "%s opens from the start" % id)
+		Haunting.enter(g, id)
+		eq(Haunting.resume_point(g, id), "open", "%s restarts while active" % id)
+		Haunting.reach_end(g, id)
+		eq(Haunting.stage(g, id), "walked", "%s left at walked (step back / not yet)" % id)
+		eq(Haunting.resume_point(g, id), "choice", "%s offers its choice again the same night" % id)
+		eq(Haunting.resume_point(g, "porter"), "", "an unrelated haunting offers nothing")
+		Clock.jump(g, Balance.DAY_END)
+		eq(Haunting.stage(g, id), "walked", "%s stays walked over the day" % id)
+		eq(Haunting.resume_point(g, id), "", "%s offers nothing by day" % id)
+		Clock.jump(g, Balance.NIGHT_START)
+		eq(Haunting.resume_point(g, id), "choice", "%s offers its choice again on a later night" % id)
+		for _n in 2:
+			Clock.jump(g, Balance.DAY_END)
+			Clock.jump(g, Balance.NIGHT_START)
+		eq(Haunting.resume_point(g, id), "choice", "%s still offers it two nights on" % id)
+		var choice: String = "listen" if id == "piano" else "carry"
+		eq(Haunting.choose(g, id, choice)["ok"], true, "%s resolves from the resumed choice" % id)
+		eq(Haunting.resume_point(g, id), "", "%s is done" % id)
+		eq(Haunting.stage(g, id), "resolved", "%s resolved" % id)
+		if id == "piano":
+			eq(Haunting.unlocked(g, "dumbwaiter"), true, "resolving the piano unlocks the dumbwaiter")
+			Clock.jump(g, Balance.DAY_END)
+			Clock.jump(g, Balance.NIGHT_START)
+			eq(Haunting.tonight(g, "dumbwaiter"), true, "and the dumbwaiter stirs the next night")
+	# The soft-lock itself: a walked piano must never leave the endgame clues out of reach.
+	var m := _haunt_night("piano")
+	Haunting.enter(m, "piano"); Haunting.reach_end(m, "piano")
+	eq(Haunting.unlocked(m, "dumbwaiter"), false, "the dumbwaiter waits for the piano to resolve")
+	Haunting.choose(m, "piano", "listen")
+	eq(Haunting.unlocked(m, "dumbwaiter"), true, "it unlocks once the piano is resolved")
+	return true
+
+func test_haunt_late_warning() -> bool:
+	eq(Balance.HAUNT_WARN, 1410, "the warning is at 23:30")
+	eq(Clock.format_time(Balance.HAUNT_WARN), "23:30", "1410 is 23:30")
+	var ids: Array[String] = []
+	for event: Array in Clock.EVENTS:
+		ids.append(event[1])
+	eq(ids.has("late"), true, "'late' is a timed event")
+	var times: Array = Clock.EVENTS.map(func(ev: Array) -> int: return ev[0])
+	var sorted_times := times.duplicate()
+	sorted_times.sort()
+	eq(times, sorted_times, "the event table stays time-sorted")
+	# Pending: the warning speaks once, with a toast.
+	var g := _haunt_night("piano")
+	eq(Haunting.late_now(g), false, "no amber before 23:30")
+	var before := Clock.jump(g, Balance.HAUNT_WARN - 1)
+	eq(before["events"].has("late"), false, "nothing at 23:29")
+	var r := Clock.jump(g, Balance.HAUNT_WARN)
+	eq(r["events"], ["late"], "'late' fires at 23:30")
+	eq(String(r["msg"]).contains("night is getting on"), true, "the warning names the time pressure")
+	eq(String(r["msg"]).contains("ballroom piano"), true, "and the haunting that is waiting")
+	eq(Haunting.late_now(g), true, "the HUD clock turns amber while pending")
+	eq(Clock.jump(g, Balance.HAUNT_WARN + 10)["events"], [], "it speaks once")
+	# Reload: past events never refire, before the warning it still fires exactly once.
+	var early := _haunt_night("piano")
+	Clock.jump(early, Balance.HAUNT_WARN - 5)
+	var loaded := GameState.new()
+	loaded.from_dict(SaveManager.parse(JSON.stringify(early.to_dict())))
+	eq(Clock.jump(loaded, Balance.HAUNT_WARN)["events"], ["late"], "a reload before 23:30 still gets the warning once")
+	var after := GameState.new()
+	after.from_dict(SaveManager.parse(JSON.stringify(loaded.to_dict())))
+	eq(after.fired_today.has("late"), true, "'late' is recorded in fired_today")
+	eq(Clock.jump(after, Balance.HAUNT_WARN + 20)["events"], [], "a reload after 23:30 never refires it")
+	eq(Haunting.late_now(after), true, "the tint survives a reload while pending")
+	# Not pending: silent (the event is still recorded, so nothing refires later).
+	var quiet := fresh()
+	var q := Clock.jump(quiet, Balance.HAUNT_WARN)
+	eq(q["events"].has("late"), true, "'late' still passes on a quiet night")
+	eq(String(q["msg"]).contains("getting on"), false, "but says nothing when nothing is pending")
+	eq(Haunting.late_now(quiet), false, "and the clock stays gold")
+	# Resolved before 23:30: silent.
+	var done := _haunt_night("piano")
+	Haunting.enter(done, "piano"); Haunting.reach_end(done, "piano"); Haunting.choose(done, "piano", "listen")
+	var d := Clock.jump(done, Balance.HAUNT_WARN)
+	eq(String(d["msg"]).contains("getting on"), false, "silent once the haunting is resolved")
+	eq(Haunting.late_now(done), false, "no amber once it is resolved")
+	# Room 103 occupied: Eleanor cannot be visited tonight, so no warning for her.
+	var occupied := fresh()
+	reach_night_with_photo(occupied)
+	occupied.rooms["room_103"]["condition"] = "occupied"
+	eq(Haunting.pending_tonight(occupied), [], "an occupied Room 103 is not pending")
+	eq(String(Clock.jump(occupied, Balance.HAUNT_WARN)["msg"]).contains("getting on"), false, "no warning for a haunting that cannot happen")
+	# Order stays chronological on a Lantern night too.
+	var lantern := fresh()
+	lantern.day = 21
+	lantern._start_day()
+	Clock.jump(lantern, Balance.HAUNT_WARN + 5)
+	var order: Array = Clock.EVENTS.map(func(ev: Array) -> String: return ev[1]).filter(func(id: String) -> bool: return lantern.fired_today.has(id))
+	eq(lantern.fired_today, order, "fired_today stays time-ordered")
+	eq(lantern.fired_today.back(), "late", "'late' comes last at 23:35")
+	return true
+
+func test_haunt_objective_tonight() -> bool:
+	# A pending haunting outranks an open request at night.
+	var g := fresh()
+	_haunt_world(g, "piano")
+	Clock.jump(g, Balance.ARRIVAL_TIME)
+	g.assign_guest("room_101")
+	eq(g.objective().contains("would like"), true, "by day the request leads")
+	eq(g.objective().contains("Tonight from 21:00"), false, "a request still outranks the day line")
+	Clock.jump(g, Balance.NIGHT_START - 1)
+	Clock.jump(g, Balance.NIGHT_START)
+	eq(g.open_requests().is_empty(), false, "the request is still open")
+	var o := g.objective()
+	eq(o.contains("ballroom"), true, "the night objective names the place: " + o)
+	eq(o.contains("01:00"), true, "and the deadline: " + o)
+	eq(o.contains("would like"), false, "above open requests")
+	# Eleanor.
+	var e := fresh()
+	reach_night_with_photo(e)
+	Clock.jump(e, Balance.GUEST_LEAVES)   # the unseated guest has gone home
+	eq(e.objective().contains("Room 103") and e.objective().contains("01:00"), true, "Eleanor's objective names Room 103 and 01:00: " + e.objective())
+	# Two at once: a short list of places.
+	var two := _haunt_night("piano")
+	two.relationships[Romance.ID] = Romance.default_state(99)
+	Romance.v(two)["hint_given"] = true
+	two.porter_tonight = true
+	Clock.jump(two, Balance.GUEST_LEAVES)
+	eq(Haunting.pending_tonight(two), ["porter", "piano"], "the Porter and the piano are both pending")
+	var both := two.objective()
+	eq(both.contains("linen cupboard") and both.contains("ballroom piano") and both.contains("01:00"), true, "every pending haunting appears: " + both)
+	# Resolved: gone.
+	Haunting.enter(two, "piano"); Haunting.reach_end(two, "piano"); Haunting.choose(two, "piano", "listen")
+	Porter.enter(two); Porter.reach_end(two); Porter.choose(two, true)
+	eq(two.objective().contains("01:00"), false, "no deadline line once everything is resolved")
+	# After a miss the daytime objective says where and when.
+	var miss := _haunt_night("piano")
+	Clock.jump(miss, Balance.DAY_END)
+	eq(miss.day, 2, "morning after the miss")
+	eq(miss.objective().contains("Tonight from 21:00: the ballroom piano"), true, "daytime line after a miss: " + miss.objective())
+	Clock.jump(miss, Balance.GUEST_LEAVES)
+	eq(miss.objective().contains("01:00"), true, "and the night objective is back at 21:00: " + miss.objective())
+	# Every haunting has the text the objective needs.
+	for id: String in ["eleanor", "porter", "piano", "dumbwaiter", "well", "landing"]:
+		var def := Haunting.def(id)
+		for key: String in ["place", "objective", "missed"]:
+			eq(String(def.get(key, "")) != "", true, "%s has an '%s' text" % [id, key])
+		eq(String(def["objective"]).contains("01:00"), true, "%s's objective states the deadline" % id)
+	return true
+
+func test_room_103_occupied_waits() -> bool:
+	var g := fresh()
+	g.cash = 400
+	g.inspect_clue("clue_photo")
+	g.repair_room("room_103")
+	g.place_photo()
+	g.rooms["room_103"]["condition"] = "ready"
+	Clock.jump(g, Balance.ARRIVAL_TIME)
+	eq(g.assign_guest("room_103")["ok"], true, "a guest takes Room 103")
+	for sid: String in g.stays:
+		g.stays[sid]["request_done"] = true   # the occupied-room line is for a quiet night
+	Clock.jump(g, Balance.NIGHT_START)
+	eq(g.haunt_tonight, true, "the cue is set")
+	eq(g.can_enter_memory(), false, "but the room is occupied")
+	eq(g.objective().contains("tomorrow night"), true, "the objective says tomorrow night: " + g.objective())
+	eq(g.objective().contains("occupied"), true, "and why")
+	eq(Haunting.pending_tonight(g), [], "nothing is pending tonight")
+	var r := g.sleep()
+	eq(r["missed"], [], "nothing is reported as missed")
+	eq(g.flags["photo_placed"], true, "the photograph stays")
+	for sid: String in g.pending_checkouts():
+		g.checkout(sid)
+	eq(g.room_vacant("room_103"), true, "the room is vacant after checkout")
+	Clock.jump(g, Balance.GUEST_LEAVES)
+	eq(g.haunt_tonight, true, "tomorrow night the cue is set again")
+	eq(g.can_enter_memory(), true, "and Eleanor can appear")
+	eq(g.objective().contains("Room 103") and g.objective().contains("01:00"), true, "the objective is the mirror again: " + g.objective())
+	return true
+
+func test_concierge_skips_103() -> bool:
+	var g := fresh()
+	g.stars_best = 3
+	g.flags["photo_placed"] = true
+	g.rooms["room_101"]["condition"] = "dirty"
+	g.rooms["room_103"]["condition"] = "ready"
+	g.rooms["room_105"]["condition"] = "ready"
+	Staff.hire(g, "concierge")
+	eq(g.haunt_ready(), true, "Eleanor is due")
+	g.arrival = {"guest": "harold_pike", "status": "waiting"}
+	g.phase = Balance.EVENING - 1
+	g.advance_phase()
+	eq(g.arrival["status"], "seated", "the guest is seated")
+	eq(g.stay_in_room("room_105").get("guest", ""), "harold_pike", "in Room 105")
+	eq(g.rooms["room_103"]["condition"], "ready", "Room 103 is left free for Eleanor")
+	# Only 103 free: the guest waits rather than taking it.
+	var h := fresh()
+	h.stars_best = 3
+	h.flags["photo_placed"] = true
+	h.rooms["room_101"]["condition"] = "dirty"
+	h.rooms["room_103"]["condition"] = "ready"
+	h.rooms["room_105"]["condition"] = "dirty"
+	Staff.hire(h, "concierge")
+	h.arrival = {"guest": "harold_pike", "status": "waiting"}
+	h.phase = Balance.EVENING - 1
+	h.advance_phase()
+	eq(h.arrival["status"], "waiting", "the guest waits at the desk instead")
+	eq(h.rooms["room_103"]["condition"], "ready", "Room 103 stays free")
+	# Without the haunting due, 103 is an ordinary room again.
+	var k := fresh()
+	k.stars_best = 3
+	k.rooms["room_101"]["condition"] = "dirty"
+	k.rooms["room_103"]["condition"] = "ready"
+	k.rooms["room_105"]["condition"] = "dirty"
+	Staff.hire(k, "concierge")
+	eq(k.haunt_ready(), false, "no photograph, no haunting")
+	k.arrival = {"guest": "harold_pike", "status": "waiting"}
+	k.phase = Balance.EVENING - 1
+	k.advance_phase()
+	eq(k.arrival["status"], "seated", "seated when Eleanor is not due")
+	eq(k.rooms["room_103"]["condition"], "occupied", "in Room 103")
+	return true
+
+func test_sleep_reports_missed() -> bool:
+	var g := _haunt_night("piano")
+	var r := g.sleep()
+	eq(r["missed"], ["piano"], "sleep() reports the missed haunting")
+	eq(Haunting.missed_note(r["missed"]).contains("ballroom"), true, "the morning toast names it: " + Haunting.missed_note(r["missed"]))
+	eq(Haunting.pending_tonight(g), [], "nothing is pending in the morning")
+	eq(Haunting.tonight(g, "piano"), false, "the cue clears")
+	# A doze at 01:00 reports the same.
+	var d := _haunt_night("well")
+	var z := Clock.jump(d, Balance.DAY_END)
+	eq(z["missed"], ["well"], "the 01:00 doze reports it too")
+	# Two missed at once, in a stable order.
+	var two := _haunt_night("piano")
+	two.relationships[Romance.ID] = Romance.default_state(99)
+	Romance.v(two)["hint_given"] = true
+	two.porter_tonight = true
+	var t2 := two.sleep()
+	eq(t2["missed"], ["porter", "piano"], "both are reported")
+	eq(Haunting.missed_note(t2["missed"]).contains("linen cupboard") and Haunting.missed_note(t2["missed"]).contains("ballroom piano"), true, "the note names both: " + Haunting.missed_note(t2["missed"]))
+	# Eleanor.
+	var e := fresh()
+	reach_night_with_photo(e)
+	eq(e.sleep()["missed"], ["eleanor"], "Eleanor is reported")
+	# All resolved: empty list.
+	var done := _haunt_night("piano")
+	Haunting.enter(done, "piano"); Haunting.reach_end(done, "piano"); Haunting.choose(done, "piano", "listen")
+	eq(done.sleep()["missed"], [], "an empty list when everything is resolved")
+	var quiet := fresh()
+	Clock.jump(quiet, Balance.NIGHT_START)
+	eq(quiet.sleep()["missed"], [], "an empty list on a quiet night")
+	eq(Haunting.missed_note([]), "", "no note when nothing was missed")
+	# Nothing is lost.
+	var kept := _haunt_night("dumbwaiter")
+	Haunting.enter(kept, "dumbwaiter")
+	var cash: int = kept.cash
+	kept.sleep()
+	eq(kept.cash, cash, "a miss costs nothing")
+	eq(Haunting.stage(kept, "dumbwaiter"), "active", "its stage is kept")
+	Clock.jump(kept, Balance.NIGHT_START)
+	eq(Haunting.tonight(kept, "dumbwaiter"), true, "and it returns at the next 21:00")
 	return true

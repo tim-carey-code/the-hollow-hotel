@@ -32,10 +32,12 @@ async function goTo(id){
   await moveAxis('y', s.world.lane); await moveAxis('x', sx); await moveAxis('y', sy);
 }
 // Answer dialogs until none remain. prefs: regexes tried in order against option labels.
+let frozen=null;   // while set, the clock must not move while a dialogue or set piece is open
 async function dialogs(prefs=[]){
   await sleep(120); const used=new Set();
   for(let guard=0; guard<40; guard++){
     const s=await S();
+    if(frozen!==null && (s.world.dialog || s.world.flow)){ if(frozen.minute===undefined) frozen.minute=s.minute; assert.equal(s.minute, frozen.minute, frozen.label+': a set piece stops the clock'); }
     if(!s.world.dialog || !s.world.dialog.options){ if(s.ui_open===0) return; await sleep(60); continue; }
     const opts=s.world.dialog.options; let idx=-1;
     for(const re of prefs){ if(used.has(re)) continue; idx=opts.findIndex(o=>re.test(o)); if(idx>=0){ used.add(re); break; } }
@@ -47,6 +49,8 @@ async function dialogs(prefs=[]){
   throw new Error('dialog loop did not end');
 }
 async function act(id, prefs=[]){ await goTo(id); await key('KeyE'); await dialogs(prefs); }
+// Same as act, asserting that `minute` is unchanged for as long as the haunting's dialogue is open.
+async function actFrozen(id, prefs, label){ frozen={label}; try{ await act(id, prefs); } finally{ frozen=null; } }
 // Tab is ignored while a map fade or flow holds the controls, so retry until the phase moves.
 async function tab(){
   const before=(await S()).phase;
@@ -240,7 +244,16 @@ if(process.env.START==='full_stage2a' || !process.env.START || process.env.START
   s=await S(); console.log('hosted', s.cash-c0);
   await advanceTo(3);
   s=await S(); assert.equal(s.hauntings.piano.tonight,true,'piano stirs tonight');
-  await toMap('ballroom'); await act('eleanor_piano',[/Stay and listen/]);
+  // Phase 6a follow-up: step back first. The waltz must still be waiting, same night and the next.
+  await toMap('ballroom');
+  await actFrozen('eleanor_piano',[/Step back into the hall/],'piano, stepping back');
+  s=await S(); assert.equal(s.hauntings.piano.stage,'walked','piano left at walked'); assert.equal(s.hauntings.piano.tonight,true,'still tonight');
+  await actFrozen('eleanor_piano',[/Step back into the hall/],'piano, stepping back again');
+  s=await S(); assert.equal(s.hauntings.piano.stage,'walked','still walked');
+  await sleep(300);
+  await act('eleanor_piano'); // the choice is offered again: look at it, then dismiss it with the last option
+  s=await S(); assert.equal(s.hauntings.piano.stage,'walked','a second step back changes nothing');
+  await actFrozen('eleanor_piano',[/Stay and listen/],'piano, the resumed choice');
   s=await until(x=>x.hauntings.piano.stage==='resolved' && !x.world.dialog,'piano haunting resolved',40000);
   assert(s.clues.includes('clue_piano'),'W1 clue');
   console.log('STAGE 3b piano haunting (real UI) OK');
@@ -307,9 +320,9 @@ if(!['full_stage5','full_stage6'].includes(process.env.START)){
   for(let night=0; night<6 && !(await S()).clues.includes('clue_well'); night++){
     await advanceTo(3); s=await S();
     if(s.hauntings.dumbwaiter && s.hauntings.dumbwaiter.tonight && !['resolved'].includes(s.hauntings.dumbwaiter.stage)){
-      await toMap('kitchen'); await goTo('dumbwaiter'); await key('KeyE'); await dialogs(); await moveAxis('y',(await S()).world.lane); await moveAxis('x',540); await dialogs([/Carry the tray/]); await until(x=>x.hauntings.dumbwaiter.stage==='resolved','dumbwaiter',30000); console.log('dumbwaiter resolved');
+      await toMap('kitchen'); await goTo('dumbwaiter'); frozen={label:'dumbwaiter'}; await key('KeyE'); await dialogs(); await moveAxis('y',(await S()).world.lane); await moveAxis('x',540); await dialogs([/Carry the tray/]); frozen=null; await until(x=>x.hauntings.dumbwaiter.stage==='resolved','dumbwaiter',30000); console.log('dumbwaiter resolved');
     } else if(s.hauntings.well && s.hauntings.well.tonight && s.hauntings.well.stage!=='resolved'){
-      await toMap('courtyard'); await goTo('well'); await key('KeyE'); await dialogs(); await moveAxis('y',(await S()).world.lane); await moveAxis('x',150); await dialogs([/Lean closer/]); await until(x=>x.hauntings.well.stage==='resolved','well',30000); console.log('well resolved');
+      await toMap('courtyard'); await goTo('well'); frozen={label:'well'}; await key('KeyE'); await dialogs(); await moveAxis('y',(await S()).world.lane); await moveAxis('x',150); await dialogs([/Lean closer/]); frozen=null; await until(x=>x.hauntings.well.stage==='resolved','well',30000); console.log('well resolved');
     }
     if(!(await S()).clues.includes('clue_well')){ await toMap('lobby'); await sleepToNextDay(); await settleCheckouts(); }
   }
