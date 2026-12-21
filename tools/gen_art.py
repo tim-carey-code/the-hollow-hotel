@@ -1,11 +1,21 @@
 """Generates all Hollow Hotel pixel art (draft source) into assets/art. Run: python3 tools/gen_art.py"""
-import os, sys
+import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from pixel import Img, rng
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'art')
+MANIFEST = os.path.join(os.path.dirname(__file__), '..', 'assets', 'art_manifest.json')
 os.makedirs(OUT, exist_ok=True)
-def save(img, name): img.save(os.path.join(OUT, name + '.png'))
+
+# Assets drawn in Aseprite (art_src/, recorded in the manifest) are never overwritten here.
+_DRAWN = {}
+if os.path.exists(MANIFEST):
+    _DRAWN = {k for k, v in json.load(open(MANIFEST)).items() if v.get('source') == 'aseprite'}
+
+def save(img, name):
+    if name + '.png' in _DRAWN:
+        return  # drawn art: exported by tools/export_art.py, not generated
+    img.save(os.path.join(OUT, name + '.png'))
 
 # ---------------- backgrounds (640x360) ----------------
 def planks(im, y0, y1, seed, base='wood', dark='wood_dark', light='wood_light'):

@@ -1,0 +1,26 @@
+GIMP Palette
+Name: Hollow Hotel
+Columns: 8
+# Generated from tools/pixel.py PAL.
+ 23  24  32	shadow
+ 57  68  82	fog
+ 98  64  82	plum
+121  57  67	burgundy
+112  81  61	wood
+244 199 125	candle
+230 214 182	parchment
+131 192 186	spectral
+ 14  15  20	black
+ 78  56  40	wood_dark
+138 104  80	wood_light
+ 70  48  60	plum_dark
+122  86 104	plum_light
+ 90  42  50	burg_dark
+ 42  50  62	fog_dark
+ 80  96 122	fog_light
+200 154  85	candle_dark
+191 174 144	parch_dark
+ 90 138 134	spec_dark
+217 169 138	skin
+184 136 104	skin_dark
+247 240 224	white
