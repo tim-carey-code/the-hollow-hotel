@@ -78,6 +78,7 @@ func _ready() -> void:
 	var spr := CharacterSprite.new()
 	spr.setup("char_player")
 	player.add_child(spr)
+	player.add_child(Art.make_shadow(22.0))
 	player.sprite = spr
 	player.stepped.connect(func() -> void: Audio.sfx("step", "", -14.0))
 	actors.add_child(player)
@@ -98,6 +99,14 @@ func _ready() -> void:
 	flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fx.add_child(flash_rect)
 	if Game.e2e:
+		Game.e2e_spawn.connect(func(tex: String, x: float, y: float) -> void:
+			var spawned := CharacterSprite.new()
+			spawned.setup(tex)
+			if not spawned.spirit:
+				spawned.add_child(Art.make_shadow(22.0))
+			spawned.position = Vector2(x, y)
+			actors.add_child(spawned)
+			_gen.append(spawned))
 		Game.e2e_say.connect(func(who: String, text: String) -> void:
 			if not flow and not Game.busy():
 				_run(func() -> void: await box.ask(who, text, ["Continue"])))
@@ -195,12 +204,9 @@ func _rebuild_props() -> void:
 			var cs := CharacterSprite.new()
 			cs.setup(p["tex"])
 			cs.position = Vector2(r.get_center().x, r.end.y)
-			if p["tex"] == "char_eleanor":
-				cs.modulate = Color(1, 1, 1, 0.8)
-				var tw := cs.create_tween().set_loops()
-				tw.tween_property(cs, "offset:y", -49.0, 1.2)
-				tw.tween_property(cs, "offset:y", -47.0, 1.2)
 			node = cs
+			if not cs.spirit:
+				cs.add_child(Art.make_shadow(22.0))
 		else:
 			var t := Art.tex(p["tex"])
 			var sp := Sprite2D.new()
@@ -211,6 +217,8 @@ func _rebuild_props() -> void:
 			if String(p["tex"]).begins_with("fireplace"):
 				_fireplace = sp
 			node = sp
+			if p["solid"] and r.size.x >= 12.0:
+				sp.add_child(Art.make_shadow(minf(float(t.get_width()), r.size.x) * 0.9, 0.2))
 		actors.add_child(node)
 		_gen.append(node)
 		if p["solid"]:
@@ -339,7 +347,8 @@ func _physics_process(_delta: float) -> void:
 		cor = {"sil": [_sil_pos.x, _sil_pos.y] if _sil != null else [], "out": _lamp_out.count(true), "reveal": _cor_reveal}
 	Game.debug_world = {"cor": cor, "map": map_id, "player": [player.position.x, player.position.y], "props": plist,
 		"lane": Maps.LANE_Y, "flow": flow, "dialog": Game.debug_world.get("dialog", {}), "toast": Game.debug_world.get("toast", ""),
-		"caption": Game.debug_world.get("caption", ""), "clock_late": Game.debug_world.get("clock_late", false)}
+		"caption": Game.debug_world.get("caption", ""), "clock_late": Game.debug_world.get("clock_late", false),
+		"spirit_pulse": Game.debug_world.get("spirit_pulse", -1.0)}
 	if Game.debug_world["dialog"].is_empty():
 		Game.debug_world.erase("dialog")
 
@@ -1045,7 +1054,6 @@ func _enter_corridor_state() -> void:
 	if s.porter_stage == "active":
 		_sil = CharacterSprite.new()
 		_sil.setup("char_ambrose")
-		_sil.modulate = Color(1, 1, 1, 0.55)
 		_sil_pos = Vector2(Maps.CELLAR_X - 50.0, 170.0)
 		_sil.position = _sil_pos
 		_sil.face(Vector2.LEFT, false)

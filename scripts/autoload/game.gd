@@ -13,6 +13,7 @@ var _timer := 0.0
 
 signal toast(text: String)
 signal e2e_say(speaker: String, text: String)   # E2E only: 'say:Speaker|text' opens a dialogue
+signal e2e_spawn(tex: String, x: float, y: float)   # E2E only: 'spawn:char_x,x,y' puts a character in the room
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -78,6 +79,12 @@ func _process(delta: float) -> void:
 	elif cmd.begins_with("say:"):
 		var parts := cmd.substr(4).split("|", true, 1)
 		e2e_say.emit(parts[0], parts[1] if parts.size() > 1 else "")
+	elif cmd.begins_with("flashes:"):   # E2E only: 'flashes:1' turns "Reduce flashes" on
+		state.settings["reduce_flashes"] = cmd.substr(8) == "1"
+	elif cmd.begins_with("spawn:"):
+		var a := cmd.substr(6).split(",")
+		if a.size() == 3:
+			e2e_spawn.emit(a[0], float(a[1]), float(a[2]))
 	_timer += delta
 	if _timer < 0.1:
 		return

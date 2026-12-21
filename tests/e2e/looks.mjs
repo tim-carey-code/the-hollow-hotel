@@ -24,7 +24,15 @@ for (const [w,h,tag] of [[1280,720,'2x'],[640,360,'1x'],[844,390,'phone']]) {
   await p.waitForFunction(()=>window.__hh && window.__hh.world && window.__hh.world.map==='lobby', null, {timeout:60000});
   for (let i=0;i<3;i++){ await sleep(600); await p.keyboard.press('KeyE'); }
   await sleep(800);
+  for (const [t,x] of [['char_player',0],['char_vivienne',250],['char_eleanor',340]]) if (x) await p.evaluate(([t,x])=>{ window.__hh_cmd = `spawn:${t},${x},230`; }, [t,x]) , await sleep(300);
+  await sleep(1500);
   await p.screenshot({path:`build/shots/looks_${tag}_lobby.png`});
+  if (tag === '2x') {   // spirits pulse unless "Reduce flashes" is on
+    assert((await p.evaluate(()=>window.__hh)).world.spirit_pulse > 0, 'spirit pulses by default');
+    await p.evaluate(()=>{ window.__hh_cmd = 'flashes:1'; }); await sleep(600);
+    assert.strictEqual((await p.evaluate(()=>window.__hh)).world.spirit_pulse, 0, 'Reduce flashes removes the pulse');
+    await p.evaluate(()=>{ window.__hh_cmd = 'flashes:0'; }); await sleep(600);
+  }
   for (const [who, text] of LINES) {
     await say(p, who, text);
     const d = (await p.evaluate(()=>window.__hh)).world.dialog;

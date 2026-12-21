@@ -6,6 +6,13 @@ extends AnimatedSprite2D
 const DIRS: Array[String] = ["down", "left", "right", "up"]
 static var _cache: Dictionary = {}
 var facing := "down"
+var spirit := false
+var _mat: ShaderMaterial
+var _pulse := -1.0
+var _glow: Sprite2D
+var _motes: CPUParticles2D
+static var _spectral: Shader
+const MOTE_COUNT := 10      # plan 2.5: at most 12 drifting motes
 
 static func frames_for(tex_name: String) -> SpriteFrames:
 	if _cache.has(tex_name):
@@ -35,6 +42,8 @@ func setup(tex_name: String) -> void:
 	centered = false
 	offset = Vector2(-16, -47)
 	play("idle_down")
+	if Content.is_spirit(tex_name):
+		_make_spirit()
 
 func face(dir: Vector2, moving: bool) -> void:
 	if dir.length() > 0.1:
@@ -42,3 +51,91 @@ func face(dir: Vector2, moving: bool) -> void:
 	var anim := ("walk_" if moving else "idle_") + facing
 	if animation != anim:
 		play(anim)
+
+## Spirits (content.json -> spirits): spectral shader, a soft glow, drifting motes, a 1 s fade-in and a gentle bob.
+func _make_spirit() -> void:
+	spirit = true
+	if _spectral == null:
+		_spectral = load("res://assets/shaders/spectral.gdshader")
+	_mat = ShaderMaterial.new()
+	_mat.shader = _spectral
+	material = _mat
+	_apply_pulse()
+	_mat.set_shader_parameter("reveal", 0.0)
+	create_tween().tween_property(_mat, "shader_parameter/reveal", 1.0, 1.0)
+	var bob := create_tween().set_loops()
+	bob.tween_property(self, "offset:y", -49.0, 1.2).set_trans(Tween.TRANS_SINE)
+	bob.tween_property(self, "offset:y", -47.0, 1.2).set_trans(Tween.TRANS_SINE)
+	_glow = Sprite2D.new()
+	_glow.texture = Art.glow()
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_glow.material = add
+	_glow.position = Vector2(0, -24)
+	_glow.scale = Vector2(0.55, 0.7)
+	_glow.modulate = Color(0.35, 0.55, 0.52, 0.5)
+	_glow.show_behind_parent = true
+	add_child(_glow)
+	_motes = CPUParticles2D.new()
+	_motes.amount = MOTE_COUNT
+	_motes.lifetime = 3.0
+	_motes.preprocess = 3.0
+	_motes.local_coords = false
+	_motes.position = Vector2(0, -20)
+	_motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_motes.emission_rect_extents = Vector2(9, 16)
+	_motes.direction = Vector2(0, -1)
+	_motes.spread = 25.0
+	_motes.gravity = Vector2.ZERO
+	_motes.initial_velocity_min = 4.0
+	_motes.initial_velocity_max = 9.0
+	_motes.scale_amount_min = 1.0
+	_motes.scale_amount_max = 1.0
+	_motes.color = Color(0.85, 0.95, 0.9, 0.8)
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1, 1, 1, 0))
+	ramp.add_point(0.3, Color(1, 1, 1, 1))
+	ramp.set_color(ramp.get_point_count() - 1, Color(1, 1, 1, 0))
+	_motes.color_ramp = ramp
+	add_child(_motes)
+
+func _process(_delta: float) -> void:
+	if spirit:
+		_apply_pulse()
+
+func _apply_pulse() -> void:
+	var p := 0.0 if bool(Game.state.settings.get("reduce_flashes", false)) else 0.08
+	if p != _pulse:
+		_pulse = p
+		_mat.set_shader_parameter("pulse", p)
+		Game.debug_world["spirit_pulse"] = p
+		if _glow != null:
+			_glow.modulate.a = 0.5 if p > 0.0 else 0.4
+
+## Leaves: dissolves into motes, then frees itself. Non-spirits just free.
+func dissolve_out() -> void:
+	if not spirit:
+		queue_free()
+		return
+	var burst := CPUParticles2D.new()
+	burst.amount = MOTE_COUNT
+	burst.one_shot = true
+	burst.explosiveness = 0.9
+	burst.lifetime = 1.4
+	burst.position = Vector2(0, -22)
+	burst.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	burst.emission_rect_extents = Vector2(9, 16)
+	burst.direction = Vector2(0, -1)
+	burst.spread = 40.0
+	burst.gravity = Vector2.ZERO
+	burst.initial_velocity_min = 8.0
+	burst.initial_velocity_max = 18.0
+	burst.color = Color(0.85, 0.95, 0.9, 0.9)
+	add_child(burst)
+	burst.emitting = true
+	if _motes != null:
+		_motes.emitting = false
+	var tw := create_tween()
+	tw.tween_property(_mat, "shader_parameter/dissolve", 1.0, 1.0)
+	tw.tween_interval(0.5)
+	tw.tween_callback(queue_free)
