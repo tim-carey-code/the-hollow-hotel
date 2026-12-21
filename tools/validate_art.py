@@ -49,16 +49,19 @@ bad = 0
 for f in sorted(os.listdir(ART)):
     if not f.endswith('.png'): continue
     w, h, rows = read_png(os.path.join(ART, f))
-    off = set(); semi = 0
+    off = set(); semi = 0; clear = 0
     for row in rows:
         for x in range(w):
             r, g, b, a = row[x * 4:x * 4 + 4]
+            if a == 0: clear += 1
             if a not in (0, 255): semi += 1
             elif a == 255 and (r, g, b) not in ALLOWED: off.add((r, g, b))
     if f.startswith('char_') and (w, h) != (128, 192):
         print('FAIL', f, 'sheet must be 128x192 (4x4 of 32x48), got', w, h); bad += 1
     if f.startswith('bg_') and (w, h) != (640, 360):
         print('FAIL', f, 'background must be 640x360'); bad += 1
+    if f.startswith('bg_') and clear:
+        print('FAIL', f, 'background must be fully opaque,', clear, 'transparent px'); bad += 1   # PHASE6_PLAN 3.8
     if f.startswith('portrait_') and (w, h) != (64, 64):
         print('FAIL', f, 'portrait must be 64x64, got', w, h); bad += 1
     if off or semi:
