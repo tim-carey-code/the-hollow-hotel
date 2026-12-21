@@ -90,7 +90,7 @@ s=await state(); assert.equal(s.day,2); assert.equal(s.phase,0);
 // ---- day 2: checkout pays once, repair 103, place photo ----
 await goTo('door_out'); await key('KeyE'); await sleep(300);
 await act('guest_checkout',[/Settle/]);            s=await state(); assert.equal(s.cash,185,'165+20 request');
-await sleep(300);
+await sleep(2500);   // let the web build sync the save to IndexedDB, as the later reloads do
 // Reload: progress must persist, nothing pays twice.
 await page.reload(); await sleep(5000); await page.mouse.click(640,360); await sleep(300);
 await key('KeyE'); await until(s=>s.world && s.world.map, 'reloaded');
