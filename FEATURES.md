@@ -72,6 +72,7 @@ Plan: `docs/PHASE6_PLAN.md` (approved 2026-12-20). Prompted by the first outside
 | Feature | Status |
 |---|---|
 | 6a Running clock with timed arrivals, shop hours and night cues; pauses during UI, fades, set pieces and when unfocused or hidden. Rest on the lobby bench or owner's armchair, or wake in bed after dozing off at 01:00 with no extra penalty. HUD clock replaces Advance; Relaxed speed persists. Save v4 migrates real v1–v3 saves. Tests: 2313 rules assertions (incl. economy soak and v3 fixture migration); `tests/e2e/phase6a.mjs` plus phase4, phase5, phase5b, playthrough and fullgame all pass | done |
+| 6a follow-up: haunt deadline. Soft 01:00 deadline with a 23:30 warning, night objectives and cues for every haunting, a morning note after a miss (nothing lost), Room 103 guard, and the piano/dumbwaiter `walked` resume fix. Plan: `docs/HAUNT_DEADLINE.md`, `PHASE6_PLAN.md` section 1.11 | todo |
 | 6b Aseprite pipeline over MCP, every character redrawn with its own silhouette (look-alike guard), Pip as a cat, spectral ghost shader and footless ghosts, 64x64 portraits, drop shadows, framed dialogue box | todo |
 | 6c Hollowwick as an island (dialogue rewrites), Harbour and Shore maps, ferry with optional luggage, tides, beachcombing and satchel, messages in bottles, Nell's stall, save v5 | todo |
 | 6d Request catalogue (fetch, find, luggage, wake, post, recommend), 1-3 requests per stay, rumours that unlock 8 new guests, 3 returning-guest stories, request board, save v6 | todo |

@@ -74,6 +74,7 @@ The plan's mix stays about 70% cozy, 20% mystery and 10% horror. Phase 6 has **n
 | 17:00 | Evening begins. Miss Finch seats a waiting pool guest, and the festival note shows. | the `EVENING` branch of `advance_phase` |
 | 21:00 | Night begins. Night cues fire (Eleanor, the Porter, `Haunting.on_night`), and in 6c unfetched luggage goes up. | the `NIGHT` branch |
 | 22:00 | A guest still waiting gives up; candidates are rescheduled as today (`_guest_leaves`) | the `NIGHT` branch (was 21:00) |
+| 23:30 | Late warning (`late`): only if a haunting is still pending tonight, a chime, caption and toast, and the HUD clock turns amber (section 1.11). | none |
 | 01:00 | Doze off (section 1.4) | none |
 
 Every handler is idempotent. Firing twice can't double anything, so the `fired_today` record is a second guard, not the only one.
@@ -92,6 +93,7 @@ This is the `GAME_PLAN.md` §3 rule. The clock never runs while the player can't
 - **Sleep** in the owner's bed at any hour, as now. `sleep()` still settles the day exactly once (`last_settled_day`).
 - **Doze off at 01:00.** Wherever the player is, the screen fades, `sleep()` runs, and they wake in the owner's quarters: *"You wake in your own bed. Someone put a blanket over you."* Nothing is lost: no coins, no items, no progress. A set piece can't be cut off, because the clock is stopped during one.
 - **Rest** in the new armchair in the owner's quarters or on the new bench in the lobby. It offers "Rest until evening (17:00)" and "Rest until night (21:00)", each shown only while it lies ahead. Time runs through `Clock.tick` behind a fade, so every event fires in order, exactly as if the player had waited. Haunting nights never require standing about.
+- **A missed haunting loses nothing.** If the night ends with a haunting still waiting, its `tonight` cue clears, its stage, clues and relics stay, and it returns at the next 21:00. A morning toast says so (section 1.11).
 
 ### 1.5 Clock speed (setting)
 **Normal** is 0.7 s per game minute. **Relaxed** is 1.4 s, which makes days twice as long. It is stored in `settings.clock_speed` next to the existing accessibility settings.
@@ -141,6 +143,19 @@ Making time continuous doubles nothing.
 - `test_daily_limits_hold`
 - `test_migration_v3_v4` (on the real fixtures)
 - `test_economy_soak` (a scripted diligent player reaches the basement gate between day 30 and day 45; the Phase 5 estimate was 32-40)
+- the haunt-deadline tests in section 1.11
+
+### 1.11 Haunting nights and the 01:00 deadline (6a follow-up)
+Full analysis: `docs/HAUNT_DEADLINE.md`. The deadline stays, but it is **soft**: announced, forgiving and never a soft-lock.
+- **The rule.** Only free walking spends the night (set pieces stop the clock), so the longest route to a haunting is about a fifth of the night. A miss already costs no progress; the gap was that the player wasn't told.
+- **Warning.** `Balance.HAUNT_WARN := 1410` (23:30) fires the timed event `late`. It speaks only while `Haunting.pending_tonight(s)` is non-empty: a chime, the caption "[A clock somewhere strikes half past eleven]", a toast ("The night is getting on. The piano won't play past one."), and the HUD clock turns amber until 01:00.
+- **Night cues.** Every haunting's 21:00 cue gets a sound and caption (today only Eleanor and the Porter do), and the night objective names the place and "before 01:00", outranking open requests. Text lives in a new `objective` field per haunting in `content.json`.
+- **On a miss.** `sleep()` returns `missed: [ids]`; the morning toast says "The piano played to an empty ballroom. It will try again tonight." and the daytime objective reads "Tonight from 21:00: the ballroom piano." Nothing is saved for this.
+- **Room 103 occupied.** Eleanor waits for tomorrow night; the objective says so, and `Staff.evening` never seats a guest in 103 while `haunt_ready()`.
+- **Resume bug fixed first.** Piano and dumbwaiter stages left at `walked` ("Step back into the hall." / "Not yet.") resume at their choice, through `Haunting.resume_point`. Without this a missed night could lock the endgame.
+- **No save change.** `SAVE_VERSION` stays 4; `late` is recorded in `fired_today`.
+- **Tests (`tests/run.gd`):** `test_haunt_miss_keeps_progress`, `test_haunt_resume_walked`, `test_haunt_late_warning`, `test_haunt_objective_tonight`, `test_room_103_occupied_waits`, `test_concierge_skips_103`, `test_sleep_reports_missed`.
+- **Playwright:** `haunt.mjs` (23:30 warning, then a miss and a catch-up through the real UI), `phase6a.mjs` (no warning when nothing is pending; 23:30 → 01:00 takes about 90 × cadence), `fullgame.mjs` (the piano choice resumes after stepping back; `minute` is unchanged across each haunting).
 
 ---
 
@@ -545,6 +560,17 @@ Plus `playthrough.mjs`, `phase4.mjs`, `phase5.mjs`, `phase5b.mjs`, and `fullgame
 **Suggested `/goal` text for 6a:**
 > Build Phase 6a per `docs/PHASE6_PLAN.md` section 1. Done when: (1) `save_v3_*` fixtures are committed before any schema change; (2) a scene-free `Clock` runs the day from 07:00 to 01:00 at 10 game minutes per 7 real seconds, with Morning, Afternoon, Evening and Night derived from the minute so every existing `phase` read still works; (3) timed events (13:30 arrivals, 17:00 evening and Miss Finch, 21:00 night cues, 22:00 a waiting guest leaves, shop hours) fire once per day in time order and never again on reload; (4) the clock stops in dialogue, menus, the ledger, set pieces, map fades and a hidden tab; (5) at 01:00 the player dozes off and wakes in the owner's quarters having lost nothing, and an armchair and a lobby bench rest until evening or night, firing the same events as waiting; (6) a Relaxed clock-speed setting is saved; (7) the HUD shows a clock instead of the Advance button, and Tab survives only under `?e2e=1`; (8) save v4 migrates v1-v3 saves (real fixtures); (9) headless tests cover section 1.10 including the economy soak, and Playwright `phase6a.mjs` plus every earlier e2e script pass. Update FEATURES.md and commit per feature.
 
+#### 6a follow-up: haunt deadline (on `phase6a`, before PR #2 merges)
+**Scope**, in this order, one commit each:
+1. fix the piano and dumbwaiter `walked` soft-lock with `Haunting.resume_point` (a Phase 5 bug; safe to land on `main` alone if PR #2 stalls),
+2. the soft deadline of section 1.11: `Haunting.pending_tonight`, night objectives, the 23:30 `late` event and HUD tint, sounds for every night cue, the morning miss toast, the Room 103 guard, and `objective` plus the current caption in the `window.__hh` feed,
+3. docs: this plan, `FEATURES.md`, and `docs/HAUNT_DEADLINE.md` marked built.
+
+**Tests:** section 1.11. No save version bump.
+
+**Suggested `/goal` text for the 6a follow-up:**
+> On branch `phase6a`, per `docs/PHASE6_PLAN.md` section 1.11 and `docs/HAUNT_DEADLINE.md`, in three commits. Done when: (1) a piano or dumbwaiter left at stage `walked` offers its choice again on the same night and every later night, and the dumbwaiter then unlocks; (2) every pending haunting appears in the night objective (place plus "before 01:00", above open requests) and has a 21:00 sound and caption; (3) at 23:30 a chime, caption, toast and amber HUD clock appear only while a haunting is pending, never refire on reload, and never appear when nothing is pending; (4) missing a haunting loses nothing, returns it at the next 21:00, and shows a morning toast naming it; (5) `Staff.evening` never seats a guest in Room 103 while Eleanor is due, and the occupied-103 objective says tomorrow night; (6) `SAVE_VERSION` stays 4; (7) the seven section 1.11 headless tests pass with the existing suite, and `haunt.mjs`, `phase6a.mjs` and `fullgame.mjs` are extended and pass with every earlier e2e script. Update `FEATURES.md` and commit per task.
+
 ### 6b: Faces
 **Scope:**
 - Aseprite and MCP verified,
@@ -559,6 +585,8 @@ Plus `playthrough.mjs`, `phase4.mjs`, `phase5.mjs`, `phase5b.mjs`, and `fullgame
 - the framed dialogue box and HUD.
 
 **New rules:** spirits come from data; every speaker has a portrait.
+
+**Haunt-deadline note:** the 23:30 cue is a colour tint plus a caption, so the new HUD and framed dialogue box can restyle it without touching the logic.
 
 **Headless tests:** `test_spirits_have_art`, `check_textures.gd` covering `portrait_*`, and `validate_art.py` (look-alike guard, portrait size, manifest coverage).
 
@@ -597,6 +625,8 @@ Plus `responsive.mjs`, and `fps.mjs` within 10% of the recorded floor (about 33 
 - finds are taken once per day,
 - satchel cap 5,
 - finds are never required.
+
+**Haunt-deadline note:** the Harbour and Shore lengthen the route to a haunting. Re-measure the worst-case night walk (about 50 game minutes today) against the 23:30 warning; the low-tide cave is not a haunting and gets no warning.
 
 **Headless tests:** `test_migration_v4_v5`, `test_luggage_once`, `test_luggage_sent_up_no_penalty`, `test_no_boat_long_night`, `test_tide_deterministic`, `test_finds_once_per_day`, `test_satchel_cap`, `test_bottles_read_once`, `test_nell_trade`, `test_tip_never_affinity`, `test_dialogue_graph` (still passes after the rewrites).
 
@@ -683,6 +713,8 @@ Plus `responsive.mjs`, and `fps.mjs` within 10% of the recorded floor (about 33 
 - the window count follows the save,
 - the lighthouse log pages never go missing.
 
+**Haunt-deadline note:** room mysteries reuse the Haunting state, so each must appear in `pending_tonight`, the night objective and the 23:30 warning, and its `walked` stage must resume (extend `test_haunt_resume_walked`).
+
 **Headless tests:** `test_maps_reachable`, `test_memory_engine_once`, `test_memory_retreat_keeps_clues`, `test_memory_wrong_choice_hint`, `test_keeper_window_count`, `test_keeper_pages_persist`, `test_dog_unlock_west_wing`, `test_conjuror_cards`, `test_eleanor_unchanged` (her prototype fields and rewards are untouched by the engine).
 
 **Playwright:** `tests/e2e/phase6e.mjs`:
@@ -714,6 +746,8 @@ Plus `responsive.mjs`, and `fps.mjs` within 10% of the recorded floor (about 33 
 **Playwright:** `smoke.mjs` and `playthrough.mjs` on Chromium, Firefox and WebKit, plus a full migration-chain load test.
 
 **Gate:** the playtester's fresh run on the hosted build.
+
+**Haunt-deadline follow-up:** include the 23:30 caption in the captions check. If the playtester still misses hauntings, add an optional "Night waits for ghosts" setting (default off) that stops the clock while a haunting is pending and reachable.
 
 **Suggested `/goal` text for 6f:**
 > Release Phase 6 per `docs/PHASE6_PLAN.md` section 6. Done when: (1) every FEATURES known gap is closed or explicitly cut; (2) the migration chain loads real fixtures of every save version and export/import works in a real browser; (3) smoke and playthrough pass on Chromium, Firefox and WebKit and Tim has checked Safari by hand; (4) real-GPU frame rates and first-load size are recorded in `docs/PERFORMANCE.md` within budget; (5) captions, Reduce flashes, the clock-speed and text-size settings and board focus are verified; (6) the build is on a restricted itch.io page with credits and full asset provenance; (7) the playtester has played it from a fresh start and her notes are in FEATURES.md.
@@ -752,3 +786,4 @@ Plus `responsive.mjs`, and `fps.mjs` within 10% of the recorded floor (about 33 
 9. **Text size.** A text-size setting in 6f. *Recommend: yes, two sizes.*
 10. **UI font.** Keep Godot's default font unless the style board shows an OFL pixel font reads better at 844x390. *Recommend: try it on the board and decide there.*
 11. **The clock.** 07:00-01:00 at Stardew's rate, a Relaxed speed setting, an armchair and bench to rest until evening or night, and dozing off at 01:00 with no penalty. *Recommend: yes to all; tune the speed after the playtester's first day on it.*
+12. **Haunting deadline (proposed, needs Tim's yes).** Keep the 01:00 end of the night, but soft: a 23:30 warning while a haunting is pending, nothing lost on a miss, the haunting back at the next 21:00, a morning toast, and the `walked` resume fix. The "Night waits for ghosts" option is held for 6f if needed. Analysis: `docs/HAUNT_DEADLINE.md`. *Recommend: yes.*
