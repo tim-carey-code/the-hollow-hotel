@@ -506,10 +506,76 @@ def character(skin, hair, coat, trim, dress=False):
 
 def spritesheet_idle_preview(): pass
 
+def rest_seating():
+    bench = Img(64, 32)
+    for x in (6, 53):
+        bench.rect(x, 8, 5, 23, 'shadow')
+        bench.rect(x + 1, 9, 2, 21, 'wood_light')
+        bench.rect(x + 3, 9, 1, 21, 'wood_dark')
+    for y in (3, 9):
+        bench.rect(5, y, 54, 6, 'shadow')
+        bench.rect(6, y + 1, 52, 3, 'wood')
+        bench.rect(6, y + 1, 52, 1, 'wood_light')
+        bench.rect(6, y + 4, 52, 1, 'wood_dark')
+    bench.rect(4, 17, 56, 2, 'shadow')
+    bench.rect(2, 19, 60, 6, 'shadow')
+    bench.rect(4, 18, 56, 4, 'wood')
+    bench.rect(5, 18, 54, 1, 'wood_light')
+    bench.rect(3, 22, 58, 2, 'wood_dark')
+
+    chair = Img(40, 40)
+    for x in (5, 30):
+        chair.rect(x, 29, 5, 9, 'shadow')
+        chair.rect(x + 1, 30, 2, 7, 'wood')
+    chair.rect(9, 3, 22, 25, 'shadow')
+    chair.rect(7, 5, 26, 22, 'shadow')
+    chair.rect(9, 6, 22, 19, 'burgundy')
+    chair.rect(10, 4, 20, 3, 'plum_light')
+    chair.rect(8, 6, 2, 13, 'plum_light')
+    chair.rect(29, 6, 3, 15, 'burg_dark')
+    for x in (14, 24):
+        chair.rect(x, 11, 2, 2, 'burg_dark')
+    chair.rect(4, 19, 32, 16, 'shadow')
+    chair.rect(7, 23, 26, 11, 'burgundy')
+    chair.rect(9, 24, 22, 2, 'plum_light')
+    chair.rect(8, 31, 25, 2, 'burg_dark')
+    for x in (3, 28):
+        chair.rect(x + 2, 16, 7, 2, 'shadow')
+        chair.rect(x, 18, 9, 14, 'shadow')
+        chair.rect(x + 1, 18, 6, 10, 'burgundy')
+        chair.rect(x + 2, 17, 5, 2, 'plum_light')
+        chair.rect(x + 6, 19, 2, 12, 'burg_dark')
+        chair.rect(x + 1, 28, 5, 3, 'burg_dark')
+    save(bench, 'rest_bench'); save(chair, 'rest_chair')
+
+def clock_icons():
+    rows = (
+        '.....OO...........OOO.......OOOO....',
+        '..O..GO..O.......OGGGO.....OSPPPO...',
+        '..GO.OO.OG......ODHHDHO...OSPPPO....',
+        '...OOGGOO......ODHHHHHDO..OSPHO.....',
+        '.OOOGHHGOOO....ODHHPHHDO..OSPHO.....',
+        '.OGGHHHHGGO....OOOOOOOOO..OSPHO.....',
+        '.OOOGHHGOOO.......OGO.....OSPHO..O..',
+        '...OOGGOO.........OGO.....OSPHO.OPO.',
+        '..GO.OO.OG........OGO.....OSPHOOPPO.',
+        '..O..GO..O.......ODDDO.....OSPPSPPO.',
+        '.....OO.........ODDDDDO.....OSPPPO..',
+        '................OOOOOOO......OOOO...',
+    )
+    palette = {'H': 'white', 'G': 'candle', 'D': 'candle_dark', 'P': 'parchment', 'S': 'parch_dark', 'O': 'shadow'}
+    for i, name in enumerate(('sun', 'lamp', 'moon')):
+        im = Img(12, 12)
+        for y, row in enumerate(rows):
+            for x, c in enumerate(row[i * 12:(i + 1) * 12]):
+                im.px(x, y, palette.get(c))
+        save(im, 'clock_' + name)
+
 def main():
     save(bg_lobby(), 'bg_lobby'); save(bg_room(), 'bg_room'); save(bg_owner(), 'bg_owner')
     for v in ('normal', 'locked', 'stair'): save(door(v), 'door_' + v)
     save(shelf(), 'shelf'); save(kettle(), 'kettle')
+    rest_seating(); clock_icons()
     for v in ('photo', 'empty', 'hole'): save(wallpaper(v), 'wallpaper_' + v)
     save(desk(), 'desk'); save(lectern(), 'lectern')
     for v in ('plain', 'quilt', 'brass', 'old', 'owner', 'velvet'): save(bed(v), 'bed_' + v)
