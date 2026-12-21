@@ -53,6 +53,7 @@ async function load(name){
   await sleep(600);
 }
 async function reload(){
+  await sleep(1500);   // the web save reaches IndexedDB asynchronously; let it sync first
   await page.reload(); await sleep(5000); await page.mouse.click(640,360); await sleep(300);
   await key('KeyE'); await until(s=>s.world && s.world.map, 'reloaded');
 }

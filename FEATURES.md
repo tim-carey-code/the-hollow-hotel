@@ -13,7 +13,7 @@ Status: done / in progress / todo. Verified by `godot --headless --path . --scri
 | Rooms, guests, check-in, request, checkout pays exactly once (60 + 15 tip - 10 = 65 net) | done |
 | Clean/restock preparation, decor slots (bed, lamp, wall) with preference matching | done |
 | Repair Room 103 (150 coins), reception errand fallback (20/day) | done |
-| Four-phase day clock, day end settles checkouts once | done |
+| Four phases and one settlement per day (phases are now derived from the running clock, Phase 6a) | done |
 | Eleanor haunting (bell, door, mirror, memory, letter, wrong-choice hints, retreat, relic) | done |
 
 ## Phase 2: first playable demo
@@ -71,7 +71,7 @@ Plan: `docs/PHASE5_PLAN.md`. Content contract: `docs/CONTENT_CONTRACT.md`. Rules
 Plan: `docs/PHASE6_PLAN.md` (approved 2026-12-20). Prompted by the first outside playtest: she loved guest errands and Eleanor's mystery. She found the characters alike, the ghost not ghostly, the seafront empty, and moving time on with Tab a chore.
 | Feature | Status |
 |---|---|
-| 6a Running clock 07:00-01:00, phases derived from the hour, timed events fire once, pauses in dialogue/menus/hidden tab, rest until evening or night, doze off at 01:00 with no penalty, Relaxed speed, hour schedules, HUD clock, save v4 | todo |
+| 6a Running clock with timed arrivals, shop hours and night cues; pauses during UI, fades, set pieces and when unfocused or hidden. Rest on the lobby bench or owner's armchair, or wake in bed after dozing off at 01:00 with no extra penalty. HUD clock replaces Advance; Relaxed speed persists. Save v4 migrates real v1–v3 saves. Tests: 2313 rules assertions (incl. economy soak and v3 fixture migration); `tests/e2e/phase6a.mjs` plus phase4, phase5, phase5b, playthrough and fullgame all pass | done |
 | 6b Aseprite pipeline over MCP, every character redrawn with its own silhouette (look-alike guard), Pip as a cat, spectral ghost shader and footless ghosts, 64x64 portraits, drop shadows, framed dialogue box | todo |
 | 6c Hollowwick as an island (dialogue rewrites), Harbour and Shore maps, ferry with optional luggage, tides, beachcombing and satchel, messages in bottles, Nell's stall, save v5 | todo |
 | 6d Request catalogue (fetch, find, luggage, wake, post, recommend), 1-3 requests per stay, rumours that unlock 8 new guests, 3 returning-guest stories, request board, save v6 | todo |

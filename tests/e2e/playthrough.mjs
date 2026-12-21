@@ -47,7 +47,12 @@ async function dialogs(prefs=[]){
   throw new Error('dialog loop did not end');
 }
 async function act(id, prefs=[]){ await goTo(id); await key('KeyE'); await dialogs(prefs); }
-async function tab(){ await key('Tab'); await dialogs(); await sleep(100); }
+// Tab is ignored while a map fade or flow holds the controls, so retry until the phase moves.
+async function tab(){
+  const before=(await S()).phase;
+  for(let i=0;i<20;i++){ await key('Tab'); await sleep(150); await dialogs(); if((await S()).phase!==before) break; await sleep(150); }
+  await sleep(100);
+}
 // Tab jumps to noon, not 13:30. Let the real clock bring the guest in.
 const waitForArrival = () => until(s=>s.arrival.status==='waiting' && s.world.props.some(p=>p.id==='guest_waiting'), '13:30 arrival', 150000);
 const state = async () => await S();

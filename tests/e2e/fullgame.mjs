@@ -47,7 +47,12 @@ async function dialogs(prefs=[]){
   throw new Error('dialog loop did not end');
 }
 async function act(id, prefs=[]){ await goTo(id); await key('KeyE'); await dialogs(prefs); }
-async function tab(){ await key('Tab'); await dialogs(); await sleep(100); }
+// Tab is ignored while a map fade or flow holds the controls, so retry until the phase moves.
+async function tab(){
+  const before=(await S()).phase;
+  for(let i=0;i<20;i++){ await key('Tab'); await sleep(150); await dialogs(); if((await S()).phase!==before) break; await sleep(150); }
+  await sleep(100);
+}
 // Phase boundaries and guest arrivals are different now. Use the live clock for 13:30.
 const waitForArrival = () => until(s=>s.arrival.status==='waiting' && s.world.props.some(p=>p.id==='guest_waiting'), '13:30 arrival', 150000);
 const state = async () => await S();
@@ -395,7 +400,7 @@ if(process.env.START!=='full_stage6'){
   await patch('Isolde affinity 60', d=>{ d.relationships.isolde.affinity=Math.max(d.relationships.isolde.affinity,60); });
   async function isoldeNight(){
     for(let n=0;n<8;n++){
-      await advanceTo(3); await toMap('courtyard');
+      await toMap('courtyard'); await advanceTo(3);
       if((await S()).world.props.some(p=>p.id==='cand_isolde')) return;
       await toMap('lobby'); await sleepToNextDay(); await settleCheckouts();
     }
@@ -408,9 +413,10 @@ if(process.env.START!=='full_stage6'){
   await toMap('room_109'); await act('drafting_table'); await until(x=>x.relationships.isolde.steps.includes('ring'),'isolde ring',20000);
   // the landing haunting appears in the west wing on a night after she is introduced
   for(let n=0;n<6 && !(await S()).hauntings.landing?.stage?.match(/walked|resolved/);n++){
-    await toMap('lobby'); if((await S()).phase!==3) { await advanceTo(3); }
+    // Walk to the west wing first: the clock runs while walking, and four game hours after 21:00 the owner dozes off.
+    await toMap('west'); if((await S()).phase!==3) { await advanceTo(3); }
     const h=(await S()).hauntings.landing;
-    if(h && h.tonight){ await toMap('west'); await goTo('landing'); await key('KeyE'); await dialogs(); await moveAxis('y',(await S()).world.lane); await moveAxis('x',330); await dialogs([/register/]); await until(x=>x.relationships.isolde.steps.includes('landing'),'isolde landing',30000); break; }
+    if(h && h.tonight){ await goTo('landing'); await key('KeyE'); await dialogs(); await moveAxis('y',(await S()).world.lane); await moveAxis('x',330); await dialogs([/register/]); await until(x=>x.relationships.isolde.steps.includes('landing'),'isolde landing',30000); break; }
     await toMap('lobby'); await sleepToNextDay(); await settleCheckouts();
   }
   assert((await S()).relationships.isolde.steps.includes('landing'),'landing haunting answered');
