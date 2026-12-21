@@ -2,7 +2,7 @@ extends Node2D
 ## World orchestration: builds the current map from Maps + GameState, handles interaction flows.
 
 const REACH := 30.0
-const LETTER := "Dear Thomas, the storm has closed the road, and they say the hotel will close with it. I will play the ballroom piano tonight whatever happens. If you come, ask for me at the desk. Yours, Eleanor."
+const LETTER := "Dear Thomas, the storm has stopped the boats, and they say the hotel will close with it. I will play the ballroom piano tonight whatever happens. If you come, ask for me at the desk. Yours, Eleanor."
 
 var player: Player
 var world: Node2D

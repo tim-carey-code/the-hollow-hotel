@@ -6,7 +6,7 @@
  },
  "adr_first": {
   "speaker": "Adrian",
-  "text": "Adrian Thorne. I play the piano, mostly in hotels, mostly while people order soup. Lucien in the antique shop said you'd reopened a ballroom, and I'm afraid I was on a train before he'd finished the sentence.",
+  "text": "Adrian Thorne. I play the piano, mostly in hotels, mostly while people order soup. Lucien in the antique shop said you'd reopened a ballroom, and I'm afraid I was on a train, and then a boat, before he'd finished the sentence.",
   "next": "adr_first_2"
  },
  "adr_first_2": {
@@ -16,7 +16,7 @@
  },
  "adr_first_3": {
   "speaker": "Adrian",
-  "text": "'Road closed. Couldn't reach the Hollow. She will have played without me.' That's all. No name. His name was Thomas Thorne, and he hummed the same tune over the washing-up for the rest of his life. I never had the nerve to ask who she was.",
+  "text": "'No boat tonight. Couldn't reach the Hollow. She will have played without me.' That's all. No name. His name was Thomas Thorne, and he hummed the same tune over the washing-up for the rest of his life. I never had the nerve to ask who she was.",
   "next": "adr_first_4"
  },
  "adr_first_4": {
@@ -137,7 +137,7 @@
  },
  "adr_love_5": {
   "speaker": "Adrian",
-  "text": "I keep thinking about my grandfather at that closed road, watching it rain. I don't want to be a man who doesn't arrive. So: I'm here. I'm going to keep being here, as often as you'll have me. That's the whole speech. It was shorter on the train.",
+  "text": "I keep thinking about my grandfather on that quay with no boat, watching it rain. I don't want to be a man who doesn't arrive. So: I'm here. I'm going to keep being here, as often as you'll have me. That's the whole speech. It was shorter on the train.",
   "next": ""
  },
  "adr_after_1": {
@@ -323,7 +323,7 @@
  },
  "adr_keepsake_3": {
   "speaker": "",
-  "text": "He reads it standing up. 'Dear Thomas, the storm has closed the road, and they say the hotel will close with it. I will play the ballroom piano tonight whatever happens. If you come, ask for me at the desk. Yours, Eleanor.'",
+  "text": "He reads it standing up. 'Dear Thomas, the storm has stopped the boats, and they say the hotel will close with it. I will play the ballroom piano tonight whatever happens. If you come, ask for me at the desk. Yours, Eleanor.'",
   "next": "adr_keepsake_4"
  },
  "adr_keepsake_4": {
@@ -435,12 +435,12 @@
  },
  "adr_season": {
   "speaker": "",
-  "text": "Snow has closed the coast road. Lucien says the town calls any night like this a Long Night. Adrian has decided to take it personally, and has every guest in the hotel in the ballroom with their coats still on.",
+  "text": "Ice in the sound has stopped the ferry. Lucien says the town calls any night like this a Long Night. Adrian has decided to take it personally, and has every guest in the hotel in the ballroom with their coats still on.",
   "next": "adr_season_2"
  },
  "adr_season_2": {
   "speaker": "Adrian",
-  "text": "This is the storm night with the sad parts taken out. Nobody is late. Nobody is on the wrong side of the road. Everyone who's coming is already here.",
+  "text": "This is the storm night with the sad parts taken out. Nobody is late. Nobody is on the wrong side of the water. Everyone who's coming is already here.",
   "next": "adr_season_3"
  },
  "adr_season_3": {
@@ -474,7 +474,7 @@
  },
  "adr_season_6": {
   "speaker": "Adrian",
-  "text": "My grandfather spent a night like this on the wrong side of the road. I'm on the right side. I wanted you to know I noticed.",
+  "text": "My grandfather spent a night like this on the wrong side of the water. I'm on the right side. I wanted you to know I noticed.",
   "next": "",
   "action": "rel:season_date:adrian"
  },
@@ -501,7 +501,7 @@
  },
  "adr_letter_2": {
   "speaker": "Letter from Adrian",
-  "text": "Dear owner, a woman asked me tonight what the tune was that I kept starting and never finishing. I said I was waiting for the rest of it. She tipped me for honesty. I'm putting it toward the train fare. Your way. A.",
+  "text": "Dear owner, a woman asked me tonight what the tune was that I kept starting and never finishing. I said I was waiting for the rest of it. She tipped me for honesty. I'm putting it toward the ferry fare. Your way. A.",
   "next": ""
  },
  "adr_letter_3": {
@@ -582,7 +582,7 @@
  },
  "adr_future_tour": {
   "speaker": "Adrian",
-  "text": "Then I keep the road, and you keep the hotel, and every fourth day the train brings me home. Book me in permanently. Tell the desk I'm always expected. I like the idea of being always expected.",
+  "text": "Then I keep the road, and you keep the hotel, and every fourth day the boat brings me home. Book me in permanently. Tell the desk I'm always expected. I like the idea of being always expected.",
   "next": ""
  },
  "adr_future_asis": {
@@ -670,7 +670,7 @@
  },
  "adr_ceremony_5a": {
   "speaker": "Adrian",
-  "text": "That's the best thing anyone's ever said to me, and you did it in eight words. Fine. Mine: I'm here. I've stopped looking for the train. I'll keep being here.",
+  "text": "That's the best thing anyone's ever said to me, and you did it in eight words. Fine. Mine: I'm here. I've stopped checking the ferry times. I'll keep being here.",
   "next": "adr_ceremony_6"
  },
  "adr_ceremony_5b": {
@@ -1309,7 +1309,7 @@
  },
  "fest_long_night": {
   "speaker": "",
-  "text": "Snow in the night has closed the coast road. The town is shut, its shops are dark, and the hotel is cut off, as it was on the storm night forty years ago. Only this time every lamp is lit, and there is a kettle on.",
+  "text": "Snow fell in the night, and ice in the sound has stopped the ferry. The town is shut, its shops are dark, and the hotel is cut off, as it was on the storm night forty years ago. Only this time every lamp is lit, and there is a kettle on.",
   "next": "fest_long_night_2"
  },
  "fest_long_night_2": {
@@ -1331,7 +1331,7 @@
  },
  "fest_summer": {
   "speaker": "",
-  "text": "Summer Visitors. The coast road is busy with day-trippers, and the guesthouse in town hung out its NO ROOMS sign by ten in the morning. Every few hours someone comes up the hill with a suitcase and a hopeful look.",
+  "text": "Summer Visitors. Every ferry is full of day-trippers, and the guesthouse in town hung out its NO ROOMS sign by ten in the morning. Every few hours someone comes up the hill from the harbour with a suitcase and a hopeful look.",
   "next": "fest_summer_2"
  },
  "fest_summer_2": {

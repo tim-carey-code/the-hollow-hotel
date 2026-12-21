@@ -1,6 +1,6 @@
 # 6c dialogue audit: Hollowwick as an island
 
-Status: **draft, awaiting Tim's approval.** Nothing here is applied to `data/` until approved.
+Status: **approved by Tim 2026-12-21 (all rows A, B, C) and applied.**
 
 Audit (2026-12-21): `road|roads|train|trains|station|coach|bus|drive|drove|car|taxi|coast|seafront|ferry|boat|island|mainland` across `data/*.json` and string literals in `scripts/**/*.gd`. `GAME_PLAN.md` already describes the island (v0.4, §1, §5, D-014), so no edit is needed there.
 
