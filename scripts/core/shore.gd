@@ -43,6 +43,10 @@ static func hud_label(day: int, minute: int) -> String:
 	var t := next_turn(day, minute)
 	return "%s %s" % ["Low" if t["kind"] == "low" else "High", Clock.format_time(int(t["minute"]))]
 
+## The cave mouth under the point shows only at night at low water. Not a haunting; no warning.
+static func cave_open(s: GameState) -> bool:
+	return s.phase == Balance.NIGHT and is_low(s.day, s.minute)
+
 # ---------- finds ----------
 
 static func _st(s: GameState) -> Dictionary:

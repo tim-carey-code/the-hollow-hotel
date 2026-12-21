@@ -1,13 +1,14 @@
 class_name Maps5
-## Phase 5 maps: Grand Hall and its wings, courtyard, west wing, seafront and the undercroft.
+## Phase 5 maps: Grand Hall and its wings, courtyard, west wing, the undercroft; 6c adds the Harbour and the Shore
+## (map id "seafront" is the Shore, kept so older saves and relationship steps still resolve).
 ## Same prop shape as Maps.props; Maps.props delegates here for these ids.
 
-const IDS := ["hall", "ballroom", "library", "kitchen", "courtyard", "west", "room_107", "room_109", "room_111", "seafront", "undercroft"]
+const IDS := ["hall", "ballroom", "library", "kitchen", "courtyard", "west", "room_107", "room_109", "room_111", "seafront", "undercroft", "harbour"]
 const TITLES := {"hall": "Grand Hall", "ballroom": "Ballroom", "library": "Library and tea room", "kitchen": "Kitchen and dining room",
 	"courtyard": "Courtyard", "west": "West wing", "room_107": "Room 107", "room_109": "Room 109", "room_111": "Room 111",
-	"seafront": "Seafront", "undercroft": "The undercroft"}
+	"seafront": "The Shore", "undercroft": "The undercroft", "harbour": "The Harbour"}
 const BGS := {"hall": "bg_hall", "ballroom": "bg_ballroom", "library": "bg_library", "kitchen": "bg_kitchen", "courtyard": "bg_courtyard",
-	"west": "bg_west", "seafront": "bg_seafront", "undercroft": "bg_undercroft"}
+	"west": "bg_west", "seafront": "bg_shore", "undercroft": "bg_undercroft", "harbour": "bg_harbour"}
 const RING_X := [120.0, 160.0, 205.0, 255.0, 310.0, 370.0, 425.0, 475.0, 520.0, 560.0, 595.0]
 
 static func handles(map_id: String) -> bool:
@@ -39,6 +40,8 @@ static func spawn_from(map_id: String, from_map: String) -> Vector2:
 			return Vector2(42, 130)
 		"undercroft":
 			return Vector2(60, 130)
+		"harbour":
+			return Vector2(597, 130) if from_map == "seafront" else Vector2(42, 130)
 	return Vector2(42, 130)
 
 static func lights(map_id: String, s: GameState) -> Array[Dictionary]:
@@ -58,7 +61,12 @@ static func lights(map_id: String, s: GameState) -> Array[Dictionary]:
 		"room_107", "room_109", "room_111":
 			out.append({"pos": Vector2(351, 100), "color": Color("#F4C77D"), "scale": 3.6, "day": 0.2, "night": 0.7})
 		"seafront":
-			out.append({"pos": Vector2(572, 40), "color": Color("#F4C77D"), "scale": 4.5, "day": 0.2, "night": 1.0})
+			out.append({"pos": Vector2(532, 34), "color": Color("#F4C77D"), "scale": 4.5, "day": 0.2, "night": 1.0})
+			if Shore.cave_open(s):
+				out.append({"pos": Vector2(600, 96), "color": Color("#83C0BA"), "scale": 2.6, "day": 0.0, "night": 0.8})
+		"harbour":
+			out.append({"pos": Vector2(160, 70), "color": Color("#F4C77D"), "scale": 3.0, "day": 0.1, "night": 0.7})
+			out.append({"pos": Vector2(470, 50), "color": Color("#F4C77D"), "scale": 2.6, "day": 0.0, "night": 0.6 if Ferry.boat_in(s) else 0.0})
 		"undercroft":
 			for i in RING_X.size():
 				if i < Endgame.lamps_lit(s):
@@ -127,9 +135,40 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			out.append(_p("drafting_table", "Drafting table", Rect2(280, 100, 64, 28), "drafting_table", true, Vector2(312, 150)))
 			if s.room_condition("room_109") != "locked":
 				out.append(_p("tray", "Supply tray", Rect2(90, 70, 36, 26), "tray_stocked", false, Vector2(108, 118)))
-		"seafront":
+		"harbour":
 			out.append(_p("door_out", "Back to the square", Rect2(24, 60, 36, 36), "door_normal"))
-			out.append(_p("tripod", "Morgan's tripod (a long exposure)", Rect2(300, 130, 50, 52), "easel", false, Vector2(325, 200)))
+			out.append(_p("board", "Sailings board", Rect2(100, 58, 34, 38), "harbour_board", false, Vector2(117, 118)))
+			out.append(_p("stall", "Nell's fish stall" + ("" if Shore.nell_open(s) else " (shut)"), Rect2(190, 64, 80, 32), "nell_stall", true, Vector2(230, 118)))
+			if Maps._scheduled_at(s, "nell", "harbour", "stall"):
+				out.append(_p("nell", "Nell Gannet (fish)", Rect2(222, 92, 16, 26), "char_nell", false, Vector2(230, 140), "actor"))
+			var waiting := Ferry.waiting_on_quay(s)
+			var tl := "Luggage trolley"
+			if not waiting.is_empty():
+				tl = "Luggage trolley (%d suitcase%s)" % [waiting.size(), "" if waiting.size() == 1 else "s"]
+			out.append(_p("trolley", tl, Rect2(316, 104, 40, 24), "trolley_full" if not waiting.is_empty() else "trolley", true, Vector2(336, 150)))
+			out.append(_p("mailbag", "Mailbag", Rect2(372, 108, 20, 20), "mailbag", false, Vector2(382, 150)))
+			if Ferry.boat_in(s):
+				out.append(_p("ferry", "The ferry", Rect2(430, 40, 140, 56), "ferry_0", false, Vector2(500, 118)))
+			out.append(_p("gulls", "", Rect2(410, 96, 30, 12), "gulls"))
+			out.append(_p("door_shore", "Down to the shore", Rect2(592, 60, 34, 36), "door_stair"))
+		"seafront":
+			out.append(_p("door_out", "Up to the harbour", Rect2(24, 60, 36, 36), "door_stair"))
+			if not Shore.is_low(s.day, s.minute):
+				out.append(_p("high_water", "", Rect2(0, 270, 640, 60), "shore_high_water", true))
+			out.append(_p("bench", "Ned's bench", Rect2(96, 104, 40, 20), "ned_bench", true, Vector2(116, 150)))
+			out.append(_p("tripod", "Morgan's tripod (a long exposure)", Rect2(200, 120, 50, 52), "easel", false, Vector2(225, 190)))
+			var spots := Shore.spots_now(s)
+			for spot: String in Shore.TIDE_SPOTS:
+				if spots.has(spot):
+					var x := 300.0 if spot == "tide_a" else 400.0
+					out.append(_p(spot, "Something on the tideline", Rect2(x, 206, 16, 14), "tideline_find", false, Vector2(x + 8, 222)))
+			if Shore.is_low(s.day, s.minute):
+				out.append(_p("rockpool", "Rock pools" if spots.has(Shore.POOL_SPOT) else "Rock pools (combed)", Rect2(430, 262, 72, 28), "rock_pools", false, Vector2(466, 252)))
+			if not Shore.bottle_today(s).is_empty():
+				out.append(_p("bottle", "A bottle in the shingle", Rect2(350, 208, 12, 14), "bottle", false, Vector2(356, 224)))
+			out.append(_p("lighthouse", "The lighthouse", Rect2(500, 20, 64, 108), "lighthouse", true, Vector2(532, 150)))
+			if Shore.cave_open(s):
+				out.append(_p("cave", "The cave mouth", Rect2(586, 70, 40, 40), "cave_mouth", false, Vector2(606, 132)))
 		"undercroft":
 			out.append(_p("door_out", "Back up the stair", Rect2(24, 60, 36, 36), "door_normal"))
 			out.append(_p("pool", "", Rect2(260, 220, 120, 40), "hollow_pool"))

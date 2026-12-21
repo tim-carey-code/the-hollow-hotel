@@ -254,10 +254,22 @@ def letter_desk():
 def bg_town():
     im = Img(640, 360)
     im.rect(0, 0, 640, 96, 'fog_dark')
-    for i, (x, w, col, lit) in enumerate([(0, 120, 'plum_dark', 'candle'), (120, 130, 'fog', 'candle_dark'), (250, 150, 'wood_dark', 'candle'), (400, 110, 'fog', 'candle_dark'), (510, 130, 'plum_dark', 'candle')]):
+    # the gap between the houses: the lane falls away to the harbour, the sound grey beyond (6c: an island)
+    im.rect(160, 40, 72, 56, 'fog'); im.rect(160, 40, 72, 1, 'fog_light')
+    for y in range(44, 70, 5):
+        for x in range(160 + (y * 7) % 13, 232, 13): im.rect(x, y, 5, 1, 'fog_light')
+    im.rect(176, 30, 30, 8, 'fog_dark'); im.rect(186, 26, 8, 4, 'fog_dark')            # the mainland, far off
+    for k in range(26):                                                                   # the lane, steps going down
+        y = 70 + k
+        w = 30 + k
+        im.rect(196 - w // 2, y, w, 1, 'fog_dark' if k % 4 else 'shadow')
+    im.rect(220, 48, 3, 22, 'wood_dark'); im.rect(222, 60, 2, 10, 'wood_dark')           # a mast below the quay
+    for i, (x, w, col, lit) in enumerate([(0, 120, 'plum_dark', 'candle'), (120, 40, 'fog', 'candle_dark'), (232, 18, 'fog', 'candle_dark'), (250, 150, 'wood_dark', 'candle'), (400, 110, 'fog', 'candle_dark'), (510, 130, 'plum_dark', 'candle')]):
         im.rect(x, 8, w, 88, col); im.rect(x, 8, w, 3, 'shadow')
         for wx in range(x + 12, x + w - 16, 30):
             im.rect(wx, 22, 12, 16, 'shadow'); im.rect(wx + 1, 23, 10, 14, lit if (wx // 30 + i) % 3 else 'fog_dark')
+    for x in (0, 120, 250, 400, 510):                                                    # slate roofs, salt-streaked
+        im.rect(x, 8, 4, 88, 'shadow')
     im.rect(0, 92, 640, 4, 'wood_dark')
     r = rng(41)
     im.rect(0, 96, 640, 234, 'fog')
@@ -268,6 +280,15 @@ def bg_town():
             if r.random() < .15: im.px(x + 4, y + 4, 'fog_light')
     im.rect(250, 190, 140, 60, 'fog_dark'); im.frame(250, 190, 140, 60, 'fog_light')   # square paving
     finish_floor(im)
+    return im
+
+def harbour_sign():
+    im = Img(34, 36)
+    im.rect(15, 8, 4, 28, 'wood_dark'); im.rect(15, 8, 1, 28, 'wood')
+    im.rect(2, 4, 30, 10, 'wood'); im.rect(2, 4, 30, 1, 'wood_light'); im.rect(2, 13, 30, 1, 'wood_dark')
+    im.rect(28, 6, 4, 6, 'wood'); im.px(33, 8, 'wood')
+    for x in range(5, 26, 3): im.rect(x, 8, 2, 2, 'parchment')
+    im.rect(4, 20, 10, 3, 'spec_dark'); im.rect(6, 19, 6, 1, 'spectral')                  # a painted wave
     return im
 
 def bg_shop(wall_a, wall_b, floor_seed, rug_col):
@@ -373,18 +394,6 @@ def bg_undercroft():
         im.px(r.randrange(640), r.randrange(96, 330), r.choice(['fog_dark', 'black', 'fog']))
     im.ellipse(320, 230, 210, 60, 'fog_dark') if hasattr(im, 'ellipse') else im.rect(120, 200, 400, 60, 'fog_dark')
     im.rect(0, 326, 640, 4, 'black')
-    return im
-
-def bg_seafront():
-    im = Img(640, 360); im.rect(0, 0, 640, 120, 'fog_dark')
-    for y in range(40, 120, 8): im.rect(0, y, 640, 2, 'fog')
-    im.rect(0, 120, 640, 60, 'fog'); 
-    for x in range(0, 640, 12): im.rect(x, 130 + (x // 12 % 3) * 6, 8, 2, 'fog_light')
-    im.rect(0, 180, 640, 150, 'wood_dark'); 
-    for x in range(0, 640, 28): im.rect(x, 180, 1, 150, 'black')
-    for y in range(180, 330, 18): im.rect(0, y, 640, 1, 'black')
-    im.rect(560, 40, 24, 140, 'parchment'); im.rect(556, 30, 32, 12, 'burgundy'); im.rect(566, 36, 12, 8, 'candle')
-    finish_floor(im)
     return im
 
 def piano(restored):
@@ -581,6 +590,217 @@ def clock_icons():
                 im.px(x, y, palette.get(c))
         save(im, 'clock_' + name)
 
+# ---------------- Phase 6c: the crossing (harbour, shore, ferry, finds) ----------------
+def _sky_sea(im, horizon=60, sea_to=96):
+    im.rect(0, 0, 640, horizon, 'fog_dark')
+    r = rng(61)
+    for _ in range(14):
+        x, y, w = r.randrange(640), r.randrange(4, horizon - 12), r.randrange(30, 90)
+        im.rect(x, y, w, 3, 'fog'); im.rect(x + 6, y - 2, w - 12, 2, 'fog')
+    im.rect(0, horizon, 640, sea_to - horizon, 'fog')
+    im.rect(0, horizon, 640, 1, 'fog_light')
+    for y in range(horizon + 4, sea_to, 6):
+        off = (y * 7) % 23
+        for x in range(off, 640, 23):
+            im.rect(x, y, 6, 1, 'fog_light' if (x + y) % 3 else 'spec_dark')
+
+def bg_harbour():
+    im = Img(640, 360)
+    _sky_sea(im, 46, 96)
+    im.rect(40, 36, 70, 10, 'fog_dark'); im.rect(60, 30, 20, 6, 'fog_dark')            # the mainland, far off
+    im.rect(600, 20, 40, 76, 'wood_dark'); im.rect(600, 20, 40, 3, 'shadow')            # cliff stair at the right
+    for y in range(26, 96, 8): im.rect(604, y, 32, 2, 'wood')
+    im.rect(0, 92, 640, 4, 'black')                                                     # quay edge
+    r = rng(62)
+    im.rect(0, 96, 640, 234, 'fog_dark')
+    for y in range(96, 330, 14):
+        off = (y // 14 % 2) * 14
+        for x in range(-off, 640, 28):
+            im.rect(x, y, 27, 13, 'fog_dark' if (x + y) % 4 else 'fog')
+            im.rect(x, y + 12, 27, 1, 'shadow')
+            if r.random() < .2: im.px(x + 5, y + 4, 'fog_light')
+    for x in (150, 290, 420, 560):                                                      # bollards on the quay edge
+        im.rect(x, 98, 10, 10, 'shadow'); im.rect(x + 1, 98, 8, 3, 'fog_light'); im.rect(x - 1, 106, 12, 3, 'black')
+    for x in range(0, 640, 50): im.rect(x, 96, 2, 6, 'wood_dark')                       # mooring rings
+    im.rect(0, 300, 640, 2, 'wood_dark')
+    finish_floor(im)
+    return im
+
+def _shore(low):
+    im = Img(640, 360)
+    _sky_sea(im, 50, 96)
+    # the point and its cliff at the right, the hotel's lamps on top
+    im.rect(470, 10, 170, 86, 'fog_dark')
+    for x in range(470, 640, 9): im.rect(x, 10 + (x * 13) % 20, 8, 3, 'fog')
+    im.rect(470, 6, 170, 6, 'wood_dark')
+    for x in (488, 590, 612): im.rect(x, 2, 4, 4, 'candle')
+    # shingle
+    r = rng(63)
+    im.rect(0, 96, 640, 234, 'wood_dark')
+    for _ in range(2600):
+        im.px(r.randrange(640), r.randrange(96, 330), r.choice(['wood', 'fog_dark', 'wood_light', 'fog', 'shadow']))
+    # wet sand nearer the water
+    sea_y = 292 if low else 232
+    im.rect(0, sea_y - 30, 640, 30, 'fog_dark')
+    for _ in range(500):
+        im.px(r.randrange(640), r.randrange(sea_y - 30, sea_y), r.choice(['fog', 'wood_dark', 'shadow']))
+    for x in range(0, 640, 6): im.px(x, sea_y - 30 + (x * 5) % 4, 'parch_dark')        # the wrack line
+    # the water
+    im.rect(0, sea_y, 640, 330 - sea_y, 'fog')
+    for y in range(sea_y + 3, 330, 5):
+        off = (y * 11) % 19
+        for x in range(off, 640, 19): im.rect(x, y, 7, 1, 'fog_light' if (x + y) % 3 else 'spec_dark')
+    im.rect(0, sea_y, 640, 1, 'white')
+    for x in range(0, 640, 9): im.px(x + (x // 9 % 3), sea_y + 1, 'parchment')
+    if low:   # rocks the tide leaves behind
+        for (x, y, w) in ((60, 270, 40), (180, 282, 26), (560, 276, 50)):
+            im.rect(x, y, w, 10, 'shadow'); im.rect(x + 3, y, w - 6, 3, 'fog')
+    finish_floor(im)
+    return im
+
+def shore_high_water():
+    im = Img(640, 60)
+    im.rect(0, 0, 640, 60, 'fog')
+    for y in range(3, 60, 5):
+        off = (y * 11) % 19
+        for x in range(off, 640, 19): im.rect(x, y, 7, 1, 'fog_light' if (x + y) % 3 else 'spec_dark')
+    im.rect(0, 0, 640, 1, 'white')
+    for x in range(0, 640, 9): im.px(x + (x // 9 % 3), 1, 'parchment')
+    return im
+
+def ferry(frame):
+    im = Img(140, 56)
+    im.rect(4, 34, 132, 14, 'shadow'); im.rect(8, 48, 124, 4, 'black')                  # hull
+    im.rect(4, 34, 132, 3, 'burgundy'); im.rect(0, 30, 10, 8, 'shadow'); im.rect(130, 30, 10, 8, 'shadow')
+    im.rect(30, 20, 70, 14, 'parchment'); im.rect(30, 20, 70, 2, 'white'); im.rect(30, 32, 70, 2, 'parch_dark')
+    for x in range(36, 96, 12): im.rect(x, 24, 7, 5, 'candle' if frame else 'candle_dark')
+    im.rect(76, 6, 10, 14, 'burgundy'); im.rect(76, 6, 10, 3, 'black')                  # funnel
+    for i, (dx, dy) in enumerate(((0, 0), (5, -3), (11, -5))):                          # smoke: two frames drift
+        sx = 78 + dx + frame * 3; sy = 2 + dy + frame
+        im.rect(sx, max(0, sy), 6 - i, 3, 'fog_light')
+    im.rect(14, 26, 2, 8, 'wood_dark'); im.rect(118, 22, 2, 12, 'wood_dark')
+    im.rect(8, 40, 3, 3, 'white'); im.rect(126, 40, 3, 3, 'white')                      # fenders
+    return im
+
+def lighthouse():
+    im = Img(64, 108)
+    im.rect(18, 22, 28, 80, 'white')
+    for y in range(30, 100, 20): im.rect(18, y, 28, 8, 'burgundy')
+    im.rect(42, 22, 4, 80, 'parch_dark')
+    im.rect(14, 16, 36, 6, 'black'); im.rect(20, 4, 24, 12, 'shadow'); im.rect(22, 6, 20, 8, 'candle_dark')
+    im.rect(26, 0, 12, 4, 'black')
+    im.rect(10, 100, 44, 8, 'fog_dark')
+    im.rect(27, 82, 10, 18, 'wood_dark'); im.rect(28, 84, 8, 16, 'burg_dark')          # rusted door
+    im.px(34, 92, 'candle_dark'); im.rect(30, 86, 2, 6, 'burgundy')                     # the ribbon
+    return im
+
+def nell_stall():
+    im = Img(80, 50)
+    im.rect(4, 22, 72, 26, 'wood'); im.rect(4, 22, 72, 3, 'wood_light'); im.rect(4, 46, 72, 2, 'wood_dark')
+    for x in range(6, 74, 10): im.rect(x, 26, 1, 20, 'wood_dark')
+    im.rect(0, 6, 80, 8, 'spec_dark')
+    for x in range(0, 80, 10): im.rect(x, 6, 5, 8, 'white')                               # striped awning
+    im.rect(4, 14, 2, 8, 'wood_dark'); im.rect(74, 14, 2, 8, 'wood_dark')
+    im.rect(10, 18, 60, 4, 'fog_light')                                                    # ice
+    for x in range(12, 66, 11):
+        im.rect(x, 16, 9, 3, 'fog'); im.px(x + 1, 16, 'black'); im.px(x + 9, 17, 'fog')
+    im.rect(30, 30, 20, 10, 'black'); im.rect(31, 31, 18, 8, 'parchment')                # price slate
+    for x in range(33, 47, 4): im.rect(x, 34, 2, 2, 'shadow')
+    return im
+
+def trolley(full):
+    im = Img(40, 26)
+    im.rect(2, 14, 36, 4, 'wood_dark'); im.rect(2, 14, 36, 1, 'wood_light')
+    im.rect(0, 4, 3, 14, 'shadow')
+    im.rect(6, 18, 6, 6, 'black'); im.rect(28, 18, 6, 6, 'black'); im.px(8, 20, 'fog'); im.px(30, 20, 'fog')
+    if full:
+        im.rect(8, 2, 22, 12, 'burgundy'); im.frame(8, 2, 22, 12, 'burg_dark'); im.rect(16, 0, 6, 2, 'wood_dark')
+        im.rect(18, 6, 6, 3, 'parchment')                                                  # tag
+        im.rect(24, 6, 12, 8, 'wood'); im.frame(24, 6, 12, 8, 'wood_dark')
+    return im
+
+def mailbag():
+    im = Img(20, 20)
+    im.rect(4, 6, 12, 14, 'parch_dark'); im.rect(5, 6, 10, 2, 'parchment'); im.rect(3, 18, 14, 2, 'wood_dark')
+    im.rect(8, 2, 4, 4, 'wood_dark'); im.rect(6, 4, 8, 2, 'wood')
+    im.rect(7, 11, 6, 3, 'burgundy')
+    return im
+
+def harbour_board():
+    im = Img(34, 38)
+    im.rect(15, 20, 4, 18, 'wood_dark')
+    im.rect(0, 0, 34, 22, 'black'); im.rect(2, 2, 30, 18, 'fog_dark')
+    for y in (5, 10, 15): im.rect(5, y, 20, 1, 'parchment'); im.rect(26, y, 4, 1, 'candle')
+    return im
+
+def ned_bench():
+    im = Img(40, 20)
+    im.rect(2, 2, 36, 3, 'wood'); im.rect(2, 2, 36, 1, 'wood_light'); im.rect(2, 9, 36, 3, 'wood'); im.rect(2, 12, 36, 1, 'wood_dark')
+    im.rect(4, 12, 3, 8, 'shadow'); im.rect(33, 12, 3, 8, 'shadow'); im.rect(4, 2, 2, 10, 'wood_dark'); im.rect(34, 2, 2, 10, 'wood_dark')
+    im.rect(16, 5, 8, 3, 'candle_dark')                                                    # the plaque
+    return im
+
+def tideline_find():
+    im = Img(16, 14)
+    im.rect(1, 9, 14, 3, 'parch_dark'); im.rect(3, 8, 6, 1, 'wood_light')
+    im.rect(6, 5, 4, 4, 'spectral'); im.px(7, 5, 'white'); im.rect(10, 7, 3, 2, 'parchment')
+    return im
+
+def bottle():
+    im = Img(12, 14)
+    im.rect(2, 6, 8, 6, 'spec_dark'); im.rect(3, 6, 2, 5, 'spectral'); im.rect(9, 8, 3, 2, 'spec_dark')
+    im.rect(10, 8, 2, 2, 'wood'); im.rect(4, 8, 4, 2, 'parchment'); im.rect(0, 12, 12, 2, 'parch_dark')
+    return im
+
+def rock_pools():
+    im = Img(72, 28)
+    for (x, y, w, h) in ((2, 8, 30, 16), (36, 4, 34, 20)):
+        im.rect(x, y, w, h, 'shadow'); im.rect(x + 3, y + 3, w - 6, h - 6, 'spec_dark')
+        im.rect(x + 4, y + 4, w - 10, 2, 'spectral')
+    im.rect(10, 14, 3, 2, 'burgundy'); im.rect(52, 12, 4, 3, 'candle_dark'); im.px(20, 16, 'white')
+    return im
+
+def cave_mouth():
+    im = Img(40, 40)
+    im.rect(0, 0, 40, 40, 'fog_dark')
+    im.rect(8, 8, 24, 32, 'black'); im.rect(12, 4, 16, 4, 'black')
+    im.rect(14, 18, 12, 22, 'spec_dark'); im.rect(17, 24, 6, 16, 'spectral')
+    im.rect(0, 36, 40, 4, 'fog')
+    return im
+
+def gulls():
+    im = Img(30, 12)
+    for (x, y) in ((2, 6), (18, 2)):
+        im.rect(x, y + 2, 8, 4, 'white'); im.rect(x + 6, y, 3, 3, 'white'); im.px(x + 9, y + 1, 'candle')
+        im.rect(x + 1, y + 3, 5, 1, 'fog_light'); im.px(x + 7, y + 1, 'black'); im.rect(x + 3, y + 6, 1, 2, 'candle_dark')
+    return im
+
+FIND_ICONS = {
+    'sea_glass': ((4, 4, 8, 8, 'spec_dark'), (5, 5, 5, 5, 'spectral'), (6, 5, 2, 2, 'white')),
+    'cockle_shell': ((3, 5, 10, 8, 'parch_dark'), (4, 4, 8, 7, 'parchment'), (6, 5, 1, 6, 'parch_dark'), (9, 5, 1, 6, 'parch_dark'), (7, 12, 2, 2, 'wood')),
+    'driftwood': ((1, 7, 14, 3, 'wood_light'), (1, 9, 14, 2, 'wood_dark'), (11, 4, 2, 4, 'wood_light'), (4, 8, 2, 1, 'wood_dark')),
+    'gull_feather': ((7, 1, 2, 14, 'fog_light'), (4, 3, 3, 9, 'white'), (9, 3, 3, 9, 'parchment'), (7, 12, 2, 3, 'fog')),
+    'lantern_scrap': ((4, 2, 8, 12, 'burgundy'), (5, 3, 6, 10, 'candle_dark'), (6, 5, 4, 5, 'candle'), (4, 2, 8, 1, 'black')),
+    'amber': ((4, 5, 8, 7, 'candle_dark'), (5, 4, 6, 7, 'candle'), (6, 5, 2, 2, 'white'), (8, 8, 2, 2, 'wood')),
+    'gull_egg': ((5, 3, 6, 10, 'parch_dark'), (4, 5, 8, 7, 'parchment'), (6, 6, 1, 1, 'wood'), (9, 9, 1, 1, 'wood'), (6, 4, 2, 2, 'white')),
+    'starfish': ((7, 1, 2, 14, 'candle_dark'), (1, 6, 14, 2, 'candle_dark'), (3, 3, 2, 2, 'candle'), (11, 3, 2, 2, 'candle'), (3, 11, 2, 2, 'candle'), (11, 11, 2, 2, 'candle'), (6, 6, 4, 4, 'candle')),
+}
+
+def find_icon(item):
+    im = Img(16, 16)
+    for (x, y, w, h, c) in FIND_ICONS[item]:
+        im.rect(x, y, w, h, c)
+    return im
+
+def crossing_art():
+    save(bg_harbour(), 'bg_harbour'); save(_shore(False), 'bg_shore'); save(_shore(True), 'bg_shore_low')
+    save(shore_high_water(), 'shore_high_water')
+    for f in (0, 1): save(ferry(f), 'ferry_%d' % f)
+    save(lighthouse(), 'lighthouse'); save(nell_stall(), 'nell_stall'); save(trolley(False), 'trolley'); save(trolley(True), 'trolley_full')
+    save(mailbag(), 'mailbag'); save(harbour_board(), 'harbour_board'); save(ned_bench(), 'ned_bench'); save(tideline_find(), 'tideline_find')
+    save(harbour_sign(), 'harbour_sign'); save(bottle(), 'bottle'); save(rock_pools(), 'rock_pools'); save(cave_mouth(), 'cave_mouth'); save(gulls(), 'gulls')
+    for item in FIND_ICONS: save(find_icon(item), 'find_' + item)
+
 def main():
     save(bg_lobby(), 'bg_lobby'); save(bg_room(), 'bg_room'); save(bg_owner(), 'bg_owner')
     for v in ('normal', 'locked', 'stair'): save(door(v), 'door_' + v)
@@ -611,7 +831,8 @@ def main():
     save(character('skin', 'wood', 'wood_dark', 'fog_light'), 'char_rowan')
     save(character('skin_dark', 'plum_dark', 'burgundy', 'parchment', dress=True), 'char_barista')
     save(bg_hall(), 'bg_hall'); save(bg_ballroom(), 'bg_ballroom'); save(bg_library(), 'bg_library'); save(bg_kitchen(), 'bg_kitchen')
-    save(bg_courtyard(), 'bg_courtyard'); save(bg_west(), 'bg_west'); save(bg_undercroft(), 'bg_undercroft'); save(bg_seafront(), 'bg_seafront')
+    save(bg_courtyard(), 'bg_courtyard'); save(bg_west(), 'bg_west'); save(bg_undercroft(), 'bg_undercroft')
+    crossing_art()
     save(piano(False), 'piano_broken'); save(piano(True), 'piano_restored'); save(chandelier(), 'chandelier'); save(well(), 'well'); save(stove(), 'stove')
     save(dumbwaiter(), 'dumbwaiter'); save(desk_drafting(), 'drafting_table'); save(lamp_lit(True), 'lamp_ring_on'); save(lamp_lit(False), 'lamp_ring_off')
     save(hollow_pool(), 'hollow_pool'); save(archway(), 'door_arch'); save(easel(), 'easel'); save(stall(), 'lantern_stall')

@@ -97,6 +97,13 @@
   "path": "art_src/characters/morgan.aseprite",
   "source": "aseprite"
  },
+ "char_nell.png": {
+  "export_hash": "c5fa3c586a87c4d1a588725a322f44055efd33de2b24ce5cc153a674e1213456",
+  "hash": "38e2fe67c9b0c16cf1454a4779d1c31968057c07527ba402cdc355ecfac09c5e",
+  "kind": "character",
+  "path": "art_src/characters/nell.aseprite",
+  "source": "aseprite"
+ },
  "char_oswin_tate.png": {
   "export_hash": "a3379242dbffc6634985097ce21635e4de78d9719082b8be1b8f334d26c036dc",
   "hash": "50aa9f1b2c3a58fd48c1d3b12c04fd90c903fa3692e0a00f4ebd6422b9baba7a",
@@ -228,6 +235,13 @@
   "hash": "47fc111dbb327540c6025e6241ee82c219b2d1cc171f579dbf496355499afc46",
   "kind": "portrait",
   "path": "art_src/portraits/morgan.aseprite",
+  "source": "aseprite"
+ },
+ "portrait_nell.png": {
+  "export_hash": "0b3b684f5b20c41196d8b0451f4381d6a26135d01ab067c7483adcf8c29bb9c1",
+  "hash": "ce442d34acc8f4c2960ef8ce5099c9767047e81605a4ecde6bae30efb7e845e5",
+  "kind": "portrait",
+  "path": "art_src/portraits/nell.aseprite",
   "source": "aseprite"
  },
  "portrait_oswin_tate.png": {

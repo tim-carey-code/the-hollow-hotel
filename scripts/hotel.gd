@@ -42,9 +42,14 @@ var _cor_started := false
 var _cor_warned := false
 var _cor_reveal := false
 var f5: Flows5
+var f6: Flows6
+var _ferry: Sprite2D
+var _ferry_t := 0.0
+var _last_tide := ""
 
 func _ready() -> void:
 	f5 = Flows5.new(self)
+	f6 = Flows6.new(self)
 	box = DialogueBox.new()
 	add_child(box)
 	hud = Hud.new()
@@ -83,7 +88,7 @@ func _ready() -> void:
 	spr.setup("char_player")
 	player.add_child(spr)
 	player.sprite = spr
-	player.stepped.connect(func() -> void: Audio.sfx("step", "", -14.0))
+	player.stepped.connect(func() -> void: Audio.sfx("shingle_step" if map_id == "seafront" else "step", "", -14.0))
 	actors.add_child(player)
 	cam = Camera2D.new()
 	cam.position = Vector2(320, 180)
@@ -175,6 +180,13 @@ func _build_map(id: String, pos: Vector2) -> void:
 		_map_entry = true
 		await get_tree().process_frame   # let the calling interaction finish before the first-visit scene starts
 		await f5.on_enter(id)
+		await f6.on_enter(id)
+		_map_entry = false
+		_save()
+	elif id.begins_with("room_") and Game.state.carrying == "luggage":
+		_map_entry = true
+		await get_tree().process_frame
+		await f6.on_enter(id)
 		_map_entry = false
 		_save()
 
@@ -194,7 +206,9 @@ func _rebuild_props() -> void:
 			n.queue_free()
 	_gen.clear()
 	_fireplace = null
-	bg.texture = Art.tex(Maps.bg_name(map_id))
+	_ferry = null
+	_last_tide = Shore.state(Game.state.day, Game.state.minute)
+	bg.texture = Art.tex(Maps.bg_for(map_id, Game.state))
 	var sb := StaticBody2D.new()
 	world.add_child(sb)
 	for r in Maps.SOLIDS:
@@ -222,6 +236,8 @@ func _rebuild_props() -> void:
 			sp.position = Vector2(r.get_center().x, r.end.y)
 			if String(p["tex"]).begins_with("fireplace"):
 				_fireplace = sp
+			elif String(p["tex"]).begins_with("ferry"):
+				_ferry = sp
 			node = sp
 			if p["solid"] and r.size.x >= 12.0:
 				sp.add_child(Art.make_shadow(minf(float(t.get_width()), r.size.x) * 0.9, 0.2))
@@ -273,7 +289,7 @@ func _apply_tint() -> void:
 		tint.color = [Color(1, 0.97, 0.9), Color(1, 1, 1), Color(0.78, 0.64, 0.66), Color(0.34, 0.4, 0.6)][Game.state.phase]
 	else:
 		tint.color = [Color(1, 0.97, 0.9), Color(1, 1, 1), Color(0.78, 0.64, 0.66), Color(0.34, 0.4, 0.6)][Game.state.phase]
-	if map_id in ["town", "courtyard", "seafront"]:
+	if map_id in ["town", "courtyard", "seafront", "harbour"]:
 		tint.color = tint.color * Calendar.tint(Game.state.day)   # seasonal wash outdoors only
 	_rebuild_lights()
 	_apply_audio()
@@ -341,7 +357,10 @@ func _physics_process(_delta: float) -> void:
 			best = d
 			nearest = p
 	var showing := not nearest.is_empty() and not _controls_locked() and not f5.walking
-	hud.update_view(Maps.title(map_id), "" if not showing else "[E] " + String(nearest["label"]))
+	var title := Maps.title(map_id)
+	if map_id in ["harbour", "seafront"]:
+		title += " | Tide: " + Shore.hud_label(Game.state.day, Game.state.minute)
+	hud.update_view(title, "" if not showing else "[E] " + String(nearest["label"]))
 	hint.visible = showing
 	if showing:
 		hint.text = String(nearest["label"])
@@ -369,6 +388,9 @@ func _process(delta: float) -> void:
 	if _fireplace != null and _flicker > 0.22:
 		_flicker = 0.0
 		_fireplace.texture = Art.tex("fireplace_%d" % (randi() % 2))
+	if _ferry != null:
+		_ferry_t += delta
+		_ferry.texture = Art.tex("ferry_%d" % (int(_ferry_t / 0.5) % 2))
 	_tick_clock()
 
 func _controls_locked() -> bool:
@@ -405,7 +427,14 @@ func _step_clock(minutes: int, advance := false) -> Dictionary:
 	_stepping_clock = true
 	var r := Game.state.advance_phase() if advance else Clock.tick(Game.state, minutes)
 	_stepping_clock = false
-	if not r.get("day_ended", false) and (Game.state.phase != phase_before or not r.get("events", []).is_empty()):
+	var tide_turned := map_id == "seafront" and Shore.state(Game.state.day, Game.state.minute) != _last_tide
+	if r.get("events", []).has("boat") and map_id in ["harbour", "seafront", "town"]:
+		Audio.sfx("ferry_horn", "[A ferry horn sounds from the harbour]", -6.0 if map_id == "harbour" else -12.0)
+	if map_id in ["harbour", "seafront"] and Shore.state(Game.state.day, Game.state.minute) != _last_tide:
+		Audio.sfx("harbour_bell", "[The harbour bell rings the turn of the tide]", -8.0)
+		if map_id == "harbour":
+			_last_tide = Shore.state(Game.state.day, Game.state.minute)   # the Shore rebuilds and resets it itself
+	if not r.get("day_ended", false) and (Game.state.phase != phase_before or not r.get("events", []).is_empty() or tide_turned):
 		_refresh_state()
 		_save()
 	return r
@@ -564,7 +593,7 @@ func _menu() -> void:
 			"Sound captions: " + ("ON" if st["captions"] else "off"),
 			"Sound: " + ("ON" if st.get("sound", true) else "off"),
 			"Clock speed: " + String(st.get("clock_speed", "normal")).capitalize(),
-			"Quit to title", "Resume"])
+			"Look in your satchel", "Quit to title", "Resume"])
 		match i:
 			0:
 				_save()
@@ -588,6 +617,8 @@ func _menu() -> void:
 				st["clock_speed"] = "normal" if st.get("clock_speed", "normal") == "relaxed" else "relaxed"
 				_clock_elapsed = 0.0
 			8:
+				await f6.satchel()
+			9:
 				_save()
 				get_tree().change_scene_to_file("res://scenes/Title.tscn")
 				return
@@ -629,7 +660,20 @@ func _interact(p: Dictionary) -> void:
 		"door_kitchen": await f5.wing_door("kitchen", "kitchen")
 		"door_courtyard": await f5.wing_door("courtyard", "courtyard")
 		"door_west": await f5.wing_door("west_wing", "west")
-		"door_seafront": _go("seafront")
+		"door_seafront", "door_harbour": _go("harbour")
+		"door_shore": _go("seafront")
+		"board": await f6.board()
+		"ferry": await f6.ferry()
+		"mailbag": await f6.mailbag()
+		"trolley": await f6.trolley()
+		"nell": await f6.nell()
+		"stall": await f6.stall()
+		"tide_a", "tide_b": await f6.take_find(String(p["id"]))
+		"rockpool": await f6.take_find(Shore.POOL_SPOT)
+		"bottle": await f6.bottle()
+		"bench": await f6.bench()
+		"lighthouse": await f6.lighthouse()
+		"cave": await f6.cave()
 		"door_107": await f5.west_room("room_107")
 		"door_109": await f5.west_room("room_109")
 		"door_111": await f5.west_room("room_111")
@@ -667,6 +711,8 @@ func _interact(p: Dictionary) -> void:
 			elif map_id == "west":
 				_go("courtyard")
 			elif map_id == "seafront":
+				_go("harbour")
+			elif map_id == "harbour":
 				_go("town")
 			elif map_id == "undercroft":
 				_go("lobby")

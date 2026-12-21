@@ -95,5 +95,7 @@ func _process(delta: float) -> void:
 	d["ui_open"] = ui_open
 	d["objective"] = state.objective()
 	d["caption"] = str(debug_world.get("caption", ""))
+	d["tide"] = Shore.state(state.day, state.minute)   # derived (6c); never saved
+	d["boat_in"] = Ferry.boat_in(state)
 	d["world"] = debug_world
 	Platform.publish_debug(d)
