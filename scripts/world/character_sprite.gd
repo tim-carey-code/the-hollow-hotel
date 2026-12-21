@@ -62,6 +62,7 @@ func _make_spirit() -> void:
 	material = _mat
 	_apply_pulse()
 	_mat.set_shader_parameter("reveal", 0.0)
+	_mat.set_shader_parameter("dissolve", 0.0)
 	create_tween().tween_property(_mat, "shader_parameter/reveal", 1.0, 1.0)
 	var bob := create_tween().set_loops()
 	bob.tween_property(self, "offset:y", -49.0, 1.2).set_trans(Tween.TRANS_SINE)
