@@ -4,6 +4,7 @@ extends RefCounted
 
 const EVENTS := [
 	[Balance.SHOP_OPEN, "shop_open"],
+	[Balance.BOAT_TIME, "boat"],
 	[Balance.ARRIVAL_TIME, "arrivals"],
 	[Balance.EVENING_START, "evening"],
 	[Balance.SHOP_CLOSE, "shop_close"],
@@ -68,6 +69,8 @@ static func events_through(day: int, minute: int) -> Array[String]:
 	return out
 
 static func _scheduled(day: int, id: String) -> bool:
+	if id == "boat":
+		return Ferry.boat_runs(day)
 	if id == "shop_close":
 		return Calendar.festival(day) != "lantern"
 	if id == "festival_shop_close":
