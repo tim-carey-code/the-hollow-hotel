@@ -73,7 +73,7 @@ func _make_spirit() -> void:
 	_glow.material = add
 	_glow.position = Vector2(0, -24)
 	_glow.scale = Vector2(0.55, 0.7)
-	_glow.modulate = Color(0.35, 0.55, 0.52, 0.5)
+	_glow.modulate = Color(0.35, 0.55, 0.52, 0.34)
 	_glow.show_behind_parent = true
 	add_child(_glow)
 	_motes = CPUParticles2D.new()
@@ -110,7 +110,7 @@ func _apply_pulse() -> void:
 		_mat.set_shader_parameter("pulse", p)
 		Game.debug_world["spirit_pulse"] = p
 		if _glow != null:
-			_glow.modulate.a = 0.5 if p > 0.0 else 0.4
+			_glow.modulate.a = 0.34 if p > 0.0 else 0.28
 
 ## Leaves: dissolves into motes, then frees itself. Non-spirits just free.
 func dissolve_out() -> void:

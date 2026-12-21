@@ -7,6 +7,8 @@ const root = path.resolve('build/web');
 const types = { '.html':'text/html','.js':'text/javascript','.wasm':'application/wasm','.png':'image/png' };
 const srv = http.createServer((q,r)=>{ const u=q.url.split('?')[0]; const f=path.join(root,u==='/'?'index.html':u);
   fs.readFile(f,(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); r.end(d);});}).listen(8098);
+const content = JSON.parse(fs.readFileSync('data/content.json','utf8'));
+const CAST = ['player','vivienne','eleanor','harold_pike','margaret_soames','oswin_tate','clara_dunn','adrian','morgan','isolde','ambrose','lucien','rowan','barista','hettie','beatrice','honora','hollow','pip'];
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 const b = await chromium.launch({ executablePath:'/usr/bin/chromium', args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--no-sandbox'] });
 fs.mkdirSync('build/shots',{recursive:true});
@@ -19,6 +21,7 @@ const LINES = [
 ];
 for (const [w,h,tag] of [[1280,720,'2x'],[640,360,'1x'],[844,390,'phone']]) {
   const p = await b.newPage({ viewport:{width:w,height:h} });
+  const errs = []; p.on('console', m => { if (/SCRIPT ERROR|SHADER ERROR|Parse Error/i.test(m.text())) errs.push(m.text()); }); p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8098/?e2e=1'); await sleep(4500);
   await p.mouse.click(w/2,h/2); await p.keyboard.press('KeyE');
   await p.waitForFunction(()=>window.__hh && window.__hh.world && window.__hh.world.map==='lobby', null, {timeout:60000});
@@ -48,6 +51,29 @@ for (const [w,h,tag] of [[1280,720,'2x'],[640,360,'1x'],[844,390,'phone']]) {
   await say(p, 'Reception desk', 'A brass bell and a rack of keys.');
   assert.strictEqual((await p.evaluate(()=>window.__hh)).world.dialog.portrait, false, 'objects have no portrait');
   await close(p);
+  if (tag === '2x') {
+    // every named speaker has a 64x64 portrait in the framed box
+    for (const [name, id] of Object.entries(content.portraits)) {
+      await say(p, name, 'Portrait check for ' + name + '.');
+      const d = (await p.evaluate(()=>window.__hh)).world.dialog;
+      assert.strictEqual(d.portrait, true, `portrait shown for ${name}`);
+      assert.strictEqual(d.portrait_tex, 'portrait_' + id, `portrait for ${name}`);
+      if (['Tilly Penn','Harold Pike','Honora Pell','The Hollow','Isolde'].includes(name)) await p.screenshot({path:`build/shots/looks_2x_portrait_${id}.png`});
+      await close(p);
+    }
+    // the whole cast in the lobby (two rows) for a silhouette review at 2x
+    await p.evaluate((cast)=>{ window.__hh_cmd = null; }, CAST);
+    for (let i = 0; i < CAST.length; i++) {
+      const x = 90 + (i % 10) * 50, y = i < 10 ? 150 : 240;
+      await p.evaluate(([t,x,y])=>{ window.__hh_cmd = `spawn:char_${t},${x},${y}`; }, [CAST[i], x, y]); await sleep(120);
+    }
+    await sleep(1800);
+    await p.screenshot({path:'build/shots/looks_2x_cast.png'});
+    const fps = (await p.evaluate(()=>window.__hh)).fps;
+    console.log('fps with the full cast on screen:', fps);
+    assert(fps >= 20, 'fps budget with the cast on screen (software GL floor)');
+  }
+  assert.deepStrictEqual(errs, [], 'no script/shader errors in the console');
   await p.close();
 }
 console.log('looks ok (inspect build/shots/looks_*.png)');
