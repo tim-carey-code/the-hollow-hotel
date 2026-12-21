@@ -1,21 +1,21 @@
 # The Hollow Hotel
 *Every room has a story. Some of them never checked out.*
 
-**Game design and development plan · v0.3 · 2026-12-19**
+**Game design and development plan · v0.4 · 2026-12-20**
 
 Status: creative direction confirmed; detailed systems are proposed and ready for a first prototype. Tim confirmed cozy gothic with occasional horror, desktop browsers as the first platform, eventual full native desktop and mobile releases, and romance options with certain hotel guests. All character names, story details, mechanics, tuning values and scope below are original working proposals. No game has been built or validated yet.
 
 ## 1. Game design overview
 
-You inherit an abandoned Victorian hotel overlooking the little coastal town of Hollowwick. The hotel has been closed for decades, but on your first evening the front desk bell rings. A guest appears asking for a room that no longer exists.
+You inherit an abandoned Victorian hotel on the cliff above Hollowwick, a small island town a ferry ride from the mainland. The hotel has been closed for decades, but on your first evening the front desk bell rings. A guest appears asking for a room that no longer exists.
 
-During the day, you restore guest rooms, run the hotel, meet the townspeople and earn enough to expand. Recurring guests can become friends or romantic partners over their visits. After sundown, certain rooms reveal memories of their former occupants. You follow clues, help restless spirits and discover what really happened the night the hotel closed.
+During the day, you restore guest rooms, run the hotel, meet the townspeople and earn enough to expand. Guests cross from the mainland on the afternoon boat, drawn by the stories they have heard about the hotel; every story you resolve brings new kinds of visitors. Recurring guests can become friends or romantic partners over their visits. After sundown, certain rooms reveal memories of their former occupants. You follow clues, help restless spirits and discover what really happened the night the hotel closed.
 
 | | Proposal |
 |---|---|
 | Genre | Cozy supernatural hotel management, life simulation, mystery adventure |
 | View | 2D top-down, three-quarter perspective; original pixel art |
-| Setting | Rainy, foggy New England-inspired seaside town, with a Victorian hotel as your home base |
+| Setting | Rainy, foggy New England-inspired island town, reached by ferry from the mainland, with a Victorian hotel on its cliff as your home base |
 | Audience | Players who enjoy relaxed progression, decoration, character relationships and eerie stories |
 | Platform | Desktop browser first, single player. Eventual native Windows, Linux, macOS, Android and iOS releases; mobile landscape proposed |
 | Engine | Godot 4, GDScript, Compatibility renderer (provisional until a browser spike proves suitability) |
@@ -52,6 +52,7 @@ The long-term loop is restoration → reputation → new visitors → new myster
 | Relationships and romance | designed | Later | Friendship, recurring guest visits, correspondence, personal quests, optional dating and long-term commitment |
 | Hotel expansion | idea | Later | New wings, amenities, employees and increasingly unusual guests |
 | Seasonal calendar | idea | Later | Festivals, tourism, visiting spirits and seasonal decor |
+| Island crossing and shore | designed | Later | Ferry arrivals, optional luggage, harbour stall, tides, beachcombing and the lighthouse (`docs/PHASE6_PLAN.md`) |
 
 ## 2. Core feature design: hospitality and renovations
 
@@ -95,7 +96,7 @@ No permanent failure from a low review or an unmet request. A dissatisfied guest
 **Status: designed.** Time gives each day structure without forcing speedrunning.
 
 - Morning is for preparation and checkout, afternoon for guests and exploration, evening for socializing, and night for supernatural events.
-- A first prototype day uses four player-advanced phases. Introduce a continuous clock only after the loop is enjoyable. The initial full game proposal is an 08:00–24:00 clock compressed into about 12 minutes of active play.
+- A first prototype day uses four player-advanced phases. Introduce a continuous clock only after the loop is enjoyable. The initial full game proposal was an 08:00–24:00 clock compressed into about 12 minutes of active play. Phase 6 replaces the player-advanced phases with a running clock (D-016): phases are derived from the hour, the player can rest until evening or night, and staying up too late ends the day with no penalty. Times and speeds: `docs/PHASE6_PLAN.md` section 1.
 - Pause world time during dialogue, inspection, menus and decoration; do not advance while the tab is hidden. A player can retire early and continue tomorrow.
 - Events read the in-game clock and explicit flags rather than the real-world date. Authored ghost events have repeatable windows until completed.
 - End of day settles any remaining completed checkouts, updates reservations, records progress and advances the calendar once.
@@ -141,7 +142,7 @@ At the end she vanishes peacefully. A floor plan materializes in the guest ledge
 
 ### The broader mystery (provisional)
 
-Decades earlier, a storm isolated Hollowwick during a hotel celebration. The hotel closed that same night, yet some people still appear in its ledger. Each resolved room reveals another perspective. The hotel, and its previous owner, may have been protecting something beneath the building. The eventual story asks what the player wants the hotel's legacy to become. Keep the truth authored and discoverable; major clues must not depend on random spawns.
+Decades earlier, a storm cut the island of Hollowwick off from the mainland during a hotel celebration. The hotel closed that same night, yet some people still appear in its ledger. Each resolved room reveals another perspective. The hotel, and its previous owner, may have been protecting something beneath the building. The eventual story asks what the player wants the hotel's legacy to become. Keep the truth authored and discoverable; major clues must not depend on random spawns.
 
 ## 5. World and characters
 
@@ -160,7 +161,7 @@ Decades earlier, a storm isolated Hollowwick during a hotel celebration. The hot
 | Ballroom and west wing | Major restoration and story chapters | Later |
 | Basement and sealed stairwell | Endgame mystery and hidden history | Later |
 
-First town expansion: town square with repair shop, antique shop and café; historical cemetery, lighthouse and small woodland trail. Add coherent compact areas with clear doorways and landmarks. Keep the hotel interior the center of gameplay.
+First town expansion: town square with repair shop, antique shop and café; the harbour with the ferry quay; the shore with the lighthouse; historical cemetery and small woodland trail. Add coherent compact areas with clear doorways and landmarks. Keep the hotel interior the center of gameplay.
 
 ### Example cast
 
@@ -256,7 +257,7 @@ Original cozy gothic pixel art, taking visual cues from Victorian interiors, fog
 
 **Proposed technical art frame [ASSUMPTION]:** 32×32 world tiles; 32×48 character frame canvas, common bottom-center foot anchor; four directions, four idle/walk frames per direction to start. A logical 640×360 world viewport, nearest-neighbor filtering and integer scaling where practical. Render readable UI at screen scale; allow resized windows without clipped dialogue. Use depth sorting so a character can walk behind furniture.
 
-Approve one in-game scale representative room before making a large tileset. Produce a coherent set of walls/floors, doors, desk, beds, lamps and key props, then add character sprites and portraits. Generated art is a draft source: enforce the pixel grid, dimensions, transparency, anchors, palette, seam quality and animation consistency. Keep an asset manifest with source and license.
+Approve one in-game scale representative room before making a large tileset. Produce a coherent set of walls/floors, doors, desk, beds, lamps and key props, then add character sprites and portraits. Generated art is a draft source: enforce the pixel grid, dimensions, transparency, anchors, palette, seam quality and animation consistency. Keep an asset manifest with source and license. From Phase 6, characters, portraits and the interiors kit are drawn in Aseprite through an MCP server, indexed to the palette, and exported by script (D-013).
 
 Audio: original piano, cello, soft rain, fireplaces, wood creaks and a distinctive reception bell. At night, introduce sparse dissonant notes and subtle reversed or slowed textures. Make the same melody feel different depending on the hotel's state. Reaper is a good fit for composing, recording and editing your own soundtrack and effects. Use simple baked sound variants for the web release; avoid depending on complex real-time effects.
 
@@ -321,7 +322,7 @@ Each milestone ends with a playable increment. Dates and effort estimates should
 | 3 — Atmosphere and polish | Consistent tiles, sprite animations, portraits, music, night lighting, readable responsive layout | A polished session demonstrates cozy hospitality, a carefully paced uncanny moment and an eerie mystery; record web performance and begin native feasibility checks |
 | 4 — Town and relationships | Compact hub, shops, repeat visitors, NPC friendship and schedules, first guest romance route, second set of authored hauntings | Each area connects to useful hotel decisions; the player can recover missed required events; the first eligible guest returns and remembers the player, with a choice between friendship and dating |
 | 5 — Expansion | Additional hotel wings, upgrades, staff, deeper mysteries, seasons, full romance candidate roster and optional commitment/marriage scenes | Every added wing has a purpose and progression path; romance routes have their own personal quests and outcomes, including friendship-only paths |
-| 6 — Desktop browser release | Content complete, accessibility, save migration and hosting readiness | Complete fresh-play and upgrade paths in supported browsers; fix release blockers |
+| 6 — Word gets out, then the desktop browser release | Playtest response first: a running clock, distinct characters and ghosts with portraits, the island crossing and shore, varied guest requests and returning-guest stories, three new room mysteries. Then content complete, accessibility, save migration and hosting readiness (`docs/PHASE6_PLAN.md`) | The playtester plays each slice without coaching; complete fresh-play and upgrade paths in supported browsers; fix release blockers |
 | 7 — Native desktop release | Windows, Linux and macOS builds; controller inputs, native packaging and portable-save import/export | Same gameplay works on supported native desktop targets; validate packaging and signing |
 | 8 — Native mobile release | Android and iOS builds; touch interaction, responsive landscape layout, suspend/resume, performance tuning | Complete the same core gameplay and restore progress on real mobile devices; validate distribution readiness |
 
@@ -377,6 +378,10 @@ Suggested workflow for your coding agents: keep this design and a feature index 
 | D-010 | Landscape world, keyboard/mouse first and touch later | Proposed | Reuse maps and keep initial scope small |
 | D-011 | Romance with certain recurring hotel guests | Confirmed by Tim | Adds character attachment and a reason to anticipate return visits |
 | D-012 | Friendship, optional authored dating and commitment | Proposed | Meaningful personal stories and player choice; hotel progression remains open to everyone |
+| D-013 | Draw characters, portraits and the interiors kit in Aseprite through an MCP server (diivi/aseprite-mcp); export by script; CI validates the PNGs | Confirmed by Tim (2026-12-20) | Playtest: every character looked the same because one generator drew them all. Pixelorama has no MCP server or CLI export; Aseprite has both, and Tim can touch up the same files by hand |
+| D-014 | Hollowwick is an island; guests arrive on the afternoon ferry; meeting the boat is optional | Confirmed by Tim (2026-12-20) | Gives the seafront a purpose (playtest: nothing to do there) and fits the storm night that isolated the town |
+| D-015 | Resolved stories become rumours on the mainland that unlock new kinds of guests | Confirmed by Tim (2026-12-20) | Ties the mysteries to the hospitality loop the playtester enjoyed most |
+| D-016 | Replace player-advanced phases with a running clock | Confirmed by Tim (2026-12-20) | Playtest: advancing time with Tab felt like a chore |
 
 **Still to decide when relevant:** final title and story ending, final romance roster, commitment and supernatural relationship endings, optional fear intensity settings, distribution stores and monetization. No commercial model or particular store is assumed. Decide these before their corresponding feature/release milestones; none blocks the first prototype.
 
@@ -384,6 +389,7 @@ Suggested workflow for your coding agents: keep this design and a feature index 
 
 - v0.2 — confirmed tone and platform goals, added horror pacing and safe retreats, refined the first haunting, defined one multi-platform project and release milestones, clarified what is desktop web vs native mobile, and updated the technical feasibility gates.
 - v0.3 — added romance with selected recurring guests, example candidates, friendship/dating/commitment stages, return visits and letters, personal quests and an optional supernatural route; updated the feature index, save design and milestones.
+- v0.4 — after the first outside playtest: Hollowwick becomes an island reached by ferry (coastal town → island town); the running clock is scheduled for Phase 6; art moves to Aseprite over MCP; Phase 6 now leads with the playtest response before the browser release; decisions D-013 to D-016.
 
 ## References
 

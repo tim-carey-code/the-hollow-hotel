@@ -67,6 +67,17 @@ Plan: `docs/PHASE5_PLAN.md`. Content contract: `docs/CONTENT_CONTRACT.md`. Rules
 | Save version 3 with migration from versions 1 and 2 (real fixtures) | done |
 | Tests: 2098 rules assertions including a full game-loop soak (new game to legacy choice and every route ending, then ten more days, then save and load); `tests/e2e/fullgame.mjs` is the **total game loop in one browser session**: title screen, the 3-day opening, Room 105 via Rowan, Vivienne arriving, Ambrose in the real corridor, ballroom and piano parts and the piano haunting, library, kitchen and courtyard and west wing, housekeeper and concierge hired, proposal and ceremony, register, ring plan, dumbwaiter and well hauntings, Adrian, Morgan and Isolde met, the basement with eleven lamps, the legacy choice and epilogue, a further day, and a reload. Six logged time shortcuts (coins, Vivienne affinity, two arrivals) skip slow grinding; everything else is played with the keyboard. `phase5.mjs`, `phase4.mjs` and `playthrough.mjs` also pass | done |
 
+## Phase 6: "Word Gets Out" (playtest response, then the browser release)
+Plan: `docs/PHASE6_PLAN.md` (approved 2026-12-20). Prompted by the first outside playtest: she loved guest errands and Eleanor's mystery. She found the characters alike, the ghost not ghostly, the seafront empty, and moving time on with Tab a chore.
+| Feature | Status |
+|---|---|
+| 6a Running clock 07:00-01:00, phases derived from the hour, timed events fire once, pauses in dialogue/menus/hidden tab, rest until evening or night, doze off at 01:00 with no penalty, Relaxed speed, hour schedules, HUD clock, save v4 | todo |
+| 6b Aseprite pipeline over MCP, every character redrawn with its own silhouette (look-alike guard), Pip as a cat, spectral ghost shader and footless ghosts, 64x64 portraits, drop shadows, framed dialogue box | todo |
+| 6c Hollowwick as an island (dialogue rewrites), Harbour and Shore maps, ferry with optional luggage, tides, beachcombing and satchel, messages in bottles, Nell's stall, save v5 | todo |
+| 6d Request catalogue (fetch, find, luggage, wake, post, recommend), 1-3 requests per stay, rumours that unlock 8 new guests, 3 returning-guest stories, request board, save v6 | todo |
+| 6e Interiors redrawn from a kit with decor dressing and a reachability test; room-mystery engine; the Keeper's Count (lighthouse), the Dog Who Waited (Room 107), the Conjuror's Last Trick (Room 111) | todo |
+| 6f Browser release: migration chain, Chromium/Firefox/WebKit, real-GPU numbers, accessibility pass, restricted itch.io page, fresh playtest | todo |
+
 ## Known gaps
 - All story text, portraits and place art are first drafts; the art is generated and the new waltz is synthesized and **not reviewed by ear**.
 - The browser total-loop (`tests/e2e/fullgame.mjs`, about 40 minutes under software GL) plays all four routes key by key but takes six logged time shortcuts (coins, affinities, arrivals) because the real calendar would need weeks of game days. `tests/e2e/phase5b.mjs` covers, from prepared saves, Adrian's and Morgan's invitation, date and seasonal dates (winter and summer), Isolde staying, and the Open the House and Let It Rest legacies. Isolde's spring date, vow and vow ceremony are also played in the browser.
