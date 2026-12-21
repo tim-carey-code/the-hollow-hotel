@@ -126,7 +126,7 @@ static func is_present(s: GameState, id: String) -> bool:
 			return r["commit"] == "committed" and not partner_away(s)
 		"night":
 			var every := int(def(id).get("cadence", [3])[0])
-			return s.is_night() and (s.day + 1) % every == 0 and Cond.check(s, def(id).get("present", {}))
+			return not Clock.where(s, id).is_empty() and (s.day + 1) % every == 0 and Cond.check(s, def(id).get("present", {}))
 		"gone":
 			return false
 	return room(s, id) != ""

@@ -32,10 +32,12 @@ async function goTo(id){
   await moveAxis('y', s.world.lane); await moveAxis('x', sx); await moveAxis('y', sy);
 }
 // Answer dialogs until none remain. prefs: regexes tried in order against option labels.
+let frozen=null;   // while set, the clock must not move while a dialogue or set piece is open
 async function dialogs(prefs=[]){
   await sleep(120); const used=new Set();
   for(let guard=0; guard<40; guard++){
     const s=await S();
+    if(frozen!==null && (s.world.dialog || s.world.flow)){ if(frozen.minute===undefined) frozen.minute=s.minute; assert.equal(s.minute, frozen.minute, frozen.label+': a set piece stops the clock'); }
     if(!s.world.dialog || !s.world.dialog.options){ if(s.ui_open===0) return; await sleep(60); continue; }
     const opts=s.world.dialog.options; let idx=-1;
     for(const re of prefs){ if(used.has(re)) continue; idx=opts.findIndex(o=>re.test(o)); if(idx>=0){ used.add(re); break; } }
@@ -47,7 +49,16 @@ async function dialogs(prefs=[]){
   throw new Error('dialog loop did not end');
 }
 async function act(id, prefs=[]){ await goTo(id); await key('KeyE'); await dialogs(prefs); }
-async function tab(){ await key('Tab'); await dialogs(); await sleep(100); }
+// Same as act, asserting that `minute` is unchanged for as long as the haunting's dialogue is open.
+async function actFrozen(id, prefs, label){ frozen={label}; try{ await act(id, prefs); } finally{ frozen=null; } }
+// Tab is ignored while a map fade or flow holds the controls, so retry until the phase moves.
+async function tab(){
+  const before=(await S()).phase;
+  for(let i=0;i<20;i++){ await key('Tab'); await sleep(150); await dialogs(); if((await S()).phase!==before) break; await sleep(150); }
+  await sleep(100);
+}
+// Phase boundaries and guest arrivals are different now. Use the live clock for 13:30.
+const waitForArrival = () => until(s=>s.arrival.status==='waiting' && s.world.props.some(p=>p.id==='guest_waiting'), '13:30 arrival', 150000);
 const state = async () => await S();
 fs.mkdirSync('build/shots',{recursive:true});
 const shot = async n => { await sleep(500); await page.screenshot({path:`build/shots/${n}.png`}); };
@@ -69,6 +80,7 @@ await act('ledger', [/Close/]);                    assert((await state()).clues.
 await act('wallpaper');                            assert((await state()).clues.includes('clue_photo'));
 await act('shelf', [/Take/]);                      assert.equal((await state()).carrying,'candle');
 await tab();                                       assert.equal((await state()).phase,1);
+await waitForArrival();
 await act('guest_waiting', [/Room 101/]);          assert.equal((await state()).rooms.room_101.condition,'occupied');
 await act('door_101'); await shot('02_room101'); await act('guest_room');    s=await state(); assert.equal(s.cash,120,'request reward');
 await act('door_out'); await tab(); await tab();   assert.equal((await state()).phase,3);
@@ -89,7 +101,7 @@ await act('door_103'); await act('bedside',[/Place/]); assert((await state()).fl
 await act('door_out');
 // Clean and restock room 101 for Margaret.
 await act('door_101'); await act('bed',[/Clean/]); await act('tray',[/Restock/]); await act('door_out');
-await tab();                                        // afternoon: Margaret arrives
+await tab(); await waitForArrival();                // Margaret arrives at 13:30
 await act('guest_waiting',[/Room 101/]);
 await tab(); await tab();                           // night, haunting begins (bell dialog handled inside tab)
 s=await state(); assert.equal(s.phase,3); assert.equal(s.haunt_tonight,true);
@@ -114,7 +126,7 @@ assert((await state()).world.props.some(p=>p.id==='door_stair'),'sealed stairwel
 await act('door_owner'); await shot('05_owner'); await act('owner_bed',[/Sleep/]); s=await state(); assert.equal(s.day,3);
 await goTo('door_out'); await key('KeyE'); await sleep(300);
 await act('guest_checkout',[/Settle/]);
-await tab(); await act('guest_waiting',[/Room 101/]);
+await tab(); await waitForArrival(); await act('guest_waiting',[/Room 101/]);
 await tab(); await tab();
 await act('door_owner'); await act('owner_bed',[/Sleep/]); // epilogue plays inside dialogs()
 s=await state(); assert.equal(s.day,4); assert.equal(s.memory_stage,'resolved'); assert.equal(s.epilogue_shown,true);
@@ -179,18 +191,19 @@ if(!process.env.START){
 s=await S(); assert.equal(s.day,4);
 await toMap('lobby');
 await patch('+2000 coins (skip the slow early economy)', d=>{ d.cash += 2000; });
-// Room 105 through Rowan
+// Room 105 through Rowan: the shop is closed before 09:00.
+await advanceTo(1);
 await toMap('town'); await act('door_repair'); await dialogs(); await act('rowan',[/Repair Room 105/]);
 await until(x=>x.rooms.room_105.condition!=='locked','room 105 repaired');
 await toMap('lobby'); await tidyRooms();
 console.log('room 105 open via the real repair shop');
 // Vivienne: she arrives day 5; talk on arrival and in her room
 await sleepToNextDay(); await settleCheckouts(); await tidyRooms();
-await advanceTo(1);
+await toMap('lobby'); await advanceTo(1); await waitForArrival();
 s=await S();
 const arrivedGuest = s.arrival.guest; console.log('day', s.day, 'arrival', arrivedGuest, s.arrival.status);
 if(arrivedGuest==='vivienne'){ await toMap('lobby'); await act('guest_waiting',[/Room 10/]); }
-else { for(let i=0;i<6 && (await S()).arrival.guest!=='vivienne';i++){ if((await S()).arrival.status==='waiting'){ await toMap('lobby'); await act('guest_waiting',[/Room 10/]); } await advanceTo(3); await sleepToNextDay(); await settleCheckouts(); await tidyRooms(); await advanceTo(1);} if((await S()).arrival.guest==='vivienne'){ await toMap('lobby'); await act('guest_waiting',[/Room 10/]);} }
+else { for(let i=0;i<6 && (await S()).arrival.guest!=='vivienne';i++){ if((await S()).arrival.status==='waiting'){ await toMap('lobby'); await act('guest_waiting',[/Room 10/]); } await advanceTo(3); await sleepToNextDay(); await settleCheckouts(); await tidyRooms(); await toMap('lobby'); await advanceTo(1); await waitForArrival(); } if((await S()).arrival.guest==='vivienne'){ await toMap('lobby'); await act('guest_waiting',[/Room 10/]);} }
 s=await S(); assert(s.relationships.vivienne.introduced, 'vivienne introduced');
 const vroom = Object.keys(s.rooms).find(r=>s.rooms[r].stay_id && s.stays[s.rooms[r].stay_id]?.guest==='vivienne');
 assert(vroom, 'vivienne checked in');
@@ -231,7 +244,16 @@ if(process.env.START==='full_stage2a' || !process.env.START || process.env.START
   s=await S(); console.log('hosted', s.cash-c0);
   await advanceTo(3);
   s=await S(); assert.equal(s.hauntings.piano.tonight,true,'piano stirs tonight');
-  await toMap('ballroom'); await act('eleanor_piano',[/Stay and listen/]);
+  // Phase 6a follow-up: step back first. The waltz must still be waiting, same night and the next.
+  await toMap('ballroom');
+  await actFrozen('eleanor_piano',[/Step back into the hall/],'piano, stepping back');
+  s=await S(); assert.equal(s.hauntings.piano.stage,'walked','piano left at walked'); assert.equal(s.hauntings.piano.tonight,true,'still tonight');
+  await actFrozen('eleanor_piano',[/Step back into the hall/],'piano, stepping back again');
+  s=await S(); assert.equal(s.hauntings.piano.stage,'walked','still walked');
+  await sleep(300);
+  await act('eleanor_piano'); // the choice is offered again: look at it, then dismiss it with the last option
+  s=await S(); assert.equal(s.hauntings.piano.stage,'walked','a second step back changes nothing');
+  await actFrozen('eleanor_piano',[/Stay and listen/],'piano, the resumed choice');
   s=await until(x=>x.hauntings.piano.stage==='resolved' && !x.world.dialog,'piano haunting resolved',40000);
   assert(s.clues.includes('clue_piano'),'W1 clue');
   console.log('STAGE 3b piano haunting (real UI) OK');
@@ -298,9 +320,9 @@ if(!['full_stage5','full_stage6'].includes(process.env.START)){
   for(let night=0; night<6 && !(await S()).clues.includes('clue_well'); night++){
     await advanceTo(3); s=await S();
     if(s.hauntings.dumbwaiter && s.hauntings.dumbwaiter.tonight && !['resolved'].includes(s.hauntings.dumbwaiter.stage)){
-      await toMap('kitchen'); await goTo('dumbwaiter'); await key('KeyE'); await dialogs(); await moveAxis('y',(await S()).world.lane); await moveAxis('x',540); await dialogs([/Carry the tray/]); await until(x=>x.hauntings.dumbwaiter.stage==='resolved','dumbwaiter',30000); console.log('dumbwaiter resolved');
+      await toMap('kitchen'); await goTo('dumbwaiter'); frozen={label:'dumbwaiter'}; await key('KeyE'); await dialogs(); await moveAxis('y',(await S()).world.lane); await moveAxis('x',540); await dialogs([/Carry the tray/]); frozen=null; await until(x=>x.hauntings.dumbwaiter.stage==='resolved','dumbwaiter',30000); console.log('dumbwaiter resolved');
     } else if(s.hauntings.well && s.hauntings.well.tonight && s.hauntings.well.stage!=='resolved'){
-      await toMap('courtyard'); await goTo('well'); await key('KeyE'); await dialogs(); await moveAxis('y',(await S()).world.lane); await moveAxis('x',150); await dialogs([/Lean closer/]); await until(x=>x.hauntings.well.stage==='resolved','well',30000); console.log('well resolved');
+      await toMap('courtyard'); await goTo('well'); frozen={label:'well'}; await key('KeyE'); await dialogs(); await moveAxis('y',(await S()).world.lane); await moveAxis('x',150); await dialogs([/Lean closer/]); frozen=null; await until(x=>x.hauntings.well.stage==='resolved','well',30000); console.log('well resolved');
     }
     if(!(await S()).clues.includes('clue_well')){ await toMap('lobby'); await sleepToNextDay(); await settleCheckouts(); }
   }
@@ -391,7 +413,7 @@ if(process.env.START!=='full_stage6'){
   await patch('Isolde affinity 60', d=>{ d.relationships.isolde.affinity=Math.max(d.relationships.isolde.affinity,60); });
   async function isoldeNight(){
     for(let n=0;n<8;n++){
-      await advanceTo(3); await toMap('courtyard');
+      await toMap('courtyard'); await advanceTo(3);
       if((await S()).world.props.some(p=>p.id==='cand_isolde')) return;
       await toMap('lobby'); await sleepToNextDay(); await settleCheckouts();
     }
@@ -404,9 +426,10 @@ if(process.env.START!=='full_stage6'){
   await toMap('room_109'); await act('drafting_table'); await until(x=>x.relationships.isolde.steps.includes('ring'),'isolde ring',20000);
   // the landing haunting appears in the west wing on a night after she is introduced
   for(let n=0;n<6 && !(await S()).hauntings.landing?.stage?.match(/walked|resolved/);n++){
-    await toMap('lobby'); if((await S()).phase!==3) { await advanceTo(3); }
+    // Walk to the west wing first: the clock runs while walking, and four game hours after 21:00 the owner dozes off.
+    await toMap('west'); if((await S()).phase!==3) { await advanceTo(3); }
     const h=(await S()).hauntings.landing;
-    if(h && h.tonight){ await toMap('west'); await goTo('landing'); await key('KeyE'); await dialogs(); await moveAxis('y',(await S()).world.lane); await moveAxis('x',330); await dialogs([/register/]); await until(x=>x.relationships.isolde.steps.includes('landing'),'isolde landing',30000); break; }
+    if(h && h.tonight){ await goTo('landing'); await key('KeyE'); await dialogs(); await moveAxis('y',(await S()).world.lane); await moveAxis('x',330); await dialogs([/register/]); await until(x=>x.relationships.isolde.steps.includes('landing'),'isolde landing',30000); break; }
     await toMap('lobby'); await sleepToNextDay(); await settleCheckouts();
   }
   assert((await S()).relationships.isolde.steps.includes('landing'),'landing haunting answered');

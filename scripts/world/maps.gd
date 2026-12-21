@@ -18,6 +18,10 @@ static func _p(id: String, label: String, rect: Rect2, tex: String, solid := fal
 	var st := stand if stand != Vector2.ZERO else Vector2(rect.get_center().x, rect.end.y + 22)
 	return {"id": id, "label": label, "rect": rect, "tex": tex, "solid": solid, "stand": st, "kind": kind}
 
+static func _scheduled_at(s: GameState, npc_id: String, map_id: String, spot: String) -> bool:
+	var place := Clock.where(s, npc_id)
+	return place.get("map", "") == map_id and place.get("spot", "") == spot
+
 static func bg_name(map_id: String) -> String:
 	if Maps5.BGS.has(map_id):
 		return Maps5.BGS[map_id]
@@ -90,6 +94,7 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			out.append(_p("door_owner", "Owner's quarters", Rect2(24, 60, 36, 36), "door_normal"))
 			out.append(_p("shelf", "Candle shelf", Rect2(68, 64, 44, 32), "shelf", true))
 			out.append(_p("kettle", "Tea kettle", Rect2(120, 72, 26, 24), "kettle", true))
+			out.append(_p("rest_bench", "Lobby bench", Rect2(99, 158, 68, 24), "rest_bench", true))
 			var locked105: bool = s.room_condition("room_105") == "locked"
 			out.append(_p("door_105", "Room 105 (locked)" if locked105 else "Room 105", Rect2(214, 60, 34, 36), "door_locked" if locked105 else "door_normal"))
 			out.append(_p("wallpaper", "Damaged wallpaper", Rect2(154, 56, 50, 40), "wallpaper_photo" if not s.clues.has("clue_photo") else "wallpaper_empty"))
@@ -103,7 +108,7 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			out.append(_p("door_103", "Room 103 (locked)" if locked else "Room 103", Rect2(520, 60, 34, 36), "door_locked" if locked else "door_normal"))
 			if bool(s.flags.get("stairwell_revealed", false)) or Endgame.opened(s):
 				out.append(_p("door_stair", "Sealed stairwell", Rect2(576, 60, 34, 36), "door_stair"))
-			if Porter.on_duty(s) and s.is_night():
+			if Porter.on_duty(s) and _scheduled_at(s, "ambrose", map_id, "porter"):
 				out.append(_p("ambrose", "Ambrose Quill (night porter)", Rect2(570, 160, 16, 28), "char_ambrose", false, Vector2(578, 200), "actor"))
 			if s.arrival["status"] == "waiting":
 				out.append(_p("guest_waiting", Content.guest(s.arrival["guest"])["name"], Rect2(430, 180, 16, 26), "char_" + String(s.arrival["guest"]), false, Vector2(438, 214), "actor"))
@@ -116,28 +121,33 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			out.append(_p("door_out", "Back to lobby", Rect2(24, 60, 36, 36), "door_normal"))
 			out.append(_p("owner_bed", "Your bed", Rect2(240, 100, 100, 60), "bed_owner", true, Vector2(290, 184)))
 			out.append(_p("fireplace", "Fireplace", Rect2(420, 56, 70, 40), "fireplace_0", true))
+			out.append(_p("rest_chair", "Owner's armchair", Rect2(419, 142, 44, 26), "rest_chair", true))
 			out.append(_p("owner_ledger", "Guest ledger", Rect2(120, 100, 22, 26), "lectern", true))
 		"town":
-			out.append(_p("door_cafe", "Cafe", Rect2(60, 60, 34, 36), "door_normal"))
-			out.append(_p("door_antique", "Antique shop", Rect2(300, 60, 34, 36), "door_normal"))
-			out.append(_p("door_repair", "Repair shop", Rect2(440, 60, 34, 36), "door_normal"))
+			var shop_status := "" if Clock.shop_open(s) else " (closed)"
+			out.append(_p("door_cafe", "Cafe" + shop_status, Rect2(60, 60, 34, 36), "door_normal"))
+			out.append(_p("door_antique", "Antique shop" + shop_status, Rect2(300, 60, 34, 36), "door_normal"))
+			out.append(_p("door_repair", "Repair shop" + shop_status, Rect2(440, 60, 34, 36), "door_normal"))
 			out.append(_p("door_seafront", "Seafront", Rect2(180, 60, 34, 36), "door_normal"))
 			out.append(_p("door_hotel", "Back to the Hollow Hotel", Rect2(560, 60, 34, 36), "door_normal"))
 			out.append(_p("lamp_post", "", Rect2(120, 118, 26, 10), "lamp_post", true))
 		"cafe":
 			out.append(_p("door_out", "Back to the square", Rect2(24, 60, 36, 36), "door_normal"))
 			out.append(_p("counter", "", Rect2(250, 100, 110, 26), "counter", true))
-			out.append(_p("barista", "Barista", Rect2(297, 94, 16, 26), "char_barista", false, Vector2(305, 140), "actor"))
+			if _scheduled_at(s, "barista", map_id, "counter"):
+				out.append(_p("barista", "Barista", Rect2(297, 94, 16, 26), "char_barista", false, Vector2(305, 140), "actor"))
 		"antique":
 			out.append(_p("door_out", "Back to the square", Rect2(24, 60, 36, 36), "door_normal"))
 			out.append(_p("counter", "", Rect2(250, 100, 110, 26), "counter", true))
-			out.append(_p("lucien", "Lucien Blackwood", Rect2(297, 94, 16, 26), "char_lucien", false, Vector2(305, 140), "actor"))
+			if _scheduled_at(s, "lucien", map_id, "counter"):
+				out.append(_p("lucien", "Lucien Blackwood", Rect2(297, 94, 16, 26), "char_lucien", false, Vector2(305, 140), "actor"))
 			out.append(_p("sketch", "Framed sketch", Rect2(440, 60, 36, 30), "sketch", false, Vector2(458, 116)))
 			out.append(_p("display", "", Rect2(80, 64, 44, 32), "shelf", true))
 		"repair":
 			out.append(_p("door_out", "Back to the square", Rect2(24, 60, 36, 36), "door_normal"))
 			out.append(_p("workbench", "", Rect2(220, 100, 90, 26), "workbench", true))
-			out.append(_p("rowan", "Rowan (repairs)", Rect2(362, 100, 16, 26), "char_rowan", false, Vector2(370, 150), "actor"))
+			if _scheduled_at(s, "rowan", map_id, "workbench"):
+				out.append(_p("rowan", "Rowan (repairs)", Rect2(362, 100, 16, 26), "char_rowan", false, Vector2(370, 150), "actor"))
 		"corridor":
 			out.append(_p("door_out", "Back to the lobby (retreat)", Rect2(24, 60, 36, 36), "door_normal"))
 			for lx: float in CORRIDOR_LAMPS:

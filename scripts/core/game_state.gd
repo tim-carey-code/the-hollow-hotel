@@ -10,7 +10,11 @@ const SLOTS: Array[String] = ["bed", "lamp", "wall"]
 const ITEM_SOURCES := {"candle": "on the candle shelf in the lobby", "tea": "at the tea kettle in the lobby"}
 
 var day := 1
-var phase := 0
+var minute := Balance.DAY_START
+var fired_today: Array[String] = []
+var phase: int:
+	get: return Clock.phase_at(minute)
+	set(value): Clock.jump(self, Balance.PHASE_STARTS[clampi(value, 0, Balance.NIGHT)])
 var cash := Balance.START_CASH
 var rooms: Dictionary = {}
 var stays: Dictionary = {}
@@ -47,7 +51,8 @@ var porter_tonight: bool:
 	set(value): Haunting.st(self, "porter")["tonight"] = value
 var haunt_tonight := false
 var location: Dictionary = {"map": "lobby", "x": 320.0, "y": 210.0}
-var settings: Dictionary = {"reduce_flashes": false, "reduce_shake": false, "captions": true}
+const DEFAULT_SETTINGS := {"reduce_flashes": false, "reduce_shake": false, "captions": true, "clock_speed": "normal"}
+var settings: Dictionary = DEFAULT_SETTINGS.duplicate()
 var epilogue_shown := false
 var intro_seen := false
 
@@ -65,7 +70,6 @@ func _fail(msg: String) -> Dictionary:
 
 func new_game() -> void:
 	day = 1
-	phase = 0
 	cash = Balance.START_CASH
 	stays = {}
 	paid_stays = []
@@ -105,6 +109,8 @@ func new_game() -> void:
 	changed.emit()
 
 func _start_day() -> void:
+	minute = Balance.DAY_START
+	fired_today.clear()
 	Rel.maybe_introduce(self)
 	var gid := Content.guest_for_day(day)
 	var visitor := Rel.visitor_today(self)
@@ -132,7 +138,7 @@ func phase_name() -> String:
 	return Balance.PHASE_NAMES[phase]
 
 func clock() -> String:
-	return Balance.PHASE_CLOCK[phase]
+	return Clock.format_time(minute)
 
 func is_night() -> bool:
 	return phase == Balance.NIGHT
@@ -192,6 +198,9 @@ func objective() -> String:
 		return "A guest is ready to check out. Speak to them at the desk."
 	if arrival["status"] == "waiting":
 		return "A guest is waiting. Speak to them to choose a room."
+	var night_haunt := Haunting.night_objective(self)
+	if night_haunt != "":
+		return night_haunt   # the 01:00 deadline outranks requests (they wait for tomorrow)
 	var reqs := open_requests()
 	if carrying != "":
 		var carried: String = Content.data()["items"][carrying]
@@ -216,6 +225,9 @@ func objective() -> String:
 	var po := Porter.objective(self)
 	if po != "":
 		return po
+	var tonight_line := Haunting.day_objective(self)
+	if tonight_line != "":
+		return tonight_line
 	if memory_stage == "resolved":
 		return "Eleanor rests. Keep the hotel running: guests, repairs, decor."
 	if memory_stage == "active":
@@ -223,17 +235,17 @@ func objective() -> String:
 	if can_enter_memory():
 		return "Something is wrong in Room 103. Check the mirror."
 	if haunt_tonight:
-		return "Room 103 must be empty for Eleanor to appear."
+		return "Room 103 is occupied tonight. Keep it free and Eleanor will come tomorrow night."
 	if bool(flags.get("photo_placed", false)):
-		return "Wait for nightfall (Tab), then visit Room 103."
+		return "Visit Room 103 at 21:00. Rest on the lobby bench if you like."
 	if bool(flags.get("photo_taken", false)):
 		if rooms["room_103"]["condition"] == "locked":
 			return "Earn %d coins to repair Room 103, then place the photograph there." % Balance.ROOM_103_REPAIR
 		return "Place the photograph on Room 103's bedside table."
 	if not clues.has("clue_ledger"):
 		return "Read the guest ledger on the reception desk."
-	if arrival["status"] == "none" and phase < Balance.ARRIVAL_PHASE:
-		return "Look around the lobby, then press Tab to advance to the afternoon."
+	if arrival["status"] == "none" and minute < Balance.ARRIVAL_TIME:
+		return "Look around the hotel. Guests arrive at the desk at 13:30."
 	if phase == Balance.NIGHT:
 		return "Retire to the owner's quarters (door at the left) to end the day."
 	for id: String in rooms:
@@ -246,41 +258,50 @@ func objective() -> String:
 		return "You can afford to repair Room 103 now."
 	if not clues.has("clue_photo"):
 		return "Examine the damaged wallpaper in the lobby."
-	return "Advance time with Tab, or retire for the night."
+	return "Explore, rest on the lobby bench, or retire to the owner's quarters."
 
 # ---------- time ----------
 
 func advance_phase() -> Dictionary:
 	if phase >= Balance.NIGHT:
 		return _fail("The night is here. Retire to the owner's quarters to end the day.")
-	phase += 1
-	var note := "%s. %s" % [phase_name(), clock()]
-	if phase == Balance.ARRIVAL_PHASE and arrival["status"] == "none" and arrival["guest"] != "":
-		arrival["status"] = "waiting"
-		note += " A guest arrives at the front desk."
-	if phase == Balance.ARRIVAL_PHASE and arrival2["status"] == "none" and arrival2["guest"] != "":
-		arrival2["status"] = "waiting"
-		note += " A second guest arrives."
-	if phase == Balance.EVENING:
-		var seated := Staff.evening(self)
-		if seated > 0:
-			note += " Miss Finch seats %d arriving guest%s." % [seated, "" if seated == 1 else "s"]
-		if Calendar.festival(day) != "":
-			note += " Tonight: %s." % Calendar.festival_name(Calendar.festival(day))
-	if phase == Balance.NIGHT:
-		if arrival["status"] == "waiting" and not (Staff.holds_candidates(self) and Rel.ids().has(arrival["guest"])):
-			_guest_leaves()
-			note += " The waiting guest gave up and left."
-		if arrival2["status"] == "waiting":
-			arrival2["status"] = "left"
-		if haunt_ready():
-			haunt_tonight = true
-		if Porter.unlocked(self):
-			porter_tonight = true
-			note += " A thin line of light shows under the linen cupboard door."
-		for cue: String in Haunting.on_night(self):
-			note += " " + cue
-	return _ok(note, {"night": phase == Balance.NIGHT, "haunt": haunt_tonight, "porter": porter_tonight})
+	return Clock.jump(self, Balance.PHASE_STARTS[phase + 1])
+
+## Clock calls this only after recording the event against this day. Mutations also
+## check their own state: e.g. an already seated/left guest cannot arrive again.
+func on_clock_event(id: String) -> Array[String]:
+	var notes: Array[String] = []
+	match id:
+		"arrivals":
+			for slot: int in [1, 2]:
+				var guest := arrival_slot(slot)
+				if guest["status"] == "none" and guest["guest"] != "":
+					guest["status"] = "waiting"
+					notes.append("A guest arrives at the front desk." if slot == 1 else "A second guest arrives.")
+		"evening":
+			var seated := Staff.evening(self)
+			if seated > 0:
+				notes.append("Miss Finch seats %d arriving guest%s." % [seated, "" if seated == 1 else "s"])
+			if Calendar.festival(day) != "":
+				notes.append("Tonight: %s." % Calendar.festival_name(Calendar.festival(day)))
+		"night":
+			if not haunt_tonight and haunt_ready():
+				haunt_tonight = true
+			if not porter_tonight and Porter.unlocked(self):
+				porter_tonight = true
+				notes.append("A thin line of light shows under the linen cupboard door.")
+			notes.append_array(Haunting.on_night(self))
+		"late":
+			var warning := Haunting.late_note(self)
+			if warning != "":
+				notes.append(warning)
+		"guest_leaves":
+			if arrival["status"] == "waiting" and not (Staff.holds_candidates(self) and Rel.ids().has(arrival["guest"])):
+				_guest_leaves()
+				notes.append("The waiting guest gave up and left.")
+			if arrival2["status"] == "waiting":
+				arrival2["status"] = "left"
+	return notes
 
 func arrival_slot(n: int) -> Dictionary:
 	return arrival if n == 1 else arrival2
@@ -291,7 +312,13 @@ func _guest_leaves() -> void:
 		Rel.on_missed(self, arrival["guest"])
 	arrival["status"] = "left"
 
-func sleep() -> Dictionary:
+func doze_off() -> Dictionary:
+	if minute != Balance.DAY_END or last_settled_day >= day:
+		return _fail("It isn't time to doze off.")
+	location = {"map": "owner", "x": 290.0, "y": 184.0}
+	return sleep("You wake in your own bed. Someone put a blanket over you.")
+
+func sleep(wake_message: String = "") -> Dictionary:
 	## End the day exactly once: settle checkouts, start the next day.
 	if last_settled_day >= day:
 		return _fail("The day has already been closed.")
@@ -301,6 +328,7 @@ func sleep() -> Dictionary:
 		var r := checkout(sid)
 		if r["ok"]:
 			settled += 1
+	var missed := Haunting.pending_tonight(self)   # still waiting at the end of the night; nothing is lost
 	if arrival["status"] == "waiting":
 		_guest_leaves()
 	if arrival2["status"] == "waiting":
@@ -310,9 +338,8 @@ func sleep() -> Dictionary:
 	var wages := Staff.pay_wages(self)
 	cash += Endgame.nightly_perk(self)
 	day += 1
-	phase = 0
 	_start_day()
-	return _ok("Day %d begins." % day, {"settled": settled, "wages": wages})
+	return _ok("Day %d begins." % day if wake_message.is_empty() else wake_message, {"settled": settled, "wages": wages, "missed": missed})
 
 # ---------- guests and rooms ----------
 
@@ -422,8 +449,8 @@ func shop_buy(shop: String, item: String) -> Dictionary:
 	var price: int = int(Content.data()["shop"][shop].get(item, -1))
 	if price < 0:
 		return _fail("They don't sell that.")
-	if phase == Balance.SHOP_NIGHT_PHASE:
-		return _fail("The shop is closed for the night.")
+	if not Clock.shop_open(self):
+		return _fail("The shop is closed.")
 	var is_furniture: bool = Content.data()["furniture"].has(item)
 	if is_furniture and owned_furniture.has(item):
 		return _fail("You already own that.")
@@ -444,6 +471,23 @@ func do_errand() -> Dictionary:
 	errand_day = day
 	cash += Balance.ERRAND_REWARD
 	return _ok("You run a small errand for the town: +%d coins." % Balance.ERRAND_REWARD)
+
+const SERVICES := {
+	"tea": ["library", Balance.TEA_START, Balance.EVENING_START],
+	"dinner": ["kitchen", Balance.EVENING_START, Balance.DINNER_END],
+}
+
+func service_available(service: String) -> bool:
+	if not SERVICES.has(service):
+		return false
+	var hours: Array = SERVICES[service]
+	return Wings.restored(self, hours[0]) and minute >= int(hours[1]) and minute < int(hours[2]) and int(flags.get(service + "_service_day", 0)) != day
+
+func serve(service: String) -> Dictionary:
+	if not service_available(service):
+		return _fail("Afternoon tea is served once a day, from 14:00 to 17:00." if service == "tea" else "Dinner is served once a day, from 17:00 to 20:00.")
+	flags[service + "_service_day"] = day
+	return _ok("You set out afternoon tea in the library." if service == "tea" else "You serve dinner in the dining room.")
 
 func set_furniture(room_id: String, item_id: String) -> Dictionary:
 	if rooms[room_id]["condition"] == "occupied":
@@ -553,7 +597,7 @@ func ledger_lines() -> Array[String]:
 		out.append("  Relic: a silver room key.")
 	if relics.has("lamp_key"):
 		out.append("  Relic: the night porter's lamp-key.")
-	if Porter.on_duty(self):
+	if Porter.on_duty(self) and not Clock.where(self, "ambrose").is_empty():
 		out.append("  Night porter Ambrose Quill is on duty. \"%s\"" % Porter.night_hint(self))
 	out.append("")
 	out.append("JOURNAL")
@@ -575,7 +619,7 @@ func ledger_lines() -> Array[String]:
 
 func to_dict() -> Dictionary:
 	Wings.stars(self)   # keep the high-water mark current whenever state is read or saved
-	return {"version": Balance.SAVE_VERSION, "day": day, "phase": phase, "cash": cash, "rooms": rooms.duplicate(true),
+	return {"version": Balance.SAVE_VERSION, "day": day, "minute": minute, "fired_today": fired_today.duplicate(), "cash": cash, "rooms": rooms.duplicate(true),
 		"stays": stays.duplicate(true), "paid_stays": paid_stays.duplicate(), "stay_counter": stay_counter,
 		"arrival": arrival.duplicate(), "arrival2": arrival2.duplicate(), "errand_day": errand_day, "last_settled_day": last_settled_day,
 		"carrying": carrying, "clues": clues.duplicate(), "flags": flags.duplicate(), "relics": relics.duplicate(),
@@ -589,24 +633,44 @@ static func validate(d: Variant) -> String:
 	if not d is Dictionary:
 		return "not an object"
 	var dd: Dictionary = d
-	for k: String in ["version", "day", "phase", "cash", "rooms", "stays", "arrival"]:
+	for k: String in ["version", "day", "cash", "rooms", "stays", "arrival"]:
 		if not dd.has(k):
 			return "missing " + k
+	if not _whole_number(dd["version"]) or int(dd["version"]) < 1:
+		return "bad version"
 	if int(dd["version"]) > Balance.SAVE_VERSION:
 		return "save is from a newer version"
-	if int(dd["day"]) < 1 or int(dd["phase"]) < 0 or int(dd["phase"]) > Balance.NIGHT:
+	var old := int(dd["version"]) < 4
+	var time: Variant = dd.get("phase" if old else "minute")
+	if not _whole_number(dd["day"]) or int(dd["day"]) < 1 or not _whole_number(time):
 		return "bad clock"
-	if int(dd["cash"]) < 0:
+	if old and (int(time) < 0 or int(time) > Balance.NIGHT):
+		return "bad clock"
+	if not old:
+		if int(time) < Balance.DAY_START or int(time) > Balance.DAY_END or not dd.get("fired_today") is Array:
+			return "bad clock"
+		for id: Variant in dd["fired_today"]:
+			if not id is String:
+				return "bad clock event"
+	if not _whole_number(dd["cash"]) or int(dd["cash"]) < 0:
 		return "bad cash"
 	if not dd["rooms"] is Dictionary or not dd["rooms"].has("room_101") or not dd["rooms"].has("room_103"):
 		return "bad rooms"
+	if not dd["stays"] is Dictionary or not dd["arrival"] is Dictionary or not dd.get("settings", {}) is Dictionary:
+		return "bad save data"
 	return ""
+
+static func _whole_number(value: Variant) -> bool:
+	return value is int or (value is float and is_finite(value) and floorf(value) == value)
 
 func from_dict(d: Dictionary) -> bool:
 	if validate(d) != "":
 		return false
+	if int(d["version"]) < Balance.SAVE_VERSION:
+		d = SaveManager.migrate(d)
 	day = int(d["day"])
-	phase = int(d["phase"])
+	minute = int(d["minute"])
+	fired_today.assign(d["fired_today"])
 	cash = int(d["cash"])
 	rooms = (d["rooms"] as Dictionary).duplicate(true)
 	stays = (d["stays"] as Dictionary).duplicate(true)
@@ -643,7 +707,10 @@ func from_dict(d: Dictionary) -> bool:
 			Rel.ensure(self, cid)
 	Romance.ensure(self)
 	location = d.get("location", location).duplicate()
+	settings = DEFAULT_SETTINGS.duplicate()
 	settings.merge(d.get("settings", {}), true)
+	if settings["clock_speed"] not in ["normal", "relaxed"]:
+		settings["clock_speed"] = "normal"
 	epilogue_shown = bool(d.get("epilogue_shown", false))
 	intro_seen = bool(d.get("intro_seen", false))
 	changed.emit()

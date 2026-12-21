@@ -1,11 +1,13 @@
 class_name Hud
 extends CanvasLayer
 
-signal advance_pressed
 signal ledger_pressed
 signal menu_pressed
 
 var _top: Label
+var _clock: Label
+var _clock_icon: TextureRect
+var _clock_icons: Array[Texture2D] = []
 var _bottom: Label
 var _prompt: Label
 var _toast: Label
@@ -20,14 +22,28 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
-	_top = Label.new()
-	_top.position = Vector2(8, 4)
-	root.add_child(_top)
 	var bar := HBoxContainer.new()
-	bar.position = Vector2(400, 4)
-	bar.add_theme_constant_override("separation", 4)
+	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	bar.offset_left = 8
+	bar.offset_right = -8
+	bar.offset_top = 4
+	bar.add_theme_constant_override("separation", 6)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bar)
-	for pair: Array in [["Advance (Tab)", advance_pressed], ["Ledger (J)", ledger_pressed], ["Menu (Esc)", menu_pressed]]:
+	_clock_icons = [Art.tex("clock_sun"), Art.tex("clock_sun"), Art.tex("clock_lamp"), Art.tex("clock_moon")]
+	_clock_icon = TextureRect.new()
+	_clock_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_clock_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_child(_clock_icon)
+	_clock = Label.new()
+	_clock.custom_minimum_size.x = 95
+	_clock.add_theme_color_override("font_color", Color("#F4C77D"))
+	bar.add_child(_clock)
+	_top = Label.new()
+	_top.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_top.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	bar.add_child(_top)
+	for pair: Array in [["Ledger (J)", ledger_pressed], ["Menu (Esc)", menu_pressed]]:
 		var b := Button.new()
 		b.text = pair[0]
 		b.focus_mode = Control.FOCUS_NONE
@@ -63,11 +79,17 @@ func show_toast(text: String) -> void:
 func show_caption(text: String) -> void:
 	_cap.text = text
 	_cap_time = 4.0
+	Game.debug_world["caption"] = text
 
 func update_view(map_title: String, prompt: String) -> void:
 	var s := Game.state
 	var carry := "" if s.carrying == "" else "   Carrying: %s" % Content.data()["items"][s.carrying]
-	_top.text = "Day %d  %s %s   Coins: %d%s   [%s]" % [s.day, s.phase_name(), s.clock(), s.cash, carry, map_title]
+	_clock_icon.texture = _clock_icons[s.phase]
+	_clock.text = "%s %s" % [s.clock(), s.phase_name()]
+	var late := Haunting.late_now(s)
+	_clock.add_theme_color_override("font_color", Color("#E8963C") if late else Color("#F4C77D"))
+	Game.debug_world["clock_late"] = late
+	_top.text = "Day %d   Coins: %d%s   [%s]" % [s.day, s.cash, carry, map_title]
 	_bottom.text = "Next: " + s.objective()
 	_prompt.text = prompt
 
@@ -76,6 +98,7 @@ func _process(delta: float) -> void:
 		_cap_time -= delta
 		if _cap_time <= 0.0:
 			_cap.text = ""
+			Game.debug_world["caption"] = ""
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		if _toast_time <= 0.0:

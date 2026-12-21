@@ -21,6 +21,7 @@ for (const [w,h] of [[1280,720],[844,390]]) {
   await p.screenshot({path:`build/shots/ledger_${w}_top.png`});
   for (let i=0;i<6;i++){ await p.keyboard.press('KeyS'); await sleep(120); }
   await p.screenshot({path:`build/shots/ledger_${w}_scrolled.png`});
+  assert.equal(await p.evaluate(()=>window.__hh.minute), st.minute, 'scrolling the ledger does not run the clock');
   await p.keyboard.press('KeyE'); await sleep(500);
   st = await p.evaluate(()=>window.__hh); assert(!st.world.dialog, 'ledger closes with E');
   await p.close();

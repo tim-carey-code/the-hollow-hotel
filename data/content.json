@@ -174,7 +174,7 @@
   },
   "intro_3": {
    "speaker": "",
-   "text": "Walk with WASD or arrows. Press E or Space to interact. Press Tab to move the day forward, J for the ledger, Esc for the menu.",
+   "text": "Walk with WASD or arrows. Press E or Space to interact, J for the ledger, and Esc for the menu. Time passes as you play; take a seat to rest until evening or night.",
    "next": ""
   },
   "haunt_bell": {
@@ -546,7 +546,17 @@
    "candle": 2
   }
  },
- "shop": {
+  "schedules": {
+   "barista": [{"from": "09:00", "to": "18:00", "map": "cafe", "spot": "counter", "shop_hours": true}],
+   "lucien": [{"from": "09:00", "to": "18:00", "map": "antique", "spot": "counter", "shop_hours": true}],
+   "rowan": [{"from": "09:00", "to": "18:00", "map": "repair", "spot": "workbench", "shop_hours": true}],
+   "ambrose": [{"from": "21:00", "to": "01:00", "map": "lobby", "spot": "porter"}],
+   "vivienne": [{"from": "17:00", "to": "21:00", "map": "ballroom", "spot": "guest_floor"}],
+   "adrian": [{"from": "17:00", "to": "21:00", "map": "ballroom", "spot": "guest_floor"}],
+   "morgan": [{"from": "17:00", "to": "21:00", "map": "ballroom", "spot": "guest_floor"}],
+   "isolde": [{"from": "21:00", "to": "01:00", "map": "courtyard", "spot": "well"}]
+  },
+  "shop": {
   "antique": {
    "velvet_bed": 40,
    "antique_lamp": 25,
@@ -776,7 +786,15 @@
   }
  },
  "hauntings": {
+  "eleanor": {
+   "place": "Room 103",
+   "objective": "Something is wrong in Room 103. Check the mirror before 01:00.",
+   "missed": "Room 103's mirror clouded and cleared, unseen. Eleanor will return tonight."
+  },
   "porter": {
+   "place": "the linen cupboard",
+   "objective": "Light shows under the linen cupboard door. Open it before 01:00.",
+   "missed": "The linen cupboard light went out unseen. It will return tonight.",
    "unlock": {
     "all": [
      {
@@ -790,6 +808,11 @@
    }
   },
   "piano": {
+   "place": "the ballroom piano",
+   "objective": "A piano is playing in the ballroom. Go before 01:00.",
+   "missed": "The piano played to an empty ballroom. It will try again tonight.",
+   "cue_sound": "bell",
+   "cue_caption": "[A single piano note sounds far below]",
    "unlock": {
     "all": [
      {
@@ -817,6 +840,11 @@
    }
   },
   "dumbwaiter": {
+   "place": "the kitchen dumbwaiter",
+   "objective": "The dumbwaiter is moving in the kitchen. Go before 01:00.",
+   "missed": "The dumbwaiter rattled with no one to hear. It will try again tonight.",
+   "cue_sound": "creak",
+   "cue_caption": "[Ropes shift inside the kitchen wall]",
    "unlock": {
     "all": [
      {
@@ -846,6 +874,11 @@
    }
   },
   "well": {
+   "place": "the courtyard well",
+   "objective": "The well is murmuring in the courtyard. Go before 01:00.",
+   "missed": "The well murmured to an empty courtyard. It will try again tonight.",
+   "cue_sound": "creak",
+   "cue_caption": "[Something murmurs out in the courtyard]",
    "unlock": {
     "all": [
      {
@@ -875,6 +908,11 @@
    }
   },
   "landing": {
+   "place": "the west wing landing",
+   "objective": "A stair landing is lit in the west wing. Go before 01:00.",
+   "missed": "The west wing landing glowed unseen. It will try again tonight.",
+   "cue_sound": "bell",
+   "cue_caption": "[A faint chime from the west wing]",
    "unlock": {
     "all": [
      {

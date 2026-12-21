@@ -1,13 +1,27 @@
 extends SceneTree
 ## godot --headless --path . --script res://tests/make_save.gd -- <scenario> <out>
-## Writes a prepared save for E2E tests. Scenarios: night2 (haunting ready, player at the Room 103 mirror).
+## Writes a prepared save for E2E tests using the current serializer. Historical saves
+## in tests/fixtures were captured with their original serializers and shouldn't be regenerated.
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
+	if args.size() != 2:
+		push_error("Usage: make_save.gd -- <scenario> <out>")
+		quit(1)
+		return
+	if args[0].begins_with("v3_"):
+		push_error("Use the Phase 5 serializer to reproduce the historical v3 fixtures.")
+		quit(1)
+		return
 	var g := GameState.new()
 	g.new_game()
 	g.intro_seen = true
-	g.advance_phase()
+	if args[0] in ["morning", "waiting"]:
+		if args[0] == "waiting":
+			Clock.jump(g, Balance.ARRIVAL_TIME)
+		_write_save(g, args[1])
+		return
+	Clock.jump(g, Balance.ARRIVAL_TIME)
 	g.assign_guest("room_101")
 	g.take_item("candle")
 	g.deliver_item("room_101")
@@ -18,9 +32,20 @@ func _initialize() -> void:
 	g.inspect_clue("clue_photo")
 	g.repair_room("room_103")
 	g.place_photo()
-	g.advance_phase(); g.advance_phase(); g.advance_phase()
 	match args[0]:
+		"midgame":
+			g.day = 18
+			g.memory_stage = "resolved"
+			g.relics = ["silver_key"]
+			Wings.st(g, "ballroom")["state"] = "restored"
+			Rel.introduce(g, "adrian", g.day)
+			g.arrival = {"guest": "adrian", "status": "waiting"}
+			g.rooms["room_101"]["condition"] = "ready"
+			g.assign_guest("room_101")
+			g.phase = Balance.EVENING
+			g.location = {"map": "ballroom", "x": 320.0, "y": 220.0}
 		"ledger":
+			Clock.jump(g, Balance.NIGHT_START)
 			for i in 9:
 				g.stays["extra_%d" % i] = {"guest": "harold_pike", "room": "room_101", "checkin_day": i + 1, "checkout_day": i + 2, "matched": true, "request_item": "candle", "request_done": false, "paid": true, "status": "active"}
 			g.met = ["harold_pike", "margaret_soames", "oswin_tate", "clara_dunn"]
@@ -32,8 +57,7 @@ func _initialize() -> void:
 			g.relics = ["silver_key"]
 			g.relationships[Romance.ID] = Romance.default_state(99)
 			Romance.v(g)["hint_given"] = true
-			g.phase = 2
-			g.advance_phase()
+			Clock.jump(g, Balance.NIGHT_START)
 			g.location = {"map": "lobby", "x": 625.0, "y": 130.0}
 		"viv_decline", "viv_accept", "viv_quest":   # Vivienne is staying in Room 101
 			g.memory_stage = "resolved"
@@ -43,19 +67,19 @@ func _initialize() -> void:
 			g.assign_guest("room_101")
 			var r := Romance.v(g)
 			r["hint_given"] = true
-			g.phase = 2
 			if args[0] == "viv_quest":
 				r["affinity"] = 55
 				r["quest"] = 1
 				g.porter_stage = "resolved"
 				g.porter_choice = "leave"
 				g.cash = 500
-				g.phase = 1
+				Clock.jump(g, Balance.ARRIVAL_TIME)
 				g.location = {"map": "lobby", "x": 451.0, "y": 130.0}
 			else:
 				r["affinity"] = 80
 				r["quest"] = 2
 				r["quest_done"] = true
+				g.phase = Balance.EVENING
 				g.location = {"map": "room_101", "x": 428.0, "y": 234.0}
 		"p5_rich", "p5_endgame":   # late game: rooms open, Ambrose resolved, plenty of coins, evening, Vivienne dating at 100
 			g.memory_stage = "resolved"
@@ -71,7 +95,7 @@ func _initialize() -> void:
 			g.assign_guest("room_101")
 			var rv := Rel.v(g, "vivienne")
 			rv.merge({"affinity": 100, "quest": 3, "quest_done": true, "route": "dating", "ending": "dating", "hint_given": true, "date_day": 5, "dates": ["autumn_y1"]}, true)
-			g.phase = 2
+			g.phase = Balance.EVENING
 			g.location = {"map": "lobby", "x": 400.0, "y": 130.0}
 			if args[0] == "p5_endgame":
 				for w: String in ["ballroom", "library", "kitchen", "courtyard", "west_wing"]:
@@ -99,7 +123,7 @@ func _initialize() -> void:
 					g.arrival = {"guest": pair[0], "status": "waiting"}
 					g.assign_guest(pair[1])
 					Rel.v(g, pair[0]).merge({"affinity": 80, "quest": 2, "quest_done": true, "steps": Rel.quest_steps(pair[0]).map(func(x: Dictionary) -> String: return x["id"])}, true)
-				g.phase = 2
+				g.phase = Balance.EVENING
 				g.location = {"map": "lobby", "x": 400.0, "y": 130.0}
 			elif args[0] in ["p5_vow", "p5_vow2"]:
 				g.day = 62   # spring 6, and (62 + 1) % 3 == 0: Isolde's night
@@ -108,18 +132,26 @@ func _initialize() -> void:
 				Rel.v(g, "isolde").merge({"affinity": 100, "quest": 2, "quest_done": true, "route": "dating", "ending": "dating", "date_day": 1, "steps": ["sketch", "winch", "well", "ring", "landing"]}, true)
 				if args[0] == "p5_vow2":
 					Rel.v(g, "isolde").merge({"commit": "engaged", "commit_kind": "vow", "commit_day": 61, "ceremony_day": 62, "dates": ["spring_y1"]}, true)
-				g.phase = 3
+				g.phase = Balance.NIGHT
 				g.location = {"map": "courtyard", "x": 300.0, "y": 130.0}
 			else:
 				g.day = 2
 				Rel.introduce(g, "isolde", 1)
 				Rel.v(g, "isolde").merge({"affinity": 60, "quest": 2, "quest_done": true, "steps": ["sketch", "winch", "well", "ring", "landing"]}, true)
-				g.phase = 3
+				g.phase = Balance.NIGHT
 				g.location = {"map": "courtyard", "x": 300.0, "y": 130.0}
 		_:
+			Clock.jump(g, Balance.NIGHT_START)
 			g.location = {"map": "room_103", "x": 485.0, "y": 118.0}
 
-	var f := FileAccess.open(args[1], FileAccess.WRITE)
-	f.store_string(JSON.stringify(g.to_dict()))
+	_write_save(g, args[1])
+
+func _write_save(g: GameState, path: String) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		push_error("Cannot write prepared save: " + path)
+		quit(1)
+		return
+	var ok := f.store_string(JSON.stringify(g.to_dict()))
 	f.close()
-	quit(0)
+	quit(0 if ok else 1)

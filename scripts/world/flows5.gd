@@ -80,7 +80,10 @@ func festival() -> void:
 
 func piano() -> void:
 	var st := s()
-	if Haunting.tonight(st, "piano") and Haunting.stage(st, "piano") in ["none", "active"]:
+	if Haunting.resume_point(st, "piano") == "choice":
+		await h._play("piano_choice")   # left at "Step back into the hall.": the waltz is still waiting
+		return
+	if Haunting.resume_point(st, "piano") == "open":
 		if Haunting.enter(st, "piano")["ok"] or Haunting.stage(st, "piano") == "active":
 			Audio.sfx("bell", "[A waltz begins with no one at the keys]", -4.0)
 			await h._play("piano_open")
@@ -302,7 +305,10 @@ func portrait() -> void:
 
 func dumbwaiter() -> void:
 	var st := s()
-	if Haunting.tonight(st, "dumbwaiter") and Haunting.stage(st, "dumbwaiter") in ["none", "active"]:
+	if Haunting.resume_point(st, "dumbwaiter") == "choice":
+		await h._play("dumb_choice")   # left at "Not yet.": the tray is still in the hatch
+		return
+	if Haunting.resume_point(st, "dumbwaiter") == "open":
 		Haunting.enter(st, "dumbwaiter")
 		await h._play("dumb_open")
 		await walk_gate(540.0, "The sound is leading along the wall. Follow it.")
@@ -335,7 +341,10 @@ func tripod() -> void:
 
 func well() -> void:
 	var st := s()
-	if Haunting.tonight(st, "well") and Haunting.stage(st, "well") in ["none", "active"]:
+	if Haunting.resume_point(st, "well") == "choice":
+		await h._play("well_choice")
+		return
+	if Haunting.resume_point(st, "well") == "open":
 		Haunting.enter(st, "well")
 		await h._play("well_open")
 		await walk_gate(150.0, "The murmuring drifts across the stones. Follow it.")
@@ -356,7 +365,10 @@ func pip(n: int) -> void:
 
 func landing() -> void:
 	var st := s()
-	if Haunting.tonight(st, "landing") and Haunting.stage(st, "landing") in ["none", "active"]:
+	if Haunting.resume_point(st, "landing") == "choice":
+		await h._play("landing_choice")
+		return
+	if Haunting.resume_point(st, "landing") == "open":
 		Haunting.enter(st, "landing")
 		await h._play("landing_open")
 		await walk_gate(330.0, "The landing is pulling you down the corridor. Follow the light.")

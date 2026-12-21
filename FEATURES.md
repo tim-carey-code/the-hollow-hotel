@@ -13,7 +13,7 @@ Status: done / in progress / todo. Verified by `godot --headless --path . --scri
 | Rooms, guests, check-in, request, checkout pays exactly once (60 + 15 tip - 10 = 65 net) | done |
 | Clean/restock preparation, decor slots (bed, lamp, wall) with preference matching | done |
 | Repair Room 103 (150 coins), reception errand fallback (20/day) | done |
-| Four-phase day clock, day end settles checkouts once | done |
+| Four phases and one settlement per day (phases are now derived from the running clock, Phase 6a) | done |
 | Eleanor haunting (bell, door, mirror, memory, letter, wrong-choice hints, retreat, relic) | done |
 
 ## Phase 2: first playable demo
@@ -66,6 +66,18 @@ Plan: `docs/PHASE5_PLAN.md`. Content contract: `docs/CONTENT_CONTRACT.md`. Rules
 | Endgame "Below the Lamps": five wing clues plus Ambrose's three, the silver key, and the lamp-key or Ambrose on duty; relight eleven lamps; the Hollow; three legacies (Keep the Lamps, Open the House, Let It Rest); play continues afterwards | done |
 | Save version 3 with migration from versions 1 and 2 (real fixtures) | done |
 | Tests: 2098 rules assertions including a full game-loop soak (new game to legacy choice and every route ending, then ten more days, then save and load); `tests/e2e/fullgame.mjs` is the **total game loop in one browser session**: title screen, the 3-day opening, Room 105 via Rowan, Vivienne arriving, Ambrose in the real corridor, ballroom and piano parts and the piano haunting, library, kitchen and courtyard and west wing, housekeeper and concierge hired, proposal and ceremony, register, ring plan, dumbwaiter and well hauntings, Adrian, Morgan and Isolde met, the basement with eleven lamps, the legacy choice and epilogue, a further day, and a reload. Six logged time shortcuts (coins, Vivienne affinity, two arrivals) skip slow grinding; everything else is played with the keyboard. `phase5.mjs`, `phase4.mjs` and `playthrough.mjs` also pass | done |
+
+## Phase 6: "Word Gets Out" (playtest response, then the browser release)
+Plan: `docs/PHASE6_PLAN.md` (approved 2026-12-20). Prompted by the first outside playtest: she loved guest errands and Eleanor's mystery. She found the characters alike, the ghost not ghostly, the seafront empty, and moving time on with Tab a chore.
+| Feature | Status |
+|---|---|
+| 6a Running clock with timed arrivals, shop hours and night cues; pauses during UI, fades, set pieces and when unfocused or hidden. Rest on the lobby bench or owner's armchair, or wake in bed after dozing off at 01:00 with no extra penalty. HUD clock replaces Advance; Relaxed speed persists. Save v4 migrates real v1–v3 saves. Tests: 2313 rules assertions (incl. economy soak and v3 fixture migration); `tests/e2e/phase6a.mjs` plus phase4, phase5, phase5b, playthrough and fullgame all pass | done |
+| 6a follow-up: haunt deadline. Soft 01:00 deadline with a 23:30 warning, night objectives and cues for every haunting, a morning note after a miss (nothing lost), Room 103 guard, and the piano/dumbwaiter `walked` resume fix. Plan: `docs/HAUNT_DEADLINE.md`, `PHASE6_PLAN.md` section 1.11 | built |
+| 6b Aseprite pipeline over MCP, every character redrawn with its own silhouette (look-alike guard), Pip as a cat, spectral ghost shader and footless ghosts, 64x64 portraits, drop shadows, framed dialogue box | todo |
+| 6c Hollowwick as an island (dialogue rewrites), Harbour and Shore maps, ferry with optional luggage, tides, beachcombing and satchel, messages in bottles, Nell's stall, save v5 | todo |
+| 6d Request catalogue (fetch, find, luggage, wake, post, recommend), 1-3 requests per stay, rumours that unlock 8 new guests, 3 returning-guest stories, request board, save v6 | todo |
+| 6e Interiors redrawn from a kit with decor dressing and a reachability test; room-mystery engine; the Keeper's Count (lighthouse), the Dog Who Waited (Room 107), the Conjuror's Last Trick (Room 111) | todo |
+| 6f Browser release: migration chain, Chromium/Firefox/WebKit, real-GPU numbers, accessibility pass, restricted itch.io page, fresh playtest | todo |
 
 ## Known gaps
 - All story text, portraits and place art are first drafts; the art is generated and the new waltz is synthesized and **not reviewed by ear**.
