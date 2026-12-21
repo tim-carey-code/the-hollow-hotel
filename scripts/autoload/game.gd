@@ -12,6 +12,7 @@ var clock_focus_revision := 0
 var _timer := 0.0
 
 signal toast(text: String)
+signal e2e_say(speaker: String, text: String)   # E2E only: 'say:Speaker|text' opens a dialogue
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -74,6 +75,9 @@ func _process(delta: float) -> void:
 	if cmd.begins_with("load:") and import_text(cmd.substr(5)):
 		start_mode = "continue"
 		get_tree().change_scene_to_file("res://scenes/Hotel.tscn")
+	elif cmd.begins_with("say:"):
+		var parts := cmd.substr(4).split("|", true, 1)
+		e2e_say.emit(parts[0], parts[1] if parts.size() > 1 else "")
 	_timer += delta
 	if _timer < 0.1:
 		return

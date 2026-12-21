@@ -1032,5 +1032,21 @@
    "stars": 3,
    "wage": 20
   }
+ },
+ "spirits": ["char_eleanor", "char_isolde", "char_ambrose", "char_hollow", "char_honora"],
+ "portraits": {
+  "You": "player",
+  "Vivienne": "vivienne", "Vivienne Ashcroft": "vivienne",
+  "Eleanor": "eleanor", "Eleanor Hale": "eleanor",
+  "Adrian": "adrian", "Adrian Thorne": "adrian",
+  "Morgan": "morgan", "Morgan Reed": "morgan",
+  "Isolde": "isolde", "Isolde Fairfax": "isolde",
+  "Ambrose Quill": "ambrose", "Ambrose": "ambrose",
+  "Lucien Blackwood": "lucien",
+  "Rowan": "rowan",
+  "Hettie Moss": "hettie", "Beatrice Finch": "beatrice",
+  "Harold Pike": "harold_pike", "Margaret Soames": "margaret_soames",
+  "Oswin Tate": "oswin_tate", "Clara Dunn": "clara_dunn",
+  "Barista": "barista", "Pip": "pip"
  }
 }

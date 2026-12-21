@@ -44,3 +44,15 @@ static func guest_for_day(day: int) -> String:
 		return fixed[str(day)]
 	var pool: Array = data()["pool"]
 	return pool[day % pool.size()]
+
+## Portrait texture name ("portrait_<id>") for a named speaker, or "" for narration and objects.
+## Only speakers listed under content.json -> portraits and with a drawn 64x64 file get one.
+static func portrait_for(speaker: String) -> String:
+	var id: String = String(data().get("portraits", {}).get(speaker, ""))
+	if id == "" or not ResourceLoader.exists("res://assets/art/portrait_%s.png" % id):
+		return ""
+	return "portrait_" + id
+
+## Spirits (content.json -> spirits) are drawn with the spectral shader and have no feet.
+static func is_spirit(tex_name: String) -> bool:
+	return tex_name in data().get("spirits", [])

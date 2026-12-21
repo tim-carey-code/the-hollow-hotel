@@ -97,6 +97,10 @@ func _ready() -> void:
 	flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fx.add_child(flash_rect)
+	if Game.e2e:
+		Game.e2e_say.connect(func(who: String, text: String) -> void:
+			if not flow and not Game.busy():
+				_run(func() -> void: await box.ask(who, text, ["Continue"])))
 	hud.ledger_pressed.connect(func() -> void: _run(_open_ledger))
 	hud.menu_pressed.connect(func() -> void: _run(_menu))
 	Audio.caption.connect(hud.show_caption)
