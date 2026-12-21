@@ -160,6 +160,27 @@
   "path": "art_src/props/ferry.aseprite",
   "source": "aseprite"
  },
+ "gulls.png": {
+  "export_hash": "93e11ded23bbfa192567aa0b21530a8bbe162bc38c83c66a69b0334d81a639c5",
+  "hash": "ccb2badd0046e6a70bb9f8164c3f36321d0315524549e23c913cfa210f0d90c0",
+  "kind": "prop",
+  "path": "art_src/props/gulls.aseprite",
+  "source": "aseprite"
+ },
+ "harbour_board.png": {
+  "export_hash": "ddbf448c52c77a4d6777bf33a35f7e3607fdeeb4a571a6ea231340a52762b4b1",
+  "hash": "d2ed828249970e5a41abf795b69e77f8eeee3b06ac9ca740fed541212764c060",
+  "kind": "prop",
+  "path": "art_src/props/harbour_board.aseprite",
+  "source": "aseprite"
+ },
+ "mailbag.png": {
+  "export_hash": "ab0aa857c1b062bb9ff9000d5e30f02b9d89647972ab71acd5a9bd07b23972b2",
+  "hash": "466c988f8b77ad84b8b6a55abf7735bd7086dcdfe1ebe782d5926ef819bd14c4",
+  "kind": "prop",
+  "path": "art_src/props/mailbag.aseprite",
+  "source": "aseprite"
+ },
  "nell_stall.png": {
   "export_hash": "4cff256d8e8c28c12207157d9843e5cf6fdc7706a039e1324953a922a5f994e0",
   "hash": "119caf1d044714cbce50696b0cd1595552f88502a4762c2e059a98b97ea8f8e9",
@@ -298,6 +319,20 @@
   "hash": "1195d93b41ce32e5809aa6e9f4886f085b8d4302ed5eb0f787d9034652748306",
   "kind": "portrait",
   "path": "art_src/portraits/vivienne.aseprite",
+  "source": "aseprite"
+ },
+ "trolley.png": {
+  "export_hash": "ad721f9808b365c61d82a16505d0abf351b08f52dcabc10faecd27b21bfb1977",
+  "hash": "d0b9b534f965444d69d77de800a729d4c75a3ab9a20af41a19cf34ccc95762ff",
+  "kind": "prop",
+  "path": "art_src/props/trolley.aseprite",
+  "source": "aseprite"
+ },
+ "trolley_full.png": {
+  "export_hash": "5ab1087a81854f71fd1520426b3cb577a92e5a2aa9afac65c58b637c19b226ad",
+  "hash": "d302afe37c9b674e1803a6d5d6230c070c17e933ff34572fab1c9fb72f4c1900",
+  "kind": "prop",
+  "path": "art_src/props/trolley_full.aseprite",
   "source": "aseprite"
  },
  "ui_frame.png": {

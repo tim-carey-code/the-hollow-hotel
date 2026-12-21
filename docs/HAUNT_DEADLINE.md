@@ -103,10 +103,12 @@ Add ~25% for vertical moves and imperfect paths: the worst case is about **35 s,
 | Longest haunting through the real UI: the landing, walk-gate and Isolde's choice | about 47 s real and **1 game minute** (the clock is stopped in dialogue and the guided walk; the 1 is the tick at the first keypress) |
 | 23:30 → 01:00 with nothing pending (`phase6a.mjs`) | 63 s real, 703 ms per game minute against a measured 718 ms Normal cadence |
 | Eleanor's mirror → `memory_103` (`haunt.mjs`) | the clock does not move for 2.3 s inside the memory |
+| **Re-measured in 6c** (`haunt.mjs` D1): owner's armchair to the west wing landing | 63 game minutes, 45.4 s real |
+| **New worst case in 6c** (`phase6c.mjs` F): the far end of the Shore to the west wing landing (Shore → Harbour → square → hotel → Grand Hall → courtyard → west wing → landing) | **89 game minutes, 64.3 s real**. Just inside the 90 minutes the 23:30 warning leaves, so a player who starts from the far Shore at the warning arrives with a minute to spare; a miss is still soft (nothing lost, next night). |
 
 The estimates above were about 20% optimistic because the real route has doors, fades, a lane change in each room and the bot's polling; the margin is still comfortable. The piano's 523 words are the longest haunting by reading time, but its cost in game time is zero like the others.
 
-**So:** time is not the problem; attention is. A warning at 23:30 leaves 90 game minutes (63 s Normal, 126 s Relaxed), almost double the worst-case route.
+**So:** time is not the problem; attention is. A warning at 23:30 leaves 90 game minutes (63 s Normal, 126 s Relaxed), almost double the worst-case route inside the hotel. Since 6c the Shore is the far end of the map and the margin from there is one game minute at Normal; Relaxed doubles the real time but not the game minutes. If playtests show misses from the Shore, move the warning to 23:00 (`Balance.HAUNT_WARN`).
 
 ## 5. What tells the player a deadline exists
 
