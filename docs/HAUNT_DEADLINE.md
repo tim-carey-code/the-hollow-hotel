@@ -1,6 +1,6 @@
 # Haunting nights and the 01:00 deadline
 
-**Status:** recommendation, not built. Scope: 6a follow-up, built on branch `phase6a` before PR #2 merges (see `PHASE6_PLAN.md` section 1.11 and the 6a follow-up `/goal`). No game code is changed by this note.
+**Status:** built (6a follow-up, branch `phase6a`, PR #2). Option (c) below shipped as described in `PHASE6_PLAN.md` section 1.11: the `walked` resume fix, `Haunting.pending_tonight`, night and daytime objectives, the 23:30 `late` event, a cue sound and caption for every haunting, the morning miss toast, the Room 103 guard, and `objective` plus `caption` in the `window.__hh` feed. `SAVE_VERSION` stays 4. The sections below keep the original analysis; section 4 ends with the measured numbers.
 
 ## Recommendation (short)
 
@@ -93,7 +93,18 @@ The piano's reading time alone is longer than the whole night, so stopping the c
 | Well | ~1,500 px, 17 s, 24 min | ~1,620 px, 18 s, 26 min |
 | Landing (longest) | ~2,300 px, 26 s, 36 min | ~2,560 px, 28 s, **41 min** |
 
-Add ~25% for vertical moves and imperfect paths: the worst case is about **35 s, or 50 game minutes**, a fifth of the night at Normal and a tenth at Relaxed. Clearing Room 103 isn't possible at night at any speed (see §2.2). These are estimates from code; §6 adds e2e asserts that measure them.
+Add ~25% for vertical moves and imperfect paths: the worst case is about **35 s, or 50 game minutes**, a fifth of the night at Normal and a tenth at Relaxed. Clearing Room 103 isn't possible at night at any speed (see §2.2). These are estimates from code; the measurements below replace them.
+
+**Measured (`tests/e2e/haunt.mjs`, part D, real keyboard, real clock, Normal speed).** The bot holds the move keys down like a player and uses the real doors, which fade with the clock stopped.
+
+| Measurement | Result |
+|---|---|
+| Worst-case night walk: owner's armchair to the west wing landing (owner → lobby → Grand Hall → courtyard → west wing → landing) | **about 59-61 game minutes, 43 s real** at Normal. A quarter of the 240-minute night, and inside the 90 minutes the 23:30 warning leaves (the estimate above was 50) |
+| Longest haunting through the real UI: the landing, walk-gate and Isolde's choice | about 47 s real and **1 game minute** (the clock is stopped in dialogue and the guided walk; the 1 is the tick at the first keypress) |
+| 23:30 → 01:00 with nothing pending (`phase6a.mjs`) | 63 s real, 703 ms per game minute against a measured 718 ms Normal cadence |
+| Eleanor's mirror → `memory_103` (`haunt.mjs`) | the clock does not move for 2.3 s inside the memory |
+
+The estimates above were about 20% optimistic because the real route has doors, fades, a lane change in each room and the bot's polling; the margin is still comfortable. The piano's 523 words are the longest haunting by reading time, but its cost in game time is zero like the others.
 
 **So:** time is not the problem; attention is. A warning at 23:30 leaves 90 game minutes (63 s Normal, 126 s Relaxed), almost double the worst-case route.
 
