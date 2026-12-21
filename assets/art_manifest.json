@@ -5,6 +5,12 @@
   "path": "art_src/characters/eleanor.aseprite",
   "source": "aseprite"
  },
+ "char_harold_pike.png": {
+  "hash": "c8565b853280db5a514ecc8ad36e5f022fad96a09267fa5f0d1b95ab70fdf345",
+  "kind": "character",
+  "path": "art_src/characters/harold_pike.aseprite",
+  "source": "aseprite"
+ },
  "char_player.png": {
   "hash": "3453dea206904dffe7b280b1cb1ffd5db01ba7535186bf7e6f3abefbd3445116",
   "kind": "character",
@@ -21,6 +27,12 @@
   "hash": "cedf4f6274bce6a3ec0a01eadfe0f4e3a529fe99c5465aece74ca6f7e3340539",
   "kind": "portrait",
   "path": "art_src/portraits/eleanor.aseprite",
+  "source": "aseprite"
+ },
+ "portrait_harold_pike.png": {
+  "hash": "db2c1a0af29c866ec1cf30dff8533ac5ad29498d11a71baa52d7a27517e46309",
+  "kind": "portrait",
+  "path": "art_src/portraits/harold_pike.aseprite",
   "source": "aseprite"
  },
  "portrait_player.png": {

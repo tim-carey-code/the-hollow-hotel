@@ -18,7 +18,7 @@ ALLOWED = {rgb(n)[:3] for n in PAL}
 # Portrait ids whose speaker is expected in game but whose portrait is not drawn yet
 # (docs/PHASE6_PLAN.md section 2.4). Phase 6b empties this set.
 PORTRAITS_PENDING = {
-    'adrian', 'ambrose', 'beatrice', 'clara_dunn', 'harold_pike', 'hettie',
+    'adrian', 'ambrose', 'beatrice', 'clara_dunn', 'hettie',
     'isolde', 'lucien', 'margaret_soames', 'morgan', 'oswin_tate', 'rowan',
 }
 ALLOWED = {rgb(n)[:3] for n in PAL}
