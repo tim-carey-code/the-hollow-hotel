@@ -79,6 +79,8 @@ def _walk(px, mod, f):
             ny = y - 1 if y < hy else y
             if 0 <= nx < W:
                 out[(nx, ny)] = v
+                if y == hy - 1:
+                    out[(nx, y)] = v            # keep the skirt closed under the bobbed torso
         return out
     # float: whole figure rises a pixel, the wisp drifts sideways
     wy = mod.WISP_Y

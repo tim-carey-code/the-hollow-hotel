@@ -17,10 +17,7 @@ ALLOWED = {rgb(n)[:3] for n in PAL}
 
 # Portrait ids whose speaker is expected in game but whose portrait is not drawn yet
 # (docs/PHASE6_PLAN.md section 2.4). Phase 6b empties this set.
-PORTRAITS_PENDING = {
-    'adrian', 'ambrose', 'beatrice', 'clara_dunn', 'hettie',
-    'isolde', 'lucien', 'margaret_soames', 'morgan', 'oswin_tate', 'rowan', 'barista', 'honora', 'hollow',
-}
+PORTRAITS_PENDING: set = set()
 ALLOWED = {rgb(n)[:3] for n in PAL}
 
 def read_png(path):
