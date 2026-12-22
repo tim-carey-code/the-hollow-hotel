@@ -195,19 +195,6 @@
    "volume_jitter_db": 0.0,
    "caption": "[The harbour bell strikes twice: low water]"
   },
-  "gulls": {
-   "files": [
-    "gulls"
-   ],
-   "bus": "Ambience",
-   "db": -12,
-   "class": "ambient",
-   "max_voices": 1,
-   "startle": false,
-   "pitch_semitones": 2.0,
-   "volume_jitter_db": 1.0,
-   "caption": "[Gulls cry over the water]"
-  },
   "step": {
    "files": [
     "step_wood_1",
@@ -218,19 +205,6 @@
     "step_wood_6",
     "step_wood_7",
     "step_wood_8"
-   ],
-   "bus": "SFX",
-   "db": -14,
-   "class": "step",
-   "max_voices": 1,
-   "startle": false,
-   "pitch_semitones": 0.7,
-   "volume_jitter_db": 1.0,
-   "nocaption": "your own footsteps"
-  },
-  "shingle_step": {
-   "files": [
-    "shingle_step"
    ],
    "bus": "SFX",
    "db": -14,
@@ -422,17 +396,300 @@
    "pitch_semitones": 0.0,
    "volume_jitter_db": 0.0,
    "nocaption": "the repair message shows on screen"
+  },
+  "lamp_light": {
+   "files": [
+    "lamp_light_1",
+    "lamp_light_2",
+    "lamp_light_3",
+    "lamp_light_4",
+    "lamp_light_5",
+    "lamp_light_6",
+    "lamp_light_7",
+    "lamp_light_8",
+    "lamp_light_9",
+    "lamp_light_10",
+    "lamp_light_11"
+   ],
+   "bus": "SFX",
+   "db": -10,
+   "class": "ambient",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "the lamp lights on screen"
+  },
+  "voice_tones": {
+   "files": [
+    "voice_tones_1",
+    "voice_tones_2",
+    "voice_tones_3"
+   ],
+   "bus": "SFX",
+   "db": -8,
+   "class": "ambient",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[Voices, without words, in the dark]"
+  },
+  "floor_note": {
+   "files": [
+    "floor_note"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A single low note answers from the floor]"
+  },
+  "memory_enter": {
+   "files": [
+    "memory_enter"
+   ],
+   "bus": "SFX",
+   "db": -10,
+   "class": "feedback",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "visible player action"
+  },
+  "memory_exit": {
+   "files": [
+    "memory_exit"
+   ],
+   "bus": "SFX",
+   "db": -10,
+   "class": "feedback",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "visible player action"
+  },
+  "long_breath": {
+   "files": [
+    "long_breath"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A long breath; the doors stand open to the air]"
+  },
+  "cave_breath": {
+   "files": [
+    "cave_breath"
+   ],
+   "bus": "SFX",
+   "db": -8,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[Shallow water breathes in the cave mouth]"
+  },
+  "adrian_performance": {
+   "files": [
+    "adrian_performance"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[Adrian plays the tune through, to its end]"
+  },
+  "story_done": {
+   "files": [
+    "story_done"
+   ],
+   "bus": "SFX",
+   "db": -12,
+   "class": "feedback",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "the story-complete message shows on screen"
+  },
+  "step_stone": {
+   "files": [
+    "step_stone_1",
+    "step_stone_2",
+    "step_stone_3",
+    "step_stone_4",
+    "step_stone_5",
+    "step_stone_6"
+   ],
+   "bus": "SFX",
+   "db": -14,
+   "class": "step",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.7,
+   "volume_jitter_db": 1.0,
+   "nocaption": "your own footsteps"
+  },
+  "step_wet_stone": {
+   "files": [
+    "step_wet_stone_1",
+    "step_wet_stone_2",
+    "step_wet_stone_3",
+    "step_wet_stone_4",
+    "step_wet_stone_5",
+    "step_wet_stone_6"
+   ],
+   "bus": "SFX",
+   "db": -14,
+   "class": "step",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.7,
+   "volume_jitter_db": 1.0,
+   "nocaption": "your own footsteps"
+  },
+  "step_shingle": {
+   "files": [
+    "step_shingle_1",
+    "step_shingle_2",
+    "step_shingle_3",
+    "step_shingle_4",
+    "step_shingle_5",
+    "step_shingle_6"
+   ],
+   "bus": "SFX",
+   "db": -14,
+   "class": "step",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.7,
+   "volume_jitter_db": 1.0,
+   "nocaption": "your own footsteps"
+  },
+  "door_front": {
+   "files": [
+    "door_front"
+   ],
+   "bus": "SFX",
+   "db": -11,
+   "class": "feedback",
+   "max_voices": 2,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "visible player action"
+  },
+  "door_shop_bell": {
+   "files": [
+    "door_shop_bell"
+   ],
+   "bus": "SFX",
+   "db": -11,
+   "class": "feedback",
+   "max_voices": 2,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "visible player action"
+  },
+  "door_cellar": {
+   "files": [
+    "door_cellar"
+   ],
+   "bus": "SFX",
+   "db": -11,
+   "class": "feedback",
+   "max_voices": 2,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "visible player action"
+  },
+  "gull_call": {
+   "files": [
+    "gull_call_1",
+    "gull_call_2",
+    "gull_call_3",
+    "gull_call_4",
+    "gull_call_5"
+   ],
+   "bus": "Ambience",
+   "db": -12,
+   "class": "ambient",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 2.0,
+   "volume_jitter_db": 1.0,
+   "caption": "[A gull cries over the water]"
+  },
+  "piano_detuned": {
+   "files": [
+    "piano_detuned"
+   ],
+   "bus": "SFX",
+   "db": -9,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[The piano is a little out of tune]"
+  },
+  "ledger_open": {
+   "files": [
+    "ledger_open"
+   ],
+   "bus": "UI",
+   "db": -10,
+   "class": "ui",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "visible player action"
+  },
+  "page_turn": {
+   "files": [
+    "page_turn"
+   ],
+   "bus": "UI",
+   "db": -12,
+   "class": "ui",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "visible player action"
   }
  },
  "music": {
-  "day": {
+  "hotel_day": {
    "file": "music_day",
    "db": -8,
    "rests": true
   },
-  "night": {
+  "night_base": {
    "file": "music_night",
    "db": -8
+  },
+  "night_unease": {
+   "file": "music_night_unease",
+   "db": -8,
+   "pending": "Tim's Reaper mix"
   },
   "memory": {
    "file": "music_memory",
@@ -441,6 +698,12 @@
   "waltz": {
    "file": "music_waltz",
    "db": -8
+  },
+  "waltz_complete": {
+   "file": "music_waltz_complete",
+   "db": -8,
+   "pending": "Tim's Reaper mix",
+   "caption": "[The waltz, at last, complete]"
   }
  },
  "ambience": {
@@ -460,51 +723,181 @@
   "drone": {
    "file": "undercroft_drone",
    "caption": "[A low drone rises from the stones]"
+  },
+  "rain_indoor": {
+   "file": "rain_indoor"
+  },
+  "clock_tick": {
+   "file": "clock_tick"
+  },
+  "amb_town": {
+   "file": "amb_town"
+  },
+  "wind_outdoor": {
+   "file": "wind_outdoor"
+  },
+  "snow_wind": {
+   "file": "snow_wind"
+  },
+  "birds": {
+   "file": "birds"
+  },
+  "town_voices": {
+   "file": "town_voices"
+  },
+  "gulls_loop": {
+   "file": "gulls_loop"
+  },
+  "large_room": {
+   "file": "large_room"
+  },
+  "room_air": {
+   "file": "room_air"
+  },
+  "kitchen_amb": {
+   "file": "kitchen_amb"
+  },
+  "draught": {
+   "file": "draught"
+  },
+  "storm": {
+   "file": "storm"
+  },
+  "theme_reversed": {
+   "file": "theme_reversed"
   }
  },
  "maps": {
-  "default": {
-   "rain": -11
+  "default": {},
+  "lobby": {
+   "rain_indoor": -11,
+   "clock_tick": -20
+  },
+  "room_101": {
+   "rain_indoor": -14
+  },
+  "room_103": {
+   "rain_indoor": -16
+  },
+  "room_105": {
+   "rain_indoor": -14
+  },
+  "room_107": {
+   "rain_indoor": -14
+  },
+  "room_109": {
+   "rain_indoor": -14
+  },
+  "room_111": {
+   "rain_indoor": -14
   },
   "owner": {
    "rain": -18,
    "fire": -11
   },
+  "hall": {
+   "large_room": -18,
+   "rain_indoor": -18
+  },
+  "ballroom": {
+   "large_room": -16
+  },
+  "library": {
+   "rain_indoor": -14,
+   "clock_tick": -18
+  },
+  "kitchen": {
+   "kitchen_amb": -16,
+   "rain_indoor": -18
+  },
+  "west": {
+   "draught": -16,
+   "rain_indoor": -20
+  },
   "corridor": {
-   "rain": -18
+   "rain_indoor": -18
   },
-  "room_101": {
-   "rain": -14
-  },
-  "room_103": {
-   "rain": -14
-  },
-  "room_105": {
-   "rain": -14
-  },
-  "room_107": {
-   "rain": -14
-  },
-  "room_109": {
-   "rain": -14
-  },
-  "room_111": {
-   "rain": -14
-  },
-  "harbour": {
-   "sea": -10,
-   "rain": -18
-  },
-  "seafront": {
-   "sea": -8,
-   "rain": -18
+  "memory_103": {
+   "storm": -14
   },
   "undercroft": {
    "tide": -10,
    "drone": -14
+  },
+  "town": {
+   "amb_town": -16,
+   "wind_outdoor": -14
+  },
+  "courtyard": {
+   "wind_outdoor": -12
+  },
+  "cafe": {
+   "room_air": -20
+  },
+  "antique": {
+   "room_air": -20
+  },
+  "repair": {
+   "room_air": -20
+  },
+  "harbour": {
+   "sea": -10,
+   "wind_outdoor": -18
+  },
+  "seafront": {
+   "sea": -8,
+   "wind_outdoor": -16
+  },
+  "lighthouse": {
+   "wind_outdoor": -10
   }
  },
  "captions": {
   "rain_silent": "[The rain falls silent]"
+ },
+ "weather": {
+  "autumn": {
+   "outdoor": {
+    "rain": -10
+   },
+   "indoor": {}
+  },
+  "winter": {
+   "outdoor": {
+    "wind_outdoor": -12,
+    "snow_wind": -10
+   },
+   "indoor": {
+    "snow_wind": -32
+   }
+  },
+  "spring": {
+   "outdoor": {
+    "birds": -20,
+    "wind_outdoor": -24
+   },
+   "indoor": {
+    "birds": -34
+   }
+  },
+  "summer": {
+   "outdoor": {
+    "gulls_loop": -18,
+    "town_voices": -16,
+    "wind_outdoor": -24
+   },
+   "indoor": {
+    "gulls_loop": -34,
+    "town_voices": -34
+   }
+  },
+  "long_night": {
+   "outdoor": {
+    "snow_wind": -14
+   },
+   "indoor": {
+    "snow_wind": -32
+   }
+  }
  }
 }

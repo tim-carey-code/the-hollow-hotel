@@ -24,7 +24,8 @@ def main():
     manifest = open(os.path.join(ROOT, 'assets/ASSETS.md'), encoding='utf-8').read()
     captioned = {f for s in data['sounds'].values() if s.get('caption') for f in s['files']}
     listed = {f for s in data['sounds'].values() for f in s['files']}
-    listed |= {m['file'] for m in [*data['music'].values(), *data['ambience'].values()]}
+    listed |= {m['file'] for m in data['music'].values() if not m.get('pending')}
+    listed |= {m['file'] for m in data['ambience'].values()}
     decoded = {}
     size = 0
     for fn in sorted(os.listdir(OUT)):
@@ -62,7 +63,7 @@ def main():
     if missing:
         bad.append('missing files: ' + ', '.join(sorted(missing)))
     # Worst case: the two longest cues during a crossfade, plus every effect and background ever loaded.
-    music = {m['file'] for m in data['music'].values()}
+    music = {m['file'] for m in data['music'].values() if not m.get('pending')}
     held = sum(sorted((v for k, v in decoded.items() if k in music), reverse=True)[:2]) \
         + sum(v for k, v in decoded.items() if k not in music)
     if size > TOTAL_BYTES:

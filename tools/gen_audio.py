@@ -11,10 +11,14 @@ def hz(midi): return 440.0 * 2 ** ((midi - 69) / 12)
 
 # File loudness targets in LUFS (docs/AUDIO_PLAN.md section 7). Loops are measured over their whole length,
 # one-shots by their loudest 0.4 s. data/audio.json then sets how loud each one is heard in the game.
-LOOPS = {'music_day': -18, 'music_night': -20, 'music_waltz': -18, 'music_memory': -20, 'rain': -23, 'fire': -23,
-         'sea_waves': -23, 'tide_loop': -23, 'undercroft_drone': -23}
+S3_LOOPS = ['rain', 'fire', 'sea_waves', 'tide_loop', 'undercroft_drone', 'rain_indoor', 'clock_tick', 'amb_town',
+            'wind_outdoor', 'snow_wind', 'birds', 'town_voices', 'gulls_loop', 'large_room', 'room_air', 'kitchen_amb',
+            'draught', 'storm', 'theme_reversed']
+LOOPS = {'music_day': -18, 'music_night': -20, 'music_waltz': -18, 'music_memory': -20, **{n: -23 for n in S3_LOOPS}}
 STEPS = ['step_wood_%d' % i for i in range(1, 9)]
-QUIET = {**{n: -20 for n in STEPS}, 'shingle_step': -20, 'click': -20}
+S3_STEPS = ['step_stone_%d' % i for i in range(1, 7)] + ['step_wet_stone_%d' % i for i in range(1, 7)] + \
+           ['step_shingle_%d' % i for i in range(1, 7)]
+QUIET = {**{n: -20 for n in STEPS + S3_STEPS}, 'click': -20, 'page_turn': -20, 'ledger_open': -20}
 ONE_SHOT = -16
 PEAK = 10 ** (-1.5 / 20)   # leaves room for the encoder to stay under -1 dBTP
 
@@ -50,9 +54,14 @@ def write_ogg(name, buf):
             write_wav(wp, [x * min(gain, PEAK / 0.5) for x in buf])
             subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wp, '-c:a', 'libvorbis', '-q:a', '3',
                             '-fflags', '+bitexact', '-flags:a', '+bitexact', out], check=True)
-            over = loudness(out, name)[1] + 1.1
-            if over <= 0: break
-            gain = min(gain, PEAK / 0.5) * 10 ** (-(over + 0.1) / 20)
+            lufs, peak = loudness(out, name)
+            over = peak + 1.1
+            if over > 0:
+                gain = min(gain, PEAK / 0.5) * 10 ** (-(over + 0.1) / 20)
+            elif lufs > target(name) + 0.6:      # very short, peaky sounds can gain loudness in vorbis
+                gain *= 10 ** (-(lufs - target(name) + 0.2) / 20)
+            else:
+                break
 
 def add(buf, start, samples, vol=1.0, wrap=False):
     n = len(buf)
@@ -127,12 +136,12 @@ def music(mood):
     return buf
 
 def rain():
-    n = SR * 8; z = noise(n, 5)
+    n = SR * 4; z = noise(n, 5)
     for _ in range(2):
         z = lowpass(z, 0.28, loop=True)
     z = [v * 3.0 for v in z]
     r = random.Random(9)
-    for _ in range(140):                    # droplets
+    for _ in range(70):                     # droplets
         s = r.randrange(n); f = r.uniform(1400, 3200); d = tone(f, 0.04, [(1, 1)], 90, attack=0.001)
         add(z, s, d, 0.18, wrap=True)
     return z
@@ -314,19 +323,240 @@ def seamless(buf, secs=1.0):
     return body
 
 def sea_waves():
-    return seamless(source('sea_waves'))
+    return seamless(source('sea_waves', 0.0, 5.6), 0.8)
 
 def tide_loop():
-    return seamless(source('tide_loop'))
+    return seamless(source('tide_loop', 0.0, 5.0), 0.8)
 
 def undercroft_drone():
     # whole cycles in the loop length, so it joins without a seam
-    n = SR * 10; out = [0.0] * n
-    for f, a, beat in [(55.0, 0.5, 0.1), (110.0, 0.55, 0.2), (164.8, 0.3, 0.3), (330.0, 0.35, 0.1), (440.4, 0.12, 0.2)]:
+    n = SR * 4; out = [0.0] * n
+    for f, a, beat, ph in [(55.0, 0.5, 0.25, 0.0), (110.0, 0.55, 0.5, 0.7), (164.75, 0.3, 0.75, 1.3),
+                           (330.0, 0.35, 0.25, 2.1), (440.25, 0.12, 0.5, 0.4)]:
         for i in range(n):
             t = i / SR
-            out[i] += a * math.sin(TAU * f * t) * (0.7 + 0.3 * math.sin(TAU * beat * t))
+            out[i] += a * math.sin(TAU * f * t + ph) * (0.7 + 0.3 * math.sin(TAU * beat * t + ph))
     return out
+
+
+# -------- S3: places and music (docs/AUDIO_PLAN.md sections 3 and 5) --------
+def gull_cry(r, f0=None, dur=None):
+    dur = dur or r.uniform(0.28, 0.42); n = int(dur * SR); ph = 0.0; cry = []
+    f0 = f0 or r.uniform(1500, 1800)
+    for i in range(n):
+        u = i / n
+        f = f0 * (1 - 0.35 * u) + 120 * math.sin(TAU * 9 * u)
+        ph += TAU * f / SR
+        env = math.sin(math.pi * u) ** 0.6
+        cry.append((math.sin(ph) + 0.35 * math.sin(2 * ph) + 0.15 * math.sin(3 * ph)) * env * 0.35)
+    return cry
+
+def gull_call(k):
+    r = random.Random(60 + k)
+    f0 = [1500, 1700, 1900, 1600, 1800][k % 5]
+    return gull_cry(r, f0, r.uniform(0.45, 0.62))
+
+def rain_indoor():
+    n = SR * 4; z = noise(n, 51)
+    for _ in range(3):
+        z = lowpass(z, 0.18, loop=True)
+    z = [v * 2.2 for v in z]
+    r = random.Random(52)
+    for _ in range(45):
+        s = r.randrange(n); d = tone(r.uniform(900, 2200), 0.03, [(1, 1)], 120, attack=0.001)
+        add(z, s, d, 0.10, wrap=True)
+    return z
+
+def clock_tick():
+    out = [0.0] * (SR * 2)
+    for at, f, seed in [(0.0, 2400, 61), (1.0, 1900, 62)]:
+        n = int(0.06 * SR); w = noise(n, seed)
+        body = [x * math.exp(-i / SR * 90) for i, x in enumerate(w)]
+        add(out, int(at * SR), body, 0.8)
+        add(out, int(at * SR), tone(f, 0.04, [(1, 1), (2.3, 0.3)], 80, attack=0.001), 0.5)
+    return out
+
+def _air(length, seed, a0, mod_cycles=2, depth=0.35):
+    n = SR * length; z = lowpass(noise(n, seed), a0, loop=True)
+    return [v * (1 - depth + depth * math.sin(TAU * mod_cycles * i / n)) * 2.2 for i, v in enumerate(z)]
+
+def amb_town():
+    z = _air(3, 71, 0.05, 2, 0.3); r = random.Random(72)
+    for _ in range(4):
+        s = r.randrange(len(z)); L = int(r.uniform(0.18, 0.32) * SR)
+        w = lowpass(noise(L, 700 + r.randrange(999)), 0.15)
+        w = [x * math.sin(math.pi * i / L) ** 2 for i, x in enumerate(w)]
+        add(z, s, w, 0.6, wrap=True)
+    return z
+
+def wind_outdoor():
+    return _air(3, 81, 0.04, 2, 0.45)
+
+def snow_wind():
+    n = SR * 3; z = lowpass(noise(n, 83), 0.16, loop=True); z = highpass(z, 0.02)
+    return [v * (0.6 + 0.4 * math.sin(TAU * 2 * i / n)) * 2.6 for i, v in enumerate(z)]
+
+def birds():
+    out = [0.0] * (SR * 3); r = random.Random(84)
+    for _ in range(5):
+        start = r.uniform(0.1, 2.6); dur = r.uniform(0.05, 0.11); n = int(dur * SR)
+        f0 = r.uniform(2200, 3600); ph = 0.0; cry = []
+        for i in range(n):
+            u = i / n; f = f0 * (1 + 0.25 * math.sin(math.pi * u)); ph += TAU * f / SR
+            cry.append(math.sin(ph) * math.sin(math.pi * u))
+        add(out, int(start * SR), cry, r.uniform(0.15, 0.3))
+    return out
+
+def town_voices():
+    z = _air(3, 86, 0.07, 3, 0.25); r = random.Random(87)
+    for _ in range(8):
+        s = r.randrange(len(z)); L = int(r.uniform(0.2, 0.4) * SR)
+        w = lowpass(noise(L, 900 + r.randrange(999)), 0.10)
+        w = [x * math.sin(math.pi * i / L) ** 2 for i, x in enumerate(w)]
+        add(z, s, w, 0.9, wrap=True)
+    return z
+
+def gulls_loop():
+    out = lowpass(noise(SR * 3, 88), 0.04, loop=True); out = [v * 0.7 for v in out]
+    r = random.Random(89)
+    for at in (0.25, 1.55):
+        add(out, int(at * SR), gull_cry(r), 0.9, wrap=True)
+    return out
+
+def large_room():
+    n = SR * 3; z = lowpass(noise(n, 91), 0.035, loop=True); z = [v * 2.4 for v in z]
+    return [a + 0.15 * math.sin(TAU * 55 * i / SR) * 0.2 for i, a in enumerate(z)]
+
+def room_air():
+    n = SR * 3; z = lowpass(noise(n, 93), 0.08, loop=True)
+    return [v * 2.0 for v in z]
+
+def kitchen_amb():
+    out = [0.0] * (SR * 3); r = random.Random(94)
+    for i in range(SR * 3):
+        out[i] = 0.25 * math.sin(TAU * 100 * i / SR) + 0.15 * math.sin(TAU * 200 * i / SR + 0.3)
+    for at in (0.4, 1.7, 2.4):
+        add(out, int(at * SR), tone(r.uniform(1200, 1900), 0.25, [(1, 1), (2.7, 0.4)], 20, attack=0.001), 0.25)
+    return out
+
+def draught():
+    n = SR * 3; z = lowpass(noise(n, 95), 0.10, loop=True); z = highpass(z, 0.02)
+    return [v * (0.55 + 0.45 * math.sin(TAU * 3 * i / n)) * 2.2 for i, v in enumerate(z)]
+
+def storm():
+    z = rain_indoor()
+    n = len(z); r = random.Random(96)
+    rum = lowpass(noise(n, 97), 0.015, loop=True)
+    z = [a + b * 3.0 for a, b in zip(z, rum)]
+    add(z, int(1.6 * SR), tone(48, 1.2, [(1, 1), (1.5, 0.4)], 3, attack=0.2), 0.9, wrap=True)
+    return z
+
+def theme_phrase():
+    beat = 1.0
+    n = int(4.2 * SR); buf = [0.0] * n; t = 0.0
+    for m, d in [(69, 1.0), (72, 0.5), (76, 0.5), (74, 1.0), (72, 1.0)]:
+        add(buf, int(t * SR), tone(hz(m), d * beat * 2.2 + 1.0, PIANO, 2.2, inharm=0.0004), 0.5)
+        t += d * beat
+    return buf
+
+def theme_reversed():
+    fwd = theme_phrase(); rev = list(reversed(fwd))
+    return seamless(rev + [0.0] * int(0.3 * SR), 0.6)
+
+def lamp_light(i):
+    scale = [0, 2, 3, 5, 7, 8, 10, 12, 14, 15, 17]
+    base = 57 + scale[(i - 1) % len(scale)]
+    out = [0.0] * int(0.9 * SR)
+    add(out, 0, tone(hz(base), 0.85, [(1, 1), (2, 0.4), (3, 0.25), (4, 0.12)], 2.8, attack=0.02), 0.7)
+    add(out, int(0.16 * SR), tone(hz(base + 7), 0.7, [(1, 1), (2, 0.35)], 3.5, attack=0.03), 0.45)
+    return out
+
+def voice_tones(k):
+    base = [220.0, 233.1, 246.9][k % 3]; n = int(1.3 * SR); out = []
+    for i in range(n):
+        t = i / SR
+        f = base * (1 + 0.03 * math.sin(TAU * 5 * t) + 0.01 * math.sin(TAU * 0.7 * t))
+        s = sum(a * math.sin(TAU * f * h * t) for h, a in [(1, 1.0), (2, 0.6), (3, 0.4), (4, 0.3), (5, 0.2)])
+        out.append(s * math.sin(math.pi * min(1.0, t / 1.3)) ** 0.7)
+    return out
+
+def memory_sweep(up):
+    notes = [76, 81, 84, 88] if up else [88, 84, 81, 76]
+    parts = [(k * 0.12, tone(hz(m), 1.0, [(1, 1), (2.01, 0.3)], 2.6, attack=0.2), 0.35) for k, m in enumerate(notes)]
+    return echo(mix(1.6, *parts), 0.15, 0.3, 2, 0.2)
+
+def breath(length, seed, echo_gain):
+    n = int(length * SR); w = noise(n, seed); w = highpass(lowpass(w, 0.25), 0.04)
+    out = []
+    for i, v in enumerate(w):
+        u = i / n
+        env = math.sin(math.pi * u) ** 2 * (0.7 + 0.3 * math.sin(TAU * 1.3 * u))
+        out.append(v * env)
+    return echo(out, 0.19, echo_gain, 2, 0.2) if echo_gain > 0 else out
+
+def floor_note():
+    return echo(mix(2.5, (0.0, tone(hz(52), 2.3, [(1, 1), (2, 0.7), (3, 0.5), (4, 0.35), (5, 0.2), (6, 0.1)], 1.6, attack=0.004, inharm=0.0008), 1.0)), 0.21, 0.35, 2, 0.2)
+
+def story_done():
+    return mix(1.0, (0.0, tone(hz(72), 0.5, BOX, 4.5), 0.6), (0.22, tone(hz(67), 0.6, BOX, 3.5), 0.5))
+
+def adrian_performance():
+    out = mix(2.2, (0.0, piano(69, 1.6), 0.7), (0.45, piano(72, 1.4), 0.6), (0.9, piano(76, 1.6), 0.8))
+    return echo(out, 0.19, 0.35, 2, 0.2)
+
+def piano_detuned():
+    return mix(2.2, (0.0, tone(hz(64) * 1.018, 2.0, PIANO, 1.5, inharm=0.002), 0.6),
+               (0.02, tone(hz(67) * 0.988, 2.0, PIANO, 1.5, inharm=0.002), 0.5))
+
+def stone_step(k, wet=False):
+    r = random.Random(200 + k)
+    n = int((0.34 if wet else 0.30) * SR); out = [0.0] * n
+    add(out, 0, tone(r.uniform(70, 110), 0.16, [(1, 1), (2.1, 0.4), (3.4, 0.2)], 26, attack=0.002), 0.7)
+    L = int(0.12 * SR); w = noise(L, 300 + k)
+    w = [x * math.exp(-i / SR * 38) for i, x in enumerate(w)]
+    w = highpass(lowpass(w, 0.5), 0.35)
+    add(out, 0, w, 0.5)
+    add(out, int(0.01 * SR), tone(r.uniform(1500, 2400), 0.04, [(1, 1)], 80, attack=0.001), 0.25)
+    if wet:
+        L = int(0.16 * SR); s = highpass(noise(L, 400 + k), 0.3)
+        s = [x * math.sin(math.pi * i / L) ** 2 for i, x in enumerate(s)]
+        add(out, int(0.03 * SR), s, 0.35)
+    return out
+
+def step_shingle(k):
+    r = random.Random(500 + k); n = int(0.3 * SR); out = [0.0] * n
+    z = noise(n, 550 + k); z = highpass(lowpass(z, 0.4), 0.25)
+    z = [x * math.exp(-i / SR * 38) for i, x in enumerate(z)]
+    for _ in range(8):
+        s = r.randrange(int(0.15 * SR))
+        add(out, s, tone(r.uniform(1800, 3400), 0.03, [(1, 1)], 120, attack=0.001), r.uniform(0.15, 0.3))
+    return [a + z[i] * 0.35 for i, a in enumerate(out)]
+
+def door_front():
+    out = [0.0] * int(0.8 * SR)
+    add(out, 0, source('door_latch', 0.05, 0.35, 0.05), 0.9)
+    add(out, int(0.18 * SR), source('door_close')[:int(0.45 * SR)], 0.8)
+    return out
+
+def door_shop_bell():
+    return mix(1.0, (0.0, tone(hz(88), 0.8, BOX, 6), 0.6), (0.11, tone(hz(93), 0.8, BOX, 7), 0.45))
+
+def door_cellar():
+    creak = resample(source('door_opens_itself', 0.0, 0.8), 0.75)
+    return mix(0.9, (0.0, creak, 0.7), (0.5, tone(85, 0.35, [(1, 1), (2.2, 0.4)], 12, attack=0.002), 0.8))
+
+def ledger_open():
+    out = [0.0] * int(0.6 * SR)
+    creak = lowpass(noise(int(0.4 * SR), 121), 0.08)
+    creak = [x * math.sin(math.pi * i / len(creak)) ** 2 for i, x in enumerate(creak)]
+    add(out, 0, creak, 0.8)
+    paper = highpass(noise(int(0.2 * SR), 122), 0.4)
+    add(out, int(0.28 * SR), paper, 0.4)
+    return out
+
+def page_turn():
+    n = int(0.4 * SR); z = highpass(noise(n, 123), 0.35)
+    return [v * math.sin(math.pi * i / n) ** 2 for i, v in enumerate(z)]
 
 def sting():
     out = [0.0] * int(3.0 * SR)
@@ -336,28 +566,12 @@ def sting():
     return lowpass(out, 0.5)
 
 def fire():
-    n = SR * 6; z = [0.0] * n; r = random.Random(11)
-    for _ in range(220):
+    n = SR * 3; z = [0.0] * n; r = random.Random(11)
+    for _ in range(110):
         s = r.randrange(n); d = [r.uniform(-1, 1) * math.exp(-i / SR * r.uniform(60, 200)) for i in range(int(0.05 * SR))]
         add(z, s, d, r.uniform(0.2, 0.9), wrap=True)
     base = lowpass(noise(n, 12), 0.05, loop=True)
     return [a + b * 2 for a, b in zip(z, base)]
-
-def gulls():
-    # three or four falling cries, a little apart, over a breath of surf
-    out = lowpass(noise(int(2.6 * SR), 21), 0.04); out = [v * 0.6 for v in out]
-    r = random.Random(17)
-    for k in range(4):
-        start = int((0.15 + k * 0.55 + r.uniform(0, 0.12)) * SR); dur = r.uniform(0.28, 0.42); n = int(dur * SR); ph = 0.0; cry = []
-        f0 = r.uniform(1500, 1800)
-        for i in range(n):
-            u = i / n
-            f = f0 * (1 - 0.35 * u) + 120 * math.sin(TAU * 9 * u)
-            ph += TAU * f / SR
-            env = math.sin(math.pi * u) ** 0.6
-            cry.append((math.sin(ph) + 0.35 * math.sin(2 * ph) + 0.15 * math.sin(3 * ph)) * env * 0.35)
-        add(out, start, cry)
-    return out
 
 def ferry_horn():
     n = int(2.4 * SR); out = []; ph1 = ph2 = 0.0
@@ -369,12 +583,6 @@ def ferry_horn():
         brass = math.sin(3 * ph1) + math.sin(3 * ph2) + 0.7 * math.sin(4 * ph1) + 0.5 * math.sin(5 * ph2)
         out.append(((s1 + 0.7 * s2) * 0.3 + 0.3 * brass) * env)
     return lowpass(out, 0.55)
-
-def shingle_step():
-    n = int(0.14 * SR); z = noise(n, 31); r = random.Random(32); out = [0.0] * n
-    for _ in range(9):                      # pebbles knocking
-        s = r.randrange(int(0.08 * SR)); add(out, s, tone(r.uniform(1800, 3400), 0.03, [(1, 1)], 120, attack=0.001), r.uniform(0.15, 0.3))
-    return [a + z[i] * math.exp(-i / SR * 35) * 0.35 for i, a in enumerate(out)]
 
 def harbour_bell(strikes=2):
     # a ship's bell: two strikes at low water, three at high water
@@ -389,7 +597,7 @@ def harbour_bell(strikes=2):
 
 def jobs():
     j = {'rain': rain, 'click': click, 'pickup': pickup, 'coin': coin, 'door': door, 'sting': sting, 'fire': fire,
-         'gulls': gulls, 'ferry_horn': ferry_horn, 'shingle_step': shingle_step,
+         'ferry_horn': ferry_horn,
          'harbour_bell': harbour_bell, 'harbour_bell_high': lambda: harbour_bell(3),
          'music_day': lambda: music('day'), 'music_night': lambda: music('night'), 'music_memory': lambda: music('memory'),
          'music_waltz': lambda: music('waltz'),
@@ -400,9 +608,28 @@ def jobs():
          'cupboard_wrong': cupboard_wrong, 'corridor_shift': corridor_shift, 'lamp_out': lamp_out, 'ghost_appear': lambda: shimmer(True),
          'ghost_dissolve': lambda: shimmer(False), 'clue_noted': clue_noted, 'guest_arrives': guest_arrives,
          'guest_leaves': guest_leaves, 'repair_done': repair_done, 'sea_waves': sea_waves, 'tide_loop': tide_loop,
-         'undercroft_drone': undercroft_drone}
+         'undercroft_drone': undercroft_drone,
+         'rain_indoor': rain_indoor, 'clock_tick': clock_tick, 'amb_town': amb_town, 'wind_outdoor': wind_outdoor,
+         'snow_wind': snow_wind, 'birds': birds, 'town_voices': town_voices, 'gulls_loop': gulls_loop,
+         'large_room': large_room, 'room_air': room_air, 'kitchen_amb': kitchen_amb, 'draught': draught,
+         'storm': storm, 'theme_reversed': theme_reversed, 'floor_note': floor_note, 'story_done': story_done,
+         'adrian_performance': adrian_performance, 'piano_detuned': piano_detuned,
+         'door_front': door_front, 'door_shop_bell': door_shop_bell, 'door_cellar': door_cellar,
+         'ledger_open': ledger_open, 'page_turn': page_turn,
+         'memory_enter': lambda: memory_sweep(True), 'memory_exit': lambda: memory_sweep(False),
+         'long_breath': lambda: breath(2.2, 111, 0.0), 'cave_breath': lambda: breath(2.2, 112, 0.35)}
     for i, name in enumerate(STEPS):
         j[name] = lambda i=i: steps()[i]
+    for i in range(11):
+        j['lamp_light_%d' % (i + 1)] = lambda i=i: lamp_light(i + 1)
+    for i in range(3):
+        j['voice_tones_%d' % (i + 1)] = lambda i=i: voice_tones(i)
+    for i in range(5):
+        j['gull_call_%d' % (i + 1)] = lambda i=i: gull_call(i)
+    for i in range(6):
+        j['step_stone_%d' % (i + 1)] = lambda i=i: stone_step(i)
+        j['step_wet_stone_%d' % (i + 1)] = lambda i=i: stone_step(i, True)
+        j['step_shingle_%d' % (i + 1)] = lambda i=i: step_shingle(i)
     return j
 
 def main():

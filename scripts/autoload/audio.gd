@@ -13,6 +13,11 @@ const AFTER_SCENE := 10.0       # seconds without music after a haunting scene
 
 var catalog: Dictionary = {}
 var _music: AudioStreamPlayer
+var _unease: AudioStreamPlayer
+var _unease_on := false
+var _last_stinger := -100.0
+var _gull_day := -1
+var _gull_maps: Dictionary = {}
 var _music_name := ""
 var _music_pos: Dictionary = {}  # cue -> seconds, so a cue resumes where it left off
 var _played := 0.0               # seconds of the current cue since it last rested
@@ -32,6 +37,7 @@ var _scene := false
 var _quiet_until := -100.0
 var _cue_next := -100.0
 var _last_story := -100.0
+var _clock_running := true
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -86,12 +92,19 @@ func _load(file: String, loop := false) -> AudioStream:
 	return _cache[file]
 
 func _unload(file: String) -> void:
-	## Music only. Godot 4.8 has no script call for this, so the web build asks the engine's own driver.
+	## Long sounds only. Godot 4.8 has no script call for this, so the web build asks the engine's own driver.
 	var s: AudioStream = _cache.get(file)
 	if s == null:
 		return
 	_cache.erase(file)
 	Platform.release_sample(s.get_instance_id())
+
+func _music_ready(name: String) -> bool:
+	## A piece the composer has not delivered yet is listed with "pending" and stays silent.
+	var def: Dictionary = catalog["music"].get(name, {})
+	if def.is_empty() or def.has("pending"):
+		return false
+	return ResourceLoader.exists("res://assets/audio/%s.ogg" % String(def.get("file", "")))
 
 # ---------- music ----------
 
@@ -100,19 +113,22 @@ func play_music(name: String, forced := false) -> void:
 	if not forced and (_scene or _now() < _quiet_until):
 		name = ""
 	if name == _music_name:
+		_sync_unease()
 		return
 	_stop_music(1.5 if name != "" else 0.8)
 	_music_name = name
 	_played = 0.0
 	_rest_left = 0.0
-	if name != "":
+	if name != "" and _music_ready(name):
 		_start_music(1.5)
+	_sync_unease()
 
 func scene_start() -> void:
 	## A haunting scene: the music leaves before it and stays away for a while after.
 	_scene = true
 	_stop_music(1.0)
 	_music_name = ""
+	_sync_unease()
 
 func scene_end() -> void:
 	if not _scene:
@@ -129,7 +145,60 @@ func _now() -> float:
 func music_name() -> String:
 	return _music_name
 
+func unease_active() -> bool:
+	return _unease_on
+
+func _unease_file() -> String:
+	return String(catalog["music"]["night_unease"]["file"])
+
+func _sync_unease() -> void:
+	## The unease layer is allowed only while tonight has a pending haunting (SoundRules).
+	var map_id := String(Game.state.location.get("map", ""))
+	var on := not _scene and SoundRules.unease_on(map_id, Game.state) and _music_ready("night_unease")
+	_unease_on = on
+	if not on:
+		if _unease != null:
+			var old := _unease
+			_unease = null
+			var file := _unease_file()
+			var tw := _fade(old, old.volume_linear, 0.0, 0.8)
+			tw.tween_callback(func() -> void:
+				old.stop()
+				old.stream = null
+				old.queue_free()
+				_unload(file))
+		return
+	var def: Dictionary = catalog["music"]["night_unease"]
+	var db := float(def["db"]) - (0.0 if SoundRules.unease_near(map_id, Game.state) else 6.0)
+	var g := db_to_linear(db)
+	if _unease == null:
+		_unease = _player("MusicDuck")
+		_unease.stream = _load(def["file"], true)
+		_unease.volume_db = SILENT
+		_unease.play()
+		_fade(_unease, 0.0, g, 1.5)
+	elif not is_equal_approx(_unease.volume_linear, g):
+		_fade(_unease, _unease.volume_linear, g, 1.0)
+
+func stinger(name: String) -> void:
+	## A single music cue over the scene, never looped (waltz_complete at the ceremony).
+	var def: Dictionary = catalog["music"].get(name, {})
+	if def.is_empty() or not _music_ready(name):
+		return
+	if _now() - _last_stinger < 0.5:
+		return
+	_last_stinger = _now()
+	if def.has("caption") and Prefs.on("captions"):
+		caption.emit(String(def["caption"]))
+	var p := _player("MusicDuck")
+	p.stream = _load(def["file"], false)
+	p.volume_db = float(def.get("db", -8.0))
+	p.finished.connect(p.queue_free)
+	p.play()
+
 func _start_music(secs: float) -> void:
+	if not _music_ready(_music_name):
+		return
 	var def: Dictionary = catalog["music"][_music_name]
 	_music = _player("MusicDuck")
 	_music.stream = _load(def["file"], true)
@@ -142,14 +211,15 @@ func _stop_music(secs: float) -> void:
 	_music = null
 	if old == null:
 		return
-	var file := String(catalog["music"][_music_name]["file"])
-	_music_pos[_music_name] = old.get_playback_position()
+	var file := String(catalog["music"].get(_music_name, {}).get("file", ""))
+	if file != "" and old.stream != null:
+		_music_pos[_music_name] = old.get_playback_position()
 	var tw := _fade(old, old.volume_linear, 0.0, secs)
 	tw.tween_callback(func() -> void:
 		old.stop()
 		old.stream = null
 		old.queue_free()
-		if _music == null or _music.stream != _cache.get(file):   # the same cue may have come back meanwhile
+		if file != "" and (_music == null or _music.stream != _cache.get(file)):   # the same cue may have come back meanwhile
 			_unload(file))
 
 func _fade(p: AudioStreamPlayer, from: float, to: float, secs: float) -> Tween:
@@ -191,11 +261,38 @@ func _duck(secs: float) -> void:
 # ---------- ambience ----------
 
 func ambience_for(map: String) -> void:
-	_set_beds(catalog["maps"].get(map, catalog["maps"]["default"]))
+	_set_beds(SoundRules.map_beds(map, Game.state, catalog))
+
+func gull_cue(map: String) -> void:
+	## Gulls are captioned at most once per map per day (docs/AUDIO_PLAN.md section 6).
+	var day := int(Game.state.day)
+	if _gull_day != day:
+		_gull_day = day
+		_gull_maps.clear()
+	if _gull_maps.has(map):
+		return
+	_gull_maps[map] = true
+	sfx("gull_call")
+
+func set_clock_running(running: bool) -> void:
+	## The lobby and library clock ticks only while game time runs (docs/AUDIO_PLAN.md section 3).
+	if running == _clock_running:
+		return
+	_clock_running = running
+	var p: AudioStreamPlayer = _beds.get("clock_tick")
+	if p == null:
+		return
+	var target := float(p.get_meta("target", 0.0))
+	if target <= 0.0:
+		return
+	_fade(p, p.volume_linear, target if running else 0.0, 0.2)
 
 func silence_ambience(caption_id := "") -> void:
-	var rain: AudioStreamPlayer = _beds.get("rain")
-	if caption_id != "" and rain != null and float(rain.get_meta("target", 0.0)) > 0.0 and Prefs.on("captions"):
+	var had_rain := false
+	for id: String in _beds:
+		if id.begins_with("rain") and float(_beds[id].get_meta("target", 0.0)) > 0.0:
+			had_rain = true
+	if caption_id != "" and had_rain and Prefs.on("captions"):
 		caption.emit(String(catalog["captions"][caption_id]))
 	_set_beds({})
 
@@ -218,13 +315,14 @@ func _set_beds(levels: Dictionary) -> void:
 		p.set_meta("target", target)
 		if target > 0.0 and not p.playing:
 			p.play()
-		var tw := _fade(p, p.volume_linear, target, 1.0)
+		var level := target if (id != "clock_tick" or _clock_running) else 0.0
+		var tw := _fade(p, p.volume_linear, level, 1.0)
 		if target == 0.0:
 			tw.tween_callback(p.stop)
 
 # ---------- effects ----------
 
-func sfx(id: String, db_offset := 0.0, captioned := true) -> void:
+func sfx(id: String, db_offset := 0.0, captioned := true, take := -1) -> void:
 	var def: Dictionary = catalog["sounds"].get(id, {})
 	if def.is_empty():
 		push_error("Unknown sound: " + id)
@@ -247,23 +345,23 @@ func sfx(id: String, db_offset := 0.0, captioned := true) -> void:
 		var at := maxf(now, _last_scare + SCARE_GAP)
 		_last_scare = at
 		if at > now:   # late, but never dropped
-			get_tree().create_timer(at - now).timeout.connect(_play_voice.bind(id, def, db_offset, true))
+			get_tree().create_timer(at - now).timeout.connect(_play_voice.bind(id, def, db_offset, true, take))
 			return
-	_play_voice(id, def, db_offset, soften)
+	_play_voice(id, def, db_offset, soften, take)
 
-func cue(id: String, delay := 0.0) -> void:
+func cue(id: String, delay := 0.0, take := -1) -> void:
 	## Like sfx(), but spaced so that cues due together do not hide each other.
 	var at := maxf(_now() + delay, _cue_next)
 	_cue_next = at + CUE_GAP
 	if at <= _now():
-		sfx(id)
+		sfx(id, 0.0, true, take)
 	else:
-		get_tree().create_timer(at - _now()).timeout.connect(sfx.bind(id))
+		get_tree().create_timer(at - _now()).timeout.connect(sfx.bind(id, 0.0, true, take))
 
 func story_just_played() -> bool:
 	return _now() - _last_story < CUE_GAP
 
-func _play_voice(id: String, def: Dictionary, db_offset: float, soften: bool) -> void:
+func _play_voice(id: String, def: Dictionary, db_offset: float, soften: bool, take := -1) -> void:
 	var i := Voices.pick(_voices, def["class"], id, int(def["max_voices"]))
 	if i < 0:
 		return
@@ -274,7 +372,7 @@ func _play_voice(id: String, def: Dictionary, db_offset: float, soften: bool) ->
 		p.remove_meta("tween")
 	_voices[i] = {"id": id, "class": def["class"], "started": Time.get_ticks_usec()}
 	p.bus = def["bus"]
-	p.stream = _load(_take(id, def["files"]))
+	p.stream = _load(_take(id, def["files"], take))
 	var semis := float(def.get("pitch_semitones", 0.0))
 	p.pitch_scale = pow(2.0, randf_range(-semis, semis) / 12.0)
 	var jitter := float(def.get("volume_jitter_db", 0.0))
@@ -289,11 +387,13 @@ func _play_voice(id: String, def: Dictionary, db_offset: float, soften: bool) ->
 	if def["class"] in ["scare", "story"]:
 		_duck(minf(p.stream.get_length(), 3.0))
 
-func _take(id: String, files: Array) -> String:
-	## Never the same take twice running.
+func _take(id: String, files: Array, take := -1) -> String:
+	## Never the same take twice running. An explicit take is used for ordered notes (lamp_light).
 	var n := files.size()
 	var k := randi() % n
-	if n > 1 and k == int(_last_take.get(id, -1)):
+	if take >= 0:
+		k = clampi(take, 0, n - 1)
+	elif n > 1 and k == int(_last_take.get(id, -1)):
 		k = (k + 1) % n
 	_last_take[id] = k
 	return files[k]
