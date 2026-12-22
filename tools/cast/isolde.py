@@ -103,6 +103,51 @@ def back(c):
     c.outline('spec_dark')
 
 
+def side(c):
+    """Right-facing profile: drafting tube slung on her back, bun and pencil at the back of the head."""
+    c.line(7, 11, 13, 33, 'wood_light', 'prop', 3)
+    c.line(9, 12, 15, 33, 'wood', 'prop')
+    c.rect(5, 9, 8, 11, 'candle_dark', 'prop'); c.rect(5, 9, 6, 10, 'candle', 'prop')
+    c.rect(12, 33, 15, 35, 'candle_dark', 'prop'); c.rect(12, 33, 13, 34, 'candle', 'prop')
+    # skirt and trailing wisp
+    c.poly([(14, 27), (18, 27), (20, 34), (21, 41), (11, 41), (13, 34)], 'fog_light', 'outfit')
+    c.poly([(14, 27), (15, 27), (13, 41), (11, 41), (13, 34)], 'fog', 'outfit')
+    c.line(19, 30, 20, 39, 'white', 'outfit')
+    c.line(16, 31, 15, 40, 'fog', 'outfit')
+    c.rect(11, 40, 21, 41, 'fog', 'outfit')
+    for (y, a, b) in ((42, 10, 19), (43, 9, 17), (44, 9, 15), (45, 8, 12)):
+        c.rect(a, y, b, y, 'fog_light', 'outfit'); c.dot(a, y, 'fog', 'outfit'); c.dot(b, y, 'white', 'outfit')
+    # bodice and high lace collar
+    c.poly([(13, 18), (18, 18), (20, 21), (18, 27), (13, 27), (13, 21)], 'fog_light', 'outfit')
+    c.line(13, 20, 13, 26, 'fog', 'outfit')
+    c.rect(14, 17, 18, 19, 'white', 'outfit'); c.rect(14, 19, 18, 19, 'parch_dark', 'outfit')
+    c.line(13, 19, 19, 25, 'wood_dark', 'prop')                  # tube strap
+    for y in (21, 23):
+        c.dot(19, y, 'candle', 'prop')
+    # white sash, bow and tails behind
+    c.rect(13, 27, 18, 28, 'white', 'outfit'); c.rect(13, 28, 18, 28, 'parch_dark', 'outfit')
+    c.rect(11, 27, 13, 29, 'white', 'outfit')
+    c.poly([(10, 30), (13, 30), (11, 36), (8, 36)], 'white', 'outfit'); c.line(11, 31, 10, 35, 'parch_dark', 'outfit')
+    # near arm: long fitted sleeve, white cuff, small pale hand
+    c.poly([(14, 19), (17, 19), (18, 28), (15, 28)], 'fog', 'outfit')
+    c.line(15, 20, 16, 27, 'fog_light', 'outfit')
+    c.rect(15, 29, 18, 29, 'white', 'outfit'); c.rect(16, 30, 18, 32, 'parchment', 'body'); c.rect(18, 31, 18, 32, 'parch_dark', 'body')
+    # head in profile
+    c.ellipse(16, 12, 5, 6, 'parchment', 'body', 'parch_dark', 'white')
+    c.dot(21, 12, 'parchment', 'body'); c.dot(21, 13, 'parch_dark', 'body')
+    # hair drawn back off the face into the bun
+    for (y, a, b) in ((6, 12, 19), (7, 11, 20), (8, 10, 20), (9, 10, 18), (10, 10, 17), (11, 10, 15),
+                      (12, 10, 15), (13, 10, 14), (14, 10, 14), (15, 11, 14), (16, 12, 13)):
+        c.rect(a, y, b, y, 'fog_dark', 'hair')
+    c.line(13, 7, 17, 6, 'fog', 'hair'); c.line(11, 11, 15, 8, 'fog', 'hair'); c.line(10, 13, 10, 15, 'black', 'hair')
+    c.ellipse(12, 6, 4, 3, 'fog_dark', 'hair', None, 'fog')
+    c.line(13, 7, 7, 4, 'candle', 'prop'); c.dot(6, 3, 'black', 'prop'); c.dot(9, 4, 'candle_dark', 'prop')
+    c.dot(14, 8, 'candle', 'prop'); c.dot(15, 8, 'candle_dark', 'prop')
+    c.dot(19, 12, 'black', 'body'); c.line(18, 11, 20, 11, 'fog_dark', 'hair')
+    c.dot(18, 14, 'parch_dark', 'body'); c.line(19, 16, 20, 16, 'plum_light', 'body')
+    c.outline('spec_dark')
+
+
 def portrait(c):
     from draw_portraits import face, eyes, nose, mouth
     # fitted storm-night bodice; a brass-capped tube slung over one shoulder, its strap across the chest

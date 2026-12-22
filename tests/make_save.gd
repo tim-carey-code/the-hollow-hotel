@@ -21,6 +21,17 @@ func _initialize() -> void:
 			Clock.jump(g, Balance.ARRIVAL_TIME)
 		_write_save(g, args[1])
 		return
+	if args[0] == "long_night":   # winter 20, the first Long Night: Eleanor resolved, morning in the lobby
+		g.memory_stage = "resolved"
+		g.relics = ["silver_key"]
+		g.clues = ["clue_ledger", "clue_photo", "clue_letter", "clue_floorplan"]
+		g.rooms["room_103"]["condition"] = "ready"
+		g.cash = 400
+		g.day = 48
+		g.last_settled_day = 47
+		g._start_day()
+		_write_save(g, args[1])
+		return
 	Clock.jump(g, Balance.ARRIVAL_TIME)
 	g.assign_guest("room_101")
 	g.take_item("candle")

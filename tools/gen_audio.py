@@ -159,9 +159,51 @@ def fire():
     base = lowpass(noise(n, 12), 0.05)
     return [a + b * 2 for a, b in zip(z, base)]
 
+def gulls():
+    # three or four falling cries, a little apart, over a breath of surf
+    out = lowpass(noise(int(2.6 * SR), 21), 0.04); out = [v * 0.6 for v in out]
+    r = random.Random(17)
+    for k in range(4):
+        start = int((0.15 + k * 0.55 + r.uniform(0, 0.12)) * SR); dur = r.uniform(0.28, 0.42); n = int(dur * SR); ph = 0.0; cry = []
+        f0 = r.uniform(1500, 1800)
+        for i in range(n):
+            u = i / n
+            f = f0 * (1 - 0.35 * u) + 120 * math.sin(TAU * 9 * u)
+            ph += TAU * f / SR
+            env = math.sin(math.pi * u) ** 0.6
+            cry.append((math.sin(ph) + 0.35 * math.sin(2 * ph) + 0.15 * math.sin(3 * ph)) * env * 0.35)
+        add(out, start, cry)
+    return out
+
+def ferry_horn():
+    n = int(2.4 * SR); out = []; ph1 = ph2 = 0.0
+    for i in range(n):
+        t = i / SR
+        env = min(1.0, t / 0.15) * min(1.0, (2.4 - t) / 0.5)
+        ph1 += TAU * 110 / SR; ph2 += TAU * 138.6 / SR
+        s1 = ((ph1 / TAU) % 1.0) * 2 - 1; s2 = ((ph2 / TAU) % 1.0) * 2 - 1
+        out.append((s1 + 0.7 * s2) * 0.45 * env)
+    return lowpass(lowpass(out, 0.12), 0.2)
+
+def shingle_step():
+    n = int(0.14 * SR); z = noise(n, 31); r = random.Random(32); out = [0.0] * n
+    for _ in range(9):                      # pebbles knocking
+        s = r.randrange(int(0.08 * SR)); add(out, s, tone(r.uniform(1800, 3400), 0.03, [(1, 1)], 120, attack=0.001), r.uniform(0.15, 0.3))
+    return [a + z[i] * math.exp(-i / SR * 35) * 0.35 for i, a in enumerate(out)]
+
+def harbour_bell():
+    # a ship's bell: lower, brighter, two strikes
+    f = 523.25; parts = [(1, 1.0), (2.4, 0.5), (4.1, 0.3), (6.7, 0.15)]
+    one = [0.0] * int(2.4 * SR)
+    for k, a in parts:
+        add(one, 0, tone(f * k, 2.4, [(1, a)], 1.9 + k * 0.4, attack=0.001), 1.0)
+    out = [0.0] * int(3.0 * SR); add(out, 0, one, 0.8); add(out, int(0.45 * SR), one, 0.6)
+    return out
+
 def main():
     jobs = {'rain': rain, 'bell': bell, 'step': step, 'creak': creak, 'click': click, 'pickup': pickup, 'coin': coin,
             'door': door, 'sting': sting, 'fire': fire,
+            'gulls': gulls, 'ferry_horn': ferry_horn, 'shingle_step': shingle_step, 'harbour_bell': harbour_bell,
             'music_day': lambda: music('day'), 'music_night': lambda: music('night'), 'music_memory': lambda: music('memory'), 'music_waltz': lambda: music('waltz')}
     for name, fn in jobs.items():
         write_ogg(name, fn(), 0.9 if name.startswith('music') is False else 0.8)

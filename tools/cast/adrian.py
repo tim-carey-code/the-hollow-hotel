@@ -134,3 +134,67 @@ def portrait(c):
     c.dot(55, 56, 'candle_dark', 'prop'); c.dot(56, 55, 'candle_dark', 'prop')
     c.shift(0, 4)
     c.outline('shadow')
+
+
+# right-facing profile head: tousled fringe to the front, long at the nape, one eye and a nose
+SIDE_HAIR_ROWS = [
+    "....h...h...h...",
+    "..hhhh.hhHhhHh..",
+    ".hhHHHhHhHHHHhh.",
+    ".hHHHHHHHHHHHHHh",
+    "hhHHHHHHHHHHHHHd",
+    "hHHHHHHHHHHHH...",
+    ".HHHHHHHHH.HH...",
+    "dHHHHHHH........",
+    ".dHHHHH.........",
+    ".d.HHH..........",
+]
+
+
+def _side(f):
+    from cast_lib import new_fig
+    c = new_fig()
+    # far arm with the rolled sheet music, held out ahead
+    swing = {1: -1, 3: 1}.get(f, 0)
+    c.line(21 + swing, 34, 26 + swing, 22, 'parchment', 'prop', 2)
+    c.line(23 + swing, 34, 28 + swing, 22, 'parch_dark', 'prop')
+    c.dot(23 + swing, 29, 'candle_dark', 'prop'); c.dot(24 + swing, 28, 'candle_dark', 'prop')
+    c.rect(19 + swing, 32, 22 + swing, 33, 'skin_dark', 'body')
+    # legs
+    if f in (0, 2):
+        c.rect(13, 40, 18, 44, 'fog', 'outfit'); c.rect(13, 40, 14, 44, 'fog_dark', 'outfit')
+        c.rect(13, 45, 20, 46, 'black', 'outfit')
+    else:
+        near, far = ('fog', 'fog_dark') if f == 1 else ('fog_dark', 'fog')
+        c.poly([(12, 40), (16, 40), (12, 45), (8, 45)], far, 'outfit')      # trailing leg
+        c.poly([(15, 40), (19, 40), (23, 45), (19, 45)], near, 'outfit')    # leading leg
+        c.rect(7, 44, 11, 46, 'black', 'outfit'); c.rect(19, 45, 24, 46, 'black', 'outfit')
+    # long coat: narrow in profile, tail flaring behind
+    flare = 1 if f in (1, 3) else 0
+    c.poly([(13, 17), (18, 17), (20, 20), (19, 28), (22 + flare, 41), (8 - flare, 41), (12, 28), (12, 20)], 'plum', 'outfit')
+    c.poly([(12, 20), (13, 17), (13, 28), (10 - flare, 41), (8 - flare, 41), (12, 28)], 'plum_dark', 'outfit')
+    c.rect(9 - flare, 39, 21 + flare, 40, 'plum_dark', 'outfit')
+    c.line(18, 29, 20, 39, 'plum_light', 'outfit')
+    # shirt front and loosened cravat
+    c.line(18, 17, 18, 26, 'white', 'outfit'); c.line(19, 19, 19, 23, 'white', 'outfit')
+    c.dot(19, 19, 'burg_dark', 'prop'); c.dot(19, 20, 'burg_dark', 'prop'); c.dot(19, 24, 'parchment', 'outfit')
+    c.dot(19, 30, 'candle', 'prop'); c.dot(19, 34, 'candle', 'prop')
+    # near arm, swinging
+    ax = 13 + {1: 1, 3: -1}.get(f, 0)
+    c.poly([(13, 19), (17, 19), (ax + 4, 31), (ax, 31)], 'plum_light', 'outfit')
+    c.line(17, 21, ax + 4, 31, 'plum_dark', 'outfit'); c.line(12, 21, ax - 1, 31, 'plum_dark', 'outfit')
+    c.rect(ax, 31, ax + 3, 31, 'parchment', 'outfit'); c.rect(ax + 1, 32, ax + 3, 34, 'skin', 'body')
+    # head
+    c.ellipse(16, 11, 6, 6.5, 'skin', 'body', 'skin_dark', 'parchment')
+    c.dot(22, 12, 'skin', 'body'); c.dot(22, 13, 'skin', 'body')            # nose
+    rows(c, 8, 2, SIDE_HAIR_ROWS, HAIR, 'hair')
+    c.dot(19, 11, 'candle_dark', 'hair'); c.dot(20, 11, 'candle_dark', 'hair')
+    c.dot(20, 12, 'black', 'body')
+    c.dot(14, 12, 'skin_dark', 'body'); c.dot(14, 13, 'skin_dark', 'body')  # ear
+    c.dot(19, 15, 'burg_dark', 'body'); c.dot(20, 15, 'burg_dark', 'body')
+    c.outline('shadow')
+    return c.px
+
+
+def side_frames():
+    return [_side(f) for f in range(4)]

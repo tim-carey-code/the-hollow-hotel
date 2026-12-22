@@ -37,7 +37,7 @@
 "mor_quest_start_2": {"speaker": "", "text": "The plate is cold and heavy in its wooden sleeve. Held up to the lamp it shows the cliff and the hotel above it, every window dark. And below the hotel, inside the rock, where there can be nothing at all: one small, steady light.", "next": "mor_quest_start_3"},
 "mor_quest_start_3": {"speaker": "Morgan", "text": "Ned wrote two words on the sleeve: 'Not ours.' Meaning not his beam. I've checked the angles more times than is reasonable. That light is in the cliff, under your hotel. He never took another photograph after that night. Kept the light thirty more years and never lifted a camera again.", "next": "mor_quest_start_4"},
 "mor_quest_start_4": {"speaker": "Morgan", "text": "Here's the embarrassing bit. I've been called a fraud my whole life, and I've got good at laughing. But what actually scares me is that the things I photograph are lonely, and that I'm the only one who sees them. That nobody else ever will.", "next": "mor_quest_start_5"},
-"mor_quest_start_5": {"speaker": "Morgan", "text": "So. Would you look with me, some nights? The library. The kitchen. The seafront, where Ned stood. I'll bring the prints back each visit. You don't have to believe anything. I'd just like someone to look.", "next": "", "action": "rel:quest_start:morgan"},
+"mor_quest_start_5": {"speaker": "Morgan", "text": "So. Would you look with me, some nights? The library. The kitchen. The shore, where Ned stood. I'll bring the prints back each visit. You don't have to believe anything. I'd just like someone to look.", "next": "", "action": "rel:quest_start:morgan"},
 
 "mor_inv_library": {"speaker": "", "text": "The library at night smells of dust and beeswax. Morgan sets Agatha's tripod square in front of the portrait over the fireplace, checks the level twice, and opens the shutter.", "next": "mor_inv_library_2"},
 "mor_inv_library_2": {"speaker": "Morgan", "text": "Four minutes. We have to keep very still. Talking's allowed, laughing isn't, so please don't be funny. I mean it. You have a face that's about to be funny.", "next": "mor_inv_library_3"},
@@ -49,7 +49,7 @@
 "mor_inv_kitchen_3": {"speaker": "", "text": "Far below, the rope creaks once, as if something has been set down gently on the tray. Then nothing. The shutter stays open. Neither of you moves.", "next": "mor_inv_kitchen_4"},
 "mor_inv_kitchen_4": {"speaker": "Morgan", "text": "Right. Right! That's fine. That's great, actually. Six minutes on that one. You can hold my sleeve if you like. That's for you. Not for me. Mostly for you.", "next": "", "action": "rel:step:morgan:kitchen"},
 
-"mor_inv_seafront": {"speaker": "", "text": "Dusk on the seafront. The lighthouse stands dark on the point, and the hotel's windows glow on the cliff above you. Morgan counts paces up from the slipway, stops, and plants the tripod in the shingle.", "next": "mor_inv_seafront_2"},
+"mor_inv_seafront": {"speaker": "", "text": "Dusk on the shore. The lighthouse stands dark on the point, and the hotel's windows glow on the cliff above you. Morgan counts paces up from the tideline, stops, and plants the tripod in the shingle.", "next": "mor_inv_seafront_2"},
 "mor_inv_seafront_2": {"speaker": "Morgan", "text": "Here. This is where Ned stood. Same tide, near enough. Same angle. Different hotel, because yours has its lamps lit.", "next": "mor_inv_seafront_3"},
 "mor_inv_seafront_3": {"speaker": "Morgan", "text": "Do you know what I keep thinking? He stood here alone in a storm and saw a light where there shouldn't be one, and there was nobody to turn to and say, are you seeing this? So he wrote 'Not ours' on a sleeve, and that was that, for thirty years.", "next": "mor_inv_seafront_4"},
 "mor_inv_seafront_4": {"speaker": "", "text": "The shutter stays open while the last colour drains out of the sky. The sea comes in and goes out again. Below the hotel the cliff is only a cliff, as far as your eyes can tell.", "next": "mor_inv_seafront_5"},
@@ -78,15 +78,15 @@
 "mor_quest_end_2": {"speaker": "Morgan", "text": "My whole life I've said 'look', and people have said 'trick'. You said 'where?' I don't think you know what that does to a person. Or maybe you do. You're very good at standing still in the dark.", "next": "mor_quest_end_3"},
 "mor_quest_end_3": {"speaker": "Morgan", "text": "I'm not so scared of the lonely thing any more. It's still there, but it's smaller. Turns out they're only that lonely if I'm the only one looking. Thank you. I mean it in the big way.", "next": "", "action": "rel:quest_finish:morgan"},
 
-"mor_invite": {"speaker": "Morgan", "text": "Okay. I rehearsed this on Agatha and she was unmoved. Come down to the seafront with me at dusk? Purely for photography. Also not. Mostly not. I'd like it to be a date, if you'd like that. And if you wouldn't, I'd still like to be here, being your friend and being strange about light.", "next": "", "choices": [
+"mor_invite": {"speaker": "Morgan", "text": "Okay. I rehearsed this on Agatha and she was unmoved. Come down to the shore with me at dusk? Purely for photography. Also not. Mostly not. I'd like it to be a date, if you'd like that. And if you wouldn't, I'd still like to be here, being your friend and being strange about light.", "next": "", "choices": [
   {"text": "Yes. I'd like that very much.", "next": "mor_accept", "action": "rel:accept:morgan"},
   {"text": "I'd rather we stay friends. Is that all right?", "next": "mor_decline", "action": "rel:decline:morgan"},
   {"text": "Let me think about it.", "next": ""}
 ]},
-"mor_accept": {"speaker": "Morgan", "text": "Yes? Yes. Okay! Good. I'm going to go and stand in a corridor for a minute. The next evening I'm staying: the seafront, at dusk. Bring a coat. I'll bring everything else, including the nerves.", "next": ""},
+"mor_accept": {"speaker": "Morgan", "text": "Yes? Yes. Okay! Good. I'm going to go and stand in a corridor for a minute. The next evening I'm staying: the shore, at dusk. Bring a coat. I'll bring everything else, including the nerves.", "next": ""},
 "mor_decline": {"speaker": "Morgan", "text": "Thank you for saying it straight. Honestly. That's rarer than you'd think. Friends, then, properly. You're still my favourite person to stand in the dark with, photographically speaking.", "next": ""},
 
-"mor_date": {"speaker": "", "text": "The seafront at dusk. The tide is out, the shingle still holds the day's warmth, and the hotel's lamps come on one by one on the cliff above you. Morgan has brought the camera. It stays in its case.", "next": "mor_date_2"},
+"mor_date": {"speaker": "", "text": "The shore at dusk. The tide is out, the shingle still holds the day's warmth, and the hotel's lamps come on one by one on the cliff above you. Morgan has brought the camera. It stays in its case.", "next": "mor_date_2"},
 "mor_date_2": {"speaker": "Morgan", "text": "I'm not taking any pictures tonight. I wanted to see if I could manage it. It turns out to be very hard. Talk to me about anything, so my hands don't wander off to the shutter.", "next": "mor_date_3"},
 "mor_date_3": {"speaker": "", "text": "You walk to the end of the slipway and back, twice. They tell you about the worst photograph they ever took (a wedding, a pigeon, a cake). You tell them something you have never told a guest. The last of the light goes out of the water.", "next": "mor_date_4"},
 "mor_date_4": {"speaker": "Morgan", "text": "Can I hold your hand? You can say no, and we'll just keep walking, and it'll still be the best evening I've had in years.", "choices": [
@@ -151,7 +151,7 @@
 
 "mor_festival": {"speaker": "Morgan", "text": "Festivals are the only time a whole town stands still long enough for a long exposure. Everybody comes out a happy blur, and the lights come out sharp.", "next": ""},
 
-"seafront_intro": {"speaker": "", "text": "A cliff path drops from the square to the seafront: a slipway, a run of shingle, upturned boats and a bench with a brass plaque nobody has polished in years. Out on the point the old lighthouse stands dark. Above you, the hotel sits on its cliff and looks out to sea.", "next": "seafront_intro_2"},
+"seafront_intro": {"speaker": "", "text": "Past the harbour wall the path runs down to the shore: a run of shingle, rock pools, upturned boats and a bench with a brass plaque nobody has polished in years. Out on the point the old lighthouse stands dark. Above you, the hotel sits on its cliff and looks out to sea.", "next": "seafront_intro_2"},
 "seafront_intro_2": {"speaker": "", "text": "The plaque reads: 'Edwin Reed, keeper. He counted our lights.' Down here the sea is louder than you expected, and under the sound of the waves there is another, deeper sound, as if the cliff itself were breathing out.", "next": ""},
 
 "lib_intro": {"speaker": "", "text": "The library smells of dust, beeswax and very old paper. Rowan has rehung the shelves and the green reading lamps, and through the arch the tea room has a brass urn, a handful of small tables and a window full of grey sea.", "next": "lib_intro_2"},

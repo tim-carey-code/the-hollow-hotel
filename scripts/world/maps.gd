@@ -22,6 +22,12 @@ static func _scheduled_at(s: GameState, npc_id: String, map_id: String, spot: St
 	var place := Clock.where(s, npc_id)
 	return place.get("map", "") == map_id and place.get("spot", "") == spot
 
+## The Shore swaps to its low-water background while the tide is out.
+static func bg_for(map_id: String, s: GameState) -> String:
+	if map_id == "seafront" and Shore.is_low(s.day, s.minute):
+		return "bg_shore_low"
+	return bg_name(map_id)
+
 static func bg_name(map_id: String) -> String:
 	if Maps5.BGS.has(map_id):
 		return Maps5.BGS[map_id]
@@ -68,7 +74,7 @@ static func spawn_from(map_id: String, from_map: String) -> Vector2:
 			"cafe": return Vector2(77, 130)
 			"antique": return Vector2(317, 130)
 			"repair": return Vector2(457, 130)
-			"seafront": return Vector2(197, 130)
+			"seafront", "harbour": return Vector2(197, 130)
 		return Vector2(577, 130)
 	if map_id == "corridor":
 		return Vector2(70, 130)
@@ -128,7 +134,7 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			out.append(_p("door_cafe", "Cafe" + shop_status, Rect2(60, 60, 34, 36), "door_normal"))
 			out.append(_p("door_antique", "Antique shop" + shop_status, Rect2(300, 60, 34, 36), "door_normal"))
 			out.append(_p("door_repair", "Repair shop" + shop_status, Rect2(440, 60, 34, 36), "door_normal"))
-			out.append(_p("door_seafront", "Seafront", Rect2(180, 60, 34, 36), "door_normal"))
+			out.append(_p("door_harbour", "The Harbour", Rect2(180, 60, 34, 36), "harbour_sign"))
 			out.append(_p("door_hotel", "Back to the Hollow Hotel", Rect2(560, 60, 34, 36), "door_normal"))
 			out.append(_p("lamp_post", "", Rect2(120, 118, 26, 10), "lamp_post", true))
 		"cafe":

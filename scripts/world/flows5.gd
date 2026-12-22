@@ -220,9 +220,11 @@ func candidate(id: String) -> void:
 			"quest_end": await play_if(p + "_quest_end")
 			"invite": await play_if(p + "_invite")
 			"date":
+				_to_shore(id)
 				await play_if(p + "_date")
 				return
 			"season":
+				_to_shore(id)
 				await play_if(p + "_season")
 				return
 			"friend_end":
@@ -245,6 +247,12 @@ func candidate(id: String) -> void:
 				await play_if(p + "_part")
 				return
 			_: return
+
+## Morgan's evening and season outing happen on the Shore, by Ned's lighthouse (6c).
+func _to_shore(id: String) -> void:
+	if id == "morgan" and h.map_id != "seafront":
+		s().flags["seen_seafront"] = true   # the date scene introduces the shore itself
+		h._go("seafront")
 
 func _to_venue(id: String) -> void:
 	var venue: String = Rel.def(id).get("commit", {}).get("venue", "ballroom")

@@ -53,14 +53,145 @@ def back_view(grid, repl, y1):
     return out
 
 
-def build_frames(down, walk, back):
+def player_side():
+    """Right-facing profile (left is its mirror): idle, stride, idle, stride with the other leg forward."""
+    def grid(spans):
+        g = [['.'] * W for _ in range(H)]
+        for y, x, text in spans:
+            for i, c in enumerate(text):
+                if c != '.':
+                    g[y][x + i] = c
+        return g
+    head = [(9, 12, 'KKKKKKK'), (10, 11, 'KHHHHHHHK'), (11, 11, 'KHHHHHHHHK'), (12, 11, 'KHHhhhHHHK'),
+            (13, 11, 'KHHHHSSSHK'), (14, 11, 'KHHHHSSSSK'), (15, 11, 'KHHHsSSESK'), (16, 11, 'KHHHsSSSSSK'),
+            (17, 11, 'KHHsSSSSSK'), (18, 12, 'KHsSSSSK'), (19, 13, 'KsSSSK')]
+
+    def torso(swing):   # swing: how far the near arm has moved forward (-1, 0, 1)
+        rows = ['KWWSSWWK', 'KVWWWWWWWK'] + ['KVVVVVVVWK', 'KVVVVVVVWK', 'KVVVVVVVCK', 'KVVVVVVVWK',
+                'KVVVVVVVWK', 'KVVVVVVVCK', 'KVVVVVVVWK', 'KVVVVVVVWK', 'KVVVVVVVCK']
+        out = [(20 + i, 12 if i == 0 else 11, r) for i, r in enumerate(rows)]
+        for i, y in enumerate(range(22, 31)):   # white sleeve, then the hand
+            x = 14 + (swing if y >= 26 else 0)
+            out.append((y, x, 'vWWv' if y < 28 else ('vSSv' if y < 30 else 'vssv')))
+        return out
+    waist = [(31, 11, 'KbbbbbbbbK'), (32, 11, 'KbbbbbbbbK'), (33, 11, 'KbbbbbbCbK'),
+             (34, 11, 'KTTTTTTTTK'), (35, 11, 'KTTTTTTTTK')]
+    stand = [(y, 12, 'KTTTTTTK') for y in range(36, 44)] + [(y, 12, 'KooooooooK') for y in range(44, 47)]
+
+    def stride(back, front):
+        out = [(36, 12, 'K%sTT%sK' % (back * 2, front * 2)), (37, 11, 'K%sTT%sK' % (back * 3, front * 3))]
+        for y, gap in ((38, 0), (39, 1), (40, 1), (41, 2), (42, 2), (43, 3)):
+            out.append((y, 12 - gap - 2, 'K%sK' % (back * 3)))
+            out.append((y, 15 + gap, 'K%sK' % (front * 3)))
+        for y in range(44, 47):
+            out.append((y, 7, 'KooooK'))
+            out.append((y, 18, 'KoooooK'))
+        return out
+    idle = grid(head + torso(0) + waist + stand)
+    return [idle, grid(head + torso(1) + waist + stride('g', 'T')),
+            idle, grid(head + torso(-1) + waist + stride('T', 'g'))]
+
+
+def span_grid(spans):
+    """Grid from (y, x, text) spans; '.' leaves a cell untouched, later spans paint over earlier ones."""
+    g = [['.'] * W for _ in range(H)]
+    for y, x, text in spans:
+        for i, c in enumerate(text):
+            if c != '.':
+                g[y][x + i] = c
+    return g
+
+
+def vivienne_side():
+    """Right-facing profile: pinned bun at the back, long gown, the ledger held out in front."""
+    head = [(y, 8, r) for y, r in enumerate([
+        '....KKKKKKK',
+        '...KBBBBBBBK',
+        '...KBbbbbBBBK',
+        '.KKKBBBBBBBSK',
+        'KBBKBBBBBSSSK',
+        'KBPPBBBBSSSSK',
+        'KBBBKBBSSSESK',
+        'KBBBKBBSSSSSSK',
+        '.KKKBBBsSSSSK',
+        '...KBBSsSSSSK',
+        '....KKSSSsSK',
+        '.....KsSSSK'], 5)]
+    collar = [(17, 11, 'KDWWSSWWK'), (18, 11, 'KDDWWSSWWK')]
+    torso = [(19, 11, 'KDDDDDDDCK'), (20, 11, 'KDDDDDDDCK')] + [(y, 11, 'KDDDDDDDDK') for y in range(21, 32)]
+    arm = [(19, 14, 'dDD'), (20, 13, 'dDDDd'), (21, 13, 'dDDDd'), (22, 13, 'dDDDd'), (23, 13, 'dDDDd'),
+           (24, 13, 'dDDDd'), (25, 13, 'dDDDd'), (26, 13, 'dDDDDd'), (27, 14, 'dDDDdd'), (28, 15, 'dddd')]
+    ledger = [(23, 18, 'KKKKKK'), (24, 18, 'KMMMMK'), (25, 18, 'KMmmmK'), (26, 18, 'KSSMMK'), (27, 18, 'KSSmMK'),
+              (28, 18, 'KsMMMK'), (29, 18, 'KMMMMK'), (30, 18, 'KKKKKK')]
+    skirt = [(y, 10, 'KdDDDDDDDDDK') for y in range(32, 38)] + [(y, 9, 'KddDDDDDDDDDDK') for y in range(38, 44)]
+    upper = head + collar + torso + arm + ledger
+    idle = span_grid(upper + skirt + [(y, 10, 'KddddddddddK') for y in range(44, 47)])
+    # strides: the hem swings open and a shoe leads
+    open_wide = skirt[:6] + [(38, 9, 'KddDDDDDDDDDDK'), (39, 9, 'KddDDDDDDDDDDK'), (40, 8, 'KdddDDDDDDDDDDDK'),
+                             (41, 8, 'KdddDDDDDDDDDDDK'), (42, 7, 'KdddDDDDDDDDDDDDDK'),
+                             (43, 7, 'KddddddddddddddddK'), (44, 8, 'KddddK.....KdddK'),
+                             (45, 7, 'KBBBK.......KBBBK'), (46, 7, 'KBBBBK......KBBBBBK')]
+    open_small = skirt[:6] + [(38, 9, 'KddDDDDDDDDDDK'), (39, 9, 'KddDDDDDDDDDDK'), (40, 9, 'KddDDDDDDDDDDK'),
+                              (41, 9, 'KddDDDDDDDDDDK'), (42, 9, 'KddDDDDDDDDDDDK'),
+                              (43, 9, 'KdddddddddddddK'), (44, 10, 'KddddddKKddddK'),
+                              (45, 11, 'KBBBK..KBBBK'), (46, 11, 'KBBBBK.KBBBBK')]
+    return [idle, span_grid(upper + open_wide), idle, span_grid(upper + open_small)]
+
+
+def eleanor_side():
+    """Right-facing profile of the float: flower in her hair, bare shoulders, the gown trailing to a wisp."""
+    head = [(y, 9, r) for y, r in enumerate([
+        '...KKKKKKK',
+        '..KHHHKFFHK',
+        '.KHHHHFfFHHK',
+        '.KHHhhHFHHHHK',
+        'KHHhHHHHHSSK',
+        'KHHHHHHSSSSK',
+        'KHHHHHSSSESK',
+        'KHHHHHsSSSSSK',
+        '.KHHHsSSSSSK',
+        '.KHHKsSSSSK',
+        '..KK.KsSSK'], 4)]
+    body = [(15, 12, 'KSSSSSK'), (16, 11, 'KSSSSSSSK'), (17, 11, 'KSSSGGGGSK'), (18, 11, 'KSSGGGGGGwK'),
+            (19, 11, 'KgGGGGGGGwK'), (20, 11, 'KgGGGGGGGK'), (21, 12, 'KgggggggK')]
+    arm = [(17, 14, 'SS'), (18, 13, 'sSS'), (19, 13, 'sSS'), (20, 14, 'sSS'), (21, 14, 'sSs'),
+           (22, 15, 'sSs'), (23, 15, 'sSs'), (24, 16, 'SS')]
+
+    def gown(rows):
+        out = []
+        for y, (a, b) in enumerate(rows, 22):
+            n = b - a + 1
+            lit, dark = min(3, n // 3), min(3, n // 3)
+            out.append((y, a - 1, 'K' + 'w' * lit + 'G' * (n - lit - dark) + 'g' * dark + 'K'))
+        return out
+    top = [(13, 18), (12, 19), (11, 19), (11, 20), (10, 20), (10, 21), (9, 21), (9, 21), (8, 21), (8, 21),
+           (8, 21), (8, 21), (8, 20), (8, 20)]
+    tail_idle = top + [(8, 19), (8, 18), (8, 17), (8, 16), (8, 15), (8, 14), (8, 13), (8, 12), (8, 11),
+                       (8, 10), (8, 9)]
+    tail_a = top + [(7, 19), (7, 18), (7, 17), (6, 16), (6, 14), (5, 13), (5, 11), (4, 10), (4, 9),
+                    (3, 7), (3, 5)]
+    tail_b = top + [(8, 19), (8, 18), (9, 17), (9, 16), (9, 15), (8, 14), (7, 13), (6, 11), (6, 9),
+                    (5, 8), (5, 6)]
+
+    def frame(tail, rise):
+        g = span_grid(head + body + gown(tail) + arm)
+        return shift_rows(g, 0, 48, dy=-1) if rise else g
+    idle = frame(tail_idle, False)
+    return [idle, frame(tail_a, True), idle, frame(tail_b, True)]
+
+
+SIDE = {'player': player_side, 'vivienne': vivienne_side, 'eleanor': eleanor_side}
+
+
+def build_frames(down, walk, back, side=None):
     """down: 48 strings. walk(grid, step) -> grid for step 1 (frames 2) and 3 (frame 4).
     back: (repl map, last head row). Returns 16 grids."""
     d0 = [list(r) for r in down]
     d = [d0, walk(d0, 1), d0, walk(d0, 3)]
     frames = list(d)
-    frames += [mirror(g) for g in d]       # left
-    frames += [list(map(list, g)) for g in d]  # right
+    right = side() if side else [list(map(list, g)) for g in d]
+    frames += [mirror(g) for g in (right if side else d)]   # left
+    frames += right
     frames += [back_view(g, back[0], back[1]) for g in d]  # up
     return frames
 
@@ -295,7 +426,7 @@ def main():
             continue
         for r in down:
             assert len(r) == W, (cid, r)
-        frames = build_frames(down, walk, back)
+        frames = build_frames(down, walk, back, SIDE.get(cid))
         with tempfile.NamedTemporaryFile('w', suffix='.lua', delete=False) as f:
             f.write(lua_for(cid, frames, legend, layer_of, out))
             lua = f.name

@@ -5,3 +5,4 @@ test-results/
 __pycache__/
 third_party/
 tools/dsh-aseprite-mcp/
+.sandbox_data/

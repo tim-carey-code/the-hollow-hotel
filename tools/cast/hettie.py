@@ -65,6 +65,60 @@ def down(c):
     c.outline('shadow')
 
 
+def side(c):
+    """Right-facing profile: frilled mob cap, round apron front, duster raised ahead."""
+    c.rect(10, 46, 15, 47, 'black', 'outfit'); c.rect(18, 46, 23, 47, 'black', 'outfit')
+    # round body belling into a wide skirt, seat behind
+    c.poly([(11, 22), (19, 22), (23, 26), (24, 33), (26, 45), (5, 45), (7, 33), (8, 26)], 'candle_dark', 'outfit')
+    c.poly([(8, 26), (10, 25), (9, 34), (9, 44), (5, 44), (7, 33)], 'wood', 'outfit')
+    c.line(12, 37, 11, 43, 'wood', 'outfit'); c.line(15, 36, 15, 43, 'candle', 'outfit')
+    c.rect(5, 44, 26, 45, 'wood', 'outfit')
+    # apron down the front, bow behind
+    c.poly([(18, 23), (21, 24), (24, 31), (18, 31)], 'white', 'outfit')
+    c.poly([(17, 31), (24, 31), (26, 43), (17, 43)], 'white', 'outfit')
+    c.line(17, 32, 17, 42, 'parch_dark', 'outfit'); c.rect(7, 31, 24, 31, 'parch_dark', 'outfit')
+    for x in range(17, 27, 2):
+        c.dot(x, 44, 'parchment', 'outfit')
+    c.rect(19, 35, 23, 38, 'parchment', 'outfit'); c.rect(19, 35, 23, 35, 'parch_dark', 'outfit')
+    c.rect(7, 30, 8, 32, 'white', 'outfit'); c.line(7, 33, 6, 35, 'parchment', 'outfit')          # apron bow
+    c.rect(12, 22, 20, 23, 'parchment', 'outfit')
+    # near arm raised forward with the duster
+    c.poly([(12, 24), (16, 24), (20, 28), (18, 31), (13, 29)], 'candle', 'outfit')
+    c.line(18, 30, 20, 28, 'white', 'outfit', 2)
+    c.line(20, 28, 26, 22, 'skin', 'body', 3); c.line(22, 29, 27, 24, 'skin_dark', 'body')
+    c.rect(26, 17, 29, 21, 'skin', 'body'); c.rect(29, 18, 29, 20, 'skin_dark', 'body')
+    c.line(28, 15, 28, 16, 'wood_light', 'prop'); c.rect(27, 13, 29, 14, 'candle_dark', 'prop'); c.dot(27, 13, 'candle', 'prop')
+    rows = ["..WW..",
+            ".WPWP.",
+            "WPFWPF",
+            "WPFWPF",
+            "PFWPFW",
+            "PF.PF.",
+            ".F..F."]
+    for j, r in enumerate(rows):
+        for i, ch in enumerate(r):
+            col = {'W': 'white', 'P': 'parchment', 'F': 'fog_light'}.get(ch)
+            if col:
+                c.dot(25 + i, 5 + j, col, 'prop')
+    c.dot(27, 12, 'parch_dark', 'prop'); c.dot(28, 12, 'parch_dark', 'prop')
+    # head in profile: rosy cheek, button nose
+    c.ellipse(16, 17, 6, 6, 'skin', 'body', 'skin_dark', 'parchment')
+    c.dot(22, 18, 'skin', 'body')
+    # mob cap, puffed out behind
+    c.ellipse(14, 10, 8, 5, 'white', 'headwear', 'parch_dark', None)
+    c.rect(7, 11, 11, 17, 'parchment', 'headwear'); c.line(7, 12, 7, 17, 'parch_dark', 'headwear')
+    c.dot(8, 18, 'parch_dark', 'headwear'); c.dot(10, 18, 'parch_dark', 'headwear')
+    c.rect(14, 12, 21, 12, 'wood_light', 'hair'); c.rect(12, 13, 14, 18, 'wood_light', 'hair'); c.rect(12, 16, 12, 19, 'wood', 'hair')
+    c.rect(9, 10, 22, 11, 'white', 'headwear'); c.rect(9, 11, 22, 11, 'parch_dark', 'headwear')
+    for x in range(10, 24, 2):
+        c.dot(x, 12, 'white', 'headwear')
+    c.rect(10, 6, 14, 7, 'white', 'headwear'); c.line(9, 8, 12, 7, 'parchment', 'headwear')
+    c.dot(20, 15, 'black', 'body')
+    c.dot(19, 18, 'burgundy', 'body')
+    c.line(20, 20, 21, 20, 'burg_dark', 'body'); c.dot(19, 19, 'skin_dark', 'body')
+    c.outline('shadow')
+
+
 def portrait(c):
     from draw_portraits import face, eyes, nose, mouth
     # dress, apron bib with straps over the shoulders
@@ -123,5 +177,7 @@ def frames():
                         px[(x, y - 1)] = px[(x, y)]
             out.append(px)
         return out
-    dw = walks(d)
-    return dw + [L._mirror(g) for g in dw] + dw + walks(back)
+    s = L.new_fig()
+    side(s)
+    r = walks(s.px)
+    return walks(d) + [L._mirror(g) for g in r] + r + walks(back)

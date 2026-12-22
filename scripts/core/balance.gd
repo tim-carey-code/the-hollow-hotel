@@ -22,10 +22,10 @@ const DINNER_END := 1200
 const NIGHT_START := 1260
 const GUEST_LEAVES := 1320
 const FESTIVAL_SHOP_CLOSE := 1380
-const HAUNT_WARN := 1410   # 23:30: one warning while a haunting is still pending
+const HAUNT_WARN := 1380   # 23:00: one warning while a haunting is still pending (the walk from the far Shore takes 89 minutes)
 const PHASE_STARTS: Array[int] = [DAY_START, AFTERNOON_START, EVENING_START, NIGHT_START]
 const NIGHT := 3
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
 
 # Phase 4
 const ROOM_105_REPAIR := 200
@@ -46,3 +46,17 @@ const SEASONAL_DATE_GAIN := 10
 const AWAY_EVERY := 5   # a resident partner is away every Nth day (their own schedule)
 const KEEP_NIGHTLY := 10   # Keep the Lamps legacy: a small nightly lamp-round perk
 const ROOM_111_REPAIR := 200
+
+# Phase 6c: the crossing (harbour, ferry, shore)
+const BOAT_TIME := 780          # 13:00 the ferry docks (guests reach the desk at ARRIVAL_TIME)
+const BOAT_LEAVES := 540        # 09:00 the morning boat goes back to the mainland
+const LUGGAGE_TIP := 5          # once per stay; never touches affinity
+const TIDE_PERIOD := 720        # a high every 12 hours
+const TIDE_DAILY_SHIFT := 50    # each day's tides come 50 minutes later
+const TIDE_FIRST_HIGH := 420    # high water at 07:00 on day 1
+const TIDE_LOW_WINDOW := 120    # "low" within 2 hours of a low point
+const SATCHEL_CAP := 5          # per kind of find
+const FISH_PRICE := 6
+const FISH_DINNER_BONUS := 5    # per guest at dinner when fresh fish is served
+const NELL_OPEN := 420
+const NELL_CLOSE := 900

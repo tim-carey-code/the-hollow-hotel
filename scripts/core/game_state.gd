@@ -55,6 +55,8 @@ const DEFAULT_SETTINGS := {"reduce_flashes": false, "reduce_shake": false, "capt
 var settings: Dictionary = DEFAULT_SETTINGS.duplicate()
 var epilogue_shown := false
 var intro_seen := false
+var satchel: Dictionary = {}   # 6c: finds by kind, at most Balance.SATCHEL_CAP each
+var shore: Dictionary = {"day": 0, "taken": [], "bottles_read": []}
 
 func _ok(msg: String = "", extra: Dictionary = {}) -> Dictionary:
 	var r := {"ok": true, "msg": msg}
@@ -96,6 +98,8 @@ func new_game() -> void:
 	location = {"map": "lobby", "x": 320.0, "y": 210.0}
 	epilogue_shown = false
 	intro_seen = false
+	satchel = {}
+	shore = {"day": 0, "taken": [], "bottles_read": []}
 	rooms = {
 		"room_101": {"condition": "ready", "stay_id": "", "furniture": {"bed": "plain_bed", "lamp": "reading_lamp", "wall": "seascape"}},
 		"room_103": {"condition": "locked", "stay_id": "", "furniture": {"bed": "plain_bed", "lamp": "oil_lamp", "wall": "blank_wall"}},
@@ -122,8 +126,8 @@ func _start_day() -> void:
 		var g2 := Content.guest_for_day(day + 2)
 		if g2 == gid or Rel.ids().has(g2):
 			g2 = Content.guest_for_day(day + 3)
-		if g2 != gid and not Rel.ids().has(g2):
-			arrival2 = {"guest": g2, "status": "none"}
+		if g2 != gid and not Rel.ids().has(g2) and Ferry.boat_runs(day):
+			arrival2 = {"guest": g2, "status": "none"}   # no boat on the Long Night: only the walk-in comes
 	haunt_tonight = false
 	Haunting.clear_tonight(self)
 	Staff.morning(self)
@@ -202,6 +206,16 @@ func objective() -> String:
 	if night_haunt != "":
 		return night_haunt   # the 01:00 deadline outranks requests (they wait for tomorrow)
 	var reqs := open_requests()
+	if carrying == "luggage":
+		var lslot := Ferry.carrying_slot(self)
+		var lroom := Ferry.luggage_room(self, lslot) if lslot > 0 else ""
+		if lroom != "":
+			return "Take the suitcase up to %s." % lroom.replace("_", " ").capitalize()
+		if lslot > 0 and arrival_slot(lslot)["status"] == "waiting":
+			return "The suitcase's owner is waiting at the desk. Check them in first."
+		return "Nobody is expecting this suitcase. Put it back on the harbour trolley."
+	if carrying == "fish":
+		return "Serve the fish at dinner in the dining room (17:00-20:00) for a fish supper."
 	if carrying != "":
 		var carried: String = Content.data()["items"][carrying]
 		for r: Dictionary in reqs:
@@ -272,11 +286,14 @@ func advance_phase() -> Dictionary:
 func on_clock_event(id: String) -> Array[String]:
 	var notes: Array[String] = []
 	match id:
+		"boat":
+			notes.append("The ferry's horn sounds from the harbour.")
 		"arrivals":
 			for slot: int in [1, 2]:
 				var guest := arrival_slot(slot)
 				if guest["status"] == "none" and guest["guest"] != "":
 					guest["status"] = "waiting"
+					Ferry.on_arrival(self, slot)
 					notes.append("A guest arrives at the front desk." if slot == 1 else "A second guest arrives.")
 		"evening":
 			var seated := Staff.evening(self)
@@ -285,6 +302,8 @@ func on_clock_event(id: String) -> Array[String]:
 			if Calendar.festival(day) != "":
 				notes.append("Tonight: %s." % Calendar.festival_name(Calendar.festival(day)))
 		"night":
+			if Ferry.send_up(self) > 0:
+				notes.append("The harbour boy takes the last of the luggage up the hill.")
 			if not haunt_tonight and haunt_ready():
 				haunt_tonight = true
 			if not porter_tonight and Porter.unlocked(self):
@@ -329,6 +348,7 @@ func sleep(wake_message: String = "") -> Dictionary:
 		if r["ok"]:
 			settled += 1
 	var missed := Haunting.pending_tonight(self)   # still waiting at the end of the night; nothing is lost
+	Ferry.end_of_day(self)
 	if arrival["status"] == "waiting":
 		_guest_leaves()
 	if arrival2["status"] == "waiting":
@@ -360,6 +380,7 @@ func assign_guest(room_id: String, slot: int = 1) -> Dictionary:
 	rooms[room_id]["condition"] = "occupied"
 	rooms[room_id]["stay_id"] = sid
 	arrival["status"] = "seated"
+	arrival["stay"] = sid
 	if not met.has(gid):
 		met.append(gid)
 	if not relationships.has(gid):
@@ -487,6 +508,15 @@ func serve(service: String) -> Dictionary:
 	if not service_available(service):
 		return _fail("Afternoon tea is served once a day, from 14:00 to 17:00." if service == "tea" else "Dinner is served once a day, from 17:00 to 20:00.")
 	flags[service + "_service_day"] = day
+	if service == "dinner" and carrying == "fish":
+		carrying = ""
+		var diners := 0
+		for sid: String in stays:
+			if stays[sid]["status"] in ["active", "pending_checkout"]:
+				diners += 1
+		var bonus := Balance.FISH_DINNER_BONUS * diners
+		cash += bonus
+		return _ok("You serve Nell's fish at dinner. +%d coins from %d delighted guest%s." % [bonus, diners, "" if diners == 1 else "s"], {"bonus": bonus})
 	return _ok("You set out afternoon tea in the library." if service == "tea" else "You serve dinner in the dining room.")
 
 func set_furniture(room_id: String, item_id: String) -> Dictionary:
@@ -626,7 +656,8 @@ func to_dict() -> Dictionary:
 		"owned_furniture": owned_furniture.duplicate(), "met": met.duplicate(), "relationships": relationships.duplicate(true),
 		"memory_stage": memory_stage, "haunt_tonight": haunt_tonight, "hauntings": hauntings.duplicate(true), "partner": partner,
 		"wings": wings.duplicate(true), "staff": staff.duplicate(true), "festivals_seen": festivals_seen.duplicate(), "endgame": endgame.duplicate(), "stars_best": stars_best, "location": location.duplicate(),
-		"settings": settings.duplicate(), "epilogue_shown": epilogue_shown, "intro_seen": intro_seen}
+		"settings": settings.duplicate(), "epilogue_shown": epilogue_shown, "intro_seen": intro_seen,
+		"satchel": satchel.duplicate(), "shore": shore.duplicate(true)}
 
 static func validate(d: Variant) -> String:
 	## Returns "" when d is a loadable save, else the reason it isn't.
@@ -713,5 +744,12 @@ func from_dict(d: Dictionary) -> bool:
 		settings["clock_speed"] = "normal"
 	epilogue_shown = bool(d.get("epilogue_shown", false))
 	intro_seen = bool(d.get("intro_seen", false))
+	satchel = {}
+	for item: String in (d.get("satchel", {}) as Dictionary):
+		var n := int(d["satchel"][item])
+		if n > 0:
+			satchel[item] = mini(n, Balance.SATCHEL_CAP)
+	shore = {"day": 0, "taken": [], "bottles_read": []}
+	shore.merge((d.get("shore", {}) as Dictionary).duplicate(true), true)
 	changed.emit()
 	return true

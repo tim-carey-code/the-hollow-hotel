@@ -73,6 +73,22 @@ static func migrate(d: Dictionary) -> Dictionary:
 		settings["clock_speed"] = "normal"
 		d["settings"] = settings
 		v = 4
+	if v < 5:
+		# v4 -> v5 (6c): satchel, shore record, luggage per arrival. Migrated guests carried their own bags.
+		d["satchel"] = d.get("satchel", {})
+		var shore: Dictionary = {"day": 0, "taken": [], "bottles_read": []}
+		shore.merge(d.get("shore", {}), true)
+		d["shore"] = shore
+		for k: String in ["arrival", "arrival2"]:
+			var a: Dictionary = d.get(k, {"guest": "", "status": "none"})
+			a["luggage"] = a.get("luggage", "")
+			d[k] = a
+		# The 13:00 boat is a new timed event; a save already past it must not replay it.
+		var fired: Array = d.get("fired_today", [])
+		if int(d.get("minute", 0)) >= Balance.BOAT_TIME and Ferry.boat_runs(int(d.get("day", 1))) and not fired.has("boat"):
+			fired.append("boat")
+		d["fired_today"] = fired
+		v = 5
 	d["version"] = v
 	return d
 

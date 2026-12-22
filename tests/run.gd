@@ -16,6 +16,10 @@ func _initialize() -> void:
 		run_test(t)
 	for t: String in clock_tests:
 		run_test(t)
+	for t: String in ["test_migration_v4_v5", "test_luggage_once", "test_luggage_sent_up_no_penalty", "test_no_boat_long_night",
+			"test_tide_deterministic", "test_finds_once_per_day", "test_satchel_cap", "test_bottles_read_once", "test_nell_trade",
+			"test_tip_never_affinity", "test_older_saves_reach_v5"]:
+		run_test(t)
 	print("Results: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -1131,13 +1135,13 @@ func test_clock_event_once() -> bool:
 	eq(g.arrival["status"], "left", "the guest is not brought back")
 	g.sleep()
 	eq(g.fired_today, [], "new day clears the event ledger")
-	eq(Clock.jump(g, Balance.ARRIVAL_TIME)["events"], ["shop_open", "arrivals"], "new day fires its own arrivals")
+	eq(Clock.jump(g, Balance.ARRIVAL_TIME)["events"], ["shop_open", "boat", "arrivals"], "new day fires its own arrivals")
 	return true
 
 func test_clock_jump_in_order() -> bool:
 	var g := fresh()
 	eq(Clock.shop_open(g), false, "shops closed at 07:00")
-	eq(Clock.jump(g, 21 * 60)["events"], ["shop_open", "arrivals", "evening", "shop_close", "night"], "normal day's events are chronological")
+	eq(Clock.jump(g, 21 * 60)["events"], ["shop_open", "boat", "arrivals", "evening", "shop_close", "night"], "normal day's events are chronological")
 	eq(g.arrival["status"], "waiting", "unseated guest remains through 21:00")
 	eq(Clock.jump(g, 22 * 60)["events"], ["guest_leaves"], "the guest leaves at 22:00, not nightfall")
 	var lantern := fresh()
@@ -1145,10 +1149,10 @@ func test_clock_jump_in_order() -> bool:
 	lantern._start_day()
 	eq(Clock.jump(lantern, 9 * 60)["events"], ["shop_open"], "shops open at 09:00")
 	eq(Clock.shop_open(lantern), true, "shop query opens on the boundary")
-	eq(Clock.jump(lantern, 22 * 60 + 59)["events"], ["arrivals", "evening", "night", "guest_leaves"], "festival skips the usual closing event")
+	eq(Clock.jump(lantern, 22 * 60 + 59)["events"], ["boat", "arrivals", "evening", "night", "guest_leaves"], "festival skips the usual closing event")
 	eq(Clock.shop_open(lantern), true, "Lantern Festival shops still open at 22:59")
 	eq(Clock.where(lantern, "lucien").get("map", ""), "antique", "festival extends the shopkeeper's schedule")
-	eq(Clock.tick(lantern, 1)["events"], ["festival_shop_close"], "festival shops close at exactly 23:00")
+	eq(Clock.tick(lantern, 1)["events"], ["festival_shop_close", "late"], "festival shops close at exactly 23:00, then the haunt warning passes")
 	eq(Clock.shop_open(lantern), false, "festival shops now closed")
 	eq(Clock.where(lantern, "lucien"), {}, "shopkeeper leaves at festival closing")
 	Clock.jump(lantern, 24 * 60 + 59)
@@ -1270,10 +1274,15 @@ func test_daily_limits_hold() -> bool:
 	eq(Wings.evening_event_available(h), false, "unhosted ballroom closes at 21:00")
 	return true
 
+func _without_luggage(a: Dictionary) -> Dictionary:
+	var c := a.duplicate()
+	c.erase("luggage")
+	return c
+
 func test_migration_v3_v4() -> bool:
 	for row: Array in [["morning", 480, []], ["waiting", 720, ["shop_open"]],
-			["night_haunt", 1260, ["shop_open", "arrivals", "evening", "shop_close", "night"]],
-			["midgame", 1020, ["shop_open", "arrivals", "evening"]]]:
+			["night_haunt", 1260, ["shop_open", "boat", "arrivals", "evening", "shop_close", "night"]],
+			["midgame", 1020, ["shop_open", "boat", "arrivals", "evening"]]]:
 		var id: String = row[0]
 		var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/save_v3_%s.json" % id))
 		eq(int(raw["version"]), 3, id + " is a historical v3 save")
@@ -1285,16 +1294,16 @@ func test_migration_v3_v4() -> bool:
 		eq(g.minute, row[1], id + " maps phase to a representative minute")
 		eq(g.fired_today, row[2], id + " marks only already-passed events as fired")
 		eq(g.settings["clock_speed"], "normal", id + " defaults to normal clock speed")
-		eq(g.to_dict()["version"], 4, id + " resaves at v4")
+		eq(g.to_dict()["version"], Balance.SAVE_VERSION, id + " resaves at the current version")
 		eq(g.phase, int(raw["phase"]), id + " retains its gameplay phase")
 		eq(g.day, int(raw["day"]), id + " retains day")
 		eq(g.cash, int(raw["cash"]), id + " retains cash")
-		eq(g.arrival, raw["arrival"], id + " retains desk state")
+		eq(_without_luggage(g.arrival), raw["arrival"], id + " retains desk state")
 		eq(g.haunt_tonight, raw["haunt_tonight"], id + " retains the haunting cue")
 		match id:
 			"waiting":
 				Clock.jump(g, Balance.ARRIVAL_TIME)
-				eq(g.arrival, raw["arrival"], "13:30 cannot overwrite the migrated waiting guest")
+				eq(_without_luggage(g.arrival), raw["arrival"], "13:30 cannot overwrite the migrated waiting guest")
 			"night_haunt":
 				eq(g.can_enter_memory(), true, "the real night save can still enter Eleanor's memory")
 			"midgame":
@@ -1619,8 +1628,8 @@ func test_haunt_resume_walked() -> bool:
 	return true
 
 func test_haunt_late_warning() -> bool:
-	eq(Balance.HAUNT_WARN, 1410, "the warning is at 23:30")
-	eq(Clock.format_time(Balance.HAUNT_WARN), "23:30", "1410 is 23:30")
+	eq(Balance.HAUNT_WARN, 1380, "the warning is at 23:00")
+	eq(Clock.format_time(Balance.HAUNT_WARN), "23:00", "1380 is 23:00")
 	var ids: Array[String] = []
 	for event: Array in Clock.EVENTS:
 		ids.append(event[1])
@@ -1631,11 +1640,11 @@ func test_haunt_late_warning() -> bool:
 	eq(times, sorted_times, "the event table stays time-sorted")
 	# Pending: the warning speaks once, with a toast.
 	var g := _haunt_night("piano")
-	eq(Haunting.late_now(g), false, "no amber before 23:30")
+	eq(Haunting.late_now(g), false, "no amber before 23:00")
 	var before := Clock.jump(g, Balance.HAUNT_WARN - 1)
-	eq(before["events"].has("late"), false, "nothing at 23:29")
+	eq(before["events"].has("late"), false, "nothing at 22:59")
 	var r := Clock.jump(g, Balance.HAUNT_WARN)
-	eq(r["events"], ["late"], "'late' fires at 23:30")
+	eq(r["events"], ["late"], "'late' fires at 23:00")
 	eq(String(r["msg"]).contains("night is getting on"), true, "the warning names the time pressure")
 	eq(String(r["msg"]).contains("ballroom piano"), true, "and the haunting that is waiting")
 	eq(Haunting.late_now(g), true, "the HUD clock turns amber while pending")
@@ -1645,11 +1654,11 @@ func test_haunt_late_warning() -> bool:
 	Clock.jump(early, Balance.HAUNT_WARN - 5)
 	var loaded := GameState.new()
 	loaded.from_dict(SaveManager.parse(JSON.stringify(early.to_dict())))
-	eq(Clock.jump(loaded, Balance.HAUNT_WARN)["events"], ["late"], "a reload before 23:30 still gets the warning once")
+	eq(Clock.jump(loaded, Balance.HAUNT_WARN)["events"], ["late"], "a reload before 23:00 still gets the warning once")
 	var after := GameState.new()
 	after.from_dict(SaveManager.parse(JSON.stringify(loaded.to_dict())))
 	eq(after.fired_today.has("late"), true, "'late' is recorded in fired_today")
-	eq(Clock.jump(after, Balance.HAUNT_WARN + 20)["events"], [], "a reload after 23:30 never refires it")
+	eq(Clock.jump(after, Balance.HAUNT_WARN + 20)["events"], [], "a reload after 23:00 never refires it")
 	eq(Haunting.late_now(after), true, "the tint survives a reload while pending")
 	# Not pending: silent (the event is still recorded, so nothing refires later).
 	var quiet := fresh()
@@ -1657,7 +1666,7 @@ func test_haunt_late_warning() -> bool:
 	eq(q["events"].has("late"), true, "'late' still passes on a quiet night")
 	eq(String(q["msg"]).contains("getting on"), false, "but says nothing when nothing is pending")
 	eq(Haunting.late_now(quiet), false, "and the clock stays gold")
-	# Resolved before 23:30: silent.
+	# Resolved before 23:00: silent.
 	var done := _haunt_night("piano")
 	Haunting.enter(done, "piano"); Haunting.reach_end(done, "piano"); Haunting.choose(done, "piano", "listen")
 	var d := Clock.jump(done, Balance.HAUNT_WARN)
@@ -1676,7 +1685,7 @@ func test_haunt_late_warning() -> bool:
 	Clock.jump(lantern, Balance.HAUNT_WARN + 5)
 	var order: Array = Clock.EVENTS.map(func(ev: Array) -> String: return ev[1]).filter(func(id: String) -> bool: return lantern.fired_today.has(id))
 	eq(lantern.fired_today, order, "fired_today stays time-ordered")
-	eq(lantern.fired_today.back(), "late", "'late' comes last at 23:35")
+	eq(lantern.fired_today.back(), "late", "'late' comes last at 23:05")
 	return true
 
 func test_haunt_objective_tonight() -> bool:
@@ -1839,4 +1848,243 @@ func test_sleep_reports_missed() -> bool:
 	eq(Haunting.stage(kept, "dumbwaiter"), "active", "its stage is kept")
 	Clock.jump(kept, Balance.NIGHT_START)
 	eq(Haunting.tonight(kept, "dumbwaiter"), true, "and it returns at the next 21:00")
+	return true
+
+# ======================= Phase 6c: the crossing =======================
+
+func _reload(g: GameState) -> GameState:
+	var h := GameState.new()
+	h.from_dict(JSON.parse_string(JSON.stringify(g.to_dict())))
+	return h
+
+func test_migration_v4_v5() -> bool:
+	for id: String in ["morning", "waiting", "midgame", "night_haunt", "long_night"]:
+		var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/save_v4_%s.json" % id))
+		eq(int(raw["version"]), 4, id + " is a real v4 save")
+		var migrated := SaveManager.migrate(raw.duplicate(true))
+		eq(GameState.validate(migrated), "", id + " migrates to v5 and validates")
+		var g := GameState.new()
+		eq(g.from_dict(migrated), true, id + " loads")
+		eq(g.to_dict()["version"], 5, id + " resaves at v5")
+		eq(g.satchel, {}, id + " starts with an empty satchel")
+		eq(g.shore["bottles_read"], [], id + " has read no bottles")
+		eq(String(g.arrival.get("luggage", "x")), "", id + " migrated guest has no luggage on the quay")
+		eq(g.day, int(raw["day"]), id + " keeps day")
+		eq(g.minute, int(raw["minute"]), id + " keeps minute")
+		eq(g.cash, int(raw["cash"]), id + " keeps cash")
+		eq(g.arrival["status"], raw["arrival"]["status"], id + " keeps desk state")
+		eq(g.location, raw["location"], id + " keeps location")
+		eq(g.fired_today.has("boat"), g.minute >= Balance.BOAT_TIME and Ferry.boat_runs(g.day), id + " records the 13:00 boat only once passed")
+		var before := g.fired_today.size()
+		Clock.jump(g, g.minute)
+		eq(g.fired_today.size(), before, id + " does not replay events on load")
+		if id == "long_night":
+			eq(Ferry.boat_runs(g.day), false, "the v4 Long Night fixture has no boat")
+	return true
+
+func test_older_saves_reach_v5() -> bool:
+	for f: String in ["save_v1_ledger", "save_v1_night2", "save_v2_dating", "save_v2_midquest", "save_v3_midgame", "save_v3_waiting", "save_v4_midgame"]:
+		var d := SaveManager.parse(FileAccess.get_file_as_string("res://tests/fixtures/%s.json" % f))
+		eq(d.is_empty(), false, f + " parses through the whole chain")
+		eq(int(d.get("version", 0)), Balance.SAVE_VERSION, f + " ends at the current version")
+		eq(d.has("satchel") and d.has("shore"), true, f + " gains the 6c keys")
+	return true
+
+func _arrived() -> GameState:
+	var g := fresh()
+	Clock.jump(g, Balance.ARRIVAL_TIME)
+	return g
+
+func test_luggage_once() -> bool:
+	var g := _arrived()
+	eq(g.arrival["luggage"], "quay", "the boat guest's luggage waits on the quay")
+	eq(Ferry.take_luggage(g, 1)["ok"], true, "the suitcase can be lifted before check-in")
+	eq(Ferry.deliver_luggage(g, "room_101")["ok"], false, "but not delivered before its owner checks in")
+	eq(g.objective().contains("waiting"), true, "the waiting guest still comes first")
+	var cash := g.cash
+	g.assign_guest("room_101")
+	eq(g.objective(), "Take the suitcase up to Room 101.", "objective points at the room")
+	eq(Ferry.deliver_luggage(g, "room_103")["ok"], false, "the wrong room refuses it")
+	var r := Ferry.deliver_luggage(g, "room_101")
+	eq(r["ok"], true, "delivered to the right room")
+	eq(g.cash, cash + Balance.LUGGAGE_TIP, "+5 once")
+	eq(String(r.get("line", "")) != "", true, "a line of the guest's story")
+	eq(g.carrying, "", "hands are free again")
+	eq(Ferry.take_luggage(g, 1)["ok"], false, "the trolley is empty now")
+	var h := _reload(g)
+	eq(h.arrival["luggage"], "carried", "carried survives reload")
+	eq(Ferry.take_luggage(h, 1)["ok"], false, "and cannot be carried again after reload")
+	eq(Ferry.deliver_luggage(h, "room_101")["ok"], false, "and cannot be tipped twice")
+	eq(h.cash, cash + Balance.LUGGAGE_TIP, "still only one tip")
+	return true
+
+func test_luggage_sent_up_no_penalty() -> bool:
+	var g := _arrived()
+	g.assign_guest("room_101")
+	var cash := g.cash
+	var rel := g.relationships.duplicate(true)
+	var r := Clock.jump(g, Balance.NIGHT_START)
+	eq(g.arrival["luggage"], "sent", "the harbour boy takes it up at 21:00")
+	eq(String(r["msg"]).contains("harbour boy"), true, "and says so")
+	eq(g.cash, cash, "no tip and no penalty")
+	eq(g.relationships, rel, "no relationship change")
+	eq(Ferry.take_luggage(g, 1)["ok"], false, "nothing left on the trolley")
+	# Carrying it when the day ends: it has gone up, the hands are cleared, nothing lost.
+	var g2 := _arrived()
+	Ferry.take_luggage(g2, 1)
+	var c2 := g2.cash
+	g2.sleep()
+	eq(g2.carrying, "", "a suitcase in hand at bedtime has gone up")
+	eq(g2.cash >= c2, true, "nothing taken from the player")
+	# Putting it back frees the hands.
+	var g3 := _arrived()
+	Ferry.take_luggage(g3, 1)
+	eq(Ferry.return_luggage(g3)["ok"], true, "a suitcase can go back on the trolley")
+	eq([g3.carrying, g3.arrival["luggage"]], ["", "quay"], "back on the quay")
+	return true
+
+func test_no_boat_long_night() -> bool:
+	for d: int in [48, 49, 50]:
+		eq(Ferry.boat_runs(d), false, "no boat on Long Night day %d" % d)
+	for d: int in [1, 47, 51, 170]:
+		eq(Ferry.boat_runs(d), true, "the boat runs on day %d" % d)
+	var g := fresh()
+	g.rooms["room_107"]["condition"] = "ready"
+	g.day = 47
+	g._start_day()
+	eq(g.arrival2["guest"] != "", true, "a normal day with Room 107 open brings a second guest")
+	g.day = 48
+	g._start_day()
+	eq(g.arrival2["guest"], "", "no second (boat) guest on the Long Night")
+	var r := Clock.jump(g, Balance.ARRIVAL_TIME)
+	eq((r["events"] as Array).has("boat"), false, "no 13:00 boat event")
+	eq(g.arrival["status"], "waiting", "the stranded walk-in still reaches the desk")
+	eq(g.arrival["luggage"], "", "and has no luggage on the quay")
+	eq(Ferry.boat_in(g), false, "no boat at the quay")
+	eq(Ferry.board_lines(g)[0].begins_with("NO SAILINGS"), true, "the board says so")
+	return true
+
+func test_tide_deterministic() -> bool:
+	eq(Shore.is_low(1, 420), false, "high water at 07:00 on day 1")
+	eq(Shore.is_low(1, 780), true, "low water at 13:00 on day 1")
+	eq(Shore.is_low(1, 660), true, "low within two hours (11:00)")
+	eq(Shore.is_low(1, 659), false, "but not 10:59")
+	eq(Shore.is_low(1, 1140), false, "high again at 19:00")
+	eq(Shore.is_low(1, 1500), true, "low again at 01:00")
+	eq(Shore.first_high(2), 470, "each day's tide is 50 minutes later")
+	eq(Shore.next_turn(1, 420), {"kind": "low", "minute": 780}, "the next turn after high water is low water")
+	eq(Shore.next_turn(1, 800), {"kind": "high", "minute": 1140}, "and then high water")
+	for d: int in [1, 2, 15, 48, 100]:
+		for m: int in [420, 700, 900, 1300]:
+			for spot: String in ["tide_a", "tide_b", "pool"]:
+				eq(Shore.find_at(d, m, spot), Shore.find_at(d, m, spot), "finds are deterministic")
+	var seen := {}
+	for d: int in range(1, 113):
+		for spot: String in ["tide_a", "tide_b"]:
+			seen[Shore.find_at(d, 600, spot)] = true
+	for item: String in ["sea_glass", "cockle_shell", "driftwood", "gull_feather", "amber", "gull_egg", "starfish", "lantern_scrap"]:
+		eq(seen.has(item), true, "%s washes up during a year" % item)
+	for d: int in range(1, 22):
+		eq(Shore.find_at(d, 600, "tide_a") == "lantern_scrap" or Shore.find_at(d, 600, "tide_b") == "lantern_scrap", false, "no lantern scrap before the festival (day %d)" % d)
+	eq(Shore.find_at(1, 420, "pool"), "", "the rock pools are under water at high tide")
+	eq(Shore.find_at(1, 780, "pool") != "", true, "and hold a find at low tide")
+	return true
+
+func test_finds_once_per_day() -> bool:
+	var g := fresh()
+	eq(Shore.spots_now(g), ["tide_a", "tide_b"], "two tideline finds at high water")
+	eq(Shore.take_find(g, "tide_a")["ok"], true, "take one")
+	eq(Shore.take_find(g, "tide_a")["ok"], false, "only once a day")
+	Clock.jump(g, 780)
+	eq(Shore.take_find(g, "tide_a")["ok"], false, "even after the tide turns")
+	eq(Shore.spots_now(g).has("pool"), true, "low tide uncovers the rock pools")
+	var h := _reload(g)
+	eq(Shore.take_find(h, "tide_a")["ok"], false, "taken finds stay taken after reload")
+	eq(h.satchel, g.satchel, "the satchel survives reload")
+	h.sleep()
+	eq(Shore.take_find(h, "tide_a")["ok"], true, "a new day, a new find")
+	var total := 0
+	for k: String in h.satchel:
+		total += int(h.satchel[k])
+	eq(total, 2, "two finds in the satchel")
+	return true
+
+func test_satchel_cap() -> bool:
+	var g := fresh()
+	var item := Shore.find_at(g.day, g.minute, "tide_a")
+	g.satchel[item] = Balance.SATCHEL_CAP
+	eq(Shore.take_find(g, "tide_a")["ok"], false, "five of a kind is the limit")
+	eq(int(g.satchel[item]), Balance.SATCHEL_CAP, "still five")
+	eq(Shore.spots_now(g).has("tide_a"), true, "the find stays on the tideline")
+	g.satchel[item] = Balance.SATCHEL_CAP - 1
+	eq(Shore.take_find(g, "tide_a")["ok"], true, "room for one more")
+	eq(g.carrying, "", "finds never use the hands")
+	return true
+
+func test_bottles_read_once() -> bool:
+	var g := fresh()
+	eq(Shore.bottle_today(g).is_empty(), true, "no bottle on day 1")
+	g.day = 3
+	eq(String(Shore.bottle_today(g).get("id", "")), "bottle_tea", "the first bottle on day 3")
+	var r := Shore.read_bottle(g)
+	eq([r["ok"], String(r.get("bottle", ""))], [true, "bottle_tea"], "read it")
+	eq(Shore.read_bottle(g)["ok"], false, "read once")
+	g.day = 20
+	eq(String(Shore.bottle_today(g).get("id", "")), "bottle_lights", "a missed bottle waits on the tideline")
+	Shore.read_bottle(g)
+	eq(String(Shore.bottle_today(g).get("id", "")), "bottle_waiter", "then the next")
+	var h := _reload(g)
+	eq(h.shore["bottles_read"], ["bottle_tea", "bottle_lights"], "read bottles survive reload")
+	var texts := 0
+	for b: Dictionary in Content.data()["bottles"]:
+		texts += 1 if String(b["text"]).length() > 20 else 0
+	eq(texts, 5, "five authored bottles")
+	var lights := false
+	for b: Dictionary in Content.data()["bottles"]:
+		lights = lights or String(b["text"]).containsn("the lights have gone out up at the hotel")
+	eq(lights, true, "one says the lights have gone out up at the hotel")
+	return true
+
+func test_nell_trade() -> bool:
+	var g := fresh()
+	eq(Shore.nell_open(g), true, "Nell's stall opens at 07:00")
+	var cash := g.cash
+	eq(Shore.buy_fish(g)["ok"], true, "buy a fish")
+	eq([g.carrying, g.cash], ["fish", cash - Balance.FISH_PRICE], "into the hands for 6 coins")
+	eq(Shore.buy_fish(g)["ok"], false, "hands full")
+	g.satchel["sea_glass"] = 2
+	cash = g.cash
+	eq(Shore.sell_find(g, "sea_glass")["ok"], true, "Nell buys sea glass")
+	eq([g.cash, int(g.satchel["sea_glass"])], [cash + 4, 1], "for 4 coins")
+	eq(Shore.sell_find(g, "starfish")["ok"], false, "only what you have")
+	eq(Shore.nell_gossip(g).contains("Ned"), true, "her first line mentions Ned")
+	eq(Shore.nell_gossip(g) != "", true, "then a line of gossip")
+	Clock.jump(g, Balance.NELL_CLOSE)
+	eq(Shore.nell_open(g), false, "closed at 15:00")
+	eq(Shore.sell_find(g, "sea_glass")["ok"], false, "no trade when shut")
+	# Fresh fish at dinner: +5 per guest dining.
+	var k := _arrived()
+	k.assign_guest("room_101")
+	Wings.st(k, "kitchen")["state"] = "restored"
+	k.carrying = "fish"
+	Clock.jump(k, Balance.EVENING_START)
+	cash = k.cash
+	var r := k.serve("dinner")
+	eq([r["ok"], k.cash, k.carrying], [true, cash + Balance.FISH_DINNER_BONUS, ""], "fish supper: +5 for the one guest")
+	return true
+
+func test_tip_never_affinity() -> bool:
+	var g := fresh()
+	g.memory_stage = "resolved"
+	Rel.introduce(g, "adrian", g.day)
+	g.arrival = {"guest": "adrian", "status": "none"}
+	Clock.jump(g, Balance.ARRIVAL_TIME)
+	eq(g.arrival["luggage"], "quay", "a candidate's luggage waits on the quay too")
+	g.assign_guest("room_101")
+	var before := g.relationships.duplicate(true)
+	Ferry.take_luggage(g, 1)
+	var cash := g.cash
+	eq(Ferry.deliver_luggage(g, "room_101")["ok"], true, "carried up")
+	eq(g.cash, cash + Balance.LUGGAGE_TIP, "tipped")
+	eq(g.relationships, before, "the tip never touches affinity")
 	return true

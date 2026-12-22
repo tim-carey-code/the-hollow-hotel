@@ -1,56 +1,98 @@
 {
+ "bg_harbour.png": {
+  "export_hash": "d4fa8ebbd1563d13d7d7e595cfaeaee95f575a7a9458e32eb92288036e81fb96",
+  "hash": "c164d9b89fa07b2483cd54fdb0abd42bc004f129cfac8ed3270f0db301c68444",
+  "kind": "scene",
+  "path": "art_src/scenes/bg_harbour.aseprite",
+  "source": "aseprite"
+ },
+ "bg_shore.png": {
+  "export_hash": "f99e3f9748c121456c9488fe348c464e5fc602d3882c73cfcf8bcd8bff21a8f9",
+  "hash": "b30de56e1ed956ac1e18749b3bcaede14f503b48590f2d5e7832a67dc646fdb5",
+  "kind": "scene",
+  "path": "art_src/scenes/bg_shore.aseprite",
+  "source": "aseprite"
+ },
+ "bg_shore_low.png": {
+  "export_hash": "96ad62aa466cc4b88a179bd6c3e4ba0ebdb7987a1d9ee491492d8b6fbb226c8b",
+  "hash": "b30de56e1ed956ac1e18749b3bcaede14f503b48590f2d5e7832a67dc646fdb5",
+  "kind": "scene",
+  "path": "art_src/scenes/bg_shore.aseprite",
+  "source": "aseprite"
+ },
+ "bg_town.png": {
+  "export_hash": "5ea7a0891dcb4d67dbf76882df61ec184a253bb09064f5e720c2ab5f9bf670cc",
+  "hash": "cad7f720cef79a12db39e803672550ac9a75c971a8fb091fcf0b1c8731c215e1",
+  "kind": "scene",
+  "path": "art_src/scenes/bg_town.aseprite",
+  "source": "aseprite"
+ },
+ "bottle.png": {
+  "export_hash": "7674f561230235972b8a11aba31a0e5620875bbeb18b235f0cccc77da4c0c854",
+  "hash": "038f07c7bbfaa5dd99b2f3401742aeb8d32576a14ee2aecb6d45e35d3da4471f",
+  "kind": "prop",
+  "path": "art_src/props/bottle.aseprite",
+  "source": "aseprite"
+ },
+ "cave_mouth.png": {
+  "export_hash": "596039cd36c7513dd756bda7855796f0645e44df386537aab837a5caa1ad06c1",
+  "hash": "eb6077e91faf1e7f8741d5db771ca06709ce6cb651389b76a5945b074ce2014a",
+  "kind": "prop",
+  "path": "art_src/props/cave_mouth.aseprite",
+  "source": "aseprite"
+ },
  "char_adrian.png": {
-  "export_hash": "b0b80ed6754f1a4030f836129168df5146eced04eccd818317bdb7c2ef27aeba",
-  "hash": "0f5619de3536853891fae15c7c3dcb763f666443d2dcd30ce6328dd3cf870f87",
+  "export_hash": "9502fdab85326f828a1115503cd7ae79f3ba90126b63b70a7127fd036baa546c",
+  "hash": "78bd28ef4ad2e31b7773a4f9daa2d1c7aa32fb783f6541beebc37a290d9dd337",
   "kind": "character",
   "path": "art_src/characters/adrian.aseprite",
   "source": "aseprite"
  },
  "char_ambrose.png": {
-  "export_hash": "8800ccac4d609430027cbd6b48cacab47961953e2e1607fc15d208a0287d15ac",
-  "hash": "ec81017d35e7afa3a74615a77570392b19ad9adf9a494bc16d5a40184839e3ac",
+  "export_hash": "d7727659b2a3d3ef9971fdb0fd2721199bb19b2a5443971614937d642e611565",
+  "hash": "ba2cd4062c13be9a6cbb8ef1a39057375d111ffdbaaf867835de618f64543a00",
   "kind": "character",
   "path": "art_src/characters/ambrose.aseprite",
   "source": "aseprite"
  },
  "char_barista.png": {
-  "export_hash": "126e544b847596c403106a59bf97987ecb92c58a3b43c1bd1672f6b0daea50af",
-  "hash": "292d712210cbf699df31bf5c2e05fffd9137c60c9ab69c83ac1427fdbc8bf8c2",
+  "export_hash": "26c4fcf880de9804bac21e9f09bf6a49944630424ce53f9cc449570238154860",
+  "hash": "eb6bc06823151d1ab22f5c1fd4b98ba66f5169d79030abb2f6964191bf1a36bc",
   "kind": "character",
   "path": "art_src/characters/barista.aseprite",
   "source": "aseprite"
  },
  "char_beatrice.png": {
-  "export_hash": "96c4daa563398245bfc674cc021a997aadde9e176a132d5e7029686250cec09a",
-  "hash": "ae068ee057eee80180458e448c141570b9d36c748c5274bef61163acdad691e6",
+  "export_hash": "0678c13aebac1a5135933e572c044c629e7bb4e2bcae0339b2cc4676ccdbfa33",
+  "hash": "895fb06501effb48d1ba59613fc9d425dcadb7e9de3305ca0ae9b3ff69647f3b",
   "kind": "character",
   "path": "art_src/characters/beatrice.aseprite",
   "source": "aseprite"
  },
  "char_clara_dunn.png": {
-  "export_hash": "fc00bb0d080f68c79fc8a549fb2d0e07dc08ada74e7bf546909d72377e07d2d4",
-  "hash": "b724830345a34609d317cbc0cbb75a5871fe4a932d3a437c75b0779ad2445688",
+  "export_hash": "e43f3cbffe43e99d879abe9e6c1ed5618abd8c33d39db0421d21e280fb2740f0",
+  "hash": "9fa5da07987e6c3a08cb23a66bea27413349132e7c114d44bfccab48134c8b00",
   "kind": "character",
   "path": "art_src/characters/clara_dunn.aseprite",
   "source": "aseprite"
  },
  "char_eleanor.png": {
-  "export_hash": "e5eb368ea96bae11c74d8ba7be7fae05089ddb1431490541a3a22aa27c668055",
-  "hash": "d30f407a24adbf882d81350b922fcf057a3a0bc07cbce10cd2f3ca994e0bb380",
+  "export_hash": "069587afdbdeda43d6bfc619aba0a56e588e1b27ce822087be4b57bf9e673eca",
+  "hash": "c42071de09f859d44cdbcfd20cc66255b92a1b569126a4be1567d38829a5038e",
   "kind": "character",
   "path": "art_src/characters/eleanor.aseprite",
   "source": "aseprite"
  },
  "char_harold_pike.png": {
-  "export_hash": "c8565b853280db5a514ecc8ad36e5f022fad96a09267fa5f0d1b95ab70fdf345",
-  "hash": "406ba460e63fa90d2c3b2757d02cf8fa40e101dff50758b8266c66498dc113a0",
+  "export_hash": "28c8e25446acceed75194197fb7ec3e6ff9a9466704088e28dc4f01103749ee9",
+  "hash": "45ce51700190d1b0c83770281712730a5668aee5fe01450de751a8666c77e00b",
   "kind": "character",
   "path": "art_src/characters/harold_pike.aseprite",
   "source": "aseprite"
  },
  "char_hettie.png": {
-  "export_hash": "332a6126296c00fa3bfaf0e90fb5cc20494b1079c03924723a59ebe3885513f4",
-  "hash": "0b7697de1e28b85d1f2fc8fff36f7e253c92f942650cadf19fd0d878065aba47",
+  "export_hash": "0903475490227bca16303f48856b669c3b9d7803e56c35df1779999c08c5b342",
+  "hash": "7086b4a4cafffcc02d8b86883c2efc13f807684c7daecaaa5f924ccb8a12cfa0",
   "kind": "character",
   "path": "art_src/characters/hettie.aseprite",
   "source": "aseprite"
@@ -70,36 +112,43 @@
   "source": "aseprite"
  },
  "char_isolde.png": {
-  "export_hash": "62e47fb995ec128535b366bb7934c1141546814e940c95f34e0d2baecafd9bda",
-  "hash": "a02f2ee5211bdddf46d603dc8ccb90bd5450feffa978f964e252fda6f61409a3",
+  "export_hash": "dfbf69943ad580754795768c8907b2231e0ac10e498e244a9ebe38d6eff58c14",
+  "hash": "4c77f21bbf9cf5c0866a05b1d8a035af76e29d8d8f18281dd6ef5e810dadc838",
   "kind": "character",
   "path": "art_src/characters/isolde.aseprite",
   "source": "aseprite"
  },
  "char_lucien.png": {
-  "export_hash": "9f1eb96f986524550f11c17fd413e2db503d9cd150f3e66e508ad816642c9b9e",
-  "hash": "c2a2e2af29094d96a4abadc3784b7828ef12613ede6c4b8653a164338e4e9bcf",
+  "export_hash": "54a31f3b07220b3d6d2e89b9c0d6e8d22f31a8018329375525e0e181ea9d067d",
+  "hash": "e33037efdb7c59ea2d48786c3e037eb2829605368dc75db5162e608f81f90995",
   "kind": "character",
   "path": "art_src/characters/lucien.aseprite",
   "source": "aseprite"
  },
  "char_margaret_soames.png": {
-  "export_hash": "f9c5992797005f275ac669baa4c854df1016e6174f5f0e2ba57ef9d1a3ebace9",
-  "hash": "092eb44611e5e1526f88878d43953da94889a5824fd9561ff2c03a6d7609ed1d",
+  "export_hash": "bef4ad958763e62067bb6e450a50de96767acb57489d121059e5df968ba55f77",
+  "hash": "3db1b06858f12ef45fc923f9b06c7f410a7cfde2bd28be5d5b97691f10612d49",
   "kind": "character",
   "path": "art_src/characters/margaret_soames.aseprite",
   "source": "aseprite"
  },
  "char_morgan.png": {
-  "export_hash": "5b822b644caa68356cb975afcb6978a11d6cddb3300e403d8df55bc78e4c6b36",
-  "hash": "84a4908b2f4ab56e26d6b211a5342c272e6b34854cacdf068bd6ab9c1ab8d51c",
+  "export_hash": "d1fc98f05be3c02b5ab1efa729c14a61d28b35316d03a205719092974ee159fd",
+  "hash": "00791b9bce9673c1d3a87c1854b85fcdc320441cb343850aeb2ef5f1666db7ca",
   "kind": "character",
   "path": "art_src/characters/morgan.aseprite",
   "source": "aseprite"
  },
+ "char_nell.png": {
+  "export_hash": "470c9118e427bc18ff2e2806c9dd7b2af6fafdeac8117c32b4d02986ab1ead07",
+  "hash": "459d73d4b04da0a6a4e57d6394deae1c1f3820ebe14042300c0d4057113d9b7d",
+  "kind": "character",
+  "path": "art_src/characters/nell.aseprite",
+  "source": "aseprite"
+ },
  "char_oswin_tate.png": {
-  "export_hash": "a3379242dbffc6634985097ce21635e4de78d9719082b8be1b8f334d26c036dc",
-  "hash": "50aa9f1b2c3a58fd48c1d3b12c04fd90c903fa3692e0a00f4ebd6422b9baba7a",
+  "export_hash": "8b390c6b287d568bb5eb50a29c71462e1a531e3fa40bd3992a649f2f6a9a0337",
+  "hash": "0115692b58a1f65be06c0f12fdd03fcabf2b3f21cef6a23406a05c70ae65ee05",
   "kind": "character",
   "path": "art_src/characters/oswin_tate.aseprite",
   "source": "aseprite"
@@ -112,24 +161,164 @@
   "source": "aseprite"
  },
  "char_player.png": {
-  "export_hash": "3453dea206904dffe7b280b1cb1ffd5db01ba7535186bf7e6f3abefbd3445116",
-  "hash": "94e5f4ca6d36e77e25a180393c331e0e978ca99a0c6e9de5948862c9d938221f",
+  "export_hash": "5a408beebbfcecfc9a53f2d2e2565ba320833d79e7c669f630d21bd84e1c96d7",
+  "hash": "eaf2de717c7d5e19f972581ec346c74972a25528840d1ba3a4df80032888f32e",
   "kind": "character",
   "path": "art_src/characters/player.aseprite",
   "source": "aseprite"
  },
  "char_rowan.png": {
-  "export_hash": "cfc6ea4a801b9666f2b583cfa4e22d5006f7a12bf89e31da7d240b88e74224d8",
-  "hash": "cc23930dbb8bc90ccf7aa183ba58f218b2e13149ea8c813ff3b77ad52bc95f43",
+  "export_hash": "d95487717d9e0c3bead7e2a0bf981e2079d4ef4bc8bfbab432798d44278f53ca",
+  "hash": "c45a278e85025001b6072bdeac1c29cb4f911af5797c2c2bbd5987da27e2ede5",
   "kind": "character",
   "path": "art_src/characters/rowan.aseprite",
   "source": "aseprite"
  },
  "char_vivienne.png": {
-  "export_hash": "e79d45fe946ed952a2a11d2ffeaecb0151ca223a6b7c8491ae52a7fe9be100af",
-  "hash": "4b6ffb66ba195d843f52c9047e9bfd43f1912f3ea9ad117b28bfb9dbfc314972",
+  "export_hash": "ec7643ad76e2c83e906760f15d1cf1da54a31a8a7b8db15c31ee991380eb0a82",
+  "hash": "d3ec3774d9f36d5481bd245e49f639d858f2d46083146cf5c8ed1f29299e11d2",
   "kind": "character",
   "path": "art_src/characters/vivienne.aseprite",
+  "source": "aseprite"
+ },
+ "ferry_0.png": {
+  "export_hash": "23675085ec14e083582aa3d9ec941096ad2e660910567631ca02aafae858465b",
+  "hash": "b08165f95fe9b3320414feb745234a9d4267210f064c25d1f642361b7181340c",
+  "kind": "prop",
+  "path": "art_src/props/ferry.aseprite",
+  "source": "aseprite"
+ },
+ "ferry_1.png": {
+  "export_hash": "464493ea869c08c17820cf9b226d1ecad13541865a1604291f0326a115d29bdd",
+  "hash": "b08165f95fe9b3320414feb745234a9d4267210f064c25d1f642361b7181340c",
+  "kind": "prop",
+  "path": "art_src/props/ferry.aseprite",
+  "source": "aseprite"
+ },
+ "find_amber.png": {
+  "export_hash": "231399dd55c4095d88f73b7938a86f4b31dab9f58f6a98e9ab1fabc8baa26321",
+  "hash": "063e99a6caaba06d4e15e62378ac2eff34b0953b975ff442c97dba85beb4e95f",
+  "kind": "icon",
+  "path": "art_src/icons/find_amber.aseprite",
+  "source": "aseprite"
+ },
+ "find_cockle_shell.png": {
+  "export_hash": "4aa4ab308b2807072c5b1eabea67a635dd5cfe129b4557347dc5572f44958acf",
+  "hash": "944292904c8c6db01db2b0605e0330f917bf758a91496df7db4c0f664b2c12e5",
+  "kind": "icon",
+  "path": "art_src/icons/find_cockle_shell.aseprite",
+  "source": "aseprite"
+ },
+ "find_driftwood.png": {
+  "export_hash": "18ff06fe852e45e32203f12e0ace4085b28db4c4b3b0ee165d027f80a234666d",
+  "hash": "1c5603262fde9d29fa7666c71691a398e9e2f162c2e44e3350368edcce97668e",
+  "kind": "icon",
+  "path": "art_src/icons/find_driftwood.aseprite",
+  "source": "aseprite"
+ },
+ "find_gull_egg.png": {
+  "export_hash": "0d892258ea0014da0546d16a284dfbd3058a9489f724b4ff65e31a0e3f4d2883",
+  "hash": "28fcd023823e8c43f7efa130f78b3ea2615fd48bc7493839d79db0e978cd83f1",
+  "kind": "icon",
+  "path": "art_src/icons/find_gull_egg.aseprite",
+  "source": "aseprite"
+ },
+ "find_gull_feather.png": {
+  "export_hash": "a1002da72cd3c4b2d513029f896e5a6b347ecf2a0cbc5868116b16b153121b56",
+  "hash": "e75bacfcfcfaadf3131f90124a3a6cd3e112842c8a54fa508bfb309d3986d914",
+  "kind": "icon",
+  "path": "art_src/icons/find_gull_feather.aseprite",
+  "source": "aseprite"
+ },
+ "find_lantern_scrap.png": {
+  "export_hash": "32601bc91b7201ecd082838c5583f3586cb6428d5b85583cc8cdace8a8a484d3",
+  "hash": "5f0e5b89305ea4580669e7e9b1c3a9b3cf0b7159c4170708fee256afc1dd3f3d",
+  "kind": "icon",
+  "path": "art_src/icons/find_lantern_scrap.aseprite",
+  "source": "aseprite"
+ },
+ "find_sea_glass.png": {
+  "export_hash": "f42b09ea7d6c676a1ea600eac3bbe8d3868f01ead8263fad55808634c2328f7f",
+  "hash": "cd92c892c681ee03a65429216761b7c1c1f7253e56eae1f7a36743ed275f437d",
+  "kind": "icon",
+  "path": "art_src/icons/find_sea_glass.aseprite",
+  "source": "aseprite"
+ },
+ "find_starfish.png": {
+  "export_hash": "5373c5515f56dd0a40fbac225ddbdf06bb33635fbe46fa42f3fd744a901b3cc0",
+  "hash": "9f9c88e9fbfafa47109ba72e902c742bc3b3f0760564d08844fefa5561c85717",
+  "kind": "icon",
+  "path": "art_src/icons/find_starfish.aseprite",
+  "source": "aseprite"
+ },
+ "gulls.png": {
+  "export_hash": "93e11ded23bbfa192567aa0b21530a8bbe162bc38c83c66a69b0334d81a639c5",
+  "hash": "ccb2badd0046e6a70bb9f8164c3f36321d0315524549e23c913cfa210f0d90c0",
+  "kind": "prop",
+  "path": "art_src/props/gulls.aseprite",
+  "source": "aseprite"
+ },
+ "harbour_board.png": {
+  "export_hash": "ddbf448c52c77a4d6777bf33a35f7e3607fdeeb4a571a6ea231340a52762b4b1",
+  "hash": "d2ed828249970e5a41abf795b69e77f8eeee3b06ac9ca740fed541212764c060",
+  "kind": "prop",
+  "path": "art_src/props/harbour_board.aseprite",
+  "source": "aseprite"
+ },
+ "harbour_sign.png": {
+  "export_hash": "512a1f94d2a8386f9884b790af3c7f96e8482911e2c023d674b725a77754e336",
+  "hash": "4498317cf93942b93eaa0c1dc66d378f2ed8805079d2e7a5e9d5e33c6e2c31c7",
+  "kind": "prop",
+  "path": "art_src/props/harbour_sign.aseprite",
+  "source": "aseprite"
+ },
+ "lamp_post.png": {
+  "export_hash": "de7fd983ecc0d16f2c3e78001d852c59ff2f14102b3e276eba2048279892a36a",
+  "hash": "3731d803b776df4e490b0ce5d9f973389795fa494ba0519e415c5bddf9e75bcf",
+  "kind": "prop",
+  "path": "art_src/props/lamp_post.aseprite",
+  "source": "aseprite"
+ },
+ "lighthouse.png": {
+  "export_hash": "a2c4b25846dff8fa39a9d927afc1ceac4ad92bddf9bfca94a042428c74b0872e",
+  "hash": "28b4582f8f1c8a62084a7249452662497fb6d1e04c2449735d374c8ba082bb53",
+  "kind": "prop",
+  "path": "art_src/props/lighthouse.aseprite",
+  "source": "aseprite"
+ },
+ "lobster_pots.png": {
+  "export_hash": "af13552de9888bba79139260ebf5905578bfd616d1de16e618130a1445069e66",
+  "hash": "2f481bf73a570237c0546597c4d00294b1f2120e45006b3049574c1857babd6c",
+  "kind": "prop",
+  "path": "art_src/props/lobster_pots.aseprite",
+  "source": "aseprite"
+ },
+ "mailbag.png": {
+  "export_hash": "ab0aa857c1b062bb9ff9000d5e30f02b9d89647972ab71acd5a9bd07b23972b2",
+  "hash": "466c988f8b77ad84b8b6a55abf7735bd7086dcdfe1ebe782d5926ef819bd14c4",
+  "kind": "prop",
+  "path": "art_src/props/mailbag.aseprite",
+  "source": "aseprite"
+ },
+ "ned_bench.png": {
+  "export_hash": "4c7b0bb1c5546bfb98bcf8f24d211a5c096d42ce6ace68569990c88bce6f01b3",
+  "hash": "cfb27364c72116138f8625aee2334403fdcc2487cb769f660e0a854b07487a88",
+  "kind": "prop",
+  "path": "art_src/props/ned_bench.aseprite",
+  "source": "aseprite"
+ },
+ "nell_stall.png": {
+  "export_hash": "4cff256d8e8c28c12207157d9843e5cf6fdc7706a039e1324953a922a5f994e0",
+  "hash": "119caf1d044714cbce50696b0cd1595552f88502a4762c2e059a98b97ea8f8e9",
+  "kind": "prop",
+  "path": "art_src/props/nell_stall.aseprite",
+  "source": "aseprite"
+ },
+ "net_rack.png": {
+  "export_hash": "726793d337e7d6b37818f6fc2e4b676678ac39c1de132eac1e382dd1c8e3df61",
+  "hash": "72ef739eb97b92d52f11363c70fe2f40f50f5cf3652bc1154d684506c0683f29",
+  "kind": "prop",
+  "path": "art_src/props/net_rack.aseprite",
   "source": "aseprite"
  },
  "portrait_adrian.png": {
@@ -230,6 +419,13 @@
   "path": "art_src/portraits/morgan.aseprite",
   "source": "aseprite"
  },
+ "portrait_nell.png": {
+  "export_hash": "0b3b684f5b20c41196d8b0451f4381d6a26135d01ab067c7483adcf8c29bb9c1",
+  "hash": "ce442d34acc8f4c2960ef8ce5099c9767047e81605a4ecde6bae30efb7e845e5",
+  "kind": "portrait",
+  "path": "art_src/portraits/nell.aseprite",
+  "source": "aseprite"
+ },
  "portrait_oswin_tate.png": {
   "export_hash": "e2fee3e81cd7efb58c14a7814786862773736c9a0d1031f9aa60cf77fafb1090",
   "hash": "17e409296cdf348a9034955630e44283337eac5d315c6381e09b0ab9ea026b0d",
@@ -256,6 +452,62 @@
   "hash": "1195d93b41ce32e5809aa6e9f4886f085b8d4302ed5eb0f787d9034652748306",
   "kind": "portrait",
   "path": "art_src/portraits/vivienne.aseprite",
+  "source": "aseprite"
+ },
+ "quay_barrels.png": {
+  "export_hash": "6a38cdc16159e51c618157378d14e50a741fb444625b9c1d036879ec2d215fcf",
+  "hash": "ca22741bdd64b205947107e3498f1b49c69db665645ba280fac8f14294e4d3b5",
+  "kind": "prop",
+  "path": "art_src/props/quay_barrels.aseprite",
+  "source": "aseprite"
+ },
+ "quay_crates.png": {
+  "export_hash": "f4b3ef38541e92a1016c2ee018a4340a4ef824ade0cca9cc94d77072284f869c",
+  "hash": "86f3415cb1196280d77be2074cfab6ed9235f808e8634ceec916d4acc5d7ef26",
+  "kind": "prop",
+  "path": "art_src/props/quay_crates.aseprite",
+  "source": "aseprite"
+ },
+ "rock_pools.png": {
+  "export_hash": "c5021de6e38d9b9aa563da3747f1c88cae995150c60890459abb9371ca42207e",
+  "hash": "51ec43e3cb033a3333de98ba9bdce73e895037076ac1f2f000029ddec5daad7a",
+  "kind": "prop",
+  "path": "art_src/props/rock_pools.aseprite",
+  "source": "aseprite"
+ },
+ "rowboat.png": {
+  "export_hash": "91860cb3bf4666bb3b76f1a4324503423752f0ebf0a809221ce3e0d76fe81d22",
+  "hash": "c784486167c6f9bc747c7302f48828af46ad668ff89dfe10a9ef351dd12f33eb",
+  "kind": "prop",
+  "path": "art_src/props/rowboat.aseprite",
+  "source": "aseprite"
+ },
+ "tideline_find.png": {
+  "export_hash": "b88135afeec0c40e2852fe4ba07e37dc369ce95ef83fab68c5c6058b6a8ff0cc",
+  "hash": "eda1c5f3de43e526e85ad81992b04d5c6d3f12a09ee5cc07d2c0fe6cafb354c6",
+  "kind": "prop",
+  "path": "art_src/props/tideline_find.aseprite",
+  "source": "aseprite"
+ },
+ "tripod.png": {
+  "export_hash": "f206900c7138aa21209f2f105bd81166776e5331d30c3cfe4cb81972693b9ab4",
+  "hash": "3c9e8f231b3278a3936750f8f542263e951ab3cf4f87771face87846c1340470",
+  "kind": "prop",
+  "path": "art_src/props/tripod.aseprite",
+  "source": "aseprite"
+ },
+ "trolley.png": {
+  "export_hash": "ad721f9808b365c61d82a16505d0abf351b08f52dcabc10faecd27b21bfb1977",
+  "hash": "d0b9b534f965444d69d77de800a729d4c75a3ab9a20af41a19cf34ccc95762ff",
+  "kind": "prop",
+  "path": "art_src/props/trolley.aseprite",
+  "source": "aseprite"
+ },
+ "trolley_full.png": {
+  "export_hash": "5ab1087a81854f71fd1520426b3cb577a92e5a2aa9afac65c58b637c19b226ad",
+  "hash": "d302afe37c9b674e1803a6d5d6230c070c17e933ff34572fab1c9fb72f4c1900",
+  "kind": "prop",
+  "path": "art_src/props/trolley_full.aseprite",
   "source": "aseprite"
  },
  "ui_frame.png": {

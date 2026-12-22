@@ -49,6 +49,46 @@ def down(c):
     c.outline('shadow')
 
 
+def side(c):
+    """Right-facing profile: bun high at the back, round shawl, carpet bag carried in front."""
+    c.rect(12, 46, 16, 47, 'black', 'outfit'); c.rect(18, 46, 22, 47, 'black', 'outfit')
+    # full skirt
+    c.poly([(10, 34), (21, 34), (24, 46), (7, 46)], 'fog', 'outfit')
+    c.poly([(10, 34), (13, 34), (11, 46), (7, 46)], 'fog_dark', 'outfit')
+    c.poly([(19, 34), (21, 34), (24, 46), (20, 46)], 'fog_light', 'outfit')
+    c.rect(7, 43, 23, 45, 'fog_dark', 'outfit')
+    for x in range(8, 23, 4):
+        c.dot(x, 44, 'fog_light', 'outfit')
+    # shawl: a round back, the point hanging in front
+    c.ellipse(15, 30, 8, 7, 'plum', 'outfit', 'plum_dark', 'plum_light')
+    c.poly([(9, 32), (22, 32), (20, 38), (17, 35)], 'plum', 'outfit')
+    c.poly([(19, 32), (22, 31), (20, 37)], 'plum_light', 'outfit')
+    for x, y in ((9, 33), (11, 35), (14, 36), (17, 36), (19, 38), (21, 36)):
+        c.dot(x, y, 'plum_dark', 'outfit')
+    c.rect(12, 23, 20, 24, 'plum_light', 'outfit'); c.rect(12, 23, 13, 24, 'plum', 'outfit')
+    # near arm down and a little forward, holding the carpet bag
+    c.poly([(13, 27), (17, 27), (20, 34), (17, 35)], 'plum_dark', 'outfit')
+    c.line(14, 27, 17, 33, 'plum', 'outfit', 2)
+    c.rect(19, 35, 21, 36, 'skin', 'body')
+    c.line(18, 37, 18, 39, 'wood_dark', 'prop'); c.line(23, 37, 23, 39, 'wood_dark', 'prop'); c.rect(18, 37, 23, 37, 'wood_dark', 'prop')
+    c.rect(17, 39, 25, 45, 'burg_dark', 'prop'); c.rect(17, 39, 18, 45, 'burgundy', 'prop')
+    c.rect(17, 41, 25, 41, 'candle_dark', 'prop'); c.rect(17, 44, 25, 44, 'candle_dark', 'prop')
+    for x in (20, 23):
+        c.dot(x, 42, 'candle', 'prop'); c.dot(x, 43, 'candle', 'prop')
+    c.dot(20, 39, 'candle', 'prop'); c.dot(21, 39, 'candle', 'prop')
+    # head in profile, white hair swept back and up into the bun
+    c.ellipse(17, 20, 5, 5, 'skin', 'body', 'skin_dark', 'parchment')
+    c.dot(22, 21, 'skin', 'body')
+    c.ellipse(13, 12, 4, 3, 'white', 'hair', 'parchment', None)
+    c.rect(13, 15, 20, 16, 'white', 'hair'); c.rect(14, 14, 18, 14, 'white', 'hair')
+    c.rect(11, 16, 15, 22, 'white', 'hair'); c.rect(12, 23, 14, 23, 'parchment', 'hair')
+    c.line(11, 17, 11, 22, 'parchment', 'hair'); c.line(14, 18, 16, 16, 'parchment', 'hair')
+    c.dot(20, 19, 'black', 'body')
+    c.dot(19, 22, 'skin_dark', 'body')
+    c.line(20, 23, 21, 23, 'burg_dark', 'body')
+    c.outline('shadow')
+
+
 def portrait(c):
     from draw_portraits import face, eyes, nose, mouth
     c.ellipse(32, 68, 30, 22, 'plum', 'outfit', 'plum_dark', 'plum_light')

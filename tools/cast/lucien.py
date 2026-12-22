@@ -76,3 +76,60 @@ def portrait(c):
     c.rect(40, 17, 46, 18, 'candle_dark', 'prop')
     c.shift(0, 4)
     c.outline('shadow')
+
+
+def _side(f):
+    from cast_lib import new_fig
+    c = new_fig()
+    # far arm swings opposite
+    fx = {1: -2, 3: 2}.get(f, 0)
+    c.poly([(14, 19), (17, 19), (17 + fx, 29), (14 + fx, 29)], 'parch_dark', 'outfit')
+    c.rect(14 + fx, 30, 16 + fx, 32, 'skin_dark', 'body')
+    # legs: narrow, pointed shoes
+    if f in (0, 2):
+        c.rect(13, 34, 17, 44, 'fog_dark', 'outfit'); c.rect(16, 34, 16, 44, 'fog', 'outfit')
+        c.rect(13, 45, 20, 46, 'black', 'outfit')
+    else:
+        near, far = ('fog', 'fog_dark') if f == 1 else ('fog_dark', 'fog')
+        c.poly([(12, 34), (16, 34), (12, 45), (8, 45)], far, 'outfit')
+        c.poly([(14, 34), (18, 34), (22, 45), (18, 45)], near, 'outfit')
+        c.rect(7, 44, 11, 46, 'black', 'outfit'); c.rect(18, 45, 24, 46, 'black', 'outfit')
+    # waistcoat in profile
+    c.rect(13, 17, 20, 33, 'plum', 'outfit')
+    c.rect(13, 18, 14, 33, 'plum_dark', 'outfit'); c.rect(20, 23, 20, 33, 'plum_light', 'outfit')
+    c.poly([(13, 33), (21, 33), (19, 36)], 'plum_dark', 'outfit')
+    c.line(19, 17, 19, 22, 'white', 'outfit'); c.dot(18, 17, 'white', 'outfit'); c.dot(18, 18, 'white', 'outfit')
+    c.rect(15, 15, 18, 16, 'white', 'outfit'); c.dot(19, 17, 'burgundy', 'outfit')
+    c.dot(19, 25, 'candle', 'prop'); c.dot(19, 29, 'candle', 'prop')
+    # watch chain swag and fob
+    for (x, y) in ((19, 27), (18, 28), (17, 28), (16, 27)):
+        c.dot(x, y, 'candle', 'prop')
+    c.dot(19, 28, 'candle_dark', 'prop')
+    # near arm: white sleeve with a plum garter
+    ax = 13 + {1: 2, 3: -2}.get(f, 0)
+    c.poly([(13, 18), (17, 18), (ax + 4, 30), (ax, 30)], 'white', 'outfit')
+    c.line(12, 20, ax - 1, 29, 'shadow', 'outfit'); c.line(17, 20, ax + 4, 29, 'parch_dark', 'outfit')
+    mid = (13 + ax) // 2
+    c.rect(mid, 22, mid + 3, 22, 'plum_dark', 'outfit')
+    c.rect(ax, 29, ax + 3, 29, 'parch_dark', 'outfit')
+    c.rect(ax + 1, 30, ax + 3, 32, 'skin', 'body')
+    # head: slicked black hair, neat moustache
+    c.ellipse(17, 10, 5, 6, 'skin', 'body', 'skin_dark', 'parchment')
+    c.dot(22, 10, 'skin', 'body'); c.dot(22, 11, 'skin', 'body')              # nose
+    c.rect(13, 4, 20, 5, 'black', 'hair'); c.rect(12, 5, 16, 8, 'black', 'hair')
+    c.rect(12, 9, 14, 11, 'black', 'hair'); c.rect(13, 12, 14, 13, 'black', 'hair'); c.dot(21, 5, 'black', 'hair')
+    c.rect(15, 4, 17, 4, 'fog_dark', 'hair'); c.dot(16, 4, 'fog', 'hair')
+    c.dot(15, 10, 'skin_dark', 'body'); c.dot(15, 11, 'skin_dark', 'body')    # ear
+    c.dot(20, 10, 'black', 'body')
+    c.line(19, 13, 22, 13, 'black', 'hair')
+    # headband and the loupe flipped up over the brow
+    c.line(12, 7, 21, 7, 'wood_light', 'headwear')
+    c.rect(20, 3, 23, 6, 'candle_dark', 'headwear')
+    c.rect(20, 3, 20, 6, 'candle', 'headwear'); c.rect(20, 3, 23, 3, 'candle', 'headwear')
+    c.rect(23, 4, 24, 5, 'white', 'prop'); c.dot(24, 5, 'spectral', 'prop')
+    c.outline('shadow')
+    return c.px
+
+
+def side_frames():
+    return [_side(f) for f in range(4)]

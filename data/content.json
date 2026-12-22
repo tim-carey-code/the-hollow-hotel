@@ -7,7 +7,8 @@
     "item": "candle",
     "text": "A candle for reading, if you have one."
    },
-   "greeting": "Quiet rooms are hard to find these days. I hope yours is one."
+   "greeting": "Quiet rooms are hard to find these days. I hope yours is one.",
+   "luggage_line": "Thank you. There are books in there, mostly about other people's quiet rooms."
   },
   "margaret_soames": {
    "name": "Margaret Soames",
@@ -16,7 +17,8 @@
     "item": "tea",
     "text": "A cup of tea would be lovely."
    },
-   "greeting": "I do like a room that feels lived in. Warm, if you can manage it."
+   "greeting": "I do like a room that feels lived in. Warm, if you can manage it.",
+   "luggage_line": "Oh, you're kind. My late husband packed this case. I've never had the heart to repack it properly."
   },
   "oswin_tate": {
    "name": "Oswin Tate",
@@ -25,7 +27,8 @@
     "item": "candle",
     "text": "Something to read by, perhaps? A candle."
    },
-   "greeting": "I trust the hotel still keeps up appearances."
+   "greeting": "I trust the hotel still keeps up appearances.",
+   "luggage_line": "Careful with the corners. That case has been to better hotels than this, and it has never been carried up a hill by the owner."
   },
   "clara_dunn": {
    "name": "Clara Dunn",
@@ -34,7 +37,8 @@
     "item": "tea",
     "text": "Tea, please. Strong."
    },
-   "greeting": "They say this place has stories. I'd like a room that looks like it has."
+   "greeting": "They say this place has stories. I'd like a room that looks like it has.",
+   "luggage_line": "You carried it all the way up? There's a notebook in there full of other people's ghost stories. Maybe I'll add yours."
   },
   "vivienne": {
    "name": "Vivienne Ashcroft",
@@ -43,7 +47,8 @@
     "item": "tea",
     "text": "Tea, if it is no trouble. I write badly without it."
    },
-   "greeting": "I will need a quiet room. My pages do not like to be overheard."
+   "greeting": "I will need a quiet room. My pages do not like to be overheard.",
+   "luggage_line": "It is mostly paper. Paper is heavier than people think. So are first chapters."
   },
   "adrian": {
    "name": "Adrian Thorne",
@@ -52,7 +57,8 @@
     "item": "candle",
     "text": "A candle for the piano, if the house has one. I read better in warm light."
    },
-   "greeting": "I hear there is a ballroom with a piano. I promise to be gentle with it."
+   "greeting": "I hear there is a ballroom with a piano. I promise to be gentle with it.",
+   "luggage_line": "That's the music case's quieter brother. Socks and one good shirt. The shirt is for the ballroom."
   },
   "morgan": {
    "name": "Morgan Reed",
@@ -61,7 +67,8 @@
     "item": "tea",
     "text": "Tea, and a window that faces the sea if you have one. Light matters."
    },
-   "greeting": "Morgan Reed. I photograph overlooked places. Your back stairs are going to be famous."
+   "greeting": "Morgan Reed. I photograph overlooked places. Your back stairs are going to be famous.",
+   "luggage_line": "Mind the left side, that's the glass plates. The right side is all jumpers. I pack for darkrooms and for weather."
   }
  },
  "reservations": {
@@ -159,7 +166,9 @@
   "pastry": "a pastry",
   "sheet_music": "sheet music",
   "film": "a roll of film",
-  "pencil": "a pencil"
+  "pencil": "a pencil",
+  "luggage": "a guest's suitcase",
+  "fish": "a fresh fish"
  },
  "dialogue": {
   "intro_1": {
@@ -547,6 +556,7 @@
   }
  },
   "schedules": {
+   "nell": [{"from": "07:00", "to": "15:00", "map": "harbour", "spot": "stall"}],
    "barista": [{"from": "09:00", "to": "18:00", "map": "cafe", "spot": "counter", "shop_hours": true}],
    "lucien": [{"from": "09:00", "to": "18:00", "map": "antique", "spot": "counter", "shop_hours": true}],
    "rowan": [{"from": "09:00", "to": "18:00", "map": "repair", "spot": "workbench", "shop_hours": true}],
@@ -1047,6 +1057,87 @@
   "Hettie Moss": "hettie", "Beatrice Finch": "beatrice",
   "Harold Pike": "harold_pike", "Margaret Soames": "margaret_soames",
   "Oswin Tate": "oswin_tate", "Clara Dunn": "clara_dunn",
-  "Tilly Penn": "barista", "Honora Pell": "honora", "The Hollow": "hollow"
+  "Tilly Penn": "barista", "Nell Gannet": "nell", "Honora Pell": "honora", "The Hollow": "hollow"
+ },
+ "finds": {
+  "sea_glass": {
+   "name": "sea glass",
+   "value": 4,
+   "icon": "find_sea_glass"
+  },
+  "cockle_shell": {
+   "name": "a cockle shell",
+   "value": 2,
+   "icon": "find_cockle_shell"
+  },
+  "driftwood": {
+   "name": "driftwood",
+   "value": 3,
+   "icon": "find_driftwood"
+  },
+  "gull_feather": {
+   "name": "a gull feather",
+   "value": 2,
+   "icon": "find_gull_feather"
+  },
+  "lantern_scrap": {
+   "name": "a lantern scrap",
+   "value": 6,
+   "icon": "find_lantern_scrap"
+  },
+  "amber": {
+   "name": "a piece of amber",
+   "value": 6,
+   "icon": "find_amber"
+  },
+  "gull_egg": {
+   "name": "a gull's egg shell",
+   "value": 6,
+   "icon": "find_gull_egg"
+  },
+  "starfish": {
+   "name": "a starfish",
+   "value": 6,
+   "icon": "find_starfish"
+  }
+ },
+ "bottles": [
+  {
+   "id": "bottle_tea",
+   "day": 3,
+   "text": "A note in a lemonade bottle, the ink run by forty years of sea: 'To whoever finds this. The hotel has run out of tea. We are drinking hot water and calling it Ceylon. Send tea. Or a boat. Tea first. Room 101.'"
+  },
+  {
+   "id": "bottle_lights",
+   "day": 9,
+   "text": "A medicine bottle with a scrap of hotel notepaper inside: 'Ten past eleven. The lights have gone out up at the hotel. All of them at once, even the ones on the stair. The band has stopped. Somebody is still playing the piano.'"
+  },
+  {
+   "id": "bottle_waiter",
+   "day": 16,
+   "text": "A green bottle, corked with a wine cork: 'If you are reading this, I was right and the head waiter owes me a shilling. Bottles DO float. Signed, the boy who carried the luggage. P.S. Nobody tipped me.'"
+  },
+  {
+   "id": "bottle_mother",
+   "day": 30,
+   "text": "A small blue bottle with a folded letter: 'Dear Mother, the boats have stopped and I cannot come home tonight. The hotel is very grand and very cold. A lady here plays the piano for someone who has not come. I hope he comes. I hope I do too. Your loving Ivy.'"
+  },
+  {
+   "id": "bottle_keeper",
+   "day": 52,
+   "text": "A heavy bottle with a keeper's log page inside, one line ringed in pencil: 'Storm night. Counted the hotel's lamps from the gallery as usual. Counted one too many. E.R.'"
+  }
+ ],
+ "nell": {
+  "first": "Nell, that's me. Fish, mostly, and I'll buy whatever the tide brings you. You'll be the one up at the hotel. Ned Reed used to sit on that bench down the shore and count your windows every night. Said one of them was always wrong.",
+  "gossip": [
+   "The ferryman says there's a man on the mainland asking about the hotel. Wouldn't give his name. Wouldn't give a tip, either.",
+   "Low tide tonight. If you go down the shore, don't go past the point. The sand there's soft and the sea's in a hurry.",
+   "Lucien bought a mirror off the boat this morning. Says it's Georgian. Ferryman says it's Tuesday's.",
+   "My gran said the storm night was the only night in a hundred years the ferry didn't run. Until the ice, anyway.",
+   "Gulls have been at my stall since dawn. Cleverer than half the people on the boat, and better behaved.",
+   "Sea glass sells on the mainland. Green's common, blue's nice, and if you ever find red, you bring it straight to me.",
+   "Somebody's been leaving a lamp lit in the cave under the cliff. Nobody owns up to it, and nobody goes to look."
+  ]
  }
 }

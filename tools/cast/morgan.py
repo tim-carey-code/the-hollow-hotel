@@ -4,6 +4,8 @@ LEG_Y = 38
 BACK = 'burg_dark'
 HEAD_Y = 18
 
+from cast_lib import new_fig
+
 
 def rows(c, x, y, rs, legend, layer):
     for dy, r in enumerate(rs):
@@ -116,6 +118,85 @@ def down(c):
 def back(c):
     figure(c, True)
     c.outline('shadow')
+
+
+# ------------------------------------------------------------------ right-facing profile
+# x0=9, y0=5: the shaved side is toward us, the long fringe sweeps forward over the brow
+SIDE_ROWS = [
+    "...hhhhhh.....",
+    ".hhhBBBBBhh...",
+    "hhBBBBBBBBBBh.",
+    "dBBBBBBBBBBBd.",
+    "dhBBBBBBBBBBBd",
+    "ddhdBBBBBBBBd.",
+    "ddhdhBBSSBBBd.",
+    "dddhsSSSSSBd..",
+    ".ddhsSSSSsES..",
+    ".ddsSsSSSSSSS.",
+    "..dssSSSSSSS..",
+    "...sSSSSSbb...",
+    "....sSSSSSs...",
+    ".....sssss....",
+]
+SIDE_LEGEND = dict(HAIR, S='skin', s='skin_dark', E='black', b='burg_dark')
+
+
+def _leg(c, hip, foot, far):
+    """Trouser leg from x = hip and a tall boot whose heel is at x = foot."""
+    boot, lit = ('wood_dark', 'wood') if not far else ('black', 'wood_dark')
+    c.poly([(hip, 37), (hip + 4, 37), (foot + 5, 42), (foot + 1, 42)], 'fog_dark', 'outfit')
+    c.rect(foot, 42, foot + 4, 46, boot, 'outfit')
+    c.rect(foot, 42, foot + 1, 46, lit, 'outfit')
+    c.rect(foot + 5, 44, foot + 6, 46, boot, 'outfit')                                           # toe
+    c.rect(foot, 46, foot + 6, 46, 'black', 'outfit')
+    c.dot(foot + 3, 43, 'candle_dark', 'prop')
+
+
+def _side_frame(f):
+    c = new_fig()
+    if f in (0, 2):
+        _leg(c, 13, 12, False)
+    else:
+        _leg(c, 12, 6, f == 1)
+        _leg(c, 16, 19, f == 3)
+    # boxy jacket, seen side on: stocky, padded shoulders
+    c.rect(10, 19, 22, 37, 'candle_dark', 'outfit')
+    c.rect(10, 19, 11, 37, 'candle', 'outfit')
+    c.rect(21, 20, 22, 37, 'wood_light', 'outfit')
+    c.rect(10, 36, 22, 37, 'wood_light', 'outfit')
+    c.rect(18, 24, 21, 26, 'wood_light', 'outfit'); c.rect(18, 24, 21, 24, 'wood', 'outfit')       # chest pocket
+    c.rect(11, 33, 14, 35, 'wood_light', 'outfit'); c.rect(11, 33, 14, 33, 'wood', 'outfit')       # hip pocket
+    c.px.pop((10, 19), None); c.px.pop((22, 19), None)
+    # scarf wrap and the tail down the front
+    c.rect(10, 17, 22, 21, 'spec_dark', 'outfit')
+    c.rect(10, 17, 13, 18, 'spectral', 'outfit'); c.line(10, 21, 22, 21, 'fog_dark', 'outfit')
+    c.rect(20, 22, 22, 28, 'spec_dark', 'outfit'); c.line(20, 22, 20, 28, 'spectral', 'outfit')
+    c.line(20, 27, 22, 27, 'white', 'outfit')
+    # camera at the hip, then the near arm over the jacket holding it (one dark edge all round the sleeve)
+    dx = {0: 0, 1: -1, 2: 0, 3: 1}[f]
+    c.line(19, 21, 19 + dx, 29, 'wood_dark', 'prop')
+    x = 17 + dx
+    c.rect(x, 29, x + 6, 35, 'black', 'prop'); c.rect(x, 29, x + 6, 29, 'white', 'prop')
+    c.rect(x + 1, 27, x + 3, 28, 'black', 'prop')
+    c.rect(x + 2, 31, x + 5, 34, 'fog_light', 'prop'); c.rect(x + 3, 32, x + 4, 33, 'fog_dark', 'prop')
+    c.rect(x + 7, 31, x + 8, 34, 'fog_dark', 'prop'); c.rect(x + 8, 32, x + 8, 33, 'spectral', 'prop')   # lens
+    sleeve = {(i, j) for i in range(13, 18) for j in range(22, 31)} | {(i, j) for i in range(18, 20) for j in range(28, 31)}
+    sleeve = {(i + dx, j) for i, j in sleeve} - {(13 + dx, 22), (17 + dx, 22), (13 + dx, 30)}
+    for i, j in sleeve:
+        for p in ((i - 1, j), (i + 1, j), (i, j + 1), (i, j - 1)):
+            if p not in sleeve:
+                c.dot(p[0], p[1], 'wood_dark', 'outfit')
+    for i, j in sleeve:
+        c.dot(i, j, 'candle' if i <= 14 + dx else 'candle_dark', 'outfit')
+    c.rect(20 + dx, 29, 21 + dx, 31, 'skin', 'body'); c.line(20 + dx, 31, 21 + dx, 31, 'skin_dark', 'body')   # hand
+    rows(c, 9, 5, SIDE_ROWS, {k: v for k, v in SIDE_LEGEND.items() if k in 'hBd'}, 'hair')
+    rows(c, 9, 5, SIDE_ROWS, {k: v for k, v in SIDE_LEGEND.items() if k in 'sSEb'}, 'body')
+    c.outline('shadow')
+    return c.px
+
+
+def side_frames():
+    return [_side_frame(f) for f in range(4)]
 
 
 def portrait(c):
