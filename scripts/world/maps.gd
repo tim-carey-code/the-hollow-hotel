@@ -98,7 +98,9 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 	match map_id:
 		"lobby":
 			out.append(_p("door_owner", "Owner's quarters", Rect2(24, 60, 36, 36), "door_normal"))
-			out.append(_p("shelf", "Candle shelf", Rect2(68, 64, 44, 32), "shelf", true))
+			# Stand 6 px left of the rect centre: the bench's left edge (x 99) otherwise grazes the
+			# walk-up column (14x10 player body + a few px of movement overshoot snag on its corner).
+			out.append(_p("shelf", "Candle shelf", Rect2(68, 64, 44, 32), "shelf", true, Vector2(84, 118)))
 			out.append(_p("kettle", "Tea kettle", Rect2(120, 72, 26, 24), "kettle", true))
 			out.append(_p("rest_bench", "Lobby bench", Rect2(99, 158, 68, 24), "rest_bench", true))
 			var locked105: bool = s.room_condition("room_105") == "locked"
