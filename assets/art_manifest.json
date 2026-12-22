@@ -161,8 +161,8 @@
   "source": "aseprite"
  },
  "char_player.png": {
-  "export_hash": "3453dea206904dffe7b280b1cb1ffd5db01ba7535186bf7e6f3abefbd3445116",
-  "hash": "94e5f4ca6d36e77e25a180393c331e0e978ca99a0c6e9de5948862c9d938221f",
+  "export_hash": "5a408beebbfcecfc9a53f2d2e2565ba320833d79e7c669f630d21bd84e1c96d7",
+  "hash": "eaf2de717c7d5e19f972581ec346c74972a25528840d1ba3a4df80032888f32e",
   "kind": "character",
   "path": "art_src/characters/player.aseprite",
   "source": "aseprite"

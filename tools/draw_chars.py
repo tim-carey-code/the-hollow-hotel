@@ -53,14 +53,57 @@ def back_view(grid, repl, y1):
     return out
 
 
-def build_frames(down, walk, back):
+def player_side():
+    """Right-facing profile (left is its mirror): idle, stride, idle, stride with the other leg forward."""
+    def grid(spans):
+        g = [['.'] * W for _ in range(H)]
+        for y, x, text in spans:
+            for i, c in enumerate(text):
+                if c != '.':
+                    g[y][x + i] = c
+        return g
+    head = [(9, 12, 'KKKKKKK'), (10, 11, 'KHHHHHHHK'), (11, 11, 'KHHHHHHHHK'), (12, 11, 'KHHhhhHHHK'),
+            (13, 11, 'KHHHHSSSHK'), (14, 11, 'KHHHHSSSSK'), (15, 11, 'KHHHsSSESK'), (16, 11, 'KHHHsSSSSSK'),
+            (17, 11, 'KHHsSSSSSK'), (18, 12, 'KHsSSSSK'), (19, 13, 'KsSSSK')]
+
+    def torso(swing):   # swing: how far the near arm has moved forward (-1, 0, 1)
+        rows = ['KWWSSWWK', 'KVWWWWWWWK'] + ['KVVVVVVVWK', 'KVVVVVVVWK', 'KVVVVVVVCK', 'KVVVVVVVWK',
+                'KVVVVVVVWK', 'KVVVVVVVCK', 'KVVVVVVVWK', 'KVVVVVVVWK', 'KVVVVVVVCK']
+        out = [(20 + i, 12 if i == 0 else 11, r) for i, r in enumerate(rows)]
+        for i, y in enumerate(range(22, 31)):   # white sleeve, then the hand
+            x = 14 + (swing if y >= 26 else 0)
+            out.append((y, x, 'vWWv' if y < 28 else ('vSSv' if y < 30 else 'vssv')))
+        return out
+    waist = [(31, 11, 'KbbbbbbbbK'), (32, 11, 'KbbbbbbbbK'), (33, 11, 'KbbbbbbCbK'),
+             (34, 11, 'KTTTTTTTTK'), (35, 11, 'KTTTTTTTTK')]
+    stand = [(y, 12, 'KTTTTTTK') for y in range(36, 44)] + [(y, 12, 'KooooooooK') for y in range(44, 47)]
+
+    def stride(back, front):
+        out = [(36, 12, 'K%sTT%sK' % (back * 2, front * 2)), (37, 11, 'K%sTT%sK' % (back * 3, front * 3))]
+        for y, gap in ((38, 0), (39, 1), (40, 1), (41, 2), (42, 2), (43, 3)):
+            out.append((y, 12 - gap - 2, 'K%sK' % (back * 3)))
+            out.append((y, 15 + gap, 'K%sK' % (front * 3)))
+        for y in range(44, 47):
+            out.append((y, 7, 'KooooK'))
+            out.append((y, 18, 'KoooooK'))
+        return out
+    idle = grid(head + torso(0) + waist + stand)
+    return [idle, grid(head + torso(1) + waist + stride('g', 'T')),
+            idle, grid(head + torso(-1) + waist + stride('T', 'g'))]
+
+
+SIDE = {'player': player_side}
+
+
+def build_frames(down, walk, back, side=None):
     """down: 48 strings. walk(grid, step) -> grid for step 1 (frames 2) and 3 (frame 4).
     back: (repl map, last head row). Returns 16 grids."""
     d0 = [list(r) for r in down]
     d = [d0, walk(d0, 1), d0, walk(d0, 3)]
     frames = list(d)
-    frames += [mirror(g) for g in d]       # left
-    frames += [list(map(list, g)) for g in d]  # right
+    right = side() if side else [list(map(list, g)) for g in d]
+    frames += [mirror(g) for g in (right if side else d)]   # left
+    frames += right
     frames += [back_view(g, back[0], back[1]) for g in d]  # up
     return frames
 
@@ -295,7 +338,7 @@ def main():
             continue
         for r in down:
             assert len(r) == W, (cid, r)
-        frames = build_frames(down, walk, back)
+        frames = build_frames(down, walk, back, SIDE.get(cid))
         with tempfile.NamedTemporaryFile('w', suffix='.lua', delete=False) as f:
             f.write(lua_for(cid, frames, legend, layer_of, out))
             lua = f.name
