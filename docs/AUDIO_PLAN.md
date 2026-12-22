@@ -1,6 +1,6 @@
 # Audio plan
 
-**Status:** approved 2026-12-21 (section 13). No slice is built yet. The music cues exist as MIDI drafts in `art_src/audio/midi/`.
+**Status:** approved 2026-12-21 (section 13). S1 is built (section 9). The music cues exist as MIDI drafts in `art_src/audio/midi/`.
 
 Four roles audited every current sound: sound designer, composer, game designer, and accessibility/QA. **None of them could hear anything.** Verdicts come from the synthesis code, call sites, measurements, spectrograms and an instrumented browser run. Items marked **EAR** need Tim to listen.
 
@@ -407,6 +407,15 @@ Stable Audio 3 uses the [Stability AI Community License](https://huggingface.co/
 4. The validator passes on every shipped file, except spectrum exceptions listed for sounds S2 replaces.
 5. The browser test finds no audio errors and no peak above -1 dBFS.
 6. Existing saves load, with `SAVE_VERSION` unchanged.
+
+**Built 2026-12-22. What we learned:**
+- **Unloading works, but not through Godot.** Freeing the player and stream leaves the decoded track in browser memory, and `unregister_stream_as_sample` isn't available to scripts in 4.8. `Platform.release_sample` asks the engine's own web driver to drop it (`GodotAudio.sample_driver.removeStream`). Recheck this after any engine upgrade; `tests/e2e/audio.mjs` fails if it stops working.
+- `play(from_position)`, nested buses, mute and volume all work in the browser. Bus effects don't, so ducking is a volume tween.
+- A track is decoded in one go the first time it plays. Watch for a hitch when S3 adds longer pieces.
+- Measured in the browser: worst stack -1.5 dBFS peak (limit -1), a scare -8.7, a reduced scare -14.7, and one music track in memory at a time.
+- That worst stack plays both scares, which still share one file, plus six other sounds. S2 adds louder moments only inside this limit.
+
+**Moved to S2, with the recordings they need:** staggered cues, music fading out before a haunting and the quiet after it, captions for a sound stopping, and a separate sound for the corridor lamps (they still share the mirror's).
 
 ### S2: Clear clues
 **Scope:** every row marked S2. Undercroft and sea backgrounds, the waltz condition, staggered cues, and no hotel music in the Undercroft.
