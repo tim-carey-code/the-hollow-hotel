@@ -444,6 +444,8 @@ Stable Audio 3 uses the [Stability AI Community License](https://huggingface.co/
 4. The memory and file budgets pass.
 5. Every P1 row is built, or listed in `FEATURES.md` as a gap Tim accepted.
 
+**Built 2026-12-22 (places and ambience; music still pending).** All map music states and area beds follow section 3 in `scripts/core/sound_rules.gd`, with per-map rules tests and the audio checker; clock tick pauses with game time; the unease layer is allowed only while something is pending and never in the lobby, owner's quarters, corridor, Undercroft or memories; the Undercroft/memories/corridor take no seasonal weather. Every P1 place sound is built and captioned (including stone, wet-stone and shingle steps, doors, Undercroft voices/notes, `floor_note`, `long_breath`, `cave_breath`, Adrian's performance, `piano_detuned`, `clock_tick`, and the season beds). `music_night_unease` and `music_waltz_complete` are listed as pending in `data/audio.json`. **Waiting on Tim:** approve `hotel_day` from the MIDI drafts, then supply the Reaper rough mixes for the six pieces; `night_unease.mid` has not been drafted. The P2 cut list is in `FEATURES.md` and awaits Tim's agreement.
+
 ### S4: Final mix (part of 6f)
 **Done when:**
 1. Tim completes the listening checklist in section 11.
