@@ -8,7 +8,8 @@ All assets are original (no third-party art, audio or fonts shipped; the UI uses
 | `assets/art/char_*.png`, `portrait_*.png`, `ui_*.png`, `bg_harbour.png`, `bg_shore.png`, `bg_shore_low.png`, `bg_town.png`, `find_*.png` and every prop with a source in `art_src/props/` | `python3 tools/export_art.py` (Aseprite batch CLI) from the sources above | Project-owned, original |
 | other `assets/art/*.png` | `python3 tools/gen_art.py` (stdlib pixel canvas); it skips every asset the manifest marks `aseprite` | Project-owned, original |
 | `assets/art_manifest.json` | Written by `export_art.py`: per asset its source kind, Aseprite path, `hash` (of the `.aseprite` source) and `export_hash` (of the exported PNG); `validate_art.py` checks both, so an edited-but-unexported source and a hand-edited PNG both fail | n/a |
-| `assets/audio/*.ogg` | `python3 tools/gen_audio.py` (additive synthesis, ffmpeg/libvorbis encode) | Project-owned, original |
+| `assets/audio/*.ogg` | `python3 tools/gen_audio.py` (additive synthesis, ffmpeg/libvorbis encode); `door.ogg` is built from the takes below | Project-owned, original, except `door.ogg` (AI-generated) |
+| `tools/audio_sources/*.wav` | Stable Audio 3 Small-SFX, run locally; each take's prompt and seed in the `.json` beside it; picked by ear by Tim (latch 3, close 1); not shipped | AI-generated; Stability AI Community License and Gemma terms (**read before release**, declare on Steam) |
 | `art_src/audio/midi/*.mid` | `python3 tools/gen_midi.py` (theme read from `gen_audio.py`); sources for the Reaper versions, not shipped | Project-owned, original |
 
 ## Art rules (enforced by `python3 tools/validate_art.py`)
@@ -21,7 +22,7 @@ All assets are original (no third-party art, audio or fonts shipped; the UI uses
 Rain loop, fire loop, reception bell, footstep, creak, door, UI click, pickup, coin, haunt sting, and three states of one A-minor theme: `music_day` (piano + cello), `music_night` (same melody an octave down, slower, detuned with sparse dissonant notes and a tritone drone), `music_memory` (music-box timbre with echoes). Sounds that matter to the story also appear as captions (Menu > Sound and captions).
 
 ### Sound files
-All mono Ogg Vorbis from `tools/gen_audio.py`, project-owned and original, no AI or third-party audio. Loudness targets and budgets are in `docs/AUDIO_PLAN.md` section 7; `python3 tools/validate_audio.py` checks every file and that it has a row here. Which event plays which file, and how loud, is in `data/audio.json`.
+All mono Ogg Vorbis from `tools/gen_audio.py`, no third-party audio. All are original synthesis except `door`, which is AI-generated (see the table above). Loudness targets and budgets are in `docs/AUDIO_PLAN.md` section 7; `python3 tools/validate_audio.py` checks every file and that it has a row here. Which event plays which file, and how loud, is in `data/audio.json`.
 
 | File | Use |
 |---|---|

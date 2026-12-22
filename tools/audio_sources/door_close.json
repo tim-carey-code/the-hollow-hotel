@@ -1,0 +1,18 @@
+{
+  "name": "door_close",
+  "take": 1,
+  "seed": 431439278,
+  "prompt": "TrackType: SFX, A heavy old wooden interior door closing gently, soft wooden thud then the latch catching with a click, dry, close microphone, no creak, no music, no voice",
+  "steps": 8,
+  "generated_seconds": 2.0,
+  "sample_rate": 44100,
+  "stats": {
+    "duration_s": 0.893,
+    "peak_db": -3.0,
+    "raw_peak_db": -2.4,
+    "flags": []
+  },
+  "model": "Stable Audio 3 Small-SFX (optimized/tflite, backend default precision)",
+  "code": "Stability-AI/stable-audio-3@4007b6f",
+  "generated_on": "2026-12-22"
+}

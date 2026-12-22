@@ -171,10 +171,25 @@ def coin():
     add(out, 0, tone(hz(88), 0.4, [(1, 1), (2.01, 0.4)], 9, attack=0.001))
     add(out, int(0.07 * SR), tone(hz(95), 0.4, [(1, 1), (2.01, 0.4)], 8, attack=0.001)); return out
 
+def source(name, start=0.0, end=None, fade=0.0):
+    """A picked Stable Audio take from tools/audio_sources (16-bit mono, 44.1 kHz), at SR."""
+    with wave.open(os.path.join(os.path.dirname(__file__), 'audio_sources', name + '.wav')) as w:
+        assert (w.getnchannels(), w.getsampwidth(), w.getframerate()) == (1, 2, SR * 2), name
+        raw = w.readframes(w.getnframes())
+    pcm = struct.unpack('<%dh' % (len(raw) // 2), raw)
+    mono = [(pcm[i] + pcm[i + 1]) / 65536 for i in range(0, len(pcm) - 1, 2)]   # 44.1 kHz down to SR
+    out = mono[int(start * SR):None if end is None else int(end * SR)]
+    n = int(fade * SR)
+    for i in range(n):
+        out[-1 - i] *= i / n
+    return out
+
 def door():
-    out = [0.0] * int(0.9 * SR)
-    add(out, 0, [math.sin(TAU * 60 * i / SR) * math.exp(-i / SR * 14) for i in range(int(0.3 * SR))], 0.9)
-    add(out, int(0.1 * SR), creak(), 0.5); return out
+    # the latch clicks open, then the door shuts behind you
+    out = [0.0] * int(1.25 * SR)
+    add(out, 0, source('door_latch', 0.08, 0.65, 0.2))
+    add(out, int(0.38 * SR), source('door_close'))
+    return out
 
 def sting():
     out = [0.0] * int(3.0 * SR)

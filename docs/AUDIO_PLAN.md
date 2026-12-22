@@ -58,7 +58,7 @@ Steps A-E from the first discussion map to the slices like this:
 | `bell` | Replace | New brass reception bell, still an **A** because Adrian names the note. The old file becomes `chime_far` | S2 |
 | `creak` | Replace | Split into one sound per meaning | S2 |
 | `step` | Replace | Recorded wood footsteps, several takes | S2 |
-| `door` | Replace | Plain latch with no creak, then a small door family | S2 |
+| `door` | Replaced 2026-12-22 (Stable Audio latch and close) | Then a small door family | S2 |
 | `rain` | Fix, then replace | Repair the seam in S1; separate indoor and outdoor rain later | S1, S3 |
 | `gulls` | Replace | Single calls scattered over a sea background | S3 |
 | `shingle_step` | Fix, then replace | Lower the peak in S1; recorded gravel later | S1, S3 |
