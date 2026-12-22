@@ -21,7 +21,7 @@ async function moveAxis(axis, target){
   const [neg,pos] = axis==='x' ? ['KeyA','KeyD'] : ['KeyW','KeyS'];
   for(let i=0;i<400;i++){
     const s=await S(); const p=s.world.player[axis==='x'?0:1]; const d=target-p;
-    if(Math.abs(d)<=3) break;
+    if(Math.abs(d)<=(axis==='x'?1.5:3)) break;   // x is tight: 2 px off the shelf's spot catches the bench corner
     const k = d>0?pos:neg;
     await page.keyboard.down(k); await sleep(Math.min(120, Math.max(20, Math.abs(d)/90*1000*0.6))); await page.keyboard.up(k); await sleep(25);
   }
