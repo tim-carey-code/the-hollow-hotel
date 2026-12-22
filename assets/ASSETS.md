@@ -40,5 +40,5 @@ Generated draft props: wooden lobby bench (`rest_bench`, 64×32) and upholstered
 - `art_src/props/<id>.aseprite`: one frame exports `<id>.png`, N frames export `<id>_0..N-1.png` (the ferry's smoke).
 - A scene with a `tide` layer (the Shore) also exports `bg_<id>_low.png` with that layer hidden. The deep-water blocker at high tide has no sprite.
 - `art_src/icons/find_<item>.aseprite`: the 16x16 find icons.
-- **Provenance (AI disclosure).** The 6c exterior art was drawn on 2026-12-21 by an AI coding agent (Claude) scripting Aseprite through its MCP server, from Tim's written direction and `docs/PHASE6_PLAN.md` section 3.8; no image generator and no third-party art was used. Tim approved the harbour style board that day; the Shore, town, props and icons follow it and await his review.
+- **Provenance (AI disclosure).** The 6c exterior art was drawn on 2026-12-21 by an AI coding agent (Claude) scripting Aseprite through its MCP server, from Tim's written direction and `docs/PHASE6_PLAN.md` section 3.8; no image generator and no third-party art was used. Tim approved the harbour style board that day; he approved the Shore, town, props, icons and the cast's side-profile walk frames after playing them the same day.
 - The doors on the exterior maps are the shared generated door sprites.
