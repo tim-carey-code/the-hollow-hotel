@@ -80,3 +80,57 @@ def portrait(c):
     mouth(c, 32, 39, 'burg_dark')
     c.shift(0, 4)
     c.outline('shadow')
+
+
+def _side(f):
+    from cast_lib import new_fig
+    c = new_fig()
+    # legs, pale spats and polished shoes
+    if f in (0, 2):
+        c.rect(13, 40, 17, 44, 'fog_dark', 'outfit'); c.rect(16, 40, 16, 43, 'fog', 'outfit')
+        c.rect(13, 44, 18, 44, 'parch_dark', 'outfit'); c.rect(13, 45, 20, 46, 'black', 'outfit')
+        c.dot(17, 45, 'fog_light', 'outfit')
+    else:
+        near, far = ('fog', 'fog_dark') if f == 1 else ('fog_dark', 'fog')
+        c.poly([(12, 40), (16, 40), (12, 45), (8, 45)], far, 'outfit')
+        c.poly([(15, 40), (19, 40), (23, 45), (19, 45)], near, 'outfit')
+        c.rect(8, 43, 11, 43, 'parch_dark', 'outfit'); c.rect(19, 44, 22, 44, 'parch_dark', 'outfit')
+        c.rect(7, 44, 11, 46, 'black', 'outfit'); c.rect(19, 45, 24, 46, 'black', 'outfit')
+        c.dot(22, 45, 'fog_light', 'outfit')
+    # frock coat: upright back, chest out, tails flaring behind
+    flare = 1 if f in (1, 3) else 0
+    c.poly([(13, 20), (18, 20), (20, 23), (19, 31), (21, 42), (8 - flare, 42), (12, 31), (12, 22)], 'burgundy', 'outfit')
+    c.poly([(12, 22), (13, 20), (13, 31), (10 - flare, 42), (8 - flare, 42), (12, 31)], 'burg_dark', 'outfit')
+    c.rect(8 - flare, 41, 20, 42, 'burg_dark', 'outfit')
+    c.line(19, 33, 20, 40, 'plum_light', 'outfit')
+    # waistcoat edge, cravat, watch chain
+    c.line(19, 23, 18, 32, 'plum_dark', 'outfit'); c.line(18, 21, 18, 30, 'plum_dark', 'outfit')
+    for y in (25, 28, 31):
+        c.dot(19, y, 'candle', 'prop')
+    c.rect(15, 18, 19, 19, 'white', 'outfit'); c.rect(18, 20, 20, 22, 'white', 'outfit'); c.dot(19, 21, 'candle_dark', 'prop')
+    # near arm, white glove
+    ax = 14 + {1: 2, 3: -2}.get(f, 0)
+    c.poly([(13, 21), (17, 21), (ax + 3, 34), (ax, 34)], 'burgundy', 'outfit')
+    c.line(12, 23, ax - 1, 33, 'black', 'outfit'); c.line(17, 23, ax + 3, 33, 'burg_dark', 'outfit')
+    c.line(13, 22, ax, 33, 'plum_light', 'outfit')
+    c.rect(ax, 34, ax + 2, 36, 'white', 'prop'); c.dot(ax + 2, 36, 'parch_dark', 'prop')
+    # head: long face, side-whisker, monocle, moustache
+    c.ellipse(16, 14, 5, 4, 'skin', 'body', 'skin_dark', 'parchment')
+    c.dot(21, 13, 'skin', 'body'); c.dot(21, 14, 'skin', 'body'); c.dot(22, 14, 'skin', 'body')    # nose
+    c.rect(11, 10, 13, 15, 'black', 'hair'); c.rect(14, 10, 15, 14, 'black', 'hair')
+    c.dot(13, 14, 'skin_dark', 'body')
+    c.line(17, 11, 19, 11, 'black', 'hair')
+    c.rect(17, 12, 19, 14, 'candle_dark', 'prop'); c.dot(18, 13, 'black', 'body')
+    c.line(19, 15, 17, 20, 'candle_dark', 'prop')
+    c.rect(18, 16, 21, 16, 'black', 'prop'); c.dot(18, 17, 'black', 'prop')
+    # top hat
+    c.rect(12, 3, 19, 7, 'black', 'headwear')
+    c.rect(12, 3, 13, 7, 'fog_dark', 'headwear'); c.rect(12, 3, 19, 3, 'fog', 'headwear')
+    c.rect(12, 7, 19, 7, 'burgundy', 'headwear'); c.dot(12, 7, 'plum_light', 'headwear')
+    c.rect(10, 8, 22, 9, 'black', 'headwear'); c.rect(10, 8, 11, 8, 'fog_dark', 'headwear')
+    c.outline('shadow')
+    return c.px
+
+
+def side_frames():
+    return [_side(f) for f in range(4)]

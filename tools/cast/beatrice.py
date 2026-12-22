@@ -47,6 +47,41 @@ def down(c):
     c.outline('shadow')
 
 
+def side(c):
+    """Right-facing profile: bun at the back, half-moon glasses on the nose, book clutched in front."""
+    c.rect(12, 46, 16, 47, 'black', 'outfit'); c.rect(17, 46, 21, 47, 'black', 'outfit')
+    c.poly([(13, 35), (19, 35), (20, 46), (11, 46)], 'fog', 'outfit')
+    c.rect(11, 40, 12, 45, 'fog_dark', 'outfit'); c.line(18, 39, 19, 43, 'fog_light', 'outfit')
+    c.rect(11, 44, 20, 45, 'fog_dark', 'outfit')
+    from draw_portraits import Canvas
+    u = Canvas(32, 48)
+    # jacket: fitted, a little bent at the upper back
+    u.poly([(13, 22), (18, 22), (20, 26), (21, 37), (10, 37), (10, 27), (11, 24)], 'plum', 'outfit')
+    u.line(10, 27, 10, 36, 'plum_dark', 'outfit', 2)
+    u.rect(10, 36, 21, 36, 'plum_dark', 'outfit'); u.rect(10, 37, 21, 37, 'candle_dark', 'outfit')
+    u.line(18, 22, 20, 27, 'candle', 'outfit'); u.dot(19, 23, 'white', 'outfit'); u.dot(19, 24, 'burgundy', 'outfit')
+    # reservation book held to the chest
+    u.rect(19, 26, 23, 35, 'wood', 'prop'); u.rect(19, 26, 19, 35, 'wood_dark', 'prop')
+    u.rect(22, 27, 22, 34, 'white', 'prop'); u.rect(20, 26, 23, 26, 'wood_light', 'prop'); u.dot(23, 30, 'candle', 'prop')
+    # near arm wrapped round it
+    u.poly([(13, 24), (17, 24), (17, 30), (14, 33), (12, 31)], 'plum_light', 'outfit')
+    u.line(14, 31, 20, 32, 'plum_light', 'outfit', 3)
+    u.rect(20, 31, 20, 33, 'candle', 'outfit'); u.rect(21, 31, 23, 33, 'skin', 'body')
+    # head: old, kind face in profile, neat bun, half-moon glasses
+    u.ellipse(12, 10, 3, 3, 'white', 'hair', 'parch_dark', None)
+    u.ellipse(16, 16, 5, 5, 'skin', 'body', 'skin_dark', 'parchment')
+    u.dot(21, 17, 'skin', 'body')
+    u.rect(12, 11, 19, 12, 'white', 'hair'); u.rect(11, 12, 20, 13, 'white', 'hair'); u.rect(11, 14, 14, 17, 'white', 'hair')
+    u.rect(12, 18, 13, 19, 'white', 'hair'); u.line(11, 13, 11, 17, 'parch_dark', 'hair'); u.line(13, 15, 16, 12, 'parchment', 'hair')
+    u.dot(19, 15, 'black', 'body')
+    u.line(18, 16, 20, 16, 'candle_dark', 'prop'); u.dot(19, 17, 'white', 'prop'); u.line(15, 15, 17, 16, 'candle_dark', 'prop')
+    u.line(19, 19, 20, 19, 'burg_dark', 'body'); u.dot(18, 18, 'skin_dark', 'body')
+    u.rect(14, 22, 19, 22, 'white', 'outfit')
+    u.shift(0, 2)
+    c.px.update(u.px)
+    c.outline('shadow')
+
+
 def portrait(c):
     from draw_portraits import face, eyes, nose, mouth
     # plum jacket, narrow shoulders, white shirt, brass piping
@@ -104,5 +139,7 @@ def frames():
                         px[(x, y - 1)] = px[(x, y)]
             out.append(px)
         return out
-    dw = walks(d)
-    return dw + [L._mirror(g) for g in dw] + dw + walks(back)
+    s = L.new_fig()
+    side(s)
+    r = walks(s.px)
+    return walks(d) + [L._mirror(g) for g in r] + r + walks(back)

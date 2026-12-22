@@ -14,6 +14,7 @@ Module contract (module-level names):
   def down(c)      paint the figure onto Canvas c (32x48)
   def portrait(c)  paint the bust onto Canvas c (64x64)
   optional  def side(c)  paint a RIGHT-facing profile; default is the mirrored down view for left/right
+  optional  def side_frames()  4 RIGHT-facing pixel dicts (use when side()'s automatic walk looks wrong)
   optional  def back(c)  paint the back view; default derives it from down()
   optional  def frames()  return all 16 pixel dicts yourself ({(x, y): (colour, layer)}); then KIND/BACK/HEAD_Y are unused
   portrait is optional (Pip has none)
@@ -113,7 +114,11 @@ def derive_frames(mod):
         back = _default_back(down, mod)
     walks = lambda base: [_walk(base, mod, f) for f in range(4)]
     d = walks(down)
-    right = walks(side)
+    if hasattr(mod, 'side_frames'):   # 4 hand-drawn right-facing frames: idle, stride, idle, other stride
+        side, mirror_side = None, False
+        right = mod.side_frames()
+    else:
+        right = walks(side)
     left = [_mirror(g) for g in right] if not mirror_side else [_mirror(g) for g in d]
     if mirror_side:
         right = d

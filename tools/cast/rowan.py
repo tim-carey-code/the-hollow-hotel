@@ -94,3 +94,60 @@ def portrait(c):
     mouth(c, 32, 38)
     c.shift(0, 4)
     c.outline('shadow')
+
+
+def _side(f):
+    from cast_lib import new_fig
+    c = new_fig()
+
+    def plank():   # board resting on the far shoulder: low end ahead, high end behind
+        for x in range(1, 31):
+            y = int(round(9 + (x - 1) * 17 / 29.0))
+            c.dot(x, y, 'wood_light', 'prop'); c.dot(x, y + 1, 'wood_light', 'prop')
+            c.dot(x, y + 2, 'wood', 'prop'); c.dot(x, y + 3, 'wood_dark', 'prop')
+
+    plank()
+    c.dot(3, 11, 'wood_dark', 'prop')
+    # legs: heavy trousers, big boots (same frame of reference as down(): rows are cut by 3 below)
+    if f in (0, 2):
+        c.rect(11, 37, 19, 44, 'fog_dark', 'outfit'); c.rect(16, 37, 18, 44, 'fog', 'outfit')
+        c.rect(11, 45, 22, 46, 'black', 'outfit')
+    else:
+        near, far = ('fog', 'fog_dark') if f == 1 else ('fog_dark', 'fog')
+        c.poly([(10, 37), (16, 37), (11, 45), (6, 45)], far, 'outfit')
+        c.poly([(14, 37), (20, 37), (25, 45), (20, 45)], near, 'outfit')
+        c.rect(5, 44, 10, 46, 'black', 'outfit'); c.rect(20, 45, 26, 46, 'black', 'outfit')
+    # barrel torso, apron down the front
+    c.poly([(11, 18), (20, 18), (23, 22), (23, 37), (9, 37), (8, 23)], 'parchment', 'outfit')
+    c.poly([(8, 23), (11, 18), (11, 37), (9, 37)], 'parch_dark', 'outfit')
+    c.poly([(19, 22), (23, 23), (24, 42), (18, 42)], 'wood', 'outfit')
+    c.line(23, 24, 23, 41, 'wood_dark', 'outfit'); c.rect(18, 42, 24, 42, 'wood_dark', 'outfit')
+    c.line(17, 18, 20, 22, 'wood_dark', 'outfit')
+    c.line(9, 31, 18, 31, 'wood_dark', 'outfit')                                   # apron tie
+    c.rect(20, 29, 22, 35, 'wood_dark', 'outfit')                                  # pocket
+    c.rect(21, 27, 22, 30, 'wood_light', 'prop'); c.rect(20, 26, 23, 26, 'black', 'prop')   # hammer
+    # near arm: rolled sleeve, thick forearm
+    ax = 12 + {1: 2, 3: -2}.get(f, 0)
+    c.poly([(12, 19), (18, 19), (ax + 6, 27), (ax, 27)], 'white', 'outfit')
+    c.line(11, 21, ax - 1, 26, 'wood', 'outfit'); c.line(18, 21, ax + 6, 26, 'parch_dark', 'outfit')
+    c.rect(ax, 26, ax + 5, 26, 'parch_dark', 'outfit')
+    c.rect(ax + 1, 27, ax + 4, 36, 'skin', 'body'); c.rect(ax + 1, 27, ax + 1, 36, 'skin_dark', 'body')
+    c.line(ax, 27, ax, 36, 'wood_dark', 'body'); c.line(ax + 5, 27, ax + 5, 36, 'wood_dark', 'body')
+    # head: broad, stubbled jaw, flat cap with a short peak to the front
+    c.ellipse(17, 12, 6, 6, 'skin', 'body', 'skin_dark', 'parchment')
+    c.dot(23, 12, 'skin', 'body'); c.dot(23, 13, 'skin', 'body')
+    c.rect(15, 15, 21, 17, 'skin_dark', 'body')
+    c.rect(11, 9, 13, 14, 'wood_dark', 'hair'); c.rect(14, 9, 14, 11, 'wood_dark', 'hair')
+    c.dot(15, 12, 'skin_dark', 'body'); c.dot(15, 13, 'skin_dark', 'body')         # ear
+    c.dot(20, 12, 'black', 'body'); c.line(19, 11, 21, 11, 'wood_dark', 'hair')
+    c.dot(21, 16, 'burg_dark', 'body'); c.dot(22, 16, 'burg_dark', 'body')
+    c.rect(12, 4, 20, 4, 'fog', 'headwear'); c.rect(11, 5, 22, 7, 'fog', 'headwear'); c.rect(10, 6, 10, 8, 'fog', 'headwear')
+    c.rect(11, 5, 13, 7, 'fog_light', 'headwear'); c.rect(12, 4, 16, 4, 'fog_light', 'headwear')
+    c.rect(11, 8, 23, 8, 'fog_dark', 'headwear'); c.rect(20, 9, 25, 9, 'fog_dark', 'headwear')
+    _cut(c, 38, 3)
+    c.outline('shadow')
+    return c.px
+
+
+def side_frames():
+    return [_side(f) for f in range(4)]

@@ -98,3 +98,56 @@ def portrait(c):
     mouth(c, 32, 39, 'burg_dark')
     c.shift(0, 4)
     c.outline('shadow')
+
+
+def _side(f):
+    from cast_lib import new_fig
+    c = new_fig()
+    # boots
+    if f in (0, 2):
+        c.rect(13, 41, 17, 44, 'wood_dark', 'outfit'); c.rect(13, 45, 20, 46, 'black', 'outfit')
+    else:
+        near, far = ('wood', 'wood_dark') if f == 1 else ('wood_dark', 'wood')
+        c.poly([(12, 41), (16, 41), (11, 45), (7, 45)], far, 'outfit')
+        c.poly([(16, 41), (20, 41), (24, 45), (20, 45)], near, 'outfit')
+        c.rect(6, 44, 10, 46, 'black', 'outfit'); c.rect(20, 45, 25, 46, 'black', 'outfit')
+    # cape in profile: close at the front, sweeping out behind
+    sway = 1 if f in (1, 3) else 0
+    c.poly([(13, 20), (19, 20), (21, 23), (23, 43), (7 - sway, 43), (10, 27), (11, 22)], 'fog', 'outfit')
+    c.poly([(11, 22), (13, 20), (12, 30), (10 - sway, 41), (7 - sway, 41), (10, 27)], 'fog_dark', 'outfit')
+    c.line(13, 27, 11 - sway, 40, 'fog_dark', 'outfit')
+    c.poly([(19, 26), (20, 26), (22, 41), (19, 41)], 'wood', 'outfit')       # dress at the open front
+    c.line(18, 25, 18, 40, 'fog_light', 'outfit')
+    c.rect(7 - sway, 41, 22, 42, 'candle_dark', 'outfit')
+    for x in range(8 - sway, 23, 3):
+        c.dot(x, 41, 'candle', 'outfit')
+    c.rect(13, 20, 19, 21, 'fog_light', 'outfit')
+    c.dot(20, 21, 'candle', 'prop'); c.dot(20, 22, 'candle_dark', 'prop')
+    # notebook held up in the near hand, pencil in the spine
+    c.line(19, 25, 20, 27, 'candle', 'prop')
+    c.rect(18, 27, 25, 35, 'wood_dark', 'prop'); c.rect(19, 28, 24, 34, 'parchment', 'prop')
+    c.rect(18, 27, 25, 27, 'burg_dark', 'prop')
+    for y in (30, 32):
+        c.line(20, y, 23, y, 'parch_dark', 'prop')
+    # near arm under the cape edge, reaching to the book
+    c.poly([(13, 23), (17, 23), (18, 30), (20, 32), (20, 35), (15, 34), (13, 28)], 'fog_light', 'outfit')
+    c.line(13, 24, 14, 33, 'fog_dark', 'outfit')
+    c.rect(19, 33, 21, 35, 'skin', 'body')
+    # head: profile with the bob behind
+    c.ellipse(17, 15, 5, 5, 'skin', 'body', 'skin_dark', 'parchment')
+    c.dot(22, 15, 'skin', 'body'); c.dot(22, 16, 'skin', 'body')              # nose
+    c.rect(11, 12, 15, 19, 'wood_dark', 'hair'); c.rect(11, 12, 12, 17, 'wood', 'hair')
+    c.rect(16, 12, 17, 16, 'wood_dark', 'hair'); c.rect(12, 20, 15, 20, 'wood_dark', 'hair')
+    c.line(17, 13, 21, 13, 'wood_dark', 'hair')                               # fringe
+    c.dot(20, 15, 'black', 'body')
+    c.dot(19, 18, 'burg_dark', 'body'); c.dot(20, 18, 'burg_dark', 'body')
+    # wide-brimmed hat, seen side on
+    c.ellipse(16, 10, 13, 3, 'candle_dark', 'headwear', 'wood', 'candle')
+    c.rect(12, 5, 20, 9, 'candle_dark', 'headwear'); c.rect(12, 5, 13, 8, 'candle', 'headwear'); c.rect(19, 5, 20, 9, 'wood', 'headwear')
+    c.rect(12, 8, 20, 8, 'burgundy', 'headwear'); c.dot(12, 8, 'plum_light', 'headwear')
+    c.outline('shadow')
+    return c.px
+
+
+def side_frames():
+    return [_side(f) for f in range(4)]

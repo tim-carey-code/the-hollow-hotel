@@ -68,6 +68,44 @@ def back(c):
             c.px[(x, y)] = ('black', 'hair')
 
 
+def side(c):
+    """Right-facing profile: scarf knot at the back of the crown, tray held out in front."""
+    # skirt, fuller behind, boots peeking out
+    c.poly([(13, 28), (19, 28), (22, 44), (9, 44)], 'fog', 'outfit')
+    c.poly([(13, 28), (14, 28), (12, 44), (9, 44)], 'fog_dark', 'outfit')
+    c.rect(9, 43, 22, 44, 'fog_dark', 'outfit')
+    c.rect(12, 45, 15, 46, 'black', 'outfit'); c.rect(17, 45, 21, 46, 'black', 'outfit')
+    # bodice
+    c.rect(13, 18, 19, 28, 'fog', 'outfit'); c.rect(13, 19, 13, 28, 'fog_dark', 'outfit')
+    # apron seen edge-on down the front, tied behind
+    c.rect(18, 20, 19, 27, 'white', 'outfit')
+    c.poly([(17, 27), (20, 27), (23, 43), (17, 43)], 'white', 'outfit')
+    c.line(17, 29, 17, 42, 'parch_dark', 'outfit'); c.rect(17, 43, 23, 43, 'parch_dark', 'outfit')
+    c.rect(13, 27, 20, 27, 'parch_dark', 'outfit')
+    c.rect(11, 27, 12, 28, 'white', 'outfit'); c.line(11, 29, 10, 33, 'parchment', 'outfit')   # bow at the back
+    # near arm bent forward to the tray
+    c.rect(14, 19, 17, 24, 'fog_light', 'outfit'); c.rect(15, 25, 21, 26, 'fog_light', 'outfit')
+    c.rect(22, 25, 23, 28, 'skin_dark', 'body')
+    c.rect(20, 29, 30, 29, 'wood_light', 'prop'); c.rect(20, 30, 30, 30, 'wood_dark', 'prop')
+    c.rect(24, 25, 25, 28, 'white', 'prop'); c.dot(26, 26, 'white', 'prop'); c.dot(24, 25, 'parch_dark', 'prop')
+    c.rect(27, 26, 29, 28, 'burgundy', 'prop'); c.dot(27, 26, 'plum_light', 'prop'); c.dot(30, 27, 'burgundy', 'prop'); c.dot(28, 25, 'burg_dark', 'prop')
+    # head: face to the right, curls at the nape, one eye, nose
+    c.ellipse(16, 13, 5, 5, 'skin_dark', 'body', 'wood_light', 'skin')
+    c.dot(21, 13, 'skin_dark', 'body')
+    c.rect(11, 10, 14, 15, 'black', 'hair'); c.rect(12, 16, 13, 16, 'black', 'hair'); c.rect(15, 11, 15, 12, 'black', 'hair')
+    c.dot(19, 12, 'black', 'body')
+    c.line(19, 16, 20, 16, 'burg_dark', 'body'); c.dot(18, 15, 'wood_light', 'body')
+    # mustard polka-dot scarf, knot and tail at the back
+    c.rect(11, 6, 20, 10, 'candle', 'headwear'); c.rect(10, 8, 21, 10, 'candle', 'headwear'); c.rect(12, 5, 19, 5, 'candle', 'headwear')
+    c.rect(10, 10, 16, 11, 'candle_dark', 'headwear'); c.rect(17, 10, 21, 10, 'candle_dark', 'headwear')
+    for (x, y) in ((13, 7), (17, 7), (15, 9), (19, 9), (11, 9)):
+        c.dot(x, y, 'burgundy', 'headwear')
+    c.rect(8, 4, 11, 6, 'candle', 'headwear'); c.rect(7, 5, 8, 8, 'candle_dark', 'headwear')
+    c.dot(11, 5, 'candle_dark', 'headwear')
+    _cut(c, 21, 3)
+    c.outline('shadow')
+
+
 def portrait(c):
     from draw_portraits import face, eyes, nose, mouth
     c.ellipse(32, 68, 28, 22, 'fog', 'outfit', 'fog_dark', 'fog_light')

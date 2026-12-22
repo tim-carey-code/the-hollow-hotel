@@ -53,6 +53,47 @@ def down(c):
     c.outline('spec_dark')
 
 
+def side(c):
+    """Right-facing profile: visor forward, lantern held out ahead, the wisp trailing behind."""
+    c.poly([(12, 18), (19, 18), (21, 21), (21, 30), (23, 37), (8, 37), (11, 28), (11, 21)], 'fog', 'outfit')
+    rows = {37: (7, 23), 38: (7, 21), 39: (6, 19), 40: (6, 17), 41: (5, 15), 42: (5, 13), 43: (4, 11),
+            44: (4, 8), 45: (3, 5)}
+    for y, (a, b) in rows.items():
+        c.rect(a, y, b, y, 'fog', 'outfit')
+        c.rect(a, y, a + 2, y, 'fog_dark', 'outfit')
+    c.line(11, 22, 11, 33, 'fog_dark', 'outfit', 2)              # shaded back
+    c.rect(19, 21, 20, 35, 'fog_light', 'outfit')                # lit front edge
+    c.rect(9, 36, 22, 36, 'fog_dark', 'outfit')
+    for y in (22, 26, 30, 34):
+        c.dot(19, y, 'candle', 'prop')
+    c.line(20, 18, 20, 21, 'white', 'outfit')                    # shirt front
+    # near arm, forward to the lantern
+    c.poly([(13, 20), (17, 20), (21, 26), (19, 28), (14, 25)], 'fog_light', 'outfit')
+    c.line(18, 27, 23, 28, 'fog_light', 'outfit', 2)
+    c.rect(23, 27, 23, 29, 'candle', 'prop')
+    c.rect(24, 28, 26, 29, 'white', 'body')
+    c.line(25, 30, 25, 31, 'candle_dark', 'prop')
+    c.rect(23, 32, 27, 32, 'candle_dark', 'prop')
+    c.rect(23, 33, 27, 38, 'candle', 'prop'); c.rect(24, 34, 26, 37, 'white', 'prop')
+    c.line(23, 33, 23, 38, 'wood_dark', 'prop'); c.line(27, 33, 27, 38, 'wood_dark', 'prop')
+    c.rect(23, 39, 27, 39, 'wood_dark', 'prop')
+    # head: nose, one eye, mutton chop and drooping moustache
+    c.ellipse(16, 13, 5, 5, 'parchment', 'body', 'parch_dark', 'white')
+    c.dot(21, 13, 'parchment', 'body'); c.dot(21, 14, 'parch_dark', 'body')
+    c.rect(11, 9, 13, 14, 'white', 'hair'); c.rect(14, 12, 16, 16, 'white', 'hair'); c.rect(15, 17, 17, 17, 'white', 'hair')
+    c.rect(12, 14, 13, 15, 'parch_dark', 'hair')
+    c.rect(19, 15, 22, 15, 'white', 'hair'); c.dot(19, 16, 'white', 'hair')
+    c.dot(19, 12, 'black', 'body')
+    c.line(18, 11, 20, 11, 'parch_dark', 'hair')
+    c.rect(14, 18, 19, 18, 'white', 'outfit')
+    # peaked porter cap, visor forward
+    c.rect(11, 3, 20, 6, 'fog_dark', 'headwear')
+    c.rect(14, 3, 18, 4, 'fog', 'headwear')
+    c.rect(11, 7, 20, 7, 'candle', 'headwear'); c.dot(19, 7, 'white', 'headwear')
+    c.rect(11, 8, 20, 8, 'fog_dark', 'headwear'); c.rect(18, 8, 24, 8, 'black', 'headwear')
+    c.outline('spec_dark')
+
+
 def portrait(c):
     from draw_portraits import face, eyes, nose, mouth
     # tall-collared coat, brass buttons
