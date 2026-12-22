@@ -68,7 +68,7 @@ let s;
 if(!process.env.START){
 // ---- boot ----
 await page.goto(URL); await page.waitForFunction(()=>true); await sleep(5000);
-await page.mouse.click(640,360); await sleep(300);
+await page.mouse.click(5,5); await sleep(300);
 await key('KeyE'); // Title: focused button (New Game, no save yet)
 await until(s=>s.world && s.world.map==='lobby', 'lobby loaded');
 await dialogs();                                   // intro text
@@ -92,7 +92,7 @@ await goTo('door_out'); await key('KeyE'); await sleep(300);
 await act('guest_checkout',[/Settle/]);            s=await state(); assert.equal(s.cash,185,'165+20 request');
 await sleep(2500);   // let the web build sync the save to IndexedDB, as the later reloads do
 // Reload: progress must persist, nothing pays twice.
-await page.reload(); await sleep(5000); await page.mouse.click(640,360); await sleep(300);
+await page.reload(); await sleep(5000); await page.mouse.click(5,5); await sleep(300);
 await key('KeyE'); await until(s=>s.world && s.world.map, 'reloaded');
 s=await state(); assert.equal(s.cash,185,'cash after reload'); assert.equal(s.day,2); assert.equal(s.paid_stays.length,1);
 assert.equal(s.world.props.filter(p=>p.id==='guest_checkout').length,0,'no second checkout after reload');
@@ -134,7 +134,7 @@ s=await state(); assert.equal(s.day,4); assert.equal(s.memory_stage,'resolved');
 
 }
 else {
-  await page.goto(URL); await sleep(5000); await page.mouse.click(640,360); await sleep(300);
+  await page.goto(URL); await sleep(5000); await page.mouse.click(5,5); await sleep(300);
   await key('KeyE'); await until(x=>x.world && x.world.map,'title'); await dialogs();
   const sv=fs.readFileSync('build/saves/'+process.env.START+'.json','utf8');
   await page.evaluate(x=>{ window.__hh_cmd='load:'+x; }, sv); await sleep(2000); await until(x=>x.world && x.world.props && x.world.props.length>0,'loaded start',60000); await dialogs();
@@ -368,7 +368,7 @@ if(process.env.START!=='full_stage6'){
   // play continues; everything persists
   await sleepToNextDay(); await settleCheckouts();
   const before={day:(await S()).day, legacy:(await S()).endgame.legacy, partner:(await S()).partner, stars:(await S()).stars_best};
-  await sleep(2500); await page.reload(); await sleep(5000); await page.mouse.click(640,360); await sleep(300);
+  await sleep(2500); await page.reload(); await sleep(5000); await page.mouse.click(5,5); await sleep(300);
   await key('KeyE'); await until(x=>x.world && x.world.map,'reloaded at the very end'); await dialogs();
   s=await S(); assert.deepEqual({day:s.day,legacy:s.endgame.legacy,partner:s.partner,stars:s.stars_best},before,'the finished game survives reload');
   await page.screenshot({path:'build/shots/full_end.png'});
@@ -440,7 +440,7 @@ if(process.env.START!=='full_stage6'){
   a=await until(x=>x.relationships.isolde.quest_done && x.relationships.isolde.spirit==='moved_on','isolde moves on',40000);
   assert.equal(a.relationships.isolde.ending,'remembered'); assert.equal(a.partner,'vivienne'); assert.equal(a.rooms.room_109.condition,'dirty');
   console.log('STAGE 7d Isolde: quest end and moving on (real UI) OK; Room 109 is rentable');
-  await sleep(2500); await page.reload(); await sleep(5000); await page.mouse.click(640,360); await sleep(300);
+  await sleep(2500); await page.reload(); await sleep(5000); await page.mouse.click(5,5); await sleep(300);
   await key('KeyE'); await until(x=>x.world && x.world.map,'reloaded'); await dialogs();
   a=await S(); assert(a.relationships.adrian.ending==='friend' && a.relationships.morgan.ending==='friend' && a.relationships.isolde.ending==='remembered' && a.partner==='vivienne' && a.endgame.legacy==='keep','all four stories and the legacy persist');
   console.log('STAGE 7e every route complete and persisted OK');

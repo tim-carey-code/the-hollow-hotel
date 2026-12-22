@@ -46,14 +46,14 @@ async function load(name){
   if(page) await page.close();
   page = await browser.newPage({ viewport:{width:1280,height:720} });
   page.on('console',m=>{ if(m.type()==='error') errs.push(m.text()); }); page.on('pageerror',e=>errs.push(String(e)));
-  await page.goto('http://localhost:8097/?e2e=1'); await sleep(4000); await page.mouse.click(640,360);
+  await page.goto('http://localhost:8097/?e2e=1'); await sleep(4000); await page.mouse.click(5,5);
   const save = fs.readFileSync(`build/saves/${name}.json`,'utf8');
   await page.evaluate(s=>{ window.__hh_cmd='load:'+s; }, save);
   await until(s=>s.world && s.world.map && s.cash!==undefined, 'loaded '+name, 60000);
   await sleep(600);
 }
 async function reload(){
-  await page.reload(); await sleep(5000); await page.mouse.click(640,360); await sleep(300);
+  await page.reload(); await sleep(5000); await page.mouse.click(5,5); await sleep(300);
   await key('KeyE'); await until(s=>s.world && s.world.map, 'reloaded');
 }
 let s;

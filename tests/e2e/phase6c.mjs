@@ -30,7 +30,7 @@ function base(mods = {}) {
 async function newPage(saveJson) {
   const p = await b.newPage({ viewport:{width:1280,height:720} });
   const errors = []; p.on('console', m => { if (m.type()==='error') errors.push(m.text()); }); p.on('pageerror', e => errors.push(String(e)));
-  await p.goto('http://localhost:8096/?e2e=1'); await sleep(4000); await p.mouse.click(640,360);
+  await p.goto('http://localhost:8096/?e2e=1'); await sleep(4000); await p.mouse.click(5,5);
   await p.evaluate(s => { window.__hh_cmd = 'load:' + s; }, saveJson);
   await p.waitForFunction(() => window.__hh && window.__hh.world && window.__hh.world.map, null, {timeout:60000});
   await sleep(400);

@@ -11,7 +11,7 @@ const b = await chromium.launch({ executablePath:'/usr/bin/chromium', args:['--u
 fs.mkdirSync('build/shots',{recursive:true});
 for (const [w,h] of [[1280,720],[844,390]]) {
   const p = await b.newPage({ viewport:{width:w,height:h} });
-  await p.goto('http://localhost:8093/?e2e=1'); await sleep(4000); await p.mouse.click(w/2,h/2);
+  await p.goto('http://localhost:8093/?e2e=1'); await sleep(4000); await p.mouse.click(5,5);
   await p.evaluate(s=>{ window.__hh_cmd='load:'+s; }, save);
   await p.waitForFunction(()=>window.__hh && window.__hh.world && window.__hh.world.map==='lobby', null, {timeout:60000});
   await sleep(600); await p.keyboard.press('KeyJ'); await sleep(900);
