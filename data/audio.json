@@ -1,0 +1,329 @@
+{
+ "sounds": {
+  "reception_bell": {
+   "files": [
+    "bell"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": true,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[The reception bell rings, once]"
+  },
+  "clock_half_strike": {
+   "files": [
+    "bell"
+   ],
+   "bus": "SFX",
+   "db": -9,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A clock somewhere strikes eleven]"
+  },
+  "cupboard_latch": {
+   "files": [
+    "creak"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[Somewhere, a cupboard door settles]"
+  },
+  "piano_note_far": {
+   "files": [
+    "bell"
+   ],
+   "bus": "SFX",
+   "db": -9,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A single piano note sounds far below]"
+  },
+  "dumbwaiter_bell": {
+   "files": [
+    "creak"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[Ropes shift inside the kitchen wall]"
+  },
+  "well_breath": {
+   "files": [
+    "creak"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[Something murmurs out in the courtyard]"
+  },
+  "steps_below": {
+   "files": [
+    "bell"
+   ],
+   "bus": "SFX",
+   "db": -9,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A faint chime from the west wing]"
+  },
+  "piano_plays_itself": {
+   "files": [
+    "bell"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A waltz begins with no one at the keys]"
+  },
+  "door_opens_itself": {
+   "files": [
+    "creak"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": true,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A door creaks open by itself]"
+  },
+  "cupboard_wrong": {
+   "files": [
+    "creak"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[The cupboard door opens onto the wrong place]"
+  },
+  "corridor_shift": {
+   "files": [
+    "creak"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[Something shifts at the end of the corridor]"
+  },
+  "mirror_sting": {
+   "files": [
+    "sting"
+   ],
+   "bus": "SFX",
+   "db": -2,
+   "class": "scare",
+   "max_voices": 1,
+   "startle": true,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A low, wrong chord. The air goes cold]"
+  },
+  "lamp_out": {
+   "files": [
+    "sting"
+   ],
+   "bus": "SFX",
+   "db": -2,
+   "class": "scare",
+   "max_voices": 1,
+   "startle": true,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A lamp goes out. Then another]"
+  },
+  "ferry_horn": {
+   "files": [
+    "ferry_horn"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A ferry horn sounds from the harbour]"
+  },
+  "harbour_bell": {
+   "files": [
+    "harbour_bell"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[The harbour bell rings the turn of the tide]"
+  },
+  "gulls": {
+   "files": [
+    "gulls"
+   ],
+   "bus": "Ambience",
+   "db": -12,
+   "class": "ambient",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 2.0,
+   "volume_jitter_db": 1.0,
+   "caption": "[Gulls cry over the water]"
+  },
+  "step": {
+   "files": [
+    "step"
+   ],
+   "bus": "SFX",
+   "db": -11,
+   "class": "step",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.7,
+   "volume_jitter_db": 1.0,
+   "nocaption": "your own footsteps"
+  },
+  "shingle_step": {
+   "files": [
+    "shingle_step"
+   ],
+   "bus": "SFX",
+   "db": -14,
+   "class": "step",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.7,
+   "volume_jitter_db": 1.0,
+   "nocaption": "your own footsteps"
+  },
+  "door": {
+   "files": [
+    "door"
+   ],
+   "bus": "SFX",
+   "db": -11,
+   "class": "feedback",
+   "max_voices": 2,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "visible player action"
+  },
+  "coin": {
+   "files": [
+    "coin"
+   ],
+   "bus": "SFX",
+   "db": -12,
+   "class": "feedback",
+   "max_voices": 2,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "the coin total changes on screen"
+  },
+  "pickup": {
+   "files": [
+    "pickup"
+   ],
+   "bus": "SFX",
+   "db": -12,
+   "class": "feedback",
+   "max_voices": 2,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "the carried item shows on screen"
+  },
+  "click": {
+   "files": [
+    "click"
+   ],
+   "bus": "UI",
+   "db": -11,
+   "class": "ui",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "visible player action"
+  }
+ },
+ "music": {
+  "day": {
+   "file": "music_day",
+   "db": -8,
+   "rests": true
+  },
+  "night": {
+   "file": "music_night",
+   "db": -8
+  },
+  "memory": {
+   "file": "music_memory",
+   "db": -8
+  },
+  "waltz": {
+   "file": "music_waltz",
+   "db": -8
+  }
+ },
+ "ambience": {
+  "rain": {
+   "file": "rain"
+  },
+  "fire": {
+   "file": "fire"
+  }
+ },
+ "maps": {
+  "default": {
+   "rain": -11
+  },
+  "owner": {
+   "rain": -18,
+   "fire": -11
+  },
+  "corridor": {
+   "rain": -18
+  }
+ }
+}

@@ -51,7 +51,7 @@ var porter_tonight: bool:
 	set(value): Haunting.st(self, "porter")["tonight"] = value
 var haunt_tonight := false
 var location: Dictionary = {"map": "lobby", "x": 320.0, "y": 210.0}
-const DEFAULT_SETTINGS := {"reduce_flashes": false, "reduce_shake": false, "captions": true, "clock_speed": "normal"}
+const DEFAULT_SETTINGS := {"clock_speed": "normal"}   # comfort and sound settings live in Prefs
 var settings: Dictionary = DEFAULT_SETTINGS.duplicate()
 var epilogue_shown := false
 var intro_seen := false
@@ -739,7 +739,7 @@ func from_dict(d: Dictionary) -> bool:
 	Romance.ensure(self)
 	location = d.get("location", location).duplicate()
 	settings = DEFAULT_SETTINGS.duplicate()
-	settings.merge(d.get("settings", {}), true)
+	settings["clock_speed"] = d.get("settings", {}).get("clock_speed", "normal")   # older saves also held comfort settings
 	if settings["clock_speed"] not in ["normal", "relaxed"]:
 		settings["clock_speed"] = "normal"
 	epilogue_shown = bool(d.get("epilogue_shown", false))

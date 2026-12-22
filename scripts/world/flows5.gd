@@ -85,7 +85,7 @@ func piano() -> void:
 		return
 	if Haunting.resume_point(st, "piano") == "open":
 		if Haunting.enter(st, "piano")["ok"] or Haunting.stage(st, "piano") == "active":
-			Audio.sfx("bell", "[A waltz begins with no one at the keys]", -4.0)
+			Audio.sfx("piano_plays_itself")
 			await h._play("piano_open")
 			await h._play("piano_waltz")   # chains into piano_choice (reach_end runs inside)
 			await bench_scene()

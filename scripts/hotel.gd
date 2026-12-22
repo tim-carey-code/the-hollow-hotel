@@ -88,7 +88,7 @@ func _ready() -> void:
 	spr.setup("char_player")
 	player.add_child(spr)
 	player.sprite = spr
-	player.stepped.connect(func() -> void: Audio.sfx("shingle_step" if map_id == "seafront" else "step", "", -14.0))
+	player.stepped.connect(func() -> void: Audio.sfx("shingle_step" if map_id == "seafront" else "step"))
 	actors.add_child(player)
 	cam = Camera2D.new()
 	cam.position = Vector2(320, 180)
@@ -120,12 +120,11 @@ func _ready() -> void:
 				_run(func() -> void: await box.ask(who, text, ["Continue"])))
 	hud.ledger_pressed.connect(func() -> void: _run(_open_ledger))
 	hud.menu_pressed.connect(func() -> void: _run(_menu))
-	Audio.caption.connect(hud.show_caption)
+	add_child(Captions.new())
 	if Game.start_mode == "continue":
 		Game.load_game()
 	else:
 		Game.new_game()
-	Audio.set_enabled(bool(Game.state.settings.get("sound", true)))
 	var loc: Dictionary = Game.state.location
 	var m: String = loc.get("map", "lobby")
 	if not (Maps.TITLES.has(m) or Maps5.handles(m)) or (m == "memory_103" and Game.state.memory_stage != "active") or m == "corridor":
@@ -301,7 +300,7 @@ func _apply_tint() -> void:
 func _apply_audio() -> void:
 	if map_id == "corridor" and Game.state.porter_stage == "active" and not _cor_reveal:
 		Audio.play_music("")
-		Audio.ambience(-80.0, false)
+		Audio.silence_ambience()
 		return
 	if map_id == "memory_103":
 		Audio.play_music("memory")
@@ -311,7 +310,7 @@ func _apply_audio() -> void:
 		Audio.play_music("night")
 	else:
 		Audio.play_music("day")
-	Audio.ambience(-24.0 if map_id == "owner" else -17.0, map_id == "owner")
+	Audio.ambience_for(map_id)
 
 func _go(target: String) -> void:
 	var from := map_id
@@ -322,7 +321,7 @@ func _go(target: String) -> void:
 
 func _flash() -> void:
 	var tw := create_tween()
-	if bool(Game.state.settings.get("reduce_flashes", false)):
+	if Prefs.on("reduce_flashes"):
 		tw.tween_property(flash_rect, "color:a", 0.18, 0.6)   # slow dim instead of a flash
 		tw.tween_property(flash_rect, "color:a", 0.0, 0.9)
 	else:
@@ -330,7 +329,7 @@ func _flash() -> void:
 		tw.tween_property(flash_rect, "color:a", 0.0, 0.35)
 
 func _shake(amount: float, dur: float) -> void:
-	if bool(Game.state.settings.get("reduce_shake", false)):
+	if Prefs.on("reduce_shake"):
 		return
 	var tw := create_tween()
 	for i in int(dur / 0.04):
@@ -382,7 +381,7 @@ func _physics_process(_delta: float) -> void:
 		cor = {"sil": [_sil_pos.x, _sil_pos.y] if _sil != null else [], "out": _lamp_out.count(true), "reveal": _cor_reveal}
 	Game.debug_world = {"cor": cor, "map": map_id, "player": [player.position.x, player.position.y], "props": plist,
 		"lane": Maps.LANE_Y, "flow": flow, "dialog": Game.debug_world.get("dialog", {}), "toast": Game.debug_world.get("toast", ""),
-		"caption": Game.debug_world.get("caption", ""), "clock_late": Game.debug_world.get("clock_late", false),
+		"caption": Game.debug_world.get("caption", ""), "captions": Game.debug_world.get("captions", []), "sound_page": Game.debug_world.get("sound_page", ""), "clock_late": Game.debug_world.get("clock_late", false),
 		"spirit_pulse": Game.debug_world.get("spirit_pulse", -1.0), "spirits": spirits}
 	if Game.debug_world["dialog"].is_empty():
 		Game.debug_world.erase("dialog")
@@ -433,9 +432,9 @@ func _step_clock(minutes: int, advance := false) -> Dictionary:
 	_stepping_clock = false
 	var tide_turned := map_id == "seafront" and Shore.state(Game.state.day, Game.state.minute) != _last_tide
 	if r.get("events", []).has("boat") and map_id in ["harbour", "seafront", "town"]:
-		Audio.sfx("ferry_horn", "[A ferry horn sounds from the harbour]", -6.0 if map_id == "harbour" else -12.0)
+		Audio.sfx("ferry_horn", 0.0 if map_id == "harbour" else -6.0)
 	if map_id in ["harbour", "seafront"] and Shore.state(Game.state.day, Game.state.minute) != _last_tide:
-		Audio.sfx("harbour_bell", "[The harbour bell rings the turn of the tide]", -8.0)
+		Audio.sfx("harbour_bell")
 		if map_id == "harbour":
 			_last_tide = Shore.state(Game.state.day, Game.state.minute)   # the Shore rebuilds and resets it itself
 	if not r.get("day_ended", false) and (Game.state.phase != phase_before or not r.get("events", []).is_empty() or tide_turned):
@@ -547,20 +546,19 @@ func _play_clock_cue(events: Array) -> void:
 	if events.has("evening") and map_id == "hall":
 		await f5.festival()
 	if events.has("night") and s.haunt_tonight:
-		Audio.sfx("bell", "[The reception bell rings, once]", -2.0)
+		Audio.sfx("reception_bell")
 		_shake(2.0, 0.3)
 		await _play("haunt_bell")
 	elif events.has("night") and s.porter_tonight:
-		Audio.sfx("creak", "[Somewhere, a cupboard door settles]", -6.0)
+		Audio.sfx("cupboard_latch")
 		Game.toast.emit("A thin line of light shows under the linen cupboard door.")
 	if events.has("night"):
 		# Every other haunting's cue also gets a sound and a caption (the toast comes from its night_cue).
 		for id: String in Haunting.pending_tonight(s):
 			if not id in Haunting.SPECIAL:
-				var d := Haunting.def(id)
-				Audio.sfx(String(d.get("cue_sound", "creak")), String(d.get("cue_caption", "")), -7.0)
+				Audio.sfx(String(Haunting.def(id)["cue_sound"]))
 	if events.has("late") and not Haunting.pending_tonight(s).is_empty():
-		Audio.sfx("bell", "[A clock somewhere strikes eleven]", -12.0)
+		Audio.sfx("clock_half_strike")
 
 func _rest(title: String) -> void:
 	var minute := Game.state.minute
@@ -592,10 +590,9 @@ func _menu() -> void:
 	while true:
 		var st := Game.state.settings
 		var i: int = await box.ask("Paused", "", ["Save game", "Export save file", "Import save file",
-			"Reduce flashes: " + ("ON" if st["reduce_flashes"] else "off"),
-			"Reduce screen shake: " + ("ON" if st["reduce_shake"] else "off"),
-			"Sound captions: " + ("ON" if st["captions"] else "off"),
-			"Sound: " + ("ON" if st.get("sound", true) else "off"),
+			"Reduce flashes: " + ("ON" if Prefs.on("reduce_flashes") else "off"),
+			"Reduce screen shake: " + ("ON" if Prefs.on("reduce_shake") else "off"),
+			"Sound and captions",
 			"Clock speed: " + String(st.get("clock_speed", "normal")).capitalize(),
 			"Look in your satchel", "Quit to title", "Resume"])
 		match i:
@@ -611,18 +608,17 @@ func _menu() -> void:
 			2:
 				Platform.request_import(_on_import_text)
 				return
-			3: st["reduce_flashes"] = not st["reduce_flashes"]
-			4: st["reduce_shake"] = not st["reduce_shake"]
-			5: st["captions"] = not st["captions"]
+			3, 4:
+				var key := "reduce_flashes" if i == 3 else "reduce_shake"
+				Prefs.data[key] = not Prefs.on(key)
+				Prefs.save_file()
+			5: await SoundPage.open(self)
 			6:
-				st["sound"] = not bool(st.get("sound", true))
-				Audio.set_enabled(st["sound"])
-			7:
 				st["clock_speed"] = "normal" if st.get("clock_speed", "normal") == "relaxed" else "relaxed"
 				_clock_elapsed = 0.0
-			8:
+			7:
 				await f6.satchel()
-			9:
+			8:
 				_save()
 				get_tree().change_scene_to_file("res://scenes/Title.tscn")
 				return
@@ -764,7 +760,7 @@ func _door_103() -> void:
 		return
 	if s.can_enter_memory() and int(s.flags.get("door_beat_day", 0)) != s.day:
 		s.flags["door_beat_day"] = s.day
-		Audio.sfx("creak", "[A door creaks open by itself]", -3.0)
+		Audio.sfx("door_opens_itself")
 		_shake(1.5, 0.4)
 		await _play("haunt_door")
 	_go("room_103")
@@ -944,7 +940,7 @@ func _bedside() -> void:
 func _mirror() -> void:
 	var s := Game.state
 	if s.can_enter_memory():
-		Audio.sfx("sting", "[A low, wrong chord. The air goes cold]", -3.0)
+		Audio.sfx("mirror_sting")
 		_flash()
 		_shake(3.0, 0.5)
 		var refl := CharacterSprite.new()       # Eleanor's reflection in the mirror; y-sort puts her behind the player
@@ -1089,7 +1085,7 @@ func _cupboard() -> void:
 	var s := Game.state
 	if Porter.tonight(s):
 		if Porter.enter(s)["ok"]:
-			Audio.sfx("creak", "[The cupboard door opens onto the wrong place]", -3.0)
+			Audio.sfx("cupboard_wrong")
 			_go("corridor")
 			if s.porter_stage == "active":
 				await _play("porter_open")
@@ -1152,7 +1148,7 @@ func _corridor_tick(delta: float) -> void:
 		_rebuild_lights()
 		if not _cor_started:
 			_cor_started = true
-			Audio.sfx("sting", "[A lamp goes out. Then another]", -4.0)
+			Audio.sfx("lamp_out")
 			_flash()
 			_shake(2.0, 0.4)
 	# The silhouette only gains ground while the player stands still. Fear pushes you forward.
@@ -1164,7 +1160,7 @@ func _corridor_tick(delta: float) -> void:
 	var dist := _sil_pos.distance_to(player.position)
 	if not _cor_warned and dist < 220.0 and not moving:
 		_cor_warned = true
-		Audio.sfx("creak", "[Something shifts at the end of the corridor]", -6.0)
+		Audio.sfx("corridor_shift")
 	if dist < 80.0:
 		_cor_reveal_flow()
 
@@ -1177,7 +1173,7 @@ func _cor_reveal_flow() -> void:
 	_sil.position = Vector2(Maps.CELLAR_X - 60.0, 190.0)
 	_apply_tint()
 	Audio.play_music("night")
-	Audio.ambience(-24.0, false)
+	Audio.ambience_for("corridor")
 	await _play("porter_reveal")
 	Porter.reach_end(Game.state)
 	_rebuild_props()   # Ambrose becomes a proper character at the cellar door

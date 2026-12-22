@@ -3,6 +3,7 @@ extends RefCounted
 ## Phase 6c interaction flows: the Harbour, the Shore, Nell, luggage and the satchel. `h` is the Hotel scene node.
 
 var h: Node
+static var _gulls_heard: Dictionary = {}   # map -> day; static because the scene is rebuilt on Continue
 
 func _init(hotel: Node) -> void:
 	h = hotel
@@ -25,7 +26,8 @@ func on_enter(map: String) -> void:
 				h._refresh_state()
 				await h._say(String(r["msg"]))
 	if map in ["harbour", "seafront"] and st.phase != Balance.NIGHT:
-		Audio.sfx("gulls", "[Gulls cry over the water]", -10.0)
+		Audio.sfx("gulls", 0.0, _gulls_heard.get(map, 0) != st.day)   # captioned once per map per day
+		_gulls_heard[map] = st.day
 	if map == "harbour" and not bool(st.flags.get("seen_harbour", false)):
 		st.flags["seen_harbour"] = true
 		await h._say("The harbour: a stone quay, a board of sailings, a fish stall and a trolley for the luggage. Gulls argue on every bollard. Beyond the breakwater the sound runs grey to the mainland.")
