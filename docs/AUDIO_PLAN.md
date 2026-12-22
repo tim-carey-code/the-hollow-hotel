@@ -427,6 +427,11 @@ Stable Audio 3 uses the [Stability AI Community License](https://huggingface.co/
 4. The waltz plays only when someone is playing or the haunting has begun.
 5. Tim can name each cue's place without looking.
 
+**Built 2026-12-22.** Done-when 1 to 5 satisfied; Tim signed off on the blind night-cue listening check on 2026-12-22.
+- The S2 Stable Audio takes in `tools/audio_sources/` are provisional picks by spectrum and level, not by ear. To choose again: `sfx.py audition` on `tools/audio_sources/sfx_s2.json`, replace the take's `.wav` and `.json`, rerun `tools/gen_audio.py`.
+- The late warning stays "strikes eleven": the game warns at 23:00 (`Balance.HAUNT_WARN`), not 23:30 as sections 4 and 5 say.
+- Seasonal weather and the remaining place backgrounds are S3.
+
 ### S3: Places and music
 **Scope:** every row marked S3, the area table in section 3, and the six music pieces.
 

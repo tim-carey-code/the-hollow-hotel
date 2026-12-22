@@ -8,8 +8,9 @@ All assets are original (no third-party art, audio or fonts shipped; the UI uses
 | `assets/art/char_*.png`, `portrait_*.png`, `ui_*.png`, `bg_harbour.png`, `bg_shore.png`, `bg_shore_low.png`, `bg_town.png`, `find_*.png` and every prop with a source in `art_src/props/` | `python3 tools/export_art.py` (Aseprite batch CLI) from the sources above | Project-owned, original |
 | other `assets/art/*.png` | `python3 tools/gen_art.py` (stdlib pixel canvas); it skips every asset the manifest marks `aseprite` | Project-owned, original |
 | `assets/art_manifest.json` | Written by `export_art.py`: per asset its source kind, Aseprite path, `hash` (of the `.aseprite` source) and `export_hash` (of the exported PNG); `validate_art.py` checks both, so an edited-but-unexported source and a hand-edited PNG both fail | n/a |
-| `assets/audio/*.ogg` | `python3 tools/gen_audio.py` (additive synthesis, ffmpeg/libvorbis encode); `door.ogg` is built from the takes below | Project-owned, original, except `door.ogg` (AI-generated) |
-| `tools/audio_sources/*.wav` | Stable Audio 3 Small-SFX, run locally; each take's prompt and seed in the `.json` beside it; picked by ear by Tim (latch 3, close 1); not shipped | AI-generated; Stability AI Community License and Gemma terms (**read before release**, declare on Steam) |
+| `assets/audio/*.ogg` | `python3 tools/gen_audio.py` (additive synthesis, plus the takes below; ffmpeg/libvorbis encode) | Project-owned; files built from a take keep that take's terms |
+| `tools/audio_sources/{door_latch,door_close,door_opens_itself,cupboard_latch,rope_rattle,well_breath,pen_note,sea_waves,tide_loop}.wav` | Stable Audio 3 Small-SFX, run locally; prompt and seed in the `.json` beside each; `door_latch` and `door_close` picked by ear by Tim, the S2 takes are provisional picks by measurement, not yet heard; not shipped | AI-generated; Stability AI Community License and Gemma terms (**read before release**, declare on Steam) |
+| `tools/audio_sources/{desk_bell,wood_tap,wood_steps,wood_step_extra}.wav` | Third-party recordings; source URL, author and date in the `.json` beside each; not shipped | CC0 1.0 |
 | `art_src/audio/midi/*.mid` | `python3 tools/gen_midi.py` (theme read from `gen_audio.py`); sources for the Reaper versions, not shipped | Project-owned, original |
 
 ## Art rules (enforced by `python3 tools/validate_art.py`)
@@ -19,28 +20,51 @@ All assets are original (no third-party art, audio or fonts shipped; the UI uses
 - Translucency (Eleanor, lights, fades) is applied at runtime, not baked into pixels.
 
 ## Audio
-Rain loop, fire loop, reception bell, footstep, creak, door, UI click, pickup, coin, haunt sting, and three states of one A-minor theme: `music_day` (piano + cello), `music_night` (same melody an octave down, slower, detuned with sparse dissonant notes and a tritone drone), `music_memory` (music-box timbre with echoes). Sounds that matter to the story also appear as captions (Menu > Sound and captions).
+Music, rain, fire and most cues are original synthesis in one A-minor world; the files marked Stable Audio or CC0 are built from the takes in the table above. Sounds that matter to the story also appear as captions (Menu > Sound and captions).
 
 ### Sound files
-All mono Ogg Vorbis from `tools/gen_audio.py`, no third-party audio. All are original synthesis except `door`, which is AI-generated (see the table above). Loudness targets and budgets are in `docs/AUDIO_PLAN.md` section 7; `python3 tools/validate_audio.py` checks every file and that it has a row here. Which event plays which file, and how loud, is in `data/audio.json`.
+All mono Ogg Vorbis from `tools/gen_audio.py`. Loudness targets and budgets are in `docs/AUDIO_PLAN.md` section 7; `python3 tools/validate_audio.py` checks every file and that it has a row here. Which event plays which file, and how loud, is in `data/audio.json`.
 
 | File | Use |
 |---|---|
 | `music_day` | Day theme, piano and cello (loop) |
 | `music_night` | Night version, lower and sparser (loop) |
-| `music_waltz` | Ballroom waltz once the piano works (loop) |
+| `music_waltz` | Ballroom waltz while someone plays or the piano haunting has begun (loop) |
 | `music_memory` | Memory scenes, music box (loop) |
 | `rain` | Rain background (loop) |
 | `fire` | Fire in the owner's room (loop) |
-| `bell` | Reception bell; also stands in for the clock, far piano and chime cues until S2 |
-| `creak` | Doors and shifting wood cues |
-| `sting` | Mirror and lamp scares |
+| `sea_waves` | Waves at the harbour and Shore (loop, Stable Audio) |
+| `tide_loop` | Undercroft water (loop, Stable Audio) |
+| `undercroft_drone` | Undercroft held tone (loop) |
+| `reception_bell` | The hotel's call (CC0 desk bell tuned to A) |
+| `bell_behind` | The same bell, far away, at the eleventh lamp |
+| `clock_half_strike` | Late-night warning clock strike |
+| `clock_one` | Dozing off at 01:00 |
+| `cupboard_latch` | Linen cupboard cue (Stable Audio) |
+| `piano_note_far` | Ballroom cue |
+| `piano_starts` | The piano begins on its own |
+| `dumbwaiter` | Kitchen cue: ropes and a small bell (Stable Audio take) |
+| `well_breath` | Courtyard cue (Stable Audio) |
+| `steps_below` | West wing cue (CC0 steps) |
+| `door_opens_itself` | Room 103 door (Stable Audio) |
+| `cupboard_wrong` | Cupboard opens onto the corridor (Stable Audio takes) |
+| `corridor_shift` | Something moves in the corridor (CC0 tap) |
+| `lamp_out` | Each corridor lamp |
+| `steps_other` | The Porter's steps when you stop (CC0) |
+| `sting` | Mirror scare |
+| `ghost_appear` | A ghost appears |
+| `ghost_dissolve` | A ghost leaves |
 | `ferry_horn` | Ferry horn |
-| `harbour_bell` | Harbour tide bell |
+| `harbour_bell` | Tide bell, two strikes: low water |
+| `harbour_bell_high` | Tide bell, three strikes: high water |
 | `gulls` | Gulls outdoors |
-| `step` | Footstep indoors |
+| `step_wood_1`, `step_wood_2`, `step_wood_3`, `step_wood_4`, `step_wood_5`, `step_wood_6`, `step_wood_7`, `step_wood_8` | Footstep indoors, eight takes (CC0) |
 | `shingle_step` | Footstep on the beach |
-| `door` | Player opens a door |
+| `door` | Player opens a door (Stable Audio) |
+| `guest_arrives` | 13:30 arrival (Stable Audio door, CC0 steps) |
+| `guest_leaves` | 22:00 departure (same) |
+| `clue_noted` | Clue found (Stable Audio) |
+| `repair_done` | Room or wing repaired (CC0 tap) |
 | `coin` | Money earned |
 | `pickup` | Item picked up |
 | `click` | Menus and dialogue |

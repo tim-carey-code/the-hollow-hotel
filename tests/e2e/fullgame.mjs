@@ -48,7 +48,7 @@ async function dialogs(prefs=[]){
   }
   throw new Error('dialog loop did not end');
 }
-async function act(id, prefs=[]){ await goTo(id); await key('KeyE'); await dialogs(prefs); }
+async function act(id, prefs=[]){ await goTo(id); await key('KeyE'); if(id==='mirror') await sleep(800); await dialogs(prefs); }   // the mirror holds half a second of quiet first
 // Same as act, asserting that `minute` is unchanged for as long as the haunting's dialogue is open.
 async function actFrozen(id, prefs, label){ frozen={label}; try{ await act(id, prefs); } finally{ frozen=null; } }
 // Tab is ignored while a map fade or flow holds the controls, so retry until the phase moves.

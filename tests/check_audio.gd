@@ -49,12 +49,12 @@ func _initialize() -> void:
 	var used := {}
 	for path in scripts("res://scripts"):
 		for line in FileAccess.get_file_as_string(path).split("\n"):
-			if line.contains("Audio.sfx("):
+			if line.contains("Audio.sfx(") or line.contains("Audio.cue("):
 				for m in quoted.search_all(line):
 					used[m.get_string(1)] = true
 			if line.contains("AudioStreamPlayer.new()") and not path.ends_with("autoload/audio.gd"):
 				fail(path + " makes its own player")
-			for m in RegEx.create_from_string("Audio\\.sfx\\(\"([a-z_0-9]+)\"").search_all(line):
+			for m in RegEx.create_from_string("Audio\\.(?:sfx|cue)\\(\"([a-z_0-9]+)\"").search_all(line):
 				if not sounds.has(m.get_string(1)):
 					fail("%s plays unknown sound %s" % [path, m.get_string(1)])
 			for m in RegEx.create_from_string("Audio\\.play_music\\(\"([a-z_0-9]+)\"").search_all(line):

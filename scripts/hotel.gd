@@ -25,6 +25,10 @@ var _fireplace: Sprite2D
 var _flicker := 0.0
 var _last_cash := -1
 var _last_carry := ""
+var _last_clues := -1
+var _last_repairs := 0
+var _other_step := 0.0
+var _other_heard := false
 var _clock_elapsed := 0.0
 var _clock_sample_usec := 0
 var _clock_was_running := false
@@ -157,6 +161,13 @@ func _refresh_state() -> void:
 		Audio.sfx("coin")
 	if s.carrying != _last_carry and s.carrying != "":
 		Audio.sfx("pickup")
+	var repairs := Wings.guest_rooms_open(s) + s.wings.values().filter(func(w: Dictionary) -> bool: return w.get("state", "") == "restored").size()
+	if _last_clues >= 0 and s.clues.size() > _last_clues:
+		Audio.sfx("clue_noted")
+	if _last_clues >= 0 and repairs > _last_repairs:
+		Audio.sfx("repair_done")
+	_last_clues = s.clues.size()
+	_last_repairs = repairs
 	_last_cash = s.cash
 	_last_carry = s.carrying
 	_rebuild_props()
@@ -300,21 +311,33 @@ func _apply_tint() -> void:
 func _apply_audio() -> void:
 	if map_id == "corridor" and Game.state.porter_stage == "active" and not _cor_reveal:
 		Audio.play_music("")
-		Audio.silence_ambience()
+		Audio.silence_ambience("rain_silent")
 		return
-	if map_id == "memory_103":
-		Audio.play_music("memory")
-	elif map_id == "ballroom" and Wings.piano_ready(Game.state) and Game.state.phase >= Balance.EVENING:
-		Audio.play_music("waltz")
+	if map_id in ["undercroft", "town", "cafe", "antique", "repair", "harbour", "seafront", "courtyard"]:
+		Audio.play_music("")
+	elif map_id == "memory_103":
+		Audio.play_music("memory", true)
+	elif map_id == "ballroom" and _waltz_playing():
+		Audio.play_music("waltz", true)
 	elif Game.state.phase == Balance.NIGHT:
 		Audio.play_music("night")
 	else:
 		Audio.play_music("day")
 	Audio.ambience_for(map_id)
 
+func _waltz_playing() -> bool:
+	## Only when someone is at the piano, or the piano haunting has begun.
+	var s := Game.state
+	if Haunting.stage(s, "piano") in ["active", "walked"]:
+		return true
+	return Wings.piano_ready(s) and s.phase >= Balance.EVENING and Rel.is_present(s, "adrian")
+
 func _go(target: String) -> void:
 	var from := map_id
-	Audio.sfx("door")
+	# No door sound outdoors, into a memory, or on top of a story sound.
+	var outdoors := ["town", "harbour", "seafront", "courtyard"]
+	if not (target in outdoors and from in outdoors) and target not in ["memory_103", "undercroft"] and from != "memory_103" and not Audio.story_just_played():
+		Audio.sfx("door")
 	_build_map(target, Maps.spawn_from(target, from))
 
 # ---------- effects (honor accessibility settings) ----------
@@ -434,9 +457,17 @@ func _step_clock(minutes: int, advance := false) -> Dictionary:
 	if r.get("events", []).has("boat") and map_id in ["harbour", "seafront", "town"]:
 		Audio.sfx("ferry_horn", 0.0 if map_id == "harbour" else -6.0)
 	if map_id in ["harbour", "seafront"] and Shore.state(Game.state.day, Game.state.minute) != _last_tide:
-		Audio.sfx("harbour_bell")
+		if Shore.state(Game.state.day, Game.state.minute) == "high":
+			Audio.sfx("harbour_bell_high")
+		else:
+			Audio.sfx("harbour_bell")
 		if map_id == "harbour":
 			_last_tide = Shore.state(Game.state.day, Game.state.minute)   # the Shore rebuilds and resets it itself
+	var fired: Array = r.get("events", [])
+	if fired.has("arrivals") and Game.state.arrival["status"] == "waiting":
+		Audio.sfx("guest_arrives")
+	if fired.has("guest_leaves") and Game.state.arrival["status"] == "left":
+		Audio.sfx("guest_leaves")
 	if not r.get("day_ended", false) and (Game.state.phase != phase_before or not r.get("events", []).is_empty() or tide_turned):
 		_refresh_state()
 		_save()
@@ -445,6 +476,8 @@ func _step_clock(minutes: int, advance := false) -> Dictionary:
 func _doze_off(minutes: int) -> void:
 	flow = true
 	_clock_elapsed = 0.0
+	if Game.state.minute + minutes >= Balance.DAY_END:
+		Audio.sfx("clock_one")
 	await _fade_to(1.0)
 	var r := _step_clock(minutes)
 	if r.get("day_ended", false):
@@ -490,6 +523,11 @@ func _run(f: Callable) -> void:
 
 func _say(text: String, speaker := "") -> void:
 	await box.ask(speaker, text)
+
+func _scene(id: String) -> void:
+	Audio.scene_start()
+	await _play(id)
+	Audio.scene_end()
 
 func _play(id: String) -> void:
 	var node_id := id
@@ -548,7 +586,7 @@ func _play_clock_cue(events: Array) -> void:
 	if events.has("night") and s.haunt_tonight:
 		Audio.sfx("reception_bell")
 		_shake(2.0, 0.3)
-		await _play("haunt_bell")
+		await _scene("haunt_bell")
 	elif events.has("night") and s.porter_tonight:
 		Audio.sfx("cupboard_latch")
 		Game.toast.emit("A thin line of light shows under the linen cupboard door.")
@@ -556,7 +594,7 @@ func _play_clock_cue(events: Array) -> void:
 		# Every other haunting's cue also gets a sound and a caption (the toast comes from its night_cue).
 		for id: String in Haunting.pending_tonight(s):
 			if not id in Haunting.SPECIAL:
-				Audio.sfx(String(Haunting.def(id)["cue_sound"]))
+				Audio.cue(String(Haunting.def(id)["cue_sound"]))
 	if events.has("late") and not Haunting.pending_tonight(s).is_empty():
 		Audio.sfx("clock_half_strike")
 
@@ -762,7 +800,7 @@ func _door_103() -> void:
 		s.flags["door_beat_day"] = s.day
 		Audio.sfx("door_opens_itself")
 		_shake(1.5, 0.4)
-		await _play("haunt_door")
+		await _scene("haunt_door")
 	_go("room_103")
 
 func _desk() -> void:
@@ -940,7 +978,11 @@ func _bedside() -> void:
 func _mirror() -> void:
 	var s := Game.state
 	if s.can_enter_memory():
+		Audio.scene_start()          # half a second of quiet on both sides of the scare
+		Audio.silence_ambience()
+		await get_tree().create_timer(0.5).timeout
 		Audio.sfx("mirror_sting")
+		Audio.cue("ghost_appear", 1.5)
 		_flash()
 		_shake(3.0, 0.5)
 		var refl := CharacterSprite.new()       # Eleanor's reflection in the mirror; y-sort puts her behind the player
@@ -950,8 +992,12 @@ func _mirror() -> void:
 		actors.add_child(refl)
 		_gen.append(refl)   # a rebuild (e.g. the choice that opens memory_103) clears her with the other props
 		await _play("haunt_mirror")
+		await get_tree().create_timer(0.5).timeout
 		if is_instance_valid(refl):
+			Audio.sfx("ghost_dissolve")
 			refl.dissolve_out()
+		Audio.scene_end()
+		_apply_audio()
 	else:
 		await _say("Your own reflection, tired but pleased. Nothing else.")
 
@@ -966,6 +1012,7 @@ func _eleanor() -> void:
 		return
 	await _play("eleanor_decide")
 	if s.memory_stage == "resolved":
+		Audio.sfx("ghost_dissolve")
 		await _play("eleanor_gone")
 		_go("room_103")
 
@@ -1117,6 +1164,7 @@ func _enter_corridor_state() -> void:
 		_lamp_out.append(false)
 	_cor_started = false
 	_cor_warned = false
+	_other_heard = false
 	if s.porter_stage == "active":
 		_sil = CharacterSprite.new()
 		_sil.setup("char_ambrose")
@@ -1146,9 +1194,9 @@ func _corridor_tick(delta: float) -> void:
 			changed = true
 	if changed:
 		_rebuild_lights()
+		Audio.sfx("lamp_out", 0.0, not _cor_started)   # every lamp pops; the first is captioned
 		if not _cor_started:
 			_cor_started = true
-			Audio.sfx("lamp_out")
 			_flash()
 			_shake(2.0, 0.4)
 	# The silhouette only gains ground while the player stands still. Fear pushes you forward.
@@ -1157,6 +1205,13 @@ func _corridor_tick(delta: float) -> void:
 		_sil_pos += to.normalized() * minf(to.length(), 26.0 * delta)
 		_sil.position = _sil_pos
 		_sil.face(to, false)
+		_other_step -= delta
+		if _other_step <= 0.0:
+			Audio.sfx("steps_other", 0.0, not _other_heard)   # captioned once
+			_other_heard = true
+			_other_step = 1.6
+	else:
+		_other_step = 0.0
 	var dist := _sil_pos.distance_to(player.position)
 	if not _cor_warned and dist < 220.0 and not moving:
 		_cor_warned = true
@@ -1172,7 +1227,7 @@ func _cor_reveal_flow() -> void:
 		_lamp_out[i] = false
 	_sil.position = Vector2(Maps.CELLAR_X - 60.0, 190.0)
 	_apply_tint()
-	Audio.play_music("night")
+	Audio.scene_start()
 	Audio.ambience_for("corridor")
 	await _play("porter_reveal")
 	Porter.reach_end(Game.state)
@@ -1182,6 +1237,7 @@ func _cor_reveal_flow() -> void:
 		_sil = null
 	await _play("porter_choice")
 	_after_choice()
+	Audio.scene_end()
 	flow = false
 
 func _after_choice() -> void:

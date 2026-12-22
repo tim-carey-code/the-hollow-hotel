@@ -46,7 +46,7 @@ async function dialogs(prefs=[]){
   }
   throw new Error('dialog loop did not end');
 }
-async function act(id, prefs=[]){ await goTo(id); await key('KeyE'); await dialogs(prefs); }
+async function act(id, prefs=[]){ await goTo(id); await key('KeyE'); if(id==='mirror') await sleep(800); await dialogs(prefs); }   // the mirror holds half a second of quiet first
 // Tab is ignored while a map fade or flow holds the controls, so retry until the phase moves.
 async function tab(){
   const before=(await S()).phase;

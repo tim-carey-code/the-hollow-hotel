@@ -86,6 +86,7 @@ func piano() -> void:
 	if Haunting.resume_point(st, "piano") == "open":
 		if Haunting.enter(st, "piano")["ok"] or Haunting.stage(st, "piano") == "active":
 			Audio.sfx("piano_plays_itself")
+			h._apply_audio()
 			await h._play("piano_open")
 			await h._play("piano_waltz")   # chains into piano_choice (reach_end runs inside)
 			await bench_scene()
@@ -318,7 +319,7 @@ func dumbwaiter() -> void:
 		return
 	if Haunting.resume_point(st, "dumbwaiter") == "open":
 		Haunting.enter(st, "dumbwaiter")
-		await h._play("dumb_open")
+		await h._scene("dumb_open")
 		await walk_gate(540.0, "The sound is leading along the wall. Follow it.")
 		await h._play("dumb_walk")
 		Haunting.reach_end(st, "dumbwaiter")
@@ -354,7 +355,7 @@ func well() -> void:
 		return
 	if Haunting.resume_point(st, "well") == "open":
 		Haunting.enter(st, "well")
-		await h._play("well_open")
+		await h._scene("well_open")
 		await walk_gate(150.0, "The murmuring drifts across the stones. Follow it.")
 		await h._play("well_walk")   # chains through to the choice
 		return
@@ -378,7 +379,7 @@ func landing() -> void:
 		return
 	if Haunting.resume_point(st, "landing") == "open":
 		Haunting.enter(st, "landing")
-		await h._play("landing_open")
+		await h._scene("landing_open")
 		await walk_gate(330.0, "The landing is pulling you down the corridor. Follow the light.")
 		await h._play("landing_walk")   # chains through to the choice
 		return
@@ -460,6 +461,7 @@ func lamp(n: int) -> void:
 		await play_if("base_echo_honora")
 	h._rebuild_props()
 	if n == 11:
+		Audio.sfx("bell_behind")
 		await play_if("base_echo_player")
 		await play_if("base_isolde_eleventh" if not Rel.v(st, "isolde")["quest_done"] and Rel.introduced(st, "isolde") else "base_isolde_beside")
 
@@ -484,5 +486,6 @@ func epilogue() -> void:
 		await play_if("epi_isolde_stay" if Rel.v(st, "isolde")["spirit"] == "stay" else "epi_isolde_moved")
 	if st.partner != "":
 		await play_if("epi_partner")
+	Audio.sfx("reception_bell")
 	await play_if("epi_generic")
 	h._go("lobby")

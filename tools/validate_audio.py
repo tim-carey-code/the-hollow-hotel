@@ -11,10 +11,6 @@ ROOT = os.path.join(os.path.dirname(__file__), '..')
 TOTAL_BYTES = 3_000_000
 DECODED_BYTES = 96_000_000           # the web player keeps two float channels at 48 kHz
 MIDRANGE = 0.30                      # share of energy above 300 Hz a captioned sound needs on small speakers
-# Too low for laptop speakers today. Slice S2 replaces or fixes each one; delete the line when it does.
-DULL_UNTIL_S2 = {'creak', 'ferry_horn'}
-
-
 def decode(path):
     info = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_streams', '-of', 'json', path],
                                      capture_output=True, check=True).stdout)['streams'][0]
@@ -60,10 +56,8 @@ def main():
             fail('cut off: it does not end in silence')
         power = np.abs(np.fft.rfft(x)) ** 2
         mid = power[np.fft.rfftfreq(len(x), 1 / sr) > 300].sum() / power.sum()
-        if name in captioned and mid < MIDRANGE and name not in DULL_UNTIL_S2:
+        if name in captioned and mid < MIDRANGE:
             fail(f'only {mid:.0%} of its energy is above 300 Hz')
-        if name in DULL_UNTIL_S2 and mid >= MIDRANGE:
-            fail('no longer dull: remove it from DULL_UNTIL_S2')
     missing = listed - decoded.keys()
     if missing:
         bad.append('missing files: ' + ', '.join(sorted(missing)))

@@ -209,7 +209,7 @@ try {
   const quietEnd = Date.now() + 240000;
   for (;;) {
     const s = await state();
-    if (s.caption) quietCaption = s.caption;
+    if (s.caption && !/strikes one/.test(s.caption)) quietCaption = s.caption;   // dozing at 01:00 is captioned either way
     if (/getting on/.test(s.world?.toast ?? '')) quietToast = s.world.toast;
     if (s.world?.clock_late) quietAmber = true;
     if (!t1 && s.minute >= 1380 && s.day === night.day) { t1 = performance.now(); lateAt = s.minute; assert(s.fired_today.includes('late'), "'late' still passes on a quiet night"); }

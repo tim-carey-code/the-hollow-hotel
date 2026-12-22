@@ -1,0 +1,20 @@
+{
+  "name": "pen_note",
+  "take": 1,
+  "seed": 307880263,
+  "prompt": "TrackType: SFX, A quick short note scribbled with a pencil on paper, dry, close microphone, no music, no voice",
+  "steps": 8,
+  "generated_seconds": 2.0,
+  "sample_rate": 44100,
+  "stats": {
+    "duration_s": 0.8,
+    "peak_db": -3.0,
+    "raw_peak_db": -24.3,
+    "flags": [
+      "TRUNCATED"
+    ]
+  },
+  "model": "Stable Audio 3 Small-SFX (optimized/tflite, backend default precision)",
+  "code": "Stability-AI/stable-audio-3@4007b6f",
+  "generated_on": "2026-12-22"
+}

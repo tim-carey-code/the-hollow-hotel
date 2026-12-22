@@ -1,6 +1,6 @@
 """Synthesizes all Hollow Hotel audio (draft source, original) into assets/audio as ogg via ffmpeg.
 Run: python3 tools/gen_audio.py   (stdlib + ffmpeg only)"""
-import math, os, random, re, struct, subprocess, wave, tempfile
+import math, os, random, re, struct, subprocess, sys, wave, tempfile
 
 SR = 22050
 OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'audio')
@@ -11,8 +11,10 @@ def hz(midi): return 440.0 * 2 ** ((midi - 69) / 12)
 
 # File loudness targets in LUFS (docs/AUDIO_PLAN.md section 7). Loops are measured over their whole length,
 # one-shots by their loudest 0.4 s. data/audio.json then sets how loud each one is heard in the game.
-LOOPS = {'music_day': -18, 'music_night': -20, 'music_waltz': -18, 'music_memory': -20, 'rain': -23, 'fire': -23}
-QUIET = {'step': -20, 'shingle_step': -20, 'click': -20}
+LOOPS = {'music_day': -18, 'music_night': -20, 'music_waltz': -18, 'music_memory': -20, 'rain': -23, 'fire': -23,
+         'sea_waves': -23, 'tide_loop': -23, 'undercroft_drone': -23}
+STEPS = ['step_wood_%d' % i for i in range(1, 9)]
+QUIET = {**{n: -20 for n in STEPS}, 'shingle_step': -20, 'click': -20}
 ONE_SHOT = -16
 PEAK = 10 ** (-1.5 / 20)   # leaves room for the encoder to stay under -1 dBTP
 
@@ -146,19 +148,6 @@ def bell():
 def reversed_bell():
     b = bell()[: int(2.2 * SR)]; b.reverse(); return b
 
-def step():
-    n = int(0.09 * SR); return [random.Random(3).uniform(-1, 1) * 0 + math.sin(TAU * 90 * i / SR) * math.exp(-i / SR * 40) * 0.8 + noise(n, 4)[i] * math.exp(-i / SR * 70) * 0.3 for i in range(n)]
-
-def creak():
-    n = int(0.7 * SR); out = []; ph = 0.0
-    for i in range(n):
-        t = i / SR
-        f = 90 + 70 * math.sin(TAU * 3 * t) + 40 * t
-        ph += TAU * f / SR
-        saw = ((ph / TAU) % 1.0) * 2 - 1
-        out.append(saw * 0.5 * math.sin(math.pi * t / 0.7) + random.Random(i).uniform(-0.1, 0.1))
-    return lowpass(out, 0.25)
-
 def click():
     return tone(1200, 0.05, [(1, 1)], 70, attack=0.001)
 
@@ -189,6 +178,154 @@ def door():
     out = [0.0] * int(1.25 * SR)
     add(out, 0, source('door_latch', 0.08, 0.65, 0.2))
     add(out, int(0.38 * SR), source('door_close'))
+    return out
+
+# -------- S2: one sound per meaning (docs/AUDIO_PLAN.md sections 4 and 5) --------
+def resample(buf, ratio):
+    """Plays `buf` `ratio` times as fast: below 1 is lower and longer."""
+    out = []; x = 0.0
+    while x < len(buf) - 1:
+        i = int(x); u = x - i
+        out.append(buf[i] * (1 - u) + buf[i + 1] * u); x += ratio
+    return out
+
+def mix(length, *parts):
+    """parts: (seconds, samples, volume)."""
+    out = [0.0] * int(length * SR)
+    for at, samples, vol in parts:
+        add(out, int(at * SR), samples, vol)
+    return out
+
+def echo(buf, delay, gain, times=3, tail=0.5):
+    out = buf + [0.0] * int((delay * times + tail) * SR)
+    for k in range(1, times + 1):
+        add(out, int(delay * k * SR), buf, gain ** k)
+    return out
+
+def highpass(buf, a):
+    return [x - y for x, y in zip(buf, lowpass(buf, a))]
+
+def norm(buf):
+    peak = max(1e-9, max(abs(x) for x in buf)); return [x / peak for x in buf]
+
+def reception_bell():
+    # CC0 desk bell, tuned down from D to the A that Adrian names
+    return norm(resample(source('desk_bell'), 3520 / 4709))
+
+def bell_behind():
+    # the same bell, heard from the top of a stair that is very far away
+    return echo(lowpass(reception_bell(), 0.35), 0.31, 0.55, 4)
+
+def strike(f, dur=2.6):
+    return tone(f, dur, [(1, 1.0), (2.02, 0.7), (2.98, 0.45), (4.2, 0.25), (5.4, 0.12)], 1.7, attack=0.002)
+
+def clock_half_strike():
+    return strike(392.0)               # one long-case clock strike
+
+def clock_one():
+    return strike(659.25, 2.0)         # one o'clock: a smaller, brighter clock
+
+def piano(midi, dur=2.4, decay=1.8):
+    return tone(hz(midi), dur, PIANO, decay, attack=0.004, inharm=0.0004)
+
+def piano_note_far():
+    return echo(lowpass(piano(69, 2.6, 1.5), 0.3), 0.27, 0.45, 3)
+
+def piano_starts():
+    return echo(mix(2.8, (0.0, piano(69), 0.8), (0.55, piano(72), 0.7), (1.1, piano(76, 1.7), 0.9)), 0.18, 0.3, 2)
+
+def cupboard_latch():
+    return source('cupboard_latch')
+
+def dumbwaiter():
+    ring = tone(1318.5, 1.2, [(1, 1.0), (2.76, 0.5), (5.4, 0.2)], 4.0, attack=0.001)
+    return mix(2.3, (0.0, source('rope_rattle'), 0.9), (0.9, ring, 0.35), (1.15, ring, 0.25))
+
+def well_breath():
+    return echo(source('well_breath'), 0.23, 0.35, 2)
+
+def steps():
+    """Seven single footsteps cut from one CC0 take, plus one from a second recording."""
+    cuts = [0.16, 0.655, 1.18, 1.685, 2.215, 2.755, 3.26]
+    out = [norm(source('wood_steps', at, at + 0.21, 0.08)) for at in cuts]
+    return out + [norm(source('wood_step_extra'))]
+
+def audible(buf, keep=0.3):
+    """Takes the thump down so a small speaker still hears the scuff and knock."""
+    top = highpass(highpass(buf, 0.09), 0.09)
+    return [x * keep + y * (1 - keep) * 2.0 for x, y in zip(buf, top)]
+
+def steps_below():
+    s = steps()
+    walk = mix(2.6, *[(0.05 + k * 0.62, resample(s[i], 0.82), 1.0 - k * 0.13) for k, i in enumerate([0, 4, 2, 6])])
+    return echo(audible(highpass(walk, 0.12), 0.0), 0.19, 0.45, 3)
+
+def steps_other():
+    return echo(audible(highpass(resample(steps()[3], 0.8), 0.12), 0.0), 0.14, 0.35, 2, 0.2)
+
+def door_opens_itself():
+    return source('door_opens_itself', fade=0.4)
+
+def cupboard_wrong():
+    back = list(reversed(source('door_opens_itself', 0.0, 1.3)))
+    return mix(2.6, (0.0, source('cupboard_latch'), 1.0), (0.35, resample(back, 0.7), 0.6),
+               (0.35, tone(hz(46), 1.8, [(1, 1), (2.06, 0.5), (3.1, 0.3)], 1.4, attack=0.5), 0.25))
+
+def corridor_shift():
+    # something heavy dragged and set down, far along the boards
+    n = int(1.2 * SR)
+    drag = [v * math.sin(math.pi * i / n) ** 2 for i, v in enumerate(highpass(lowpass(noise(n, 43), 0.12), 0.05))]
+    return mix(2.0, (0.0, drag, 2.2), (1.05, tone(92, 0.7, [(1, 1), (2.7, 0.5), (4.3, 0.3)], 6, attack=0.004), 0.8),
+               (1.05, source('wood_tap', 0.0, 0.3, 0.1), 0.5))
+
+def lamp_out():
+    # a gas mantle popping: a thump, a puff of air and a tick of cooling glass
+    n = int(0.25 * SR)
+    puff = [v * math.exp(-i / SR * 28) for i, v in enumerate(highpass(noise(n, 41), 0.25))]
+    return mix(0.6, (0.0, tone(240, 0.2, [(1, 1), (2.3, 0.4)], 30, attack=0.001), 0.6), (0.0, puff, 0.9),
+               (0.11, tone(2900, 0.15, [(1, 1), (1.51, 0.5)], 40, attack=0.001), 0.2))
+
+def shimmer(rising):
+    notes = [69, 76, 81, 83, 88] if rising else [88, 83, 81, 76, 69]
+    parts = [(k * 0.16, tone(hz(m), 1.4, [(1, 1), (2.003, 0.25)], 2.6, attack=0.12), 0.35) for k, m in enumerate(notes)]
+    return echo(mix(2.2, *parts), 0.21, 0.4, 2)
+
+def clue_noted():
+    return source('pen_note', 0.22, fade=0.08)
+
+def guest_arrives():
+    s = steps()
+    return audible(mix(2.2, (0.0, source('door_close'), 0.7), (0.8, s[1], 0.35), (1.25, s[5], 0.55), (1.7, s[2], 0.75)), 0.15)
+
+def guest_leaves():
+    s = steps()
+    return audible(mix(2.6, (0.0, s[2], 0.75), (0.45, s[5], 0.55), (0.9, s[1], 0.35), (1.45, lowpass(source('door_close'), 0.45), 0.6)), 0.15)
+
+def repair_done():
+    tap = source('wood_tap', 0.0, 0.3, 0.1)
+    return mix(0.95, (0.0, tap, 0.9), (0.24, tap, 0.7), (0.52, resample(tap, 0.85), 1.0))
+
+def seamless(buf, secs=1.0):
+    """Turns a longer take into a loop: the tail crossfades into the head."""
+    n = int(secs * SR); body = buf[:-n]; tail = buf[-n:]
+    for i in range(n):
+        u = i / n
+        body[i] = body[i] * math.sin(u * math.pi / 2) + tail[i] * math.cos(u * math.pi / 2)
+    return body
+
+def sea_waves():
+    return seamless(source('sea_waves'))
+
+def tide_loop():
+    return seamless(source('tide_loop'))
+
+def undercroft_drone():
+    # whole cycles in the loop length, so it joins without a seam
+    n = SR * 10; out = [0.0] * n
+    for f, a, beat in [(55.0, 0.5, 0.1), (110.0, 0.55, 0.2), (164.8, 0.3, 0.3), (330.0, 0.35, 0.1), (440.4, 0.12, 0.2)]:
+        for i in range(n):
+            t = i / SR
+            out[i] += a * math.sin(TAU * f * t) * (0.7 + 0.3 * math.sin(TAU * beat * t))
     return out
 
 def sting():
@@ -229,8 +366,9 @@ def ferry_horn():
         env = min(1.0, t / 0.15) * min(1.0, (2.4 - t) / 0.5)
         ph1 += TAU * 110 / SR; ph2 += TAU * 138.6 / SR
         s1 = ((ph1 / TAU) % 1.0) * 2 - 1; s2 = ((ph2 / TAU) % 1.0) * 2 - 1
-        out.append((s1 + 0.7 * s2) * 0.45 * env)
-    return lowpass(lowpass(out, 0.12), 0.2)
+        brass = math.sin(3 * ph1) + math.sin(3 * ph2) + 0.7 * math.sin(4 * ph1) + 0.5 * math.sin(5 * ph2)
+        out.append(((s1 + 0.7 * s2) * 0.3 + 0.3 * brass) * env)
+    return lowpass(out, 0.55)
 
 def shingle_step():
     n = int(0.14 * SR); z = noise(n, 31); r = random.Random(32); out = [0.0] * n
@@ -238,23 +376,41 @@ def shingle_step():
         s = r.randrange(int(0.08 * SR)); add(out, s, tone(r.uniform(1800, 3400), 0.03, [(1, 1)], 120, attack=0.001), r.uniform(0.15, 0.3))
     return [a + z[i] * math.exp(-i / SR * 35) * 0.35 for i, a in enumerate(out)]
 
-def harbour_bell():
-    # a ship's bell: lower, brighter, two strikes
+def harbour_bell(strikes=2):
+    # a ship's bell: two strikes at low water, three at high water
     f = 523.25; parts = [(1, 1.0), (2.4, 0.5), (4.1, 0.3), (6.7, 0.15)]
     one = [0.0] * int(2.4 * SR)
     for k, a in parts:
         add(one, 0, tone(f * k, 2.4, [(1, a)], 1.9 + k * 0.4, attack=0.001), 1.0)
-    out = [0.0] * int(3.0 * SR); add(out, 0, one, 0.8); add(out, int(0.45 * SR), one, 0.6)
+    out = [0.0] * int((2.55 + 0.45 * (strikes - 1)) * SR)
+    for k in range(strikes):
+        add(out, int(0.45 * k * SR), one, 0.8 - 0.1 * k)
     return out
 
+def jobs():
+    j = {'rain': rain, 'click': click, 'pickup': pickup, 'coin': coin, 'door': door, 'sting': sting, 'fire': fire,
+         'gulls': gulls, 'ferry_horn': ferry_horn, 'shingle_step': shingle_step,
+         'harbour_bell': harbour_bell, 'harbour_bell_high': lambda: harbour_bell(3),
+         'music_day': lambda: music('day'), 'music_night': lambda: music('night'), 'music_memory': lambda: music('memory'),
+         'music_waltz': lambda: music('waltz'),
+         'reception_bell': reception_bell, 'bell_behind': bell_behind, 'clock_half_strike': clock_half_strike,
+         'clock_one': clock_one, 'piano_note_far': piano_note_far, 'piano_starts': piano_starts,
+         'cupboard_latch': cupboard_latch, 'dumbwaiter': dumbwaiter, 'well_breath': well_breath,
+         'steps_below': steps_below, 'steps_other': steps_other, 'door_opens_itself': door_opens_itself,
+         'cupboard_wrong': cupboard_wrong, 'corridor_shift': corridor_shift, 'lamp_out': lamp_out, 'ghost_appear': lambda: shimmer(True),
+         'ghost_dissolve': lambda: shimmer(False), 'clue_noted': clue_noted, 'guest_arrives': guest_arrives,
+         'guest_leaves': guest_leaves, 'repair_done': repair_done, 'sea_waves': sea_waves, 'tide_loop': tide_loop,
+         'undercroft_drone': undercroft_drone}
+    for i, name in enumerate(STEPS):
+        j[name] = lambda i=i: steps()[i]
+    return j
+
 def main():
-    jobs = {'rain': rain, 'bell': bell, 'step': step, 'creak': creak, 'click': click, 'pickup': pickup, 'coin': coin,
-            'door': door, 'sting': sting, 'fire': fire,
-            'gulls': gulls, 'ferry_horn': ferry_horn, 'shingle_step': shingle_step, 'harbour_bell': harbour_bell,
-            'music_day': lambda: music('day'), 'music_night': lambda: music('night'), 'music_memory': lambda: music('memory'), 'music_waltz': lambda: music('waltz')}
-    for name, fn in jobs.items():
-        write_ogg(name, fn())
-        print('wrote', name)
+    # python3 tools/gen_audio.py [name ...] writes only the named files
+    for name, fn in jobs().items():
+        if len(sys.argv) < 2 or name in sys.argv[1:]:
+            write_ogg(name, fn())
+            print('wrote', name)
 
 if __name__ == '__main__':
     main()

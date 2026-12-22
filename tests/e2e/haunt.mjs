@@ -173,6 +173,7 @@ async function talk(g, want = null, limit = 60) {
   await talk(g, /./, 8).catch(() => {});
   await until(g.S, x => x.world.map === 'room_103' && freeNow(x), 'inside Room 103', 30000);
   await goToProp(g, 'mirror'); await press(g.p, 'KeyE');
+  await until(g.S, x => !!x.world.dialog, 'the mirror speaks after half a second of quiet', 10000);
   await talk(g, /Turn around/, 12).catch(() => {});
   s = await until(g.S, x => x.world.map === 'memory_103', 'the mirror still opens the memory', 30000);
   assert.equal(s.memory_stage, 'active'); await sleep(1500);

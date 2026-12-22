@@ -8,6 +8,8 @@ signal caption(text: String)
 const REDUCE_DB := -6.0
 const SCARE_GAP := 1.0          # seconds between scares when sudden sounds are reduced
 const SILENT := -80.0
+const CUE_GAP := 2.5            # cues due together play this far apart
+const AFTER_SCENE := 10.0       # seconds without music after a haunting scene
 
 var catalog: Dictionary = {}
 var _music: AudioStreamPlayer
@@ -25,6 +27,11 @@ var _frame := -1
 var _last_scare := -100.0
 var _duck_tween: Tween
 var _hidden := false
+var _wanted := ""                # the music the place asks for, also while it is held back
+var _scene := false
+var _quiet_until := -100.0
+var _cue_next := -100.0
+var _last_story := -100.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -88,7 +95,10 @@ func _unload(file: String) -> void:
 
 # ---------- music ----------
 
-func play_music(name: String) -> void:
+func play_music(name: String, forced := false) -> void:
+	_wanted = name
+	if not forced and (_scene or _now() < _quiet_until):
+		name = ""
 	if name == _music_name:
 		return
 	_stop_music(1.5 if name != "" else 0.8)
@@ -97,6 +107,24 @@ func play_music(name: String) -> void:
 	_rest_left = 0.0
 	if name != "":
 		_start_music(1.5)
+
+func scene_start() -> void:
+	## A haunting scene: the music leaves before it and stays away for a while after.
+	_scene = true
+	_stop_music(1.0)
+	_music_name = ""
+
+func scene_end() -> void:
+	if not _scene:
+		return
+	_scene = false
+	_quiet_until = _now() + AFTER_SCENE
+	get_tree().create_timer(AFTER_SCENE + 0.1).timeout.connect(func() -> void:
+		if not _scene:
+			play_music(_wanted))
+
+func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0
 
 func music_name() -> String:
 	return _music_name
@@ -165,7 +193,10 @@ func _duck(secs: float) -> void:
 func ambience_for(map: String) -> void:
 	_set_beds(catalog["maps"].get(map, catalog["maps"]["default"]))
 
-func silence_ambience() -> void:
+func silence_ambience(caption_id := "") -> void:
+	var rain: AudioStreamPlayer = _beds.get("rain")
+	if caption_id != "" and rain != null and float(rain.get_meta("target", 0.0)) > 0.0 and Prefs.on("captions"):
+		caption.emit(String(catalog["captions"][caption_id]))
 	_set_beds({})
 
 func _set_beds(levels: Dictionary) -> void:
@@ -182,6 +213,8 @@ func _set_beds(levels: Dictionary) -> void:
 			_beds[id] = p
 		if is_equal_approx(float(p.get_meta("target", -1.0)), target):
 			continue
+		if target > 0.0 and float(p.get_meta("target", 0.0)) == 0.0 and catalog["ambience"][id].has("caption") and Prefs.on("captions"):
+			caption.emit(String(catalog["ambience"][id]["caption"]))
 		p.set_meta("target", target)
 		if target > 0.0 and not p.playing:
 			p.play()
@@ -196,6 +229,10 @@ func sfx(id: String, db_offset := 0.0, captioned := true) -> void:
 	if def.is_empty():
 		push_error("Unknown sound: " + id)
 		return
+	if _scene and def["class"] == "ui":
+		return   # no interface clicks during a haunting scene
+	if def["class"] in ["scare", "story"]:
+		_last_story = _now()
 	if Engine.get_process_frames() != _frame:
 		_frame = Engine.get_process_frames()
 		_frame_ids.clear()
@@ -213,6 +250,18 @@ func sfx(id: String, db_offset := 0.0, captioned := true) -> void:
 			get_tree().create_timer(at - now).timeout.connect(_play_voice.bind(id, def, db_offset, true))
 			return
 	_play_voice(id, def, db_offset, soften)
+
+func cue(id: String, delay := 0.0) -> void:
+	## Like sfx(), but spaced so that cues due together do not hide each other.
+	var at := maxf(_now() + delay, _cue_next)
+	_cue_next = at + CUE_GAP
+	if at <= _now():
+		sfx(id)
+	else:
+		get_tree().create_timer(at - _now()).timeout.connect(sfx.bind(id))
+
+func story_just_played() -> bool:
+	return _now() - _last_story < CUE_GAP
 
 func _play_voice(id: String, def: Dictionary, db_offset: float, soften: bool) -> void:
 	var i := Voices.pick(_voices, def["class"], id, int(def["max_voices"]))
