@@ -31,12 +31,12 @@ Hollowwick is a small island a ferry ride from the mainland, and the hotel sits 
 ## New cast
 | Who | Role |
 |---|---|
-| **Nell Garrick** | The fisher who runs the harbour stall. Dry, weathered and kind. Sells fish, buys beach finds, and gives one line of island gossip a day. As a girl she knew the lighthouse keeper. |
+| **Nell Gannet** | The fisher who runs the harbour stall. Dry, weathered and kind. Sells fish, buys beach finds, and gives one line of island gossip a day. As a girl she knew the lighthouse keeper. |
 | **Edwin "Ned" Reed** | The lighthouse keeper on the storm night (Morgan's great-uncle; his plaque already exists in `seafront_intro`). Appears only as an echo in the Keeper's Count. |
 | **Bramble** | A storm-night guest's spaniel, and the ghost of Room 107. |
 | **Winifred Ashby** | Bramble's owner. In the chaos of the storm-night morning she left on the first boat without him. Appears in letters and in the memory. |
 | **The Great Lazenby** (Ernest Lazenby) | A stage conjuror booked for the Lantern Ball, and the ghost of Room 111. |
-| **Eight new guests** | Section 4.4. Two of them are returning-story guests from day 1. |
+| **Eight new guests** | `PHASE6D_PLAN.md` section 10. Ivy and Theo come without a rumour, from days 4 and 7. |
 | The harbour boy | Offstage. Carries up luggage nobody else fetched. |
 
 ## Intensity and pacing across Phase 6
@@ -217,7 +217,7 @@ The board is shown in game over the real lobby at 1x and 2x. Tim and the playtes
 | Oswin Tate | Top hat, burgundy frock coat, cravat, monocle; very upright |
 | Clara Dunn | Wide-brimmed hat, cape, notebook |
 | The barista | Apron and headscarf; gets a name (decision 7) |
-| Nell Garrick (6c) | Oilskins, knitted cap, rope over one shoulder |
+| Nell Gannet (6c) | Oilskins, knitted cap, rope over one shoulder |
 | Pip | **A real cat**: a quadruped drawn low in the same 4x4 sheet, so it plays with no code change |
 | The Hollow | Not a person: a tall column of dark, rippling water-light (replaces the reused Ambrose sheet) |
 | Honora's echo | An elderly woman holding a lamp |
@@ -336,89 +336,15 @@ Exteriors are **authored in tiles inside Aseprite and exported as flat backgroun
 
 ## 4. Every Guest Matters: requests, guests, stories (6d)
 
-### 4.1 Refactor first
-Move the desk, check-in, check-out and request flows out of `scripts/hotel.gd` (944 lines) into `scripts/world/flow_desk.gd`.
-- This is a no-behaviour-change commit, verified by `tests/run_all.sh` and `playthrough.mjs`.
-- It finishes part of the split that Phase 5 §1.5 planned.
+**The full plan is `PHASE6D_PLAN.md`, and the dialogue is in `PHASE6D_DIALOGUE.md`.** In short:
+- **Requests:** 1 to 3 per stay, of six kinds: fetch, find, wake, post, recommend and meet. At most two are open at once, each pays 12 coins, and missing one costs nothing. Suitcases stay a separate bonus.
+- **The board:** `R` shows who wants what, where to find it, and by when.
+- **Word gets out:** every finished story becomes a rumour, and six of the rumours bring a new guest.
+- **Eight new guests:** Ivy, Theo, Dorothea, Silas, Agnes, Basil, Rosalind (built in 6d, first met in 6e) and Fennimore.
+- **Three returning stories:** Ivy, Theo and Harold come back three times each.
+- **Save version 6.**
 
-### 4.2 The request catalogue
-Requests become data: `content.json` → `requests: {id: {kind, item, text, source_hint, reward}}`. The rules live in `scripts/core/requests.gd`.
-
-| Kind | Example | Rule |
-|---|---|---|
-| fetch | Tea, candle, pastry, library book, blanket (from the linen cupboard), fish, newspaper (off the ferry), or a satchel find | Carried in hands as now, or taken from the satchel |
-| find | "I've lost my spectacles somewhere in the Grand Hall." | While the request is open, a findable prop appears at the request's **authored** spot. Never random |
-| luggage | A trunk on the quay (section 3.3) | Optional; +5 |
-| wake | "Knock for me at eight tomorrow?" | Done by knocking at their door 07:00-09:00 the next morning. Missed: no reward and a kind line ("I'd have slept through the end of the world"). No penalty |
-| post | "Would you put this letter on the ferry?" | The harbour mailbag, while the boat is in (13:00-09:00) |
-| recommend | "Where should I spend the afternoon?" | Answer in dialogue from what you know of the guest (their preference; the journal shows it). Right: reward. Wrong: a gentle hint, and they ask again the next day |
-
-- **Requests per stay:** 1-3. The first comes at check-in and later ones at authored hours. **At most 2 are open at once.**
-- **Rewards:** **12** per request (was 20), and **20** for a story request. [ASSUMPTION, held by `test_economy_soak`]
-- **Pays once:** every request pays exactly once, and reload can't duplicate it.
-
-### 4.3 Word gets out (`scripts/core/word.gd`, derived from state, no save field)
-- **Rumours:** each resolved story becomes a **rumour** (`content.json` → `rumours: {id: {when: Cond, line, unlocks: [guest ids]}}`).
-- **Where rumours show:** Nell's gossip, the harbour board, and the greetings of guests who came because of them.
-- **Guest choice:** `Content.guest_for_day` becomes `Guests.for_day(s, day)`:
-  - deterministic,
-  - the base pool plus unlocked guests,
-  - no repeat within 2 days,
-  - candidates and story guests first.
-- **Days 1-3** keep their fixed reservations, so the opening is unchanged.
-
-| Rumour (draft line) | Comes from | Unlocks |
-|---|---|---|
-| "They say a lady at the Hollow Hotel waited forty years for a letter, and the new owner finally helped her send it." | Eleanor resolved | Dorothea Pembrook |
-| "The Hollow's night porter still does his rounds, they say. Fifty years after his last shift." | Ambrose's story resolved | Silas Wren |
-| "There's a piano up at the Hollow that plays itself at midnight." | `piano` haunting resolved | Agnes Thrale |
-| "The Hollow serves dinner again, and the fish is fresh off the boat." | Kitchen restored | Basil Crump |
-| "Somebody's lit the old Hollowwick lighthouse." | Keeper's Count resolved (6e) | Rosalind Kemp |
-| *Birds of Hollowwick*, by H. Pike (a slim new book on the mainland) | Harold's story finished | Fennimore Gale |
-
-Later stories add rumour lines with no unlock yet: the dumbwaiter, the well, the landing, the undercroft, Ivy, Theo, Room 107, Room 111. Every story the player resolves is still heard about.
-
-### 4.4 New guests (working names; each gets a sheet and portrait through the 6b pipeline)
-| Guest | Pref | Arrives after | Look | Signature requests |
-|---|---|---|---|---|
-| Ivy Penhallow | warm | day 1 (story) | Widow; feathered hat, cane | Her room as it was, find the carved initials, tea |
-| Theo Lark | quiet | day 1 (story) | Young clerk; bowler hat a size too big, suitcase | Wake-up call, recommend, a newspaper |
-| Dorothea Pembrook | warm | Eleanor's rumour | Retired music teacher; lilac shawl, tuning fork | Sheet music, an evening in the ballroom |
-| Silas Wren | mysterious | Ambrose's rumour | Local historian; long coat, satchel of papers | Find his notebook, the storm-night register |
-| Agnes Thrale | mysterious | piano rumour | Ghost-story collector; veiled hat, lace gloves | Candle, recommend (a "cold spot") |
-| Basil Crump | elegant | kitchen rumour | Food critic; portly, napkin tucked in | Dinner service, fresh fish, pastry |
-| Rosalind Kemp | quiet | lighthouse rumour | Painter; smock, beret, easel on her back | Driftwood, sea glass, the Shore at dusk |
-| Fennimore Gale | quiet | Harold's book | Birdwatcher; deerstalker, binoculars | Gull feather, packed lunch, wake-up call |
-
-### 4.5 Returning-guest stories (`scripts/core/guest_story.gd`, data-driven, intensity 1)
-- **Mechanics:**
-  - Three visits each. A story moves on one beat per visit, when that visit's key request is done.
-  - After checking out, the guest returns in 6-8 days (deterministic).
-  - Story guests take an arrival slot after candidates and before pool guests, at most one story visit a day.
-  - A missed visit is rescheduled with no penalty, as candidates' visits are.
-  - **Reward:** a unique keepsake plus a rumour.
-- **State:** `guest_stories: {id: {visit, beat_done, next_visit}}`.
-
-| Story | Visit 1 | Visit 2 | Visit 3 and reward |
-|---|---|---|---|
-| **Ivy, "The Honeymoon Room"** | She stayed in Room 101 fifty years ago. At checkout she asks: next time, could it have candlelight and the sea on the wall? (Before she returns, the player sets Room 101 to the candle lamp and the seascape.) | The room is as it was. She asks the player to **find** the initials she and her husband carved in the window frame | Tea on the Shore bench at dusk. She leaves *Ivy's photograph* (wall decor, warm) |
-| **Theo, "First Holiday"** | Terrified of missing the boat home: a **wake-up call** | Braver: **recommend** him an afternoon. The right answer for a quiet guest is the Shore, where he meets Nell | He asks you to **post** a letter to his office on the mainland: his resignation. He stays, and works at Nell's stall from then on. Reward: *a framed ferry timetable* (wall decor, quiet) |
-| **Harold, "The Island Guide"** | He's writing a birdwatching guide: a gull **feather** from the satchel | A dawn **wake-up call** for the sea birds | He leaves a signed *Birds of Hollowwick* (a gift item: Vivienne likes it, Morgan doesn't) and his rumour unlocks Fennimore Gale |
-
-### 4.6 The request board
-- **HUD panel**, toggled with `R` and an on-screen button. One line per open request:
-  - the guest's portrait at small size,
-  - what they want,
-  - where to find it,
-  - their room,
-  - any deadline ("by 09:00").
-- **Ledger:** its REQUESTS section is rebuilt to match.
-- **On delivery:** a thank-you line with the guest's portrait, a coin pop, and a small sparkle (off with "Reduce flashes").
-- **Objective line:** `GameState.objective()` handles several open requests, and the nearest one is offered first.
-
-### 4.7 Save version 6
-- **First** commit `save_v5_*` fixtures.
-- The migration converts each stay's `request_item`/`request_done` into `requests: [{id, kind, item, done, due}]` (the old single request becomes a `fetch`) and adds `guest_stories: {}`.
+6e must give the Keeper's Count the haunting id `keeper`, because Rosalind's rumour waits for it.
 
 ---
 
@@ -684,49 +610,7 @@ Scope, tests and "Done when" points are in `docs/AUDIO_PLAN.md` section 9.
 6d and 6e add their sounds through S1's list.
 
 ### 6d: Every Guest Matters
-**Scope:**
-- the `flow_desk.gd` refactor,
-- `save_v5_*` fixtures,
-- the request catalogue (6 kinds) with 1-3 requests per stay,
-- reward rebalance,
-- `Word` and rumours,
-- `Guests.for_day`,
-- 8 new guests with art and portraits,
-- 3 returning stories,
-- the request board,
-- save v6.
-
-**New rules:**
-- each request pays once,
-- at most 2 open,
-- a missed wake-up call has no penalty,
-- find spots are authored,
-- the unlocked pool is deterministic,
-- no guest arrives before their rumour,
-- a story advances once per visit and missed visits reschedule.
-
-**Headless tests:** `test_migration_v5_v6`, `test_request_kinds_pay_once`, `test_request_open_cap`, `test_wake_missed_no_penalty`, `test_find_spots_authored`, `test_post_needs_boat`, `test_recommend_hint_retry`, `test_word_unlocks`, `test_no_guest_before_rumour`, `test_guest_pool_deterministic`, `test_story_beat_once`, `test_story_missed_reschedule`, `test_story_priority_after_candidates`, `test_economy_soak`, and `test_dialogue_graph` extended to the guest and story prefixes.
-
-**Playwright:** `tests/e2e/phase6d.mjs`:
-- a stay with several requests,
-- a find request,
-- a wake-up call,
-- the board listing and clearing,
-- Ivy from visit 1 to visit 2 (prepared saves),
-- a rumour bringing Dorothea.
-
-**Art:** 8 guest sheets and portraits; keepsakes (Ivy's photograph, ferry timetable).
-
-**Audio:** `knock`, `thank_you` (a soft chime).
-
-**Risk:** more requests can turn hospitality into chores, which the plan warns about. Mitigation:
-- at most 2 open requests,
-- every request is one or two presses at its source,
-- the board always says where things are,
-- tune with the playtester.
-
-**Suggested `/goal` text for 6d:**
-> Build Phase 6d per `docs/PHASE6_PLAN.md` section 4. Done when: (1) desk and request flows live in `scripts/world/flow_desk.gd` with no behaviour change, and `save_v5_*` fixtures are committed first; (2) stays carry 1-3 requests of six kinds (fetch, find, luggage, wake, post, recommend) defined in data, at most 2 open, each paying once even across reload; (3) resolved stories become rumours that unlock new guests deterministically, shown by Nell, the harbour board and guest greetings; (4) eight new guests with their own sheets and portraits arrive only after their rumour; (5) Ivy, Theo and Harold return for three-visit stories that advance once per visit, reschedule when missed, and end in a keepsake and a rumour; (6) a request board (R) lists every open request with portrait, item, source, room and deadline, and delivery shows a thank-you; (7) save v6 migrates every older version from real fixtures; (8) the economy soak still reaches the basement between day 30 and 45, and the section 7 6d headless tests and `phase6d.mjs` pass with every earlier e2e script green. Update FEATURES.md and commit per feature.
+Build order, code map, save changes, tests, art, sounds and the `/goal` text are in `PHASE6D_PLAN.md` sections 9 to 13. It starts when S1 and S2 are merged.
 
 ### 6e: Rooms With Stories
 **Scope:**

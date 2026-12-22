@@ -80,7 +80,7 @@ Plan: `docs/PHASE6_PLAN.md` (approved 2026-12-20). Prompted by the first outside
 | S2 Clear clues: a separate sound and caption for each night cue, reception bell saved for the hotel's call, Undercroft background | todo, before 6d |
 | S3 Places and music: ambience per area, no music outdoors, six music pieces (MIDI drafts in `art_src/audio/midi/`; Tim plays them in Reaper) | todo |
 | S4 Final mix, inside 6f | todo |
-| 6d Request catalogue (fetch, find, luggage, wake, post, recommend), 1-3 requests per stay, rumours that unlock 8 new guests, 3 returning-guest stories, request board, save v6 | todo |
+| 6d Request catalogue (fetch, find, wake, post, recommend, meet), 1-3 requests per stay, 8 new guests (6 through rumours), 3 returning-guest stories, request board, lost property, save v6. Plan: `docs/PHASE6D_PLAN.md` | planned; dialogue waiting for Tim |
 | 6e Interiors redrawn from a kit with decor dressing and a reachability test; room-mystery engine; the Keeper's Count (lighthouse), the Dog Who Waited (Room 107), the Conjuror's Last Trick (Room 111) | todo |
 | 6f Browser release: migration chain, Chromium/Firefox/WebKit, real-GPU numbers, accessibility pass, restricted itch.io page, fresh playtest | todo |
 
