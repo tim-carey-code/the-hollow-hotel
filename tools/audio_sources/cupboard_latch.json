@@ -1,0 +1,18 @@
+{
+  "name": "cupboard_latch",
+  "take": 2,
+  "seed": 238237905,
+  "prompt": "TrackType: SFX, A small metal latch lifting on a wooden cupboard door, two soft clicks and a tiny wooden knock, dry, close microphone, no music, no voice",
+  "steps": 8,
+  "generated_seconds": 2.0,
+  "sample_rate": 44100,
+  "stats": {
+    "duration_s": 0.893,
+    "peak_db": -3.0,
+    "raw_peak_db": -6.7,
+    "flags": []
+  },
+  "model": "Stable Audio 3 Small-SFX (optimized/tflite, backend default precision)",
+  "code": "Stability-AI/stable-audio-3@4007b6f",
+  "generated_on": "2026-12-22"
+}

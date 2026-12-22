@@ -821,8 +821,7 @@
    "place": "the ballroom piano",
    "objective": "A piano is playing in the ballroom. Go before 01:00.",
    "missed": "The piano played to an empty ballroom. It will try again tonight.",
-   "cue_sound": "bell",
-   "cue_caption": "[A single piano note sounds far below]",
+   "cue_sound": "piano_note_far",
    "unlock": {
     "all": [
      {
@@ -853,8 +852,7 @@
    "place": "the kitchen dumbwaiter",
    "objective": "The dumbwaiter is moving in the kitchen. Go before 01:00.",
    "missed": "The dumbwaiter rattled with no one to hear. It will try again tonight.",
-   "cue_sound": "creak",
-   "cue_caption": "[Ropes shift inside the kitchen wall]",
+   "cue_sound": "dumbwaiter_bell",
    "unlock": {
     "all": [
      {
@@ -887,8 +885,7 @@
    "place": "the courtyard well",
    "objective": "The well is murmuring in the courtyard. Go before 01:00.",
    "missed": "The well murmured to an empty courtyard. It will try again tonight.",
-   "cue_sound": "creak",
-   "cue_caption": "[Something murmurs out in the courtyard]",
+   "cue_sound": "well_breath",
    "unlock": {
     "all": [
      {
@@ -921,8 +918,7 @@
    "place": "the west wing landing",
    "objective": "A stair landing is lit in the west wing. Go before 01:00.",
    "missed": "The west wing landing glowed unseen. It will try again tonight.",
-   "cue_sound": "bell",
-   "cue_caption": "[A faint chime from the west wing]",
+   "cue_sound": "steps_below",
    "unlock": {
     "all": [
      {

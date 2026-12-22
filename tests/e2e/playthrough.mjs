@@ -21,7 +21,7 @@ async function moveAxis(axis, target){
   const [neg,pos] = axis==='x' ? ['KeyA','KeyD'] : ['KeyW','KeyS'];
   for(let i=0;i<400;i++){
     const s=await S(); const p=s.world.player[axis==='x'?0:1]; const d=target-p;
-    if(Math.abs(d)<=3) break;
+    if(Math.abs(d)<=(axis==='x'?1.5:3)) break;   // x is tight: 2 px off the shelf's spot catches the bench corner
     const k = d>0?pos:neg;
     await page.keyboard.down(k); await sleep(Math.min(120, Math.max(20, Math.abs(d)/90*1000*0.6))); await page.keyboard.up(k); await sleep(25);
   }
@@ -46,7 +46,7 @@ async function dialogs(prefs=[]){
   }
   throw new Error('dialog loop did not end');
 }
-async function act(id, prefs=[]){ await goTo(id); await key('KeyE'); await dialogs(prefs); }
+async function act(id, prefs=[]){ await goTo(id); await key('KeyE'); if(id==='mirror') await sleep(800); await dialogs(prefs); }   // the mirror holds half a second of quiet first
 // Tab is ignored while a map fade or flow holds the controls, so retry until the phase moves.
 async function tab(){
   const before=(await S()).phase;
@@ -62,7 +62,7 @@ const shot = async n => { await sleep(500); await page.screenshot({path:`build/s
 process.on('uncaughtException', async e => { try { fs.mkdirSync('build/shots',{recursive:true}); await page.screenshot({path:'build/shots/FAIL.png'}); fs.writeFileSync('build/shots/FAIL.json', JSON.stringify(await S(),null,1)); } catch {} console.error('FAILED:', e.message); process.exit(1); });
 // ---- boot ----
 await page.goto(URL); await page.waitForFunction(()=>true); await sleep(5000);
-await page.mouse.click(640,360); await sleep(300);
+await page.mouse.click(5,5); await sleep(300);
 await key('KeyE'); // Title: focused button (New Game, no save yet)
 await until(s=>s.world && s.world.map==='lobby', 'lobby loaded');
 await dialogs();                                   // intro text
@@ -86,7 +86,7 @@ await goTo('door_out'); await key('KeyE'); await sleep(300);
 await act('guest_checkout',[/Settle/]);            s=await state(); assert.equal(s.cash,185,'165+20 request');
 await sleep(2500);   // let the web build sync the save to IndexedDB before reloading
 // Reload: progress must persist, nothing pays twice.
-await page.reload(); await sleep(5000); await page.mouse.click(640,360); await sleep(300);
+await page.reload(); await sleep(5000); await page.mouse.click(5,5); await sleep(300);
 await key('KeyE'); await until(s=>s.world && s.world.map, 'reloaded');
 s=await state(); assert.equal(s.cash,185,'cash after reload'); assert.equal(s.day,2); assert.equal(s.paid_stays.length,1);
 assert.equal(s.world.props.filter(p=>p.id==='guest_checkout').length,0,'no second checkout after reload');
@@ -127,7 +127,7 @@ s=await state(); assert.equal(s.day,4); assert.equal(s.memory_stage,'resolved');
 
 // ---- final reload: everything persists, game continues ----
 const before = {cash:s.cash, day:s.day, relics:s.relics.length, paid:s.paid_stays.length};
-await sleep(2500); await page.reload(); await sleep(5000); await page.mouse.click(640,360); await sleep(300);
+await sleep(2500); await page.reload(); await sleep(5000); await page.mouse.click(5,5); await sleep(300);
 await key('KeyE'); await until(s=>s.world && s.world.map, 'reloaded 2');
 s=await state();
 assert.deepEqual({cash:s.cash, day:s.day, relics:s.relics.length, paid:s.paid_stays.length}, before);

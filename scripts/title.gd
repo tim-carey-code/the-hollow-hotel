@@ -1,5 +1,7 @@
 extends Control
 
+var _loud: Button
+
 func _ready() -> void:
 	theme = UiTheme.make()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -31,7 +33,27 @@ func _ready() -> void:
 	if first == null:
 		first = nb
 	_btn(v, "Import Save File", func() -> void: Platform.request_import(_on_import))
+	_btn(v, "Sound and captions", _sound_page)
+	var warn := Label.new()
+	warn.text = "This game has sudden sounds."
+	warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(warn)
+	_loud = _btn(v, "", func() -> void:
+		Prefs.data["reduce_loud"] = not Prefs.on("reduce_loud")
+		Prefs.save_file()
+		_refresh_loud())
+	_refresh_loud()
 	first.grab_focus.call_deferred()
+
+func _refresh_loud() -> void:
+	_loud.text = "Reduce sudden loud sounds: " + ("ON" if Prefs.on("reduce_loud") else "off")
+
+func _sound_page() -> void:
+	var back := get_viewport().gui_get_focus_owner()
+	await SoundPage.open(self)
+	_refresh_loud()
+	if back != null:
+		back.grab_focus()
 
 func _btn(parent: Node, text: String, cb: Callable) -> Button:
 	var b := Button.new()
@@ -49,7 +71,7 @@ func _on_import(text: String) -> void:
 		_start("continue")
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("interact"):
+	if event.is_action_pressed("interact") and not Game.busy():
 		var f := get_viewport().gui_get_focus_owner()
 		if f is Button:
 			(f as Button).pressed.emit()

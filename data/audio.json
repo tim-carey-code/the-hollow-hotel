@@ -1,0 +1,510 @@
+{
+ "sounds": {
+  "reception_bell": {
+   "files": [
+    "reception_bell"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": true,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[The reception bell rings, once]"
+  },
+  "clock_half_strike": {
+   "files": [
+    "clock_half_strike"
+   ],
+   "bus": "SFX",
+   "db": -9,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A clock somewhere strikes eleven]"
+  },
+  "cupboard_latch": {
+   "files": [
+    "cupboard_latch"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A latch lifts on the linen cupboard]"
+  },
+  "piano_note_far": {
+   "files": [
+    "piano_note_far"
+   ],
+   "bus": "SFX",
+   "db": -9,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A single piano note sounds far below]"
+  },
+  "dumbwaiter_bell": {
+   "files": [
+    "dumbwaiter"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A small bell and shifting ropes in the kitchen wall]"
+  },
+  "well_breath": {
+   "files": [
+    "well_breath"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A long, slow breath from the courtyard well]"
+  },
+  "steps_below": {
+   "files": [
+    "steps_below"
+   ],
+   "bus": "SFX",
+   "db": -9,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[Slow footsteps on a stair below the west wing]"
+  },
+  "piano_plays_itself": {
+   "files": [
+    "piano_starts"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A waltz begins with no one at the keys]"
+  },
+  "door_opens_itself": {
+   "files": [
+    "door_opens_itself"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": true,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A door creaks open by itself]"
+  },
+  "cupboard_wrong": {
+   "files": [
+    "cupboard_wrong"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[The cupboard door opens onto the wrong place]"
+  },
+  "corridor_shift": {
+   "files": [
+    "corridor_shift"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[Something shifts at the end of the corridor]"
+  },
+  "mirror_sting": {
+   "files": [
+    "sting"
+   ],
+   "bus": "SFX",
+   "db": -2,
+   "class": "scare",
+   "max_voices": 1,
+   "startle": true,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A low, wrong chord. The air goes cold]"
+  },
+  "lamp_out": {
+   "files": [
+    "lamp_out"
+   ],
+   "bus": "SFX",
+   "db": -8,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A lamp goes out]"
+  },
+  "ferry_horn": {
+   "files": [
+    "ferry_horn"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A ferry horn sounds from the harbour]"
+  },
+  "harbour_bell": {
+   "files": [
+    "harbour_bell"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[The harbour bell strikes twice: low water]"
+  },
+  "gulls": {
+   "files": [
+    "gulls"
+   ],
+   "bus": "Ambience",
+   "db": -12,
+   "class": "ambient",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 2.0,
+   "volume_jitter_db": 1.0,
+   "caption": "[Gulls cry over the water]"
+  },
+  "step": {
+   "files": [
+    "step_wood_1",
+    "step_wood_2",
+    "step_wood_3",
+    "step_wood_4",
+    "step_wood_5",
+    "step_wood_6",
+    "step_wood_7",
+    "step_wood_8"
+   ],
+   "bus": "SFX",
+   "db": -14,
+   "class": "step",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.7,
+   "volume_jitter_db": 1.0,
+   "nocaption": "your own footsteps"
+  },
+  "shingle_step": {
+   "files": [
+    "shingle_step"
+   ],
+   "bus": "SFX",
+   "db": -14,
+   "class": "step",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.7,
+   "volume_jitter_db": 1.0,
+   "nocaption": "your own footsteps"
+  },
+  "door": {
+   "files": [
+    "door"
+   ],
+   "bus": "SFX",
+   "db": -11,
+   "class": "feedback",
+   "max_voices": 2,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "visible player action"
+  },
+  "coin": {
+   "files": [
+    "coin"
+   ],
+   "bus": "SFX",
+   "db": -12,
+   "class": "feedback",
+   "max_voices": 2,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "the coin total changes on screen"
+  },
+  "pickup": {
+   "files": [
+    "pickup"
+   ],
+   "bus": "SFX",
+   "db": -12,
+   "class": "feedback",
+   "max_voices": 2,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "the carried item shows on screen"
+  },
+  "click": {
+   "files": [
+    "click"
+   ],
+   "bus": "UI",
+   "db": -11,
+   "class": "ui",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "visible player action"
+  },
+  "harbour_bell_high": {
+   "files": [
+    "harbour_bell_high"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[The harbour bell strikes three times: high water]"
+  },
+  "bell_behind": {
+   "files": [
+    "bell_behind"
+   ],
+   "bus": "SFX",
+   "db": -6,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[Far away, the reception bell rings]"
+  },
+  "clock_one": {
+   "files": [
+    "clock_one"
+   ],
+   "bus": "SFX",
+   "db": -9,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A clock strikes one]"
+  },
+  "steps_other": {
+   "files": [
+    "steps_other"
+   ],
+   "bus": "SFX",
+   "db": -9,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[Other footsteps, when yours stop]"
+  },
+  "ghost_appear": {
+   "files": [
+    "ghost_appear"
+   ],
+   "bus": "SFX",
+   "db": -9,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A shimmer: someone is here]"
+  },
+  "ghost_dissolve": {
+   "files": [
+    "ghost_dissolve"
+   ],
+   "bus": "SFX",
+   "db": -9,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[The shimmer fades]"
+  },
+  "clue_noted": {
+   "files": [
+    "clue_noted"
+   ],
+   "bus": "SFX",
+   "db": -12,
+   "class": "feedback",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "the clue is noted on screen"
+  },
+  "guest_arrives": {
+   "files": [
+    "guest_arrives"
+   ],
+   "bus": "SFX",
+   "db": -10,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A guest arrives at the front door]"
+  },
+  "guest_leaves": {
+   "files": [
+    "guest_leaves"
+   ],
+   "bus": "SFX",
+   "db": -10,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[A guest leaves; the front door shuts]"
+  },
+  "repair_done": {
+   "files": [
+    "repair_done"
+   ],
+   "bus": "SFX",
+   "db": -12,
+   "class": "feedback",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "the repair message shows on screen"
+  }
+ },
+ "music": {
+  "day": {
+   "file": "music_day",
+   "db": -8,
+   "rests": true
+  },
+  "night": {
+   "file": "music_night",
+   "db": -8
+  },
+  "memory": {
+   "file": "music_memory",
+   "db": -8
+  },
+  "waltz": {
+   "file": "music_waltz",
+   "db": -8
+  }
+ },
+ "ambience": {
+  "rain": {
+   "file": "rain"
+  },
+  "fire": {
+   "file": "fire"
+  },
+  "sea": {
+   "file": "sea_waves"
+  },
+  "tide": {
+   "file": "tide_loop",
+   "caption": "[Tide water laps in the dark]"
+  },
+  "drone": {
+   "file": "undercroft_drone",
+   "caption": "[A low drone rises from the stones]"
+  }
+ },
+ "maps": {
+  "default": {
+   "rain": -11
+  },
+  "owner": {
+   "rain": -18,
+   "fire": -11
+  },
+  "corridor": {
+   "rain": -18
+  },
+  "room_101": {
+   "rain": -14
+  },
+  "room_103": {
+   "rain": -14
+  },
+  "room_105": {
+   "rain": -14
+  },
+  "room_107": {
+   "rain": -14
+  },
+  "room_109": {
+   "rain": -14
+  },
+  "room_111": {
+   "rain": -14
+  },
+  "harbour": {
+   "sea": -10,
+   "rain": -18
+  },
+  "seafront": {
+   "sea": -8,
+   "rain": -18
+  },
+  "undercroft": {
+   "tide": -10,
+   "drone": -14
+  }
+ },
+ "captions": {
+  "rain_silent": "[The rain falls silent]"
+ }
+}

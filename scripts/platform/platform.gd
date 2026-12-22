@@ -26,6 +26,12 @@ static func publish_debug(d: Dictionary) -> void:
 	if is_web():
 		JavaScriptBridge.eval("window.__hh=" + JSON.stringify(d), true)
 
+static func release_sample(stream_id: int) -> void:
+	## Drop a decoded track from the browser's memory. Godot 4.8 keeps every sample for the life of the page and
+	## only unloads from C++, so this reaches the engine's driver (local eval scope). Harmless if it ever moves.
+	if is_web():
+		JavaScriptBridge.eval("(()=>{try{GodotAudio.sample_driver.removeStream('%d')}catch(e){console.warn('sample release failed',e)}})()" % stream_id, false)
+
 static func export_text(filename: String, text: String) -> void:
 	if is_web():
 		JavaScriptBridge.download_buffer(text.to_utf8_buffer(), filename, "application/json")

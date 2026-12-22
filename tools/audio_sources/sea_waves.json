@@ -1,0 +1,20 @@
+{
+  "name": "sea_waves",
+  "take": 1,
+  "seed": 129940653,
+  "prompt": "TrackType: SFX, Gentle small sea waves washing on a shingle shore, steady, continuous ambience, no gulls, no wind, no music, no voice",
+  "steps": 8,
+  "generated_seconds": 12.0,
+  "sample_rate": 44100,
+  "stats": {
+    "duration_s": 11.0,
+    "peak_db": -3.0,
+    "raw_peak_db": -9.4,
+    "flags": [
+      "TRUNCATED"
+    ]
+  },
+  "model": "Stable Audio 3 Small-SFX (optimized/tflite, backend default precision)",
+  "code": "Stability-AI/stable-audio-3@4007b6f",
+  "generated_on": "2026-12-22"
+}

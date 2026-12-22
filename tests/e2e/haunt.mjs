@@ -12,7 +12,7 @@ const runs = Number(process.argv[2] || 3);
 for (let n=0;n<runs;n++){
   const p = await b.newPage({ viewport:{width:1280,height:720} });
   const logs=[]; p.on('console',m=>logs.push(m.type()+': '+m.text())); p.on('pageerror',e=>logs.push('PAGEERROR '+e));
-  await p.goto('http://localhost:8095/?e2e=1'); await sleep(4000); await p.mouse.click(640,360);
+  await p.goto('http://localhost:8095/?e2e=1'); await sleep(4000); await p.mouse.click(5,5);
   await p.evaluate(s=>{ window.__hh_cmd = 'load:'+s; }, save);
   await p.waitForFunction(()=>window.__hh && window.__hh.world && window.__hh.world.map==='room_103' && window.__hh.phase===3, null, {timeout:60000});
   await sleep(500);
@@ -59,7 +59,7 @@ const strip = s => { const { phase, world, fps, ui_open, objective, caption, ...
 async function newPage(saveJson, ready = s => s.world && s.world.map) {
   const p = await b.newPage({ viewport:{width:1280,height:720} });
   const errors = []; p.on('console', m => { if (m.type()==='error') errors.push(m.text()); }); p.on('pageerror', e => errors.push(String(e)));
-  await p.goto('http://localhost:8095/?e2e=1'); await sleep(4000); await p.mouse.click(640,360);
+  await p.goto('http://localhost:8095/?e2e=1'); await sleep(4000); await p.mouse.click(5,5);
   await p.evaluate(s => { window.__hh_cmd = 'load:' + s; }, saveJson);
   await p.waitForFunction(() => window.__hh && window.__hh.world && window.__hh.world.map, null, {timeout:60000});
   await sleep(400);
@@ -173,6 +173,7 @@ async function talk(g, want = null, limit = 60) {
   await talk(g, /./, 8).catch(() => {});
   await until(g.S, x => x.world.map === 'room_103' && freeNow(x), 'inside Room 103', 30000);
   await goToProp(g, 'mirror'); await press(g.p, 'KeyE');
+  await until(g.S, x => !!x.world.dialog, 'the mirror speaks after half a second of quiet', 10000);
   await talk(g, /Turn around/, 12).catch(() => {});
   s = await until(g.S, x => x.world.map === 'memory_103', 'the mirror still opens the memory', 30000);
   assert.equal(s.memory_stage, 'active'); await sleep(1500);

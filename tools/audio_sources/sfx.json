@@ -1,0 +1,7 @@
+{
+  "defaults": { "candidates": 6 },
+  "sounds": {
+    "door_latch": { "prompt": "A single old wooden interior door latch clicking open, brass doorknob turning, short, dry, close microphone, no creak, no reverb, no music, no voice", "max_seconds": 0.8 },
+    "door_close": { "prompt": "A heavy old wooden interior door closing gently, soft wooden thud then the latch catching with a click, dry, close microphone, no creak, no music, no voice", "max_seconds": 1.2 }
+  }
+}

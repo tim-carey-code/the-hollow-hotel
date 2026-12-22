@@ -22,6 +22,12 @@ func _ready() -> void:
 	_ensure_actions()
 	state.message.connect(func(t: String) -> void: toast.emit(t))
 	state.new_game()
+	if not Prefs.load_file():
+		# First run since settings moved out of the save: keep what an existing save already chose.
+		var old: Dictionary = SaveManager.read().get("settings", {})
+		if not old.is_empty():
+			Prefs.seed_from_save(old)
+			Prefs.save_file()
 
 func _exit_tree() -> void:
 	Platform.stop_watching_visibility()
@@ -33,6 +39,8 @@ func _notification(what: int) -> void:
 
 func _on_visibility_changed(visible: bool) -> void:
 	page_visible = visible
+	if is_node_ready():   # the first call comes before Audio exists; Audio reads page_visible itself
+		Audio.set_hidden(not visible)
 	clock_focus_revision += 1
 
 func _ensure_actions() -> void:
@@ -80,7 +88,10 @@ func _process(delta: float) -> void:
 		var parts := cmd.substr(4).split("|", true, 1)
 		e2e_say.emit(parts[0], parts[1] if parts.size() > 1 else "")
 	elif cmd.begins_with("flashes:"):   # E2E only: 'flashes:1' turns "Reduce flashes" on
-		state.settings["reduce_flashes"] = cmd.substr(8) == "1"
+		Prefs.data["reduce_flashes"] = cmd.substr(8) == "1"
+	elif cmd.begins_with("sfx:"):   # E2E only: 'sfx:a,b' plays catalogue sounds in one frame
+		for id in cmd.substr(4).split(","):
+			Audio.sfx(id)
 	elif cmd.begins_with("spawn:"):
 		var a := cmd.substr(6).split(",")
 		if a.size() == 3:
@@ -97,5 +108,7 @@ func _process(delta: float) -> void:
 	d["caption"] = str(debug_world.get("caption", ""))
 	d["tide"] = Shore.state(state.day, state.minute)   # derived (6c); never saved
 	d["boat_in"] = Ferry.boat_in(state)
+	debug_world["prefs"] = Prefs.data
+	debug_world["music"] = Audio.music_name()
 	d["world"] = debug_world
 	Platform.publish_debug(d)

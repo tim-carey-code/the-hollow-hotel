@@ -1,0 +1,18 @@
+{
+  "name": "well_breath",
+  "take": 2,
+  "seed": 158879725,
+  "prompt": "TrackType: SFX, One long slow breath echoing up from a deep stone well, hollow airy exhale, no speech, no music",
+  "steps": 8,
+  "generated_seconds": 3.0,
+  "sample_rate": 44100,
+  "stats": {
+    "duration_s": 2.484,
+    "peak_db": -3.0,
+    "raw_peak_db": -15.2,
+    "flags": []
+  },
+  "model": "Stable Audio 3 Small-SFX (optimized/tflite, backend default precision)",
+  "code": "Stability-AI/stable-audio-3@4007b6f",
+  "generated_on": "2026-12-22"
+}

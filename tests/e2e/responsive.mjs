@@ -11,7 +11,7 @@ fs.mkdirSync('build/shots',{recursive:true});
 for (const [w,h] of [[800,600],[1920,1080],[844,390],[1280,720]]) {
   const p = await b.newPage({ viewport:{width:w,height:h} });
   await p.goto('http://localhost:8096/?e2e=1'); await sleep(4500);
-  await p.mouse.click(w/2,h/2); await p.keyboard.press('KeyE');
+  await p.mouse.click(5,5); await p.keyboard.press('KeyE');
   await p.waitForFunction(()=>window.__hh && window.__hh.world && window.__hh.world.map==='lobby', null, {timeout:60000});
   for (let i=0;i<3;i++){ await sleep(600); await p.keyboard.press('KeyE'); }      // dismiss intro
   await sleep(600); await p.keyboard.press('KeyJ'); await sleep(800);

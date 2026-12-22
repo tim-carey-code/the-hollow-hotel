@@ -12,7 +12,7 @@ const p = await b.newPage({ viewport:{width:1280,height:720} });
 let bytes=0; p.on('response', async r=>{ try{ bytes += (await r.body()).length; }catch{} });
 const t0=Date.now(); await p.goto('http://localhost:8097/?e2e=1');
 await p.waitForFunction(()=>window.__hh===undefined||true); await sleep(4000);
-await p.mouse.click(640,360); await p.keyboard.press('KeyE');
+await p.mouse.click(5,5); await p.keyboard.press('KeyE');
 await p.waitForFunction(()=>window.__hh && window.__hh.world && window.__hh.world.map==='lobby', null, {timeout:60000});
 console.log('first load to lobby ms', Date.now()-t0, 'transferred bytes', bytes);
 await sleep(1500); const f=[];

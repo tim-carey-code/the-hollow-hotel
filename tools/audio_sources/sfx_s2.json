@@ -1,0 +1,12 @@
+{
+  "defaults": { "candidates": 4 },
+  "sounds": {
+    "door_opens_itself": { "prompt": "An old wooden door slowly creaking open on rusty hinges, one long creak, quiet empty room, close microphone, no music, no voice", "max_seconds": 2.2, "duration": 3 },
+    "cupboard_latch": { "prompt": "A small metal latch lifting on a wooden cupboard door, two soft clicks and a tiny wooden knock, dry, close microphone, no music, no voice", "max_seconds": 0.9 },
+    "rope_rattle": { "prompt": "Old ropes and a wooden pulley creaking and rattling inside a narrow shaft, short, no music, no voice", "max_seconds": 1.8, "duration": 3 },
+    "well_breath": { "prompt": "One long slow breath echoing up from a deep stone well, hollow airy exhale, no speech, no music", "max_seconds": 2.6, "duration": 3 },
+    "pen_note": { "prompt": "A quick short note scribbled with a pencil on paper, dry, close microphone, no music, no voice", "max_seconds": 0.8 },
+    "sea_waves": { "prompt": "Gentle small sea waves washing on a shingle shore, steady, continuous ambience, no gulls, no wind, no music, no voice", "max_seconds": 11, "duration": 12 },
+    "tide_loop": { "prompt": "Slow water lapping and sloshing inside a large stone sea cave, dripping, continuous ambience, no music, no voice", "max_seconds": 11, "duration": 12 }
+  }
+}

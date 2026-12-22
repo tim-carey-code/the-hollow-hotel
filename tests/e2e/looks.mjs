@@ -23,7 +23,7 @@ for (const [w,h,tag] of [[1280,720,'2x'],[640,360,'1x'],[844,390,'phone'],[1024,
   const p = await b.newPage({ viewport:{width:w,height:h} });
   const errs = []; p.on('console', m => { if (/SCRIPT ERROR|SHADER ERROR|Parse Error/i.test(m.text())) errs.push(m.text()); }); p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8098/?e2e=1'); await sleep(4500);
-  await p.mouse.click(w/2,h/2); await p.keyboard.press('KeyE');
+  await p.mouse.click(5,5); await p.keyboard.press('KeyE');
   await p.waitForFunction(()=>window.__hh && window.__hh.world && window.__hh.world.map==='lobby', null, {timeout:60000});
   for (let i=0;i<3;i++){ await sleep(600); await p.keyboard.press('KeyE'); }
   await sleep(800);
@@ -82,7 +82,7 @@ if (fs.existsSync('build/saves/night2.json')) {
   const save = fs.readFileSync('build/saves/night2.json','utf8');
   const p = await b.newPage({ viewport:{width:1280,height:720} });
   const errs = []; p.on('console', m => { if (/SCRIPT ERROR|SHADER ERROR|Parse Error/i.test(m.text())) errs.push(m.text()); }); p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8098/?e2e=1'); await sleep(4500); await p.mouse.click(640,360);
+  await p.goto('http://localhost:8098/?e2e=1'); await sleep(4500); await p.mouse.click(5,5);
   await p.evaluate(s=>{ window.__hh_cmd = 'load:'+s; }, save);
   await p.waitForFunction(()=>window.__hh && window.__hh.world && window.__hh.world.map==='room_103' && window.__hh.phase===3, null, {timeout:60000});
   await sleep(500); await p.keyboard.press('KeyE');

@@ -20,6 +20,8 @@ func _initialize() -> void:
 			"test_tide_deterministic", "test_finds_once_per_day", "test_satchel_cap", "test_bottles_read_once", "test_nell_trade",
 			"test_tip_never_affinity", "test_older_saves_reach_v5"]:
 		run_test(t)
+	for t: String in ["test_prefs_file", "test_prefs_repair", "test_prefs_seeded_from_save", "test_old_save_settings", "test_voices"]:
+		run_test(t)
 	print("Results: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -197,14 +199,10 @@ func test_full_arc() -> bool:
 	return true
 
 func test_settings_and_ledger() -> bool:
+	eq(Prefs.DEFAULTS["reduce_flashes"], false, "flashes default off")
+	eq(Prefs.DEFAULTS["reduce_loud"], false, "reduce sudden loud sounds default off")
 	var g := fresh()
-	eq(g.settings["reduce_flashes"], false, "flashes default off")
-	g.settings["reduce_flashes"] = true
-	g.settings["reduce_shake"] = true
-	var h := GameState.new()
-	h.from_dict(JSON.parse_string(JSON.stringify(g.to_dict())))
-	eq(h.settings["reduce_flashes"], true, "accessibility settings persist")
-	eq(h.settings["reduce_shake"], true, "shake setting persists")
+	eq(g.to_dict()["settings"].keys(), ["clock_speed"], "comfort settings are not in the save")
 	for i in 9:
 		g.stays["s%d" % i] = {"guest": "harold_pike", "room": "room_101", "checkin_day": i + 1, "status": "settled"}
 	var lines := g.ledger_lines()
@@ -2087,4 +2085,76 @@ func test_tip_never_affinity() -> bool:
 	eq(Ferry.deliver_luggage(g, "room_101")["ok"], true, "carried up")
 	eq(g.cash, cash + Balance.LUGGAGE_TIP, "tipped")
 	eq(g.relationships, before, "the tip never touches affinity")
+	return true
+
+# ---------- sound foundation (docs/AUDIO_PLAN.md S1) ----------
+
+const PREFS_TMP := "user://test_settings.cfg"
+
+func test_prefs_file() -> bool:
+	var keep := Prefs.data
+	DirAccess.remove_absolute(PREFS_TMP)
+	eq(Prefs.load_file(PREFS_TMP), false, "no settings file on the first run")
+	Prefs.data["music"] = 0.35
+	Prefs.data["reduce_loud"] = true
+	eq(Prefs.save_file(PREFS_TMP), true, "settings file written")
+	Prefs.data = Prefs.DEFAULTS.duplicate()
+	eq(Prefs.load_file(PREFS_TMP), true, "settings file read back")
+	eq(Prefs.volume("music"), 0.35, "music volume persists")
+	eq(Prefs.on("reduce_loud"), true, "reduce sudden loud sounds persists")
+	fresh()
+	eq(Prefs.on("reduce_loud"), true, "New Game keeps settings")
+	var f := FileAccess.open(PREFS_TMP, FileAccess.WRITE)
+	f.store_string("[settings\nmusic=")
+	f.close()
+	eq(Prefs.load_file(PREFS_TMP), false, "a corrupt file is not trusted")
+	eq(Prefs.data, Prefs.DEFAULTS, "a corrupt file falls back to the defaults")
+	DirAccess.remove_absolute(PREFS_TMP)
+	Prefs.data = keep
+	return true
+
+func test_prefs_repair() -> bool:
+	var d := Prefs.sanitize({"master": 7, "music": -1.0, "sfx": "loud", "ui": NAN, "captions": 0, "junk": true})
+	eq(d["master"], 1.0, "too loud is clamped")
+	eq(d["music"], 0.0, "negative volume is clamped")
+	eq(d["sfx"], 1.0, "wrong type falls back")
+	eq(d["ui"], 1.0, "NaN falls back")
+	eq(d["captions"], true, "captions stay on after a bad value")
+	eq(d.has("junk"), false, "unknown keys are dropped")
+	return true
+
+func test_prefs_seeded_from_save() -> bool:
+	var keep := Prefs.data
+	Prefs.seed_from_save({"reduce_flashes": true, "captions": false, "sound": false, "clock_speed": "relaxed"})
+	eq([Prefs.on("reduce_flashes"), Prefs.on("captions"), Prefs.on("sound"), Prefs.on("reduce_shake")], [true, false, false, false], "an older save seeds the settings once")
+	Prefs.data = keep
+	return true
+
+func test_old_save_settings() -> bool:
+	eq(Balance.SAVE_VERSION, 5, "S1 does not change the save version")
+	var d := fresh().to_dict()
+	d["settings"] = {"reduce_flashes": true, "captions": false, "clock_speed": "relaxed"}
+	var g := GameState.new()
+	eq(g.from_dict(JSON.parse_string(JSON.stringify(d))), true, "a save with the old settings loads")
+	eq(g.settings, {"clock_speed": "relaxed"}, "only the clock speed is read from it")
+	return true
+
+func test_voices() -> bool:
+	var full: Array = []
+	for i in Voices.COUNT:
+		full.append({"id": "story%d" % i, "class": "story", "started": i})
+	eq(Voices.pick(full, "scare", "mirror_sting", 1), 0, "a scare takes the oldest story voice")
+	eq(Voices.pick(full, "step", "step", 1), -1, "a footstep never cuts a story cue")
+	full[3] = {"id": "step", "class": "step", "started": 99}
+	full[5] = {"id": "door", "class": "feedback", "started": 1}
+	eq(Voices.pick(full, "scare", "mirror_sting", 1), 3, "the least important voice goes first")
+	for cls: String in Voices.PRIORITY:
+		var all: Array = []
+		for i in Voices.COUNT:
+			all.append({"id": "x%d" % i, "class": cls, "started": i})
+		eq(Voices.pick(all, "scare", "mirror_sting", 1) >= 0, true, "a scare is never dropped behind " + cls)
+	var some: Array = [{"id": "gulls", "class": "ambient", "started": 1}, {"id": "door", "class": "feedback", "started": 2}, {"id": "door", "class": "feedback", "started": 1}, {}]
+	eq(Voices.pick(some, "ambient", "gulls", 1), -1, "gulls already calling are not doubled")
+	eq(Voices.pick(some, "feedback", "door", 2), 2, "a third door replaces the oldest")
+	eq(Voices.pick(some, "feedback", "coin", 2), 3, "a free voice is used first")
 	return true

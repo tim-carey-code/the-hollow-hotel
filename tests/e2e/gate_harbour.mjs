@@ -21,7 +21,7 @@ function save(mods) {
 async function shot(name, w, h, mods, want) {
   const p = await b.newPage({ viewport: { width: w, height: h } });
   const errors = []; p.on('pageerror', e => errors.push(String(e)));
-  await p.goto('http://localhost:8097/?e2e=1'); await sleep(4000); await p.mouse.click(w / 2, h / 2);
+  await p.goto('http://localhost:8097/?e2e=1'); await sleep(4000); await p.mouse.click(5, 5);
   await p.evaluate(s => { window.__hh_cmd = 'load:' + s; }, save(mods));
   await p.waitForFunction(m => window.__hh?.world?.map === m, mods.location.map, { timeout: 60000 });
   await sleep(1500);

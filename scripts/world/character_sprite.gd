@@ -116,7 +116,7 @@ func _process(_delta: float) -> void:
 		_apply_pulse()
 
 func _apply_pulse() -> void:
-	var p := 0.0 if bool(Game.state.settings.get("reduce_flashes", false)) else 0.08
+	var p := 0.0 if Prefs.on("reduce_flashes") else 0.08
 	if p != _pulse:
 		_pulse = p
 		_mat.set_shader_parameter("pulse", p)
