@@ -259,7 +259,7 @@ Original cozy gothic pixel art, taking visual cues from Victorian interiors, fog
 
 Approve one in-game scale representative room before making a large tileset. Produce a coherent set of walls/floors, doors, desk, beds, lamps and key props, then add character sprites and portraits. Generated art is a draft source: enforce the pixel grid, dimensions, transparency, anchors, palette, seam quality and animation consistency. Keep an asset manifest with source and license. From Phase 6, all player-visible art (characters, portraits, the interiors and exteriors kits and the scenes built from them, props and icons) is drawn in Aseprite through an MCP server, indexed to the palette, and exported by script (D-013).
 
-Audio: original piano, cello, soft rain, fireplaces, wood creaks and a distinctive reception bell. At night, introduce sparse dissonant notes and subtle reversed or slowed textures. Make the same melody feel different depending on the hotel's state. Reaper is a good fit for composing, recording and editing your own soundtrack and effects. Use simple baked sound variants for the web release; avoid depending on complex real-time effects.
+Audio: original piano, cello, soft rain, fireplaces, wood creaks and a distinctive reception bell. At night, introduce sparse dissonant notes and subtle reversed or slowed textures. Make the same melody feel different depending on the hotel's state. Reaper is a good fit for composing, recording and editing your own soundtrack and effects. Use simple baked sound variants for the web release; avoid depending on complex real-time effects. The full plan is `docs/AUDIO_PLAN.md`.
 
 ## 7. Technical approach and decision
 

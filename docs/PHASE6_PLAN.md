@@ -671,6 +671,18 @@ All drawn in Aseprite (section 3.8); nothing new in this slice comes from `gen_a
 **Suggested `/goal` text for 6c:**
 > Build Phase 6c per `docs/PHASE6_PLAN.md` section 3. Done when: (1) `GAME_PLAN.md` describes Hollowwick as an island reached by ferry and every road, train and drive line found by the audit has a Tim-approved rewrite; (2) the square leads to a Harbour (quay, board, Nell's stall, luggage trolley, mailbag) and a Shore (tideline, rock pools, the lighthouse, Ned's bench, Morgan's tripod spot, the cave mouth at night at low tide), with Morgan's investigation and date moved there; (3) guests come on the 13:00 boat, their luggage can optionally be carried up for a one-time +5 that never affects affinity, and no boat runs on the Long Night; (4) a derived tide changes the Shore, finds appear deterministically and can be taken once a day into a satchel capped at 5 per kind, and authored bottles are read once; (5) Nell sells fish and buys finds; (6) save v5 migrates every older version from real fixtures; (7) the Harbour, Shore (high and low tide), town, props and find icons are drawn in Aseprite per section 3.8 from a shared exterior tileset, with `bg_harbour` approved by Tim as the exterior style board before the rest; (8) the section 7 6c headless tests and `phase6c.mjs` pass, with every earlier e2e script still green. Update FEATURES.md and ASSETS.md and commit per feature.
 
+### Sound slices S1-S4 (approved 2026-12-21)
+Scope, tests and "Done when" points are in `docs/AUDIO_PLAN.md` section 9.
+
+| Slice | What | When |
+|---|---|---|
+| S1 Sound foundation | Volume groups, settings, one list of every sound, tests; no new sounds | After 6c, before 6d |
+| S2 Clear clues | Each night cue gets its own sound and caption; the Undercroft gets its own background | After S1 and Tim's first ear check, before 6d |
+| S3 Places and music | Sound per area, and the six music pieces | Alongside 6d and 6e |
+| S4 Final mix | Listening checklist, browsers, credits | Inside 6f |
+
+6d and 6e add their sounds through S1's list.
+
 ### 6d: Every Guest Matters
 **Scope:**
 - the `flow_desk.gd` refactor,

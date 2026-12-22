@@ -9,6 +9,7 @@ All assets are original (no third-party art, audio or fonts shipped; the UI uses
 | other `assets/art/*.png` | `python3 tools/gen_art.py` (stdlib pixel canvas); it skips every asset the manifest marks `aseprite` | Project-owned, original |
 | `assets/art_manifest.json` | Written by `export_art.py`: per asset its source kind, Aseprite path, `hash` (of the `.aseprite` source) and `export_hash` (of the exported PNG); `validate_art.py` checks both, so an edited-but-unexported source and a hand-edited PNG both fail | n/a |
 | `assets/audio/*.ogg` | `python3 tools/gen_audio.py` (additive synthesis, ffmpeg/libvorbis encode) | Project-owned, original |
+| `art_src/audio/midi/*.mid` | `python3 tools/gen_midi.py` (theme read from `gen_audio.py`); sources for the Reaper versions, not shipped | Project-owned, original |
 
 ## Art rules (enforced by `python3 tools/validate_art.py`)
 - 32x32 world grid; characters are 32x48 frames, bottom-centre foot anchor, sheets 128x192 (4 walk frames x down/left/right/up).
