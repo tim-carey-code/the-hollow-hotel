@@ -1,0 +1,55 @@
+{
+  "name": "night_base_reaper",
+  "source": "Tim's night_base Reaper stems, supplied 2026-12-23",
+  "licence": "Project-owned, original performance",
+  "supplied_by": "Tim",
+  "supplied_on": "2026-12-23",
+  "format": "48 kHz stereo 24-bit WAV; the two stems are 67.923 s each and were not edited",
+  "stems": [
+    {
+      "file": "tools/audio_sources/night_base_reaper_001.wav",
+      "source_file": "night base stems-001.wav",
+      "sha256": "2632f2f6d7daced1bcc749e47b98de5eb5302f4fbb971963650eab6a742e8a41",
+      "role_in_mix": "lead_piano (primary instrument, routed as the lead stem to stem-mix-master)"
+    },
+    {
+      "file": "tools/audio_sources/night_base_reaper_002.wav",
+      "source_file": "night base stems-002.wav",
+      "sha256": "ad01c3031797dcdcedf8de80e5ec74cdba75ee8d28243b6f767e76a60a5ec070",
+      "role_in_mix": "music_strings (secondary instrument, routed to the music bus of stem-mix-master)"
+    }
+  ],
+  "mix_master": {
+    "tool": "stem-mix-master skill (scripts/mix-master.sh, run locally with the two stems linked as lead_piano.wav and music_strings.wav)",
+    "purpose": "Final mix and master for the game; no performance was synthesized or substituted",
+    "target_lufs": -20.0,
+    "params": {
+      "lead_db": 4.0,
+      "lead_room_db": -16,
+      "bv_db": 3.5,
+      "bv_fx_db": -9,
+      "delay_s": 0.35,
+      "drums_db": 0.0,
+      "drum_par_db": -9,
+      "bass_db": 2.5,
+      "bass_harm_db": -18,
+      "music_db": -1.0,
+      "duck_db": 2.0,
+      "target_lufs": -20.0
+    },
+    "report": {
+      "integrated_lufs": -20.0,
+      "loudness_range_lu": 17.2,
+      "true_peak_dbfs": -2.0,
+      "clipped_samples": 0,
+      "nan": 0
+    }
+  },
+  "master": {
+    "file": "assets/audio/music_night.ogg",
+    "command": "ffmpeg -y -i 'night_base - Master.wav' -af \"pan=mono|c0=0.5*c0+0.5*c1,volume=3.6dB,alimiter=limit=0.78:attack=2:release=100:level=false\" -c:a libvorbis -q:a 3 -ar 48000 -ac 1 -fflags +bitexact -flags:a +bitexact assets/audio/music_night.ogg",
+    "lufs": -20.1,
+    "true_peak_dbtp": -2.0,
+    "duration_s": 67.923
+  }
+}

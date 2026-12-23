@@ -14,9 +14,9 @@ def hz(midi): return 440.0 * 2 ** ((midi - 69) / 12)
 S3_LOOPS = ['rain', 'fire', 'sea_waves', 'tide_loop', 'undercroft_drone', 'rain_indoor', 'clock_tick', 'amb_town',
             'wind_outdoor', 'snow_wind', 'birds', 'town_voices', 'gulls_loop', 'large_room', 'room_air', 'kitchen_amb',
             'draught', 'storm', 'theme_reversed']
-# music_day is Tim's approved Reaper render (kept by hand, never regenerated here). The other music
-# states are pending their approved Reaper mixes and stay silent until those arrive.
-LOOPS = {'music_day': -18, **{n: -23 for n in S3_LOOPS}}
+# music_day and music_night are Tim's Reaper performances, mixed and mastered by hand and never
+# regenerated here. The other music states stay pending until their Reaper mixes arrive.
+LOOPS = {'music_day': -18, 'music_night': -20, **{n: -23 for n in S3_LOOPS}}
 STEPS = ['step_wood_%d' % i for i in range(1, 9)]
 S3_STEPS = ['step_stone_%d' % i for i in range(1, 7)] + ['step_wet_stone_%d' % i for i in range(1, 7)] + \
            ['step_shingle_%d' % i for i in range(1, 7)]

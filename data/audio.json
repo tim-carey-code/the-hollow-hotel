@@ -683,9 +683,8 @@
    "rests": true
   },
   "night_base": {
-   "file": "music_night",
-   "db": -8,
-   "pending": "Tim's Reaper rough mix and final master"
+    "file": "music_night",
+    "db": -8
   },
   "night_unease": {
    "file": "music_night_unease",
