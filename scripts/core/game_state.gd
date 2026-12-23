@@ -123,18 +123,13 @@ func _start_day() -> void:
 	minute = Balance.DAY_START
 	fired_today.clear()
 	Rel.maybe_introduce(self)
-	var gid := Content.guest_for_day(day)
-	var visitor := Rel.visitor_today(self)
-	if visitor != "":
-		gid = visitor
+	var gid := Guests.for_day(self, day, 1)
 	arrival = {"guest": gid, "status": "none"}
 	arrival2 = {"guest": "", "status": "none"}
-	if rooms.has("room_107") and rooms["room_107"]["condition"] != "locked":
-		var g2 := Content.guest_for_day(day + 2)
-		if g2 == gid or Rel.ids().has(g2):
-			g2 = Content.guest_for_day(day + 3)
-		if g2 != gid and not Rel.ids().has(g2) and Ferry.boat_runs(day):
-			arrival2 = {"guest": g2, "status": "none"}   # no boat on the Long Night: only the walk-in comes
+	if rooms.has("room_107") and rooms["room_107"]["condition"] != "locked" and Ferry.boat_runs(day):
+		var g2 := Guests.for_day(self, day, 2, gid)
+		if g2 != "":
+			arrival2 = {"guest": g2, "status": "none"}
 	haunt_tonight = false
 	Haunting.clear_tonight(self)
 	Staff.morning(self)
@@ -682,7 +677,7 @@ func ledger_lines() -> Array[String]:
 		out.append("  (none yet)")
 	for r: Dictionary in open_requests():
 		out.append("  Request: %s in %s wants %s" % [r["guest"], r["room_name"], Content.item_name(r["item"])])
-	var tomorrow := Content.guest_for_day(day + 1)
+	var tomorrow := Guests.for_day(self, day + 1, 1)
 	if tomorrow != "":
 		out.append("  Expected tomorrow: %s (prefers %s)" % [Content.guest(tomorrow)["name"], Content.guest(tomorrow)["pref"]])
 	out.append("")

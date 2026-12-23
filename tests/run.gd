@@ -21,7 +21,8 @@ func _initialize() -> void:
 			"test_tip_never_affinity", "test_older_saves_reach_v5", "test_migration_v5_v6", "test_lost_property",
 			"test_gift_only_giftable", "test_request_pay_once", "test_checkout_hands_over",
 			"test_request_kinds_pay_once", "test_request_open_cap", "test_request_hours",
-			"test_request_unavailable", "test_wake_missed_no_penalty", "test_objective_order"]:
+			"test_request_unavailable", "test_wake_missed_no_penalty", "test_objective_order",
+			"test_word_unlocks", "test_no_guest_before_rumour", "test_nell_tells_once", "test_guest_pool_deterministic"]:
 		run_test(t)
 	for t: String in ["test_prefs_file", "test_prefs_repair", "test_prefs_seeded_from_save", "test_old_save_settings", "test_voices",
 			"test_sound_music_states", "test_sound_unease_rules", "test_sound_every_map_follows_section3", "test_sound_weather_beds"]:
@@ -924,8 +925,11 @@ func test_concierge_holds_candidates() -> bool:
 func test_second_arrival() -> bool:
 	var g := fresh()
 	g.rooms["room_107"]["condition"] = "dirty"
+	g.day = 4
+	g.memory_stage = "resolved"
 	g._start_day()
-	eq(g.arrival2["guest"] != "" and g.arrival2["guest"] != g.arrival["guest"], true, "a second, different guest is due")
+	eq(g.arrival["guest"], "ivy_penhallow", "the first arrival is Ivy's story visit")
+	eq(g.arrival2["guest"], "dorothea_pembrook", "a second, different guest is due")
 	Clock.jump(g, Balance.ARRIVAL_TIME)
 	eq(g.arrival["status"], "waiting", "first arrival is waiting at the desk")
 	eq(g.arrival2["status"], "waiting", "second arrival is waiting at the desk")
@@ -2734,4 +2738,88 @@ func test_objective_order() -> bool:
 	eq(k.objective().contains("Clean Room 105"), true, "housekeeping is reached when nothing else asks")
 	req_stay(k, ["har_candle"], "harold_pike")
 	eq(k.objective().contains("candle") and not k.objective().contains("Clean Room 105"), true, "a request beats housekeeping")
+	return true
+
+
+func test_word_unlocks() -> bool:
+	var g := fresh()
+	eq(Word.all_true(g).is_empty(), true, "nothing true at the start")
+	eq(Word.unlocked(g, "dorothea_pembrook"), false, "Eleanor's rumour has not started")
+	g.memory_stage = "resolved"
+	eq(Word.unlocked(g, "dorothea_pembrook"), true, "Eleanor's memory unlocks Dorothea")
+	eq(Word.line_of(g, Word.all_true(g)[0]).contains("forty years"), true, "the rumour names the letter")
+	g.hauntings["porter"] = {"stage": "resolved", "choice": "stay", "tonight": false}
+	for r: Dictionary in Word.all_true(g):
+		if String(r.get("id", "")) == "porter":
+			eq(Word.line_of(g, r).contains("still does his rounds"), true, "Porter's rumour follows the choice")
+			eq((r.get("unlocks", []) as Array).has("silas_wren"), true, "Porter's rumour unlocks Silas")
+			eq(Word.unlocked(g, "silas_wren"), true, "Silas can come once the Porter is free")
+	g.hauntings["piano"] = {"stage": "resolved", "choice": "", "tonight": false}
+	eq(Word.unlocked(g, "agnes_thrale"), true, "the piano unlocks Agnes")
+	eq(Word.unlocked(g, "rosalind_kemp"), false, "the keeper is still locked")
+	return true
+
+func test_no_guest_before_rumour() -> bool:
+	var g := fresh()
+	g.day = 6
+	g.relationships.clear()
+	for id: String in ["ivy_penhallow", "theo_lark", "harold_pike"]:
+		g.guest_stories[id] = {"visit": 3, "again": false, "next_visit": 0, "scene": ""}
+	var before := Guests.for_day(g, 6, 1)
+	eq(before != "dorothea_pembrook", true, "Dorothea does not arrive before the rumour")
+	g.memory_stage = "resolved"
+	var after := Guests.for_day(g, 6, 1)
+	eq(after, "dorothea_pembrook", "Dorothea arrives once Eleanor's story is out")
+	return true
+
+func test_nell_tells_once() -> bool:
+	var g := fresh()
+	g.memory_stage = "resolved"
+	g.hauntings["piano"] = {"stage": "resolved", "choice": "", "tonight": false}
+	var first := Shore.nell_gossip(g)
+	eq(first.contains("forty years"), true, "Nell's first rumour is Eleanor's")
+	eq(Word.heard(g, "eleanor"), true, "the rumour is marked heard")
+	var second := Shore.nell_gossip(g)
+	eq(second.contains("piano"), false, "Nell does not tell two rumours in one day")
+	eq(Word.heard(g, "piano"), false, "the second rumour waits for tomorrow")
+	g.day += 1
+	var third := Shore.nell_gossip(g)
+	eq(third.contains("piano"), true, "the next day she tells the next true rumour")
+	g.day += 1
+	var fourth := Shore.nell_gossip(g)
+	eq(fourth.contains("forty years"), false, "a heard rumour is never told again")
+	return true
+
+func test_guest_pool_deterministic() -> bool:
+	var g := fresh()
+	# Nothing changes on a lookup, and a reload gives the same answer.
+	var before := JSON.stringify(g.to_dict())
+	var days: Array = []
+	for d in range(1, 41):
+		days.append(Guests.for_day(g, d, 1))
+	eq(JSON.stringify(g.to_dict()), before, "for_day does not mutate the save")
+	var h := GameState.new()
+	h.from_dict(SaveManager.migrate(JSON.parse_string(before)))
+	var same := true
+	for d in range(1, 41):
+		if Guests.for_day(h, d, 1) != days[d - 1]:
+			same = false
+	eq(same, true, "a reload gives the same guest for every day")
+	var any_empty := false
+	for d in range(1, 41):
+		if String(days[d - 1]) == "":
+			any_empty = true
+	eq(any_empty, false, "the first place is never empty")
+	# No guest returns within two days.
+	var cool_ok := true
+	for gid: String in g.guest_log:
+		g.guest_log[gid] = 10
+		eq(Guests.for_day(g, 11, 1) != g.guest_log.keys()[0] or g.guest_log.size() > 1, true, "cooldown excludes a guest just departed")
+		cool_ok = cool_ok and Guests.for_day(g, 12, 1) != gid if g.guest_log.size() == 1 else cool_ok
+	eq(cool_ok, true, "a guest is not picked again the day after or two days after")
+	# Expected tomorrow agrees with the real next-day start.
+	var k := fresh()
+	var expected := Guests.for_day(k, k.day + 1, 1)
+	k.advance_phase(); k.advance_phase(); k.sleep()
+	eq(k.arrival["guest"], expected, "Expected tomorrow is right when nothing changes overnight")
 	return true

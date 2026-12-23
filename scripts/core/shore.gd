@@ -158,6 +158,9 @@ static func sell_find(s: GameState, item: String) -> Dictionary:
 
 ## One line of gossip a day; the first ever mentions Ned.
 static func nell_gossip(s: GameState) -> String:
+	var rumour := Word.tell(s)
+	if rumour != "":
+		return rumour
 	var lines: Array = Content.data().get("nell", {}).get("gossip", [])
 	if not bool(s.flags.get("nell_met", false)):
 		s.flags["nell_met"] = true

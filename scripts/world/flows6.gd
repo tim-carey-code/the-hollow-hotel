@@ -33,7 +33,11 @@ func on_enter(map: String) -> void:
 # ---------- harbour ----------
 
 func board() -> void:
-	await h._say("\n".join(Ferry.board_lines(s())), "Sailings")
+	var lines := Ferry.board_lines(s())
+	var word := Word.board_line(s())
+	if word != "":
+		lines.append(word)
+	await h._say("\n".join(lines), "Sailings")
 
 func ferry() -> void:
 	var st := s()
