@@ -13,7 +13,7 @@ ROOT = os.path.join(os.path.dirname(__file__), '..')
 OUT = os.path.join(ROOT, 'art_src', 'audio', 'midi')
 PREVIEW = os.path.join(ROOT, 'build', 'audio_lab', 'midi_preview')
 PPQ = 480
-PIANO, VIOLA, CELLO, BOX = 0, 41, 42, 10   # General MIDI programs
+PIANO, CELLO, BOX = 0, 42, 10          # General MIDI programs
 
 # chord -> root, fifth, third (left hand, low to high)
 CH = {'Am': (45, 52, 60), 'G': (43, 50, 59), 'F': (41, 48, 57), 'Em': (40, 47, 55), 'E': (40, 47, 56),
@@ -140,15 +140,21 @@ def night_base():
 
 
 def night_unease():
-    c = Cue('night_unease', 48, 4, 8); d = c.track('Drone', CELLO, 1); g = c.track('Haze', VIOLA, 2); p = c.track('Glass', PIANO, 0, pedal=True)
-    d.note(0, 31.8, 45, 40)                                  # A2 almost the whole loop
-    d.note(0.2, 15.6, 40, 34); d.note(16.2, 15.4, 41, 34)    # E2, then F2: a minor sixth over A
-    g.note(1, 7.6, 52, 32); g.note(9, 7.6, 53, 32)           # E3, F3
-    g.note(17, 7.3, 51, 32); g.note(24.5, 7.3, 52, 30)       # Eb3 tritone against A, then E3 open-ended
-    for beat, notes in ((2, (81, 82)), (10, (76, 78)), (18, (74, 80)), (26, (75, 81))):
-        p.press(beat - 0.1, beat + 4.1)
-        for k, q in enumerate(notes): p.note(beat + k * 0.04, 3.8, q, 34 - k * 2)   # sparse semitone/tritone clusters
-    c.marks = [(1, 'A/E pedal'), (3, 'Haze rises a semitone'), (5, 'Tritone: Eb against A'), (7, 'Returns to E, no cadence'), (8, 'Never resolves; loops')]
+    """Eight bars at night_base's tempo: half its loop, so the layers meet every second pass.
+    Four quiet tritones under a whole-step descent, with no theme to resolve."""
+    c = Cue('night_unease', 52, 4, 8); p = c.track('Piano', PIANO, 0, pedal=True); v = c.track('Cello', CELLO, 1)
+    roots = [45, 43, 41, 40]; tritones = [51, 49, 47, 46]
+    root_vels = [(34, 27), (35, 28), (38, 31), (36, 27)]
+    cello_vels = [(28, 32), (30, 36), (34, 44), (38, 31)]
+    pings = [[(2.5, 68, 30), (6.0, 74, 26)], [(2.5, 69, 29), (5.5, 62, 26)],
+             [(2.25, 67, 31), (6.25, 72, 28)], [(1.75, 65, 30), (5.5, 71, 26)]]
+    for j, (r, tr) in enumerate(zip(roots, tritones)):
+        t = c.at(1 + 2 * j)
+        for b, vel in enumerate(root_vels[j]): p.note(t + 4 * b, 3.8, r, vel)
+        p.press(t, t + 8)
+        for b, vel in enumerate(cello_vels[j]): v.note(t + 4 * b, 3.8, tr, vel)
+        for beat, q, vel in pings[j]: p.note(t + beat, 1.6, q, vel)
+    c.marks = [(1, 'Tritone over A'), (3, 'Over G'), (5, 'Over F, growing'), (7, 'Over E, left hanging')]
     return c
 
 
