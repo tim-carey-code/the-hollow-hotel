@@ -1,0 +1,352 @@
+{
+ "_status": "DRAFT for Phase 6d, not loaded by the game yet. Schema: docs/PHASE6D_PLAN.md section 7. Review copy: docs/PHASE6D_DIALOGUE.md.",
+ "items": {
+  "library_book": "a library book",
+  "blanket": "a blanket",
+  "newspaper": "a newspaper",
+  "packed_lunch": "a packed lunch",
+  "letter": "a letter to post",
+  "birds_book": "a signed copy of Birds of Hollowwick",
+  "spectacles": "a pair of spectacles",
+  "thimble": "a silver thimble",
+  "cufflink": "a gold cufflink",
+  "page_nine": "page nine",
+  "notebook": "a brown notebook",
+  "tuning_fork": "a tuning fork",
+  "lace_glove": "a black lace glove"
+ },
+ "giftable": ["candle", "tea", "book", "pastry", "sheet_music", "film", "pencil", "fish", "birds_book"],
+ "sources": {
+  "candle": [{"where": "Candle shelf, lobby"}],
+  "tea": [{"where": "Tea kettle, lobby"}],
+  "blanket": [{"where": "Linen cupboard, lobby"}],
+  "pastry": [{"when": {"wing": "kitchen"}, "where": "Kitchen stove, or Tilly's cafe", "cost": 8}, {"where": "Tilly's cafe, 09:00-18:00", "cost": 8}],
+  "packed_lunch": [{"when": {"wing": "kitchen"}, "where": "Kitchen stove, or Tilly's cafe", "cost": 6}, {"where": "Tilly's cafe, 09:00-18:00", "cost": 6}],
+  "library_book": [{"where": "Library shelves"}],
+  "newspaper": [{"where": "Harbour mailbag, from 13:00"}],
+  "sheet_music": [{"where": "Lucien's shop, 09:00-18:00", "cost": 10}],
+  "fish": [{"when": {"story": "theo_lark"}, "where": "Fish stall, 07:00-18:00", "cost": 6}, {"where": "Nell's stall, 07:00-15:00", "cost": 6}],
+  "gull_feather": [{"where": "Satchel, or the Shore tideline"}],
+  "sea_glass": [{"where": "Satchel, or the Shore tideline"}],
+  "driftwood": [{"where": "Satchel, or the Shore tideline"}],
+  "cockle_shell": [{"where": "Satchel, or the Shore tideline"}]
+ },
+ "guests": {
+  "harold_pike": {
+   "name": "Harold Pike", "pref": "quiet", "from": "start", "who": "Regular from day 1. Shy and stooped, and funny without meaning to be.",
+   "greetings": [
+    "Quiet rooms are hard to find these days. I hope yours is one.",
+    "Harold Pike, author. I'll never get used to it. A quiet room, if there's one free.",
+    "I'm not working. I'm only looking out of a different window."
+   ],
+   "luggage_line": "Thank you. There are books in there, mostly about other people's quiet rooms.",
+   "room_line": "It really is quiet. I'd forgotten what that sounds like.",
+   "farewell": "Thank you for the stay. It was as quiet as I'd hoped.",
+   "stays": [["har_candle"], [["har_book", "har_candle"], "har_tea"]]
+  },
+  "margaret_soames": {
+   "name": "Margaret Soames", "pref": "warm", "from": "start", "who": "Regular. A widow who knits, says the kind thing, and then says the true one.",
+   "greetings": [
+    "I do like a room that feels lived in. Warm, if you can manage it.",
+    "I told my sister about your tea. She said it was only tea. We aren't speaking.",
+    "Back again! I've brought my own slippers this time. It's practically moving in."
+   ],
+   "luggage_line": "Oh, you're kind. My late husband packed this case. I've never had the heart to repack it properly.",
+   "room_line": "Don't mind me, dear. I'm only sitting. I'm very good at it.",
+   "farewell": "Thank you for having me. I've made the bed. I know you'll do it again, but I couldn't leave it.",
+   "stays": [["mar_tea"], ["mar_blanket", "mar_thimble"], ["mar_pastry", "mar_post"]]
+  },
+  "oswin_tate": {
+   "name": "Oswin Tate", "pref": "elegant", "from": "start", "who": "Regular. Proud and exact, and secretly delighted.",
+   "greetings": [
+    "I trust the hotel still keeps up appearances.",
+    "I am told this hotel has improved. I came to be disappointed, and now I may be disappointed in that as well.",
+    "I straightened a picture on your landing last time. I trust nobody has undone it."
+   ],
+   "luggage_line": "Careful with the corners. That case has been to better hotels than this, and it has never been carried up a hill by the owner.",
+   "room_line": "Adequate. That is not faint praise. I have stayed in palaces that weren't.",
+   "farewell": "My compliments to the house. I shall tell three people. I only know three people.",
+   "stays": [["osw_candle"], [["osw_paper", "osw_tea"], "osw_cufflink", "osw_wake"], ["osw_tea", "osw_afternoon"]]
+  },
+  "clara_dunn": {
+   "name": "Clara Dunn", "pref": "mysterious", "from": "start", "who": "Regular. A writer who'd rather have a good story than a good night.",
+   "greetings": [
+    "They say this place has stories. I'd like a room that looks like it has.",
+    "I've a page on your lobby and nothing on your cellar. Nobody will talk about the cellar. That's usually how I know where to dig.",
+    "My editor says nobody believes in hotels like this any more. I said that's all right, it doesn't need them to."
+   ],
+   "luggage_line": "You carried it all the way up? There's a notebook in there full of other people's ghost stories. Maybe I'll add yours.",
+   "room_line": "Shh. I'm listening to the pipes. If they're pipes.",
+   "farewell": "Eleven pages. I came for one. Don't change anything before I get back.",
+   "stays": [["cla_tea", "cla_afternoon"], ["cla_candle", "cla_page"], ["cla_glass", "cla_post"]]
+  },
+  "ivy_penhallow": {
+   "name": "Ivy Penhallow", "pref": "warm", "from": "story", "who": "New, with a story. A widow in her seventies, brisk about her grief.",
+   "greetings": [
+    "Just an ordinary visit, dear. I've run out of reasons, so I've come without one."
+   ],
+   "luggage_line": "Set it down anywhere. It's mostly hats. I was told to pack sensibly, so I packed the sensible hats.",
+   "room_line": "I'm quite all right, dear. I'm only looking at things.",
+   "farewell": "Thank you, dear. Same time next whenever.",
+   "stays": [["ivy_shell", "ivy_one_cup"]]
+  },
+  "theo_lark": {
+   "name": "Theo Lark", "pref": "quiet", "from": "story", "who": "New, with a story. A young clerk on the first holiday of his life.",
+   "greetings": [],
+   "luggage_line": "You shouldn't have carried that. It's only shirts. I counted the days and brought a shirt for each, and then one in case there was an extra day.",
+   "room_line": "I've read the fire notice twice. I feel very safe.",
+   "farewell": "Thank you. For the room, and for not minding.",
+   "stays": []
+  },
+  "dorothea_pembrook": {
+   "name": "Dorothea Pembrook", "pref": "warm", "from": "rumour", "who": "New. A retired piano teacher who hears the pitch of everything.",
+   "greetings": [
+    "Dorothea Pembrook. I taught the piano for forty years, and every one of my girls grew up on the lady who played for somebody who never came. I had to see who finally sent her letter.",
+    "I've brought my tuning fork. It isn't a comment. It goes everywhere with me, like other people's umbrellas.",
+    "I told my old pupils about this house. Two of them cried and one asked about the rates."
+   ],
+   "luggage_line": "Careful, there's a metronome in there. If it starts, just let it finish. It sulks.",
+   "room_line": "This room is very nearly in B flat. It's the window. Don't touch it, I like it.",
+   "farewell": "Thank you, my dear. Full marks. I don't give those, so don't tell anyone.",
+   "stays": [["dor_music", "dor_tea"], [["dor_evening", "dor_tea"], "dor_fork"]]
+  },
+  "silas_wren": {
+   "name": "Silas Wren", "pref": "mysterious", "from": "rumour", "who": "New. A historian of small places: careful with facts, careless with belongings.",
+   "greetings": [
+    "Silas Wren. I write histories nobody reads about places nobody goes. Then I heard about your night porter, and I caught the next boat.",
+    "I've found three accounts of the night this place closed, and they all agree. That never happens. It means somebody sat them down first.",
+    "I'm only here to check a footnote. I said that last time as well."
+   ],
+   "luggage_line": "Is it heavy? That's only A to F. The rest of the alphabet is with my sister.",
+   "room_line": "Don't tidy that. It's a chronology. That pile is the storm, and that pile is lunch.",
+   "farewell": "I'll send you a copy when it's finished. I've promised that to a great many people. Some of them are still alive.",
+   "stays": [["sil_notebook", "sil_candle"], [["sil_register", "sil_tea"], "sil_post"]]
+  },
+  "agnes_thrale": {
+   "name": "Agnes Thrale", "pref": "mysterious", "from": "rumour", "who": "New. She collects ghost stories and has never once noticed a ghost.",
+   "greetings": [
+    "Agnes Thrale. I collect ghost stories. Not to frighten people, there's enough of that about. I heard your piano plays itself, and nobody on the boat could tell me the tune.",
+    "I've heard four more about this house since I left. Two were true. You can always tell, they're the dull ones with the weather in.",
+    "No need for the good room. The one people complain about, if you've got it."
+   ],
+   "luggage_line": "You carried it? Most people shake it first, to see if anything's in there. It's only gloves.",
+   "room_line": "There's nobody here but me. What a pity. It's a lovely room for it.",
+   "farewell": "Thank you. It was a very restful night. I shall try not to hold it against you.",
+   "stays": [["agn_candle", "agn_cold"], ["agn_glove", "agn_tea"]]
+  },
+  "basil_crump": {
+   "name": "Basil Crump", "pref": "elegant", "from": "rumour", "who": "New. A food critic, pompous, and completely sincere about pastry.",
+   "greetings": [
+    "Crump. Basil Crump. You may have read me. I was unkind about a trifle once and it closed a hotel. I'm told your fish was swimming this morning.",
+    "I gave you three spoons in print. I've never given three. My readers wrote in to ask if I was ill.",
+    "I'm not here to work. I shall just be having dinner. And possibly a small second dinner."
+   ],
+   "luggage_line": "Gently! That's the good mustard.",
+   "room_line": "I'm reading the breakfast card. I've reached the kippers. Don't tell me how it ends.",
+   "farewell": "A very decent table. You may quote me on 'decent'. I don't hand those out.",
+   "stays": [["bas_dinner", "bas_pastry"], ["bas_fish", "bas_paper"]]
+  },
+  "rosalind_kemp": {
+   "name": "Rosalind Kemp", "pref": "quiet", "from": "rumour", "who": "New, first met in 6e. A painter who sees the light before she sees you.",
+   "greetings": [
+    "Rosalind Kemp. I paint. Somebody told me the old lighthouse was lit again, and I walked out of a lesson. I was the one teaching it.",
+    "I've still got your grey on my sleeve. The sea one. It won't wash out, and I've stopped trying.",
+    "It's the light, you see. I keep thinking I've remembered it, and then I get home and it's only paint."
+   ],
+   "luggage_line": "Mind the blue. It's never quite dry. It's been never quite dry since spring.",
+   "room_line": "Could you stand there a second? No? It doesn't matter. The door's got a nice face too.",
+   "farewell": "I've left one drying on the sill. It's for whoever has the room next. Tell them not to lean.",
+   "stays": [["ros_driftwood", "ros_dusk"], ["ros_glass", "ros_tea"]]
+  },
+  "fennimore_gale": {
+   "name": "Fennimore Gale", "pref": "quiet", "from": "rumour", "who": "New. A birdwatcher and Harold's greatest admirer. He whispers.",
+   "greetings": [
+    "Fennimore Gale. I've read Mr Pike's book eleven times. It's very short. Is it true he wrote it here? In an actual room?",
+    "I saw a cormorant from the boat. I waved. I know they don't wave back. It was more for me.",
+    "I've been outside looking at your roof for ten minutes. It's on page eleven. It's much bigger in life."
+   ],
+   "luggage_line": "Thank you! It's mostly a tent. You sit in it and pretend to be a bush. I'm told I'm very good.",
+   "room_line": "Shh. There's a starling on the gutter, and he's doing your kettle. He's got it perfectly.",
+   "farewell": "Fourteen species and a nice breakfast. That's my best morning since records began. I keep the records.",
+   "stays": [["fen_feather", "fen_wake"], ["fen_lunch", ["fen_book", "fen_tea"]]]
+  }
+ },
+ "candidates": {
+  "vivienne": {"stays": [["viv_tea"]]},
+  "adrian": {"stays": [["adr_candle"]]},
+  "morgan": {"stays": [["mor_tea"]]}
+ },
+ "requests": {
+  "viv_tea": {"guest": "vivienne", "kind": "fetch", "item": "tea", "at": "checkin", "ask": "Tea, if it is no trouble. I write badly without it.", "thanks": "You remembered. I shall pretend I did not notice, and then write it down."},
+  "adr_candle": {"guest": "adrian", "kind": "fetch", "item": "candle", "at": "checkin", "ask": "A candle for the piano, if the house has one. I read better in warm light.", "thanks": "There. The house sounds better already. I know. But it does."},
+  "mor_tea": {"guest": "morgan", "kind": "fetch", "item": "tea", "at": "checkin", "ask": "Tea, and a window that faces the sea if you have one. Light matters.", "thanks": "You're a hero. Put it on the left. The jar on the right is not milk. The jar on the right is very much not milk."},
+
+  "har_candle": {"guest": "harold_pike", "kind": "fetch", "item": "candle", "at": "checkin", "ask": "A candle for reading, if you have one.", "thanks": "Just right. Thank you. I read slowly, so it will last the night."},
+  "har_feather": {"guest": "harold_pike", "kind": "fetch", "item": "gull_feather", "at": "checkin", "ask": "I need a gull's feather for the front page. A whole one. The tideline's the place to look, and my knees aren't up to it.", "thanks": "Oh, that's a good one. Left wing. I'll draw it tonight, before the damp gets at it."},
+  "har_tea": {"guest": "harold_pike", "kind": "fetch", "item": "tea", "at": "16:00", "ask": "Tea, if the kettle's on. Drawing is thirsty work.", "thanks": "Perfect. I've drawn it twice, and once it even looked like a bird."},
+  "har_wake": {"guest": "harold_pike", "kind": "wake", "at": "checkin", "ask": "Would you knock for me in the morning? Any time from seven. Knock as though the house were on fire. I've slept through worse.", "thanks": "I'm up. I'm up! What's the tide doing? Never mind, I'll go and ask it.", "missed": "Slept till half past nine. The birds managed without me. I expect they usually do."},
+  "har_boots": {"guest": "harold_pike", "kind": "fetch", "item": "candle", "at": "19:00", "ask": "A candle, so I can see to find my boots. I've lost one already, and I haven't left the room.", "thanks": "There it is. On the other foot."},
+  "har_sign": {"guest": "harold_pike", "kind": "fetch", "item": "candle", "at": "checkin", "ask": "A candle, if you have one. I know. It's what I asked for the first night, when I only wanted to be left alone with a book. I'd like to sign this one by it.", "thanks": "'For the keeper of the Hollow Hotel, who found the feather and knocked.' There. I'll leave it at the desk for you. I'm no good at giving things to people's faces."},
+  "har_book": {"guest": "harold_pike", "kind": "fetch", "item": "library_book", "at": "checkin", "when": {"wing": "library"}, "ask": "Something from the library, if I may. Not birds. I'd like to see what other people do with their evenings.", "thanks": "A murder at a vicarage. Good heavens. And they call birds vicious."},
+
+  "mar_tea": {"guest": "margaret_soames", "kind": "fetch", "item": "tea", "at": "checkin", "ask": "A cup of tea would be lovely.", "thanks": "Oh, that's better. You warmed the pot. Nobody warms the pot."},
+  "mar_blanket": {"guest": "margaret_soames", "kind": "fetch", "item": "blanket", "at": "checkin", "ask": "Would there be another blanket? It isn't cold. I just like the weight.", "thanks": "Lovely. That's not a blanket, that's good company."},
+  "mar_thimble": {"guest": "margaret_soames", "kind": "find", "item": "thimble", "at": "16:00", "what": "Her silver thimble", "where": "Lobby floor", "map": "lobby", "pos": [196, 246], "ask": "I've lost my thimble. I was hemming in the lobby, and then I was talking, and now neither of us knows where it's got to.", "thanks": "My husband gave me that. He said it was the smallest armour in the world. Thank you, dear."},
+  "mar_pastry": {"guest": "margaret_soames", "kind": "fetch", "item": "pastry", "at": "checkin", "ask": "I could eat something with jam in. I won't pretend otherwise.", "thanks": "Two kinds of jam! You spoil people here."},
+  "mar_post": {"guest": "margaret_soames", "kind": "post", "at": "16:00", "ask": "I've written to my sister. It says sorry on the second page. Would you put it on the boat before I think better of it?", "thanks": "Gone? Good. I'd have steamed it open by supper.", "missed": "It never went? Then I'll take it myself and say it out loud. That's probably what it was for."},
+
+  "osw_candle": {"guest": "oswin_tate", "kind": "fetch", "item": "candle", "at": "checkin", "ask": "Something to read by, perhaps? A candle.", "thanks": "Beeswax. Good. One can tell a house by its candles."},
+  "osw_paper": {"guest": "oswin_tate", "kind": "fetch", "item": "newspaper", "at": "checkin", "needs_boat": true, "ask": "A newspaper, off this afternoon's boat if you would. Yesterday's news is only gossip.", "thanks": "Thank you. Dreadful, all of it. I shall read every word."},
+  "osw_cufflink": {"guest": "oswin_tate", "kind": "find", "item": "cufflink", "at": "16:00", "what": "His gold cufflink", "where": "Grand Hall floor", "map": "hall", "pos": [96, 262], "ask": "I have mislaid a cufflink in the Grand Hall. I was not dancing. I wish that to be quite clear.", "thanks": "Ah. By the west wall, I expect, where the floor is best. For walking."},
+  "osw_wake": {"guest": "oswin_tate", "kind": "wake", "at": "19:00", "ask": "Kindly knock at my door in the morning, between seven and nine. I don't oversleep. I simply like to be expected.", "thanks": "I have been awake since five. Thank you. It was the knock I wanted.", "missed": "Nobody knocked. I lay there being perfectly punctual, for no one."},
+  "osw_tea": {"guest": "oswin_tate", "kind": "fetch", "item": "tea", "at": "checkin", "ask": "Tea. In a cup, with a saucer. I don't ask for much, but I do ask for the saucer.", "thanks": "A saucer. The age of miracles is not past."},
+  "osw_afternoon": {"guest": "oswin_tate", "kind": "recommend", "at": "16:00", "to": "21:00", "what": "Where to spend an hour", "ask": "I find myself with an hour to spare. Where would you send a man of some refinement?", "options": [
+    {"text": "The Shore, by the rock pools.", "reply": "Shingle. In these shoes. Think again, and ask yourself what the shoes would say."},
+    {"text": "The Grand Hall. The floor has just been polished.", "right": true, "reply": "The Grand Hall. Naturally. I shall walk the length of it and back, slowly, as it was meant to be walked."},
+    {"text": "The cafe. Tilly has a snug by the window.", "reply": "I have never been snug in my life, and I am too old to begin. Somewhere with a ceiling, I think."},
+    {"text": "The antique shop. Ask what's in the back.", "reply": "I've no wish to be shown things in the back. I prefer a room that was built to be looked at."}
+   ], "missed": "No matter. I walked up and down my own room. The ceiling is perfectly adequate."},
+
+  "cla_tea": {"guest": "clara_dunn", "kind": "fetch", "item": "tea", "at": "checkin", "ask": "Tea, please. Strong.", "thanks": "Strong enough to stand a pencil in. Good."},
+  "cla_afternoon": {"guest": "clara_dunn", "kind": "recommend", "at": "16:00", "to": "21:00", "what": "Where to spend an hour", "ask": "I've an hour before the light goes. Where would you send somebody who likes a thing better when it's got a past?", "options": [
+    {"text": "The cafe. It's warm, and Tilly talks.", "reply": "Warm is for people who've finished their chapter. I want dust. I want something with a ticket on it."},
+    {"text": "The Shore. It's quiet down there.", "reply": "The sea's old, I'll grant you, but it never writes anything down. Somewhere with labels."},
+    {"text": "The antique shop, right at the back.", "right": true, "reply": "A whole shop of other people's secrets, with prices on. Oh, you do understand me."},
+    {"text": "The Grand Hall, for the ceiling.", "reply": "Very handsome. But a grand room only ever tells you what it wants you to know. Somewhere with drawers, I think."}
+   ], "missed": "Never mind. I followed the cat about instead. It wouldn't be drawn."},
+  "cla_candle": {"guest": "clara_dunn", "kind": "fetch", "item": "candle", "at": "checkin", "ask": "A candle, please. I could use the lamp, but then I'd be able to see what I was writing.", "thanks": "Perfect. Terrible light. I'll get something true done."},
+  "cla_page": {"guest": "clara_dunn", "kind": "find", "item": "page_nine", "at": "16:00", "what": "Page nine of her story", "where": "Town square", "map": "town", "pos": [428, 262], "ask": "I've lost a page. Number nine. I had it in the town square, and then the wind had it. It's the one with the ending on.", "thanks": "Page nine! Damp, but legible. Oh. It isn't as good as I remembered. Never mind. Now I know."},
+  "cla_glass": {"guest": "clara_dunn", "kind": "fetch", "item": "sea_glass", "at": "checkin", "ask": "I want a piece of sea glass. Something that used to be a bottle and had a reason. Don't tell me where you found it, I'll make it up.", "thanks": "Medicine, I think. Somebody got better, or didn't. Thank you."},
+  "cla_post": {"guest": "clara_dunn", "kind": "post", "at": "16:00", "ask": "This is chapter one, for my editor. Put it on the boat, would you? If I carry it myself I'll turn round on the gangway.", "thanks": "It's gone? Then it's finished. That's all finished means.", "missed": "Missed the boat? Good. I've just thought of a better first line. I always do, at five past nine."},
+
+  "ivy_spectacles": {"guest": "ivy_penhallow", "kind": "find", "item": "spectacles", "at": "checkin", "what": "Her spectacles", "where": "Grand Hall floor", "map": "hall", "pos": [452, 238], "ask": "I've put my spectacles down somewhere in the Grand Hall. I was looking up. You do look up in there, don't you?", "thanks": "There you are. And there it all is again. The ceiling's lower than I remember. Or I was taller. I was in love, it does that."},
+  "ivy_blanket": {"guest": "ivy_penhallow", "kind": "fetch", "item": "blanket", "at": "19:00", "ask": "Might I have a blanket? The sea gets into a room by nine o'clock. It always did.", "thanks": "Thank you, dear. William used to take all of ours. I never managed to be cross about it."},
+  "ivy_initials": {"guest": "ivy_penhallow", "kind": "find", "look": true, "at": "checkin", "what": "Initials in the window frame", "where": "Room 101, the window", "map": "room_101", "pos": [580, 118], "ask": "There's something I want to know, and I can't bend to look. He cut our initials in the window frame, down low, with a butter knife. Would you see if they're still there?", "look_text": "Low on the window frame, under several coats of paint, your thumb finds it before your eyes do: W.P. and I.P., and a heart that came out as a potato.", "thanks": "A potato! He swore it was a heart. He swore it for forty-four years."},
+  "ivy_two_cups": {"guest": "ivy_penhallow", "kind": "fetch", "item": "tea", "at": "19:00", "ask": "Tea for two, if you don't mind. I know. I'll only drink the one.", "thanks": "That's right. One there, and one here. Thank you, dear."},
+  "ivy_bench": {"guest": "ivy_penhallow", "kind": "meet", "with": "tea", "at": "checkin", "what": "Tea on Ned's bench at dusk", "where": "The Shore, bring a cup of tea", "map": "seafront", "pos": [154, 138], "from": "17:00", "to": "21:00", "scene": "ivy_3_bench", "ask": "Would you bring a cup of tea down to the shore at dusk? I'll be on the bench. Any time after five. You can't miss me, I've brought the hat.", "missed": "I had my sit. It was a lovely evening and nobody came, and that's what benches are for. I'll try you again in a week or so."},
+  "ivy_shell": {"guest": "ivy_penhallow", "kind": "fetch", "item": "cockle_shell", "at": "checkin", "ask": "Would you find me a shell? An ordinary one. I've a windowsill that needs something to do.", "thanks": "That's the very one. It doesn't know it's special. That's how you tell."},
+  "ivy_one_cup": {"guest": "ivy_penhallow", "kind": "fetch", "item": "tea", "at": "19:00", "ask": "Just the one cup tonight, dear. I find I don't mind.", "thanks": "Thank you. He'd have let his go cold anyway."},
+
+  "theo_wake": {"guest": "theo_lark", "kind": "wake", "at": "checkin", "ask": "The boat goes at nine. If I miss it I'll miss Monday, and if I miss Monday I don't know what happens. Nobody ever has. Could you knock for me? Any time from seven.", "thanks": "I'm dressed! I've been dressed since four. But I didn't trust it until you knocked.", "missed": "I'd have slept through the end of the world. I nearly did. They're holding the boat for me. The deckhand says he's seen worse."},
+  "theo_paper": {"guest": "theo_lark", "kind": "fetch", "item": "newspaper", "at": "16:00", "needs_boat": true, "ask": "Could I have a newspaper? I'd like to check the world's still going without me. I know it's only been since lunch.", "thanks": "It is. It's going fine. I can't tell whether I'm relieved."},
+  "theo_afternoon": {"guest": "theo_lark", "kind": "recommend", "at": "checkin", "to": "19:00", "what": "Where to spend the afternoon", "ask": "I've a whole afternoon and no plan. I've never had the one without the other. Where would you send somebody who doesn't like a fuss?", "options": [
+    {"text": "The cafe. You'd meet the whole town.", "reply": "The whole town? At once? I was hoping for rather less town than that."},
+    {"text": "The Grand Hall. It's very impressive.", "reply": "I'd only stand near the wall and apologise to it. Is there anywhere with less ceiling?"},
+    {"text": "The antique shop. It's full of curiosities.", "reply": "What if I broke one? I'd have to live here until I'd paid it off. Somewhere with nothing to knock over, perhaps."},
+    {"text": "The Shore. Nobody will ask you anything.", "right": true, "reply": "Nobody? Not even what I'm for? I'll go now, before I talk myself out of it."}
+   ], "missed": "I stayed in and read the fire notice. It's very well written. Next time I'll be braver."},
+  "theo_pastry": {"guest": "theo_lark", "kind": "fetch", "item": "pastry", "at": "16:00", "ask": "Could I have something from the cafe? I walked past twice. There was a queue, and they all seemed to know each other.", "thanks": "It's still warm. Did you have to talk to anyone? You're very brave."},
+  "theo_letter": {"guest": "theo_lark", "kind": "post", "at": "checkin", "ask": "It's to my office. It says I'm not coming back. It took eleven drafts, and in the end it was one line. Would you post it for me? If I hold on to it I'll correct it.", "thanks": "It's gone? On the boat? Then I'm not on it. That's the first boat I've ever missed on purpose.", "missed": "It didn't go. No. Good. I mean, not good. I'll ask you again in a week. It'll give me time to cross out the apology."},
+
+  "dor_music": {"guest": "dorothea_pembrook", "kind": "fetch", "item": "sheet_music", "at": "checkin", "ask": "Would you find me some sheet music? Anything, as long as it's been played. I like to see where other people turned the page.", "thanks": "Look at that, a coffee ring on the andante. Somebody loved this."},
+  "dor_tea": {"guest": "dorothea_pembrook", "kind": "fetch", "item": "tea", "at": "16:00", "ask": "Tea, when you have a moment. No sugar. I've forty years of pupils to stay bitter about.", "thanks": "Perfect. I forgive nearly all of them."},
+  "dor_evening": {"guest": "dorothea_pembrook", "kind": "meet", "service": "ballroom", "at": "checkin", "when": {"wing": "ballroom"}, "what": "An evening in the ballroom", "where": "Ballroom, host the evening", "map": "ballroom", "pos": [478, 216], "from": "17:00", "to": "21:00", "ask": "I'm told there's a ballroom again. Would you open it this evening, just for an hour or two? I don't dance. I want to hear what the room does.", "thanks": "Did you hear that? The floor gives the low notes back. Somebody built it that way. I wonder what they were listening for.", "missed": "No music tonight? Never mind. A quiet ballroom's an instrument too. I stood at the door and listened to it."},
+  "dor_fork": {"guest": "dorothea_pembrook", "kind": "find", "item": "tuning_fork", "at": "16:00", "what": "Her tuning fork", "where": "Town square, by the lamp post", "map": "town", "pos": [170, 176], "ask": "I've lost my tuning fork. I tapped it on the lamp post in the square, to see what note the lamp post was. It's an F. Then I put it down.", "thanks": "There she is. Still an A. You can rely on an A. It's more than I can say for the lamp post."},
+
+  "sil_notebook": {"guest": "silas_wren", "kind": "find", "item": "notebook", "at": "checkin", "what": "His brown notebook", "where": "The Harbour quay", "map": "harbour", "pos": [282, 252], "ask": "I've lost my notebook. Brown, tied with string. I was counting the steps up from the quay and I must have put it down to use my fingers.", "thanks": "Bless you. Twelve years in there. I'd copied out the important parts, but not the parts I liked."},
+  "sil_candle": {"guest": "silas_wren", "kind": "fetch", "item": "candle", "at": "19:00", "ask": "Another candle, if I may. I've reached the storm night, and I'd rather not read it in the dark.", "thanks": "Thank you. It's odd. It was the lamps they wrote about, afterwards. Hardly anyone mentions the wind."},
+  "sil_register": {"guest": "silas_wren", "kind": "find", "look": true, "at": "checkin", "when": {"wing": "library"}, "what": "When the lamps went out", "where": "Library, the storm-night register", "map": "library", "prop": "register", "ask": "There's a storm-night register in your library, and my eyes aren't up to a porter's handwriting. What time does he say the lamps went out?", "look_text": "You run a finger down the porter's column. '11.58. Every lamp in the house out at once.' You copy it out for Silas Wren, and then, without quite deciding to, you look up at the lamps.", "thanks": "Eleven fifty-eight. I'd only ever had it second-hand. It's worse in his own writing, isn't it? He's so careful with the numbers."},
+  "sil_tea": {"guest": "silas_wren", "kind": "fetch", "item": "tea", "at": "checkin", "ask": "Tea, please. And if I start reading aloud, just back away slowly. I never notice.", "thanks": "Ah. Thank you. Did you know this hotel once returned a guest's umbrella eleven years late? With a note."},
+  "sil_post": {"guest": "silas_wren", "kind": "post", "at": "16:00", "ask": "A letter to the county archive. They've ignored nine of them, and I've a good feeling about ten. Would you put it on the boat?", "thanks": "Away it goes. Somebody will file it. That's all I ask of anyone, that they file it.", "missed": "It's still here? Well. It can wait. Archives teach you that."},
+
+  "agn_candle": {"guest": "agnes_thrale", "kind": "fetch", "item": "candle", "at": "checkin", "ask": "One candle, please. It isn't for the light. It's so that I'll know if it goes out.", "thanks": "Thank you. If you hear me say good evening to no one, do leave us to it."},
+  "agn_cold": {"guest": "agnes_thrale", "kind": "recommend", "at": "19:00", "to": "01:00", "what": "Where the cold spot is", "ask": "Every old house has one cold spot. Don't tell me the tale, just point me at the place. Where would I stand?", "options": [
+    {"text": "Room 103, by the mirror.", "reply": "I put my head in. It's warm as toast. Whoever was there has gone home, I think. Somewhere that's still waiting."},
+    {"text": "The linen cupboard.", "reply": "It smells of lavender and good conduct. No, he isn't cold, whoever he is. Lower down, perhaps."},
+    {"text": "The old stairwell, off the lobby.", "right": true, "reply": "Oh, that's very good. That's breathing, that is. I shall stand there for exactly one minute, and then I shall go to bed and not think about it."},
+    {"text": "The Grand Hall, under the window.", "reply": "That's a draught. I know a draught. Think of a door that goes down."}
+   ], "missed": "Never mind. I found a cold spot by myself. It was the window. One does have to check."},
+  "agn_glove": {"guest": "agnes_thrale", "kind": "find", "item": "lace_glove", "at": "checkin", "what": "Her black lace glove", "where": "Grand Hall floor", "map": "hall", "pos": [572, 250], "ask": "I've dropped a glove. Black lace, left hand. I felt somebody take my arm in the Grand Hall, and I was too polite to look round.", "thanks": "Thank you. Was it folded? It was? Then it wasn't me who put it down."},
+  "agn_tea": {"guest": "agnes_thrale", "kind": "fetch", "item": "tea", "at": "16:00", "ask": "Tea, if you'd be so kind. Milk in second. I'm not superstitious about much.", "thanks": "How lovely. I'll tell you one for that, some day. The one about the tea."},
+
+  "bas_dinner": {"guest": "basil_crump", "kind": "meet", "service": "dinner", "at": "checkin", "when": {"wing": "kitchen"}, "what": "Dinner in the dining room", "where": "Dining room, serve dinner", "map": "kitchen", "pos": [528, 140], "from": "17:00", "to": "20:00", "ask": "I should like dinner. In the dining room, between five and eight, served by somebody who minds whether I enjoy it.", "thanks": "Hm. Hm! I've written one word in my notebook, and the word is 'again'.", "missed": "No dinner? I ate the good mustard with a spoon. We shall say no more about it."},
+  "bas_pastry": {"guest": "basil_crump", "kind": "fetch", "item": "pastry", "at": "16:00", "ask": "I require a pastry. It's research. It's always research.", "thanks": "Flaky. Buttery. Gone. I'd like a second opinion, but I've only the one mouth."},
+  "bas_fish": {"guest": "basil_crump", "kind": "fetch", "item": "fish", "at": "checkin", "ask": "I want to take a fish home. From the quay, wrapped in paper, any time before I go. One that's seen the sunrise, if it can be managed.", "thanks": "Look at the eye on it! That's an honest fish. I'll carry it on my lap."},
+  "bas_paper": {"guest": "basil_crump", "kind": "fetch", "item": "newspaper", "at": "16:00", "needs_boat": true, "ask": "A newspaper, please. I'm in it. Page six. I'd like to be rude about my own photograph.", "thanks": "There. Look at that. I look like a man who's been handed a trifle."},
+
+  "ros_driftwood": {"guest": "rosalind_kemp", "kind": "fetch", "item": "driftwood", "at": "checkin", "ask": "Could you find me a bit of driftwood? I need something to paint that won't ask how it's coming along.", "thanks": "Oh, it's got a knee. Look. It's sitting down. Thank you."},
+  "ros_dusk": {"guest": "rosalind_kemp", "kind": "meet", "at": "checkin", "what": "Stand for a painting at dusk", "where": "The Shore", "map": "seafront", "pos": [284, 150], "from": "17:00", "to": "21:00", "ask": "Come down to the shore at dusk, if you've a minute. I want somebody in the picture, for the scale. You only have to stand there and be about that tall.", "thanks": "Hold still. There. You're eleven brushstrokes. It's a good likeness, actually. You've got your hotel behind you, and you look as if you know it.", "missed": "You'd have been in the corner, about so big. I put a gull there instead. It's very like you."},
+  "ros_glass": {"guest": "rosalind_kemp", "kind": "fetch", "item": "sea_glass", "at": "checkin", "ask": "I'm out of green. Would you look for some sea glass? Not to paint with. To be told off by.", "thanks": "See? That's what green's supposed to do. Mine's been lying to me for years."},
+  "ros_tea": {"guest": "rosalind_kemp", "kind": "fetch", "item": "tea", "at": "16:00", "ask": "Tea, please. I'll try not to rinse a brush in it. I have before. It was still better than the tea on the boat.", "thanks": "Thank you. Tea on the left, turps on the right. I'll say it out loud each time."},
+
+  "fen_feather": {"guest": "fennimore_gale", "kind": "fetch", "item": "gull_feather", "at": "checkin", "ask": "Mr Pike's front page is a gull's feather, left wing. I'd so like one of my own. Would the shore have one, do you think?", "thanks": "Left wing! Or right, upside down. Either way I'm going to frame it."},
+  "fen_wake": {"guest": "fennimore_gale", "kind": "wake", "at": "19:00", "ask": "Could you knock for me at dawn? Well, from seven. I want to see the cormorants hang out their washing. That's what Mr Pike calls it.", "thanks": "Coming! Which way's the sea? No, don't tell me, I can hear it.", "missed": "I opened one eye at ten, and there was a pigeon on the sill looking disappointed. We both were."},
+  "fen_lunch": {"guest": "fennimore_gale", "kind": "fetch", "item": "packed_lunch", "at": "checkin", "ask": "Might I have a packed lunch? Tilly at the cafe does them. Nothing crunchy, please. They hear it.", "thanks": "Egg, on soft bread. You've thought about this. An apple once cost me a warbler."},
+  "fen_book": {"guest": "fennimore_gale", "kind": "fetch", "item": "library_book", "at": "16:00", "when": {"wing": "library"}, "ask": "Is there a library book about owls? I'd settle for one with an owl in it. Even a wise one, in a waistcoat.", "thanks": "He is wearing a waistcoat! It's quite wrong, and I love him."},
+  "fen_tea": {"guest": "fennimore_gale", "kind": "fetch", "item": "tea", "at": "16:00", "ask": "A cup of tea, please. I've been lying in a hedge.", "thanks": "That's got the hedge out of my bones. Thank you."}
+ },
+ "rumours": [
+  {"id": "eleanor", "when": {"memory": "resolved"}, "unlocks": ["dorothea_pembrook"], "line": "They say a lady at the Hollow Hotel had kept a letter forty years, and the new owner helped her send it."},
+  {"id": "porter", "when": {"haunting": "porter", "at_least": "resolved"}, "unlocks": ["silas_wren"], "by_choice": {"stay": "The Hollow's night porter still does his rounds, they say. Forty years after his last shift.", "leave": "The Hollow's night porter has finally clocked off, they say. Forty years late, and he hung up his own keys."}},
+  {"id": "ivy", "when": {"story": "ivy_penhallow"}, "unlocks": [], "line": "There's a widow got her honeymoon room back at the Hollow. Same candle, same picture, same bad carving."},
+  {"id": "theo", "when": {"story": "theo_lark"}, "unlocks": [], "line": "A clerk went over to the Hollow for one night and never came home. He's selling fish. They say he's never looked better."},
+  {"id": "piano", "when": {"haunting": "piano", "at_least": "resolved"}, "unlocks": ["agnes_thrale"], "line": "There's a piano up at the Hollow that plays itself at midnight. The owner sat and heard it out, right to the end."},
+  {"id": "harold", "when": {"story": "harold_pike"}, "unlocks": ["fennimore_gale"], "line": "Birds of Hollowwick, by H. Pike. Eighty pages, mostly gulls, and the bookshop on the mainland's sold out of it twice."},
+  {"id": "kitchen", "when": {"wing": "kitchen"}, "unlocks": ["basil_crump"], "line": "The Hollow serves dinner again, and the fish is fresh off the boat."},
+  {"id": "dumbwaiter", "when": {"haunting": "dumbwaiter", "at_least": "resolved"}, "unlocks": [], "by_choice": {"carry": "Somebody rang for service under the Hollow, and the owner carried the tray up. At midnight. That's a proper hotel.", "leave": "Something keeps ringing for service at the Hollow. They say the owner sent its tray back down, ever so politely."}},
+  {"id": "well", "when": {"haunting": "well", "at_least": "resolved"}, "unlocks": [], "by_choice": {"listen": "The owner of the Hollow leaned over the old well and listened to it. Nobody's done that since they put the lid on.", "cover": "They've put the lid back on the Hollow's old well, and the cat sits on it. So that's all right."}},
+  {"id": "landing", "when": {"haunting": "landing", "at_least": "resolved"}, "unlocks": [], "line": "That architect who never checked out of the Hollow? She didn't run off. She went down with a lamp, and everybody else got out."},
+  {"id": "undercroft", "when": {"haunting": "undercroft", "at_least": "resolved"}, "unlocks": [], "by_choice": {"keep": "They light eleven lamps under the Hollow every night. Ask the owner why, and all you get is 'tomorrow, then'.", "open": "There's a room under the Hollow where you can sit by the water and hear somebody you've missed. Bring a coat.", "rest": "The Hollow's gone quiet. Not empty. Quiet, like a house where everybody's finally asleep."}},
+  {"id": "keeper", "when": {"haunting": "keeper", "at_least": "resolved"}, "unlocks": ["rosalind_kemp"], "line": "Somebody's lit the old Hollowwick lighthouse."}
+ ],
+ "rumour_wrap": {
+  "nell": [
+   "Here's what they're saying on the boat. \"%s\" I told them it sounded about right.",
+   "Ferryman had this off a woman in a hat. \"%s\" So now it's everybody's.",
+   "\"%s\" That's word for word. I charged them extra for the fish."
+  ],
+  "board": "Heard on the crossing: \"%s\""
+ },
+ "stories": {
+  "ivy_penhallow": {
+   "title": "The Honeymoon Room", "first_day": 4,
+   "visits": [
+    {"requests": ["ivy_spectacles", "ivy_blanket"], "key": "ivy_spectacles", "gap": 7, "leave": "ivy_1_leave", "again": "ivy_1_again",
+     "greeting": "Ivy Penhallow. I've stayed here before, dear, though you wouldn't remember. You weren't born, and the wallpaper was yellow.",
+     "greeting_again": "It's Ivy, dear. I've come back for my spectacles. I expect the hall's still got them."},
+    {"requests": ["ivy_initials", "ivy_two_cups"], "key": "ivy_initials", "gap": 7, "leave": "ivy_2_leave", "again": "ivy_2_again",
+     "room": {"id": "room_101", "lamp": "candle_lamp", "wall": "seascape"}, "room_ready": "ivy_2_room", "room_not_ready": "ivy_2_not_ready", "not_ready_requests": ["ivy_two_cups"],
+     "reminder": "Room 101 with the candle lamp and the seascape",
+     "greeting": "It's only me, dear. I've been telling myself all the way over that it wouldn't be ready, so I wasn't to be silly about it. Is it ready?",
+     "greeting_again": "Only me again. I've stopped telling myself anything on the way over. I just look at the water."},
+    {"requests": ["ivy_bench"], "key": "ivy_bench", "leave": "ivy_3_leave", "again": "ivy_3_again",
+     "greeting": "I've brought my good hat. The one with most of a bird on it. If I'm to sit on a beach at my age, I'd like to be visible from the lighthouse.",
+     "greeting_again": "Good hat, second attempt. The bird's beginning to look tired. So am I, but only from the boat."}
+   ],
+   "extra": [{"scene": "ivy_bottle", "when": {"bottle": "bottle_mother"}, "from_visit": 2}],
+   "keepsake": {"furniture": "ivy_photograph", "name": "Ivy's photograph", "slot": "wall", "trait": "warm"}
+  },
+  "theo_lark": {
+   "title": "First Holiday", "first_day": 7,
+   "visits": [
+    {"requests": ["theo_wake", "theo_paper"], "key": "theo_wake", "gap": 6, "leave": "theo_1_leave", "again": "theo_1_again",
+     "greeting": "Is this the Hollow Hotel? Good. Sorry. I've never stayed in a hotel. Do I sign something? I've brought my own pen, in case.",
+     "greeting_again": "Hello. It's Theo, with the pen. I thought I'd have another go at sleeping here. I've been practising at home."},
+    {"requests": ["theo_afternoon", "theo_pastry"], "key": "theo_afternoon", "gap": 7, "leave": "theo_2_leave", "again": "theo_2_again",
+     "greeting": "It's me. Theo. With the pen. I've told the office I'm at the dentist. I feel like a pirate.",
+     "greeting_again": "The office thinks I've got terrible teeth. I'm going outside this time. I've decided."},
+    {"requests": ["theo_letter"], "key": "theo_letter", "leave": "theo_3_leave", "again": "theo_3_again",
+     "greeting": "I've come for one night, and I've brought everything I own. It's the same suitcase. That's what settled it, really.",
+     "greeting_again": "I've still got the letter. I've crossed out the apology. It's much shorter now. It's nearly rude."}
+   ],
+   "keepsake": {"furniture": "ferry_timetable", "name": "Framed ferry timetable", "slot": "wall", "trait": "quiet"},
+   "afterwards": {"map": "harbour", "spot": "late_stall", "from": "09:00", "to": "18:00", "talk": ["theo_stall_1", "theo_stall_2", "theo_stall_3"]}
+  },
+  "harold_pike": {
+   "title": "The Island Guide", "first_day": 10,
+   "visits": [
+    {"requests": ["har_feather", "har_tea"], "key": "har_feather", "gap": 7, "leave": "har_1_leave", "again": "har_1_again",
+     "greeting": "Me again. I've started writing something. Don't laugh. It's a guide to the birds of Hollowwick. So far it has one chapter, and the chapter is gulls.",
+     "greeting_again": "Still on chapter one. I tried drawing the feather from memory. It came out as a fern."},
+    {"requests": ["har_wake", "har_boots"], "key": "har_wake", "gap": 8, "leave": "har_2_leave", "again": "har_2_again",
+     "greeting": "Chapter two. The sea birds feed at dawn, I'm told, off the end of the point. I have never once in my life been awake at dawn.",
+     "greeting_again": "Chapter two, again. I've bought an alarm clock. I slept through that as well."},
+    {"requests": ["har_sign"], "key": "har_sign", "leave": "har_3_leave", "again": "har_3_again",
+     "greeting": "It's finished. It's printed. It's rather thin. I'm told that's dignified. The first copy off the boat is yours, only I haven't signed it yet.",
+     "greeting_again": "I've still got your copy. I've been carrying it about. People keep asking if it's a pamphlet."}
+   ],
+   "keepsake": {"item": "birds_book", "name": "Signed copy of Birds of Hollowwick", "gifts": {"vivienne": 8, "isolde": 4, "adrian": 3, "morgan": 1}}
+  }
+ },
+ "satchel_gifts": {"morgan": {"sea_glass": 6}, "isolde": {"driftwood": 6}}
+}
