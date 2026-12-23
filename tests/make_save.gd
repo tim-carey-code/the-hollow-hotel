@@ -16,6 +16,10 @@ func _initialize() -> void:
 	var g := GameState.new()
 	g.new_game()
 	g.intro_seen = true
+	if args[0].begins_with("v5_"):
+		_make_v5(g, args[0])
+		_write_save(g, args[1])
+		return
 	if args[0] in ["morning", "waiting"]:
 		if args[0] == "waiting":
 			Clock.jump(g, Balance.ARRIVAL_TIME)
@@ -156,6 +160,35 @@ func _initialize() -> void:
 			g.location = {"map": "room_103", "x": 485.0, "y": 118.0}
 
 	_write_save(g, args[1])
+
+## Save v5 fixtures captured from the 6c/6d branch point, before the 6d save version bump.
+func _make_v5(g: GameState, scenario: String) -> void:
+	match scenario:
+		"v5_morning":
+			pass
+		"v5_waiting":
+			Clock.jump(g, Balance.ARRIVAL_TIME)
+		"v5_open_request":
+			Clock.jump(g, Balance.ARRIVAL_TIME)
+			g.assign_guest("room_101")
+		"v5_checkout_due":
+			Clock.jump(g, Balance.ARRIVAL_TIME)
+			g.assign_guest("room_101")
+			g.sleep()
+		"v5_night_haunt":
+			g.flags["photo_taken"] = true
+			g.flags["photo_placed"] = true
+			g.rooms["room_103"]["condition"] = "ready"
+			Clock.jump(g, Balance.NIGHT_START)
+		"v5_satchel":
+			g.satchel = {"sea_glass": 3, "cockle_shell": 2, "driftwood": 1}
+			g.shore = {"day": g.day, "taken": ["tide_a"], "bottles_read": []}
+			g.flags["seen_harbour"] = true
+			g.flags["seen_seafront"] = true
+			g.flags["nell_met"] = true
+		_:
+			push_error("Unknown v5 scenario: " + scenario)
+			quit(1)
 
 func _write_save(g: GameState, path: String) -> void:
 	var f := FileAccess.open(path, FileAccess.WRITE)
