@@ -351,9 +351,12 @@ func arrival_slot(n: int) -> Dictionary:
 	return arrival if n == 1 else arrival2
 
 func _guest_leaves() -> void:
-	## An unserved guest leaves without penalty. Vivienne is rescheduled, never lost.
-	if Rel.ids().has(arrival["guest"]):
-		Rel.on_missed(self, arrival["guest"])
+	## An unserved guest leaves without penalty. Vivienne and story guests are rescheduled.
+	var gid := String(arrival["guest"])
+	if Rel.ids().has(gid):
+		Rel.on_missed(self, gid)
+	elif GuestStory.active(self, gid) and not Staff.holds_candidates(self):
+		GuestStory.on_missed(self, gid)
 	arrival["status"] = "left"
 
 func doze_off() -> Dictionary:
@@ -377,6 +380,9 @@ func sleep(wake_message: String = "") -> Dictionary:
 	if arrival["status"] == "waiting":
 		_guest_leaves()
 	if arrival2["status"] == "waiting":
+		var gid2 := String(arrival2["guest"])
+		if GuestStory.active(self, gid2) and not Staff.holds_candidates(self):
+			GuestStory.on_missed(self, gid2)
 		arrival2["status"] = "left"
 	if memory_stage == "active":
 		memory_stage = "none"
@@ -384,7 +390,7 @@ func sleep(wake_message: String = "") -> Dictionary:
 	cash += Endgame.nightly_perk(self)
 	day += 1
 	_start_day()
-	return _ok("Day %d begins." % day if wake_message.is_empty() else wake_message, {"settled": settled, "wages": wages, "missed": missed})
+	return _ok("Day %d begins." % day if wake_message.is_empty() else wake_message, {"settled": settled, "wages": wages, "missed": missed, "scenes": GuestStory.owed_scenes(self)})
 
 # ---------- guests and rooms ----------
 
@@ -488,6 +494,7 @@ func checkout(stay_id: String) -> Dictionary:
 		return _fail("That guest isn't leaving yet.")
 	var net := stay_net(stay_id)
 	var handover := Requests.on_checkout(self, s)
+	var story := GuestStory.on_checkout(self, s)
 	net += int(handover["paid"])
 	s["paid"] = true
 	s["status"] = "settled"
@@ -504,10 +511,15 @@ func checkout(stay_id: String) -> Dictionary:
 	var msg := "%s checks out: +%d coins%s." % [name, net, tip]
 	if not (handover["notes"] as Array).is_empty():
 		msg += " " + " ".join(handover["notes"])
+	var keepsake := String(story.get("keepsake", ""))
+	if keepsake != "":
+		var kname := Content.item_name(keepsake) if Content.data().get("items", {}).has(keepsake) \
+			else String(Content.furniture(keepsake).get("name", keepsake.replace("_", " ").capitalize()))
+		msg += " Left behind: %s." % kname
 	var opened := Requests.refresh(self)
 	if not opened.is_empty():
 		msg += " " + " ".join(opened)
-	return _ok(msg, {"net": net, "handover": handover["paid"]})
+	return _ok(msg, {"net": net, "handover": handover["paid"], "scene": String(story.get("scene", "")), "keepsake": keepsake})
 
 func clean_room(room_id: String) -> Dictionary:
 	if rooms[room_id]["condition"] != "dirty":

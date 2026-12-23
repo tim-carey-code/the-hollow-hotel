@@ -1061,6 +1061,12 @@ func _sleep() -> void:
 
 func _morning_epilogue() -> void:
 	var s := Game.state
+	var owed := GuestStory.owed_scenes(s)
+	if not owed.is_empty():
+		for scene: String in owed:
+			await _play(scene)
+		GuestStory.clear_owed(s)
+		_save()
 	if s.day >= 4 and not s.epilogue_shown:
 		s.epilogue_shown = true
 		await _play("epilogue")

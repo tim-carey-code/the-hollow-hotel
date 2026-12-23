@@ -117,7 +117,7 @@ static func _guest_name(gid: String) -> String:
 
 ## Plan the request ids for a new stay and create their waiting entries.
 static func prepare(s: GameState, stay: Dictionary) -> Array[String]:
-	var ids := _plan_ids(s, stay["guest"])
+	var ids := _plan_ids(s, stay["guest"], String(stay.get("room", "")), int(stay.get("checkin_day", s.day)))
 	var list: Array = []
 	for id: String in ids:
 		if not def(id).is_empty():
@@ -125,7 +125,15 @@ static func prepare(s: GameState, stay: Dictionary) -> Array[String]:
 	stay["requests"] = list
 	return ids
 
-static func _plan_ids(s: GameState, gid: String) -> Array[String]:
+static func _plan_ids(s: GameState, gid: String, room_id: String = "", day: int = -1) -> Array[String]:
+	if day < 0:
+		day = s.day
+	if GuestStory.story_stay(s, gid, day):
+		var ids := GuestStory.requests_for(s, gid, room_id)
+		var story_ids := _set_ids(s, ids)
+		if SINGLE and story_ids.size() > 1:
+			story_ids = story_ids.slice(0, 1)
+		return story_ids
 	var sets: Array = stays_for(gid)
 	if sets.is_empty():
 		return []
@@ -151,8 +159,8 @@ static func _visit_index(s: GameState, gid: String) -> int:
 			n += 1
 	return n
 
-static func plan_for(s: GameState, gid: String) -> Array[String]:
-	return _plan_ids(s, gid)
+static func plan_for(s: GameState, gid: String, room_id: String = "") -> Array[String]:
+	return _plan_ids(s, gid, room_id)
 
 static func _set_ids(s: GameState, setv: Array) -> Array[String]:
 	var out: Array[String] = []

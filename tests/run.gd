@@ -22,7 +22,9 @@ func _initialize() -> void:
 			"test_gift_only_giftable", "test_request_pay_once", "test_checkout_hands_over",
 			"test_request_kinds_pay_once", "test_request_open_cap", "test_request_hours",
 			"test_request_unavailable", "test_wake_missed_no_penalty", "test_objective_order",
-			"test_word_unlocks", "test_no_guest_before_rumour", "test_nell_tells_once", "test_guest_pool_deterministic"]:
+			"test_word_unlocks", "test_no_guest_before_rumour", "test_nell_tells_once", "test_guest_pool_deterministic",
+			"test_story_beat_once", "test_story_missed_reschedule", "test_story_priority_after_candidates",
+			"test_story_scene_survives_sleep", "test_ivy_room_101", "test_theo_stall_hours"]:
 		run_test(t)
 	for t: String in ["test_prefs_file", "test_prefs_repair", "test_prefs_seeded_from_save", "test_old_save_settings", "test_voices",
 			"test_sound_music_states", "test_sound_unease_rules", "test_sound_every_map_follows_section3", "test_sound_weather_beds"]:
@@ -2822,4 +2824,189 @@ func test_guest_pool_deterministic() -> bool:
 	var expected := Guests.for_day(k, k.day + 1, 1)
 	k.advance_phase(); k.advance_phase(); k.sleep()
 	eq(k.arrival["guest"], expected, "Expected tomorrow is right when nothing changes overnight")
+	return true
+
+
+## Put a story guest at the desk with one room ready, without depending on the calendar.
+func _story_checkin(g: GameState, gid: String, room := "room_101") -> Dictionary:
+	g.arrival = {"guest": gid, "status": "waiting"}
+	g.arrival2 = {"guest": "", "status": "none"}
+	if g.rooms.has(room):
+		g.rooms[room]["condition"] = "ready"
+	var r := g.assign_guest(room)
+	return g.stays.get(String(r.get("stay_id", "")), {})
+
+func _checkout_story(g: GameState, stay: Dictionary) -> Dictionary:
+	stay["status"] = "pending_checkout"
+	return g.checkout(String(_stay_id(g, stay)))
+
+func _stay_id(g: GameState, stay: Dictionary) -> String:
+	for sid: String in g.stays:
+		if g.stays[sid] == stay:
+			return sid
+	return ""
+
+func test_story_beat_once() -> bool:
+	var g := fresh()
+	g.day = 4
+	g.minute = 16 * 60
+	g._start_day()
+	var stay := _story_checkin(g, "ivy_penhallow")
+	eq(stay.get("guest", ""), "ivy_penhallow", "Ivy checks in on her story day")
+	var ids: Array = []
+	for e: Dictionary in stay.get("requests", []):
+		ids.append(e.get("id", ""))
+	eq(ids.has("ivy_spectacles") and ids.has("ivy_blanket"), true, "Ivy's first visit asks for spectacles and a blanket")
+	eq(ids.has("ivy_initials"), false, "a later story request is not asked early")
+	Requests.entry(stay, "ivy_spectacles")["state"] = "done"
+	var before := g.day
+	var r := _checkout_story(g, stay)
+	eq(r.get("ok", false), true, "Ivy checks out")
+	eq(r.get("scene", ""), "ivy_1_leave", "the success goodbye scene is returned")
+	var st: Dictionary = g.guest_stories["ivy_penhallow"]
+	eq(int(st["visit"]), 1, "a visit counts once when the key request is done")
+	eq(int(st["next_visit"]), before + 7 + 1, "the next visit follows the gap")
+	eq(bool(st["again"]), false, "a completed visit is not a retry")
+	var again := _checkout_story(g, stay)
+	eq(again.get("ok", false), false, "the same stay cannot settle twice")
+	eq(int(g.guest_stories["ivy_penhallow"]["visit"]), 1, "checking out twice does not count the beat twice")
+	return true
+
+func test_story_missed_reschedule() -> bool:
+	var g := fresh()
+	g.day = 4
+	g.minute = 16 * 60
+	g._start_day()
+	var stay := _story_checkin(g, "ivy_penhallow")
+	var r := _checkout_story(g, stay)
+	eq(r.get("ok", false), true, "Ivy leaves without the key")
+	eq(r.get("scene", ""), "ivy_1_again", "a missed visit returns the again scene")
+	var st: Dictionary = g.guest_stories["ivy_penhallow"]
+	eq(int(st["visit"]), 0, "a missed visit does not advance")
+	eq(bool(st["again"]), true, "the next greeting is the retry greeting")
+	eq(int(st["next_visit"]), g.day + 8, "she comes back a week later")
+	eq(GuestStory.greeting(g, "ivy_penhallow"), String(Content.data()["stories"]["ivy_penhallow"]["visits"][0]["greeting_again"]), "retry uses greeting_again")
+	# A guest who never gets a room is rescheduled three days later, never lost.
+	var h := fresh()
+	h.day = 4
+	h.minute = 16 * 60
+	h._start_day()
+	h.arrival = {"guest": "ivy_penhallow", "status": "waiting"}
+	h.arrival2 = {"guest": "", "status": "none"}
+	h.sleep()
+	var hs: Dictionary = h.guest_stories.get("ivy_penhallow", {})
+	eq(int(hs.get("next_visit", 0)), 4 + 3, "an unseated story guest tries again three days later")
+	eq(int(hs.get("visit", 0)), 0, "no-room retry does not count a visit")
+	return true
+
+func test_story_priority_after_candidates() -> bool:
+	var g := fresh()
+	Rel.introduce(g, "vivienne", 4)
+	Rel.v(g, "vivienne")["next_visit"] = 4
+	var day4 := Guests.for_day(g, 4, 1)
+	eq(day4, "vivienne", "a due candidate comes before the story guest")
+	var second := Guests.for_day(g, 4, 2, day4)
+	eq(second, "ivy_penhallow", "the story guest can take the second place that day")
+	var h := fresh()
+	Rel.introduce(h, "vivienne", 4)
+	Rel.v(h, "vivienne")["next_visit"] = 4
+	GuestStory.st(h, "theo_lark")["visit"] = 2
+	GuestStory.st(h, "theo_lark")["next_visit"] = 4
+	GuestStory.st(h, "ivy_penhallow")["visit"] = 3       # finished: stays out of the story step
+	var s1 := Guests.for_day(h, 4, 1)
+	var s2 := Guests.for_day(h, 4, 2, s1)
+	eq(s1 == "vivienne", true, "the candidate is still first")
+	eq(s2 == "theo_lark", true, "only one story guest is picked a day")
+	return true
+
+func test_story_scene_survives_sleep() -> bool:
+	var g := fresh()
+	g.day = 4
+	g.minute = 16 * 60
+	g._start_day()
+	var stay := _story_checkin(g, "ivy_penhallow")
+	g.sleep()                                   # day 5: checkout is now pending
+	eq(stay["status"], "pending_checkout", "the stay is due out the next morning")
+	var r := g.sleep()                          # settles the bill overnight
+	eq(int(r.get("settled", 0)), 1, "the overnight bill settled itself")
+	var st: Dictionary = g.guest_stories["ivy_penhallow"]
+	eq(String(st.get("scene", "")), "ivy_1_again", "the owed goodbye scene is saved")
+	eq(int(st["visit"]), 0, "the missed visit stays missed")
+	var raw: Dictionary = JSON.parse_string(JSON.stringify(g.to_dict()))
+	var h := GameState.new()
+	eq(h.from_dict(raw), true, "the save loads again")
+	eq(String(h.guest_stories["ivy_penhallow"].get("scene", "")), "ivy_1_again", "the goodbye survives a reload")
+	eq(GuestStory.owed_scenes(h).has("ivy_1_again"), true, "the hotel can find the owed scene next morning")
+	GuestStory.clear_owed(h)
+	eq(GuestStory.owed_scenes(h).is_empty(), true, "playing the scene clears it")
+	return true
+
+func test_ivy_room_101() -> bool:
+	# Visit 2 with no Room 101 set up: only tea is asked, and the visit does not advance.
+	var g := fresh()
+	g.day = 5
+	GuestStory.st(g, "ivy_penhallow")["visit"] = 1
+	var stay := _story_checkin(g, "ivy_penhallow", "room_101")
+	var ids: Array = []
+	for e: Dictionary in stay.get("requests", []):
+		ids.append(e.get("id", ""))
+	eq(ids, ["ivy_two_cups"], "without the candle lamp and seascape Ivy asks only for tea")
+	Requests.entry(stay, "ivy_two_cups")["state"] = "done"
+	var r := _checkout_story(g, stay)
+	eq(int(g.guest_stories["ivy_penhallow"]["visit"]), 1, "the room-not-ready stay does not advance")
+	eq(r.get("scene", ""), "", "the ordinary farewell is not a story scene")
+	eq(bool(g.guest_stories["ivy_penhallow"]["again"]), true, "she will try again")
+	# Room 101 set up: initials plus tea, and the key advances the visit.
+	var h := fresh()
+	h.day = 5
+	GuestStory.st(h, "ivy_penhallow")["visit"] = 1
+	h.rooms["room_101"]["furniture"]["lamp"] = "candle_lamp"
+	h.rooms["room_101"]["furniture"]["wall"] = "seascape"
+	var hs := _story_checkin(h, "ivy_penhallow", "room_101")
+	var hids: Array = []
+	for e: Dictionary in hs.get("requests", []):
+		hids.append(e.get("id", ""))
+	eq(hids.has("ivy_initials") and hids.has("ivy_two_cups"), true, "the set-up room asks for the initials and tea")
+	Requests.entry(hs, "ivy_initials")["state"] = "done"
+	var hr := _checkout_story(h, hs)
+	eq(int(h.guest_stories["ivy_penhallow"]["visit"]), 2, "finding the initials advances Ivy to visit 3")
+	eq(hr.get("scene", ""), "ivy_2_leave", "visit 2 uses its success goodbye")
+	# Wrong room even with Room 101 set up: only tea, no advance.
+	var k := fresh()
+	k.day = 5
+	GuestStory.st(k, "ivy_penhallow")["visit"] = 1
+	k.rooms["room_101"]["furniture"]["lamp"] = "candle_lamp"
+	k.rooms["room_101"]["furniture"]["wall"] = "seascape"
+	var ks := _story_checkin(k, "ivy_penhallow", "room_103")
+	var kids: Array = []
+	for e: Dictionary in ks.get("requests", []):
+		kids.append(e.get("id", ""))
+	eq(kids, ["ivy_two_cups"], "in another room Ivy asks only for tea")
+	Requests.entry(ks, "ivy_two_cups")["state"] = "done"
+	var kr := _checkout_story(k, ks)
+	eq(int(k.guest_stories["ivy_penhallow"]["visit"]), 1, "the wrong room does not advance the story")
+	eq(kr.get("scene", ""), "", "a wrong room gets the ordinary farewell")
+	return true
+
+func test_theo_stall_hours() -> bool:
+	var g := fresh()
+	g.day = 1
+	g.minute = 9 * 60
+	g.location = {"map": "harbour", "x": 250.0, "y": 150.0}
+	eq(GuestStory.afterwards_open(g, "theo_lark"), false, "Theo is not at the stall before his story ends")
+	g.guest_stories["theo_lark"] = {"visit": 3, "again": false, "next_visit": 0, "scene": ""}
+	eq(GuestStory.afterwards_open(g, "theo_lark"), true, "Theo is at the stall from 09:00 after his story")
+	g.minute = 8 * 60 + 59
+	eq(GuestStory.afterwards_open(g, "theo_lark"), false, "not before 09:00")
+	g.minute = 14 * 60 + 59
+	eq(GuestStory.afterwards_selling(g, "theo_lark"), false, "he does not sell before 15:00")
+	g.minute = 15 * 60
+	eq(GuestStory.afterwards_selling(g, "theo_lark"), true, "he sells the fish and buys finds after 15:00")
+	g.minute = 17 * 60 + 59
+	eq(GuestStory.afterwards_open(g, "theo_lark"), true, "still there at 17:59")
+	g.minute = 18 * 60
+	eq(GuestStory.afterwards_open(g, "theo_lark"), false, "gone at 18:00")
+	g.minute = 12 * 60
+	g.location = {"map": "lobby", "x": 0.0, "y": 0.0}
+	eq(GuestStory.afterwards_open(g, "theo_lark"), false, "only in the harbour")
 	return true

@@ -147,11 +147,10 @@ func dinner() -> void:
 
 func check_in(slot: int = 1) -> void:
 	var s := Game.state
-	var g := Content.guest(s.arrival_slot(slot)["guest"])
-	var greeting: String = g.get("greeting", "")
-	if g.get("greetings", []) is Array and not g["greetings"].is_empty():
-		greeting = String(g["greetings"][0])
-	var plan := Requests.plan_for(s, s.arrival_slot(slot)["guest"])
+	var gid := String(s.arrival_slot(slot)["guest"])
+	var g := Content.guest(gid)
+	var greeting: String = GuestStory.greeting(s, gid)
+	var plan := Requests.plan_for(s, gid)
 	var request_lines := ""
 	var offered := 0
 	for rid: String in plan:
@@ -175,6 +174,14 @@ func check_in(slot: int = 1) -> void:
 	var i: int = await h.box.ask(g["name"], text, opts)
 	if i < ready.size():
 		s.assign_guest(ready[i], slot)
+		var sid := String(s.arrival_slot(slot).get("stay", ""))
+		if s.stays.has(sid):
+			var stay: Dictionary = s.stays[sid]
+			var sv := GuestStory.visit(s, gid) if GuestStory.story_stay(s, gid, int(stay.get("checkin_day", s.day))) else {}
+			if not sv.is_empty() and sv.has("room"):
+				var scene := String(sv.get("room_ready", "")) if GuestStory.stay_room_ok(s, stay, sv) else String(sv.get("room_not_ready", ""))
+				if scene != "":
+					await h._play(scene)
 
 func check_out() -> void:
 	var s := Game.state
@@ -189,6 +196,9 @@ func check_out() -> void:
 		var r := s.checkout(sid)
 		if r.get("ok", false):
 			Game.toast.emit(String(r.get("msg", "")))
+			var scene := String(r.get("scene", ""))
+			if scene != "":
+				await h._play(scene)
 
 func room_guest() -> void:
 	var s := Game.state
