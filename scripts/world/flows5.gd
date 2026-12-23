@@ -158,9 +158,13 @@ func candidate(id: String) -> void:
 	while true:
 		var opts: Array = ["Talk"]
 		var keys: Array = ["talk"]
-		if st.carrying != "":
+		if st.carrying != "" and Content.giftable(st.carrying):
 			opts.append("Give %s %s" % [Rel.first_name(id), Content.data()["items"].get(st.carrying, st.carrying)])
 			keys.append("gift")
+		var satchel_gift := Rel.satchel_gift_item(st, id)
+		if satchel_gift != "":
+			opts.append("Give %s %s" % [Rel.first_name(id), Content.data()["items"].get(satchel_gift, satchel_gift)])
+			keys.append("gift_satchel")
 		if Rel.keepsake_available(st, id):
 			opts.append("Give %s what you found" % Rel.first_name(id))
 			keys.append("keepsake")
@@ -216,6 +220,13 @@ func candidate(id: String) -> void:
 					await h._play(gid if not Content.dialogue(gid).is_empty() else "%s_gift_other" % p)
 				else:
 					await h._say(res2["msg"])
+			"gift_satchel":
+				var res3 := Rel.give_gift(st, id, satchel_gift)
+				if res3["ok"]:
+					var gid2 := "%s_gift_%s" % [p, satchel_gift]
+					await h._play(gid2 if not Content.dialogue(gid2).is_empty() else "%s_gift_other" % p)
+				else:
+					await h._say(res3["msg"])
 			"keepsake": await play_if("adr_keepsake" if id == "adrian" else p + "_keepsake")
 			"quest": await play_if(p + "_quest_start")
 			"quest_end": await play_if(p + "_quest_end")

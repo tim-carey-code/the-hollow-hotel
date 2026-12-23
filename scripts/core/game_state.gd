@@ -57,6 +57,9 @@ var epilogue_shown := false
 var intro_seen := false
 var satchel: Dictionary = {}   # 6c: finds by kind, at most Balance.SATCHEL_CAP each
 var shore: Dictionary = {"day": 0, "taken": [], "bottles_read": []}
+var guest_stories: Dictionary = {}  # 6d: story guest id -> {visit, again, next_visit, scene}
+var guest_log: Dictionary = {}      # 6d: guest id -> last arrival day
+var lost_property: Array = []       # 6d: items left at reception, at most one of each
 
 func _ok(msg: String = "", extra: Dictionary = {}) -> Dictionary:
 	var r := {"ok": true, "msg": msg}
@@ -100,6 +103,9 @@ func new_game() -> void:
 	intro_seen = false
 	satchel = {}
 	shore = {"day": 0, "taken": [], "bottles_read": []}
+	guest_stories = {}
+	guest_log = {}
+	lost_property = []
 	rooms = {
 		"room_101": {"condition": "ready", "stay_id": "", "furniture": {"bed": "plain_bed", "lamp": "reading_lamp", "wall": "seascape"}},
 		"room_103": {"condition": "locked", "stay_id": "", "furniture": {"bed": "plain_bed", "lamp": "oil_lamp", "wall": "blank_wall"}},
@@ -135,6 +141,7 @@ func _start_day() -> void:
 		var s: Dictionary = stays[id]
 		if s["status"] == "active" and int(s["checkout_day"]) <= day:
 			s["status"] = "pending_checkout"
+	Requests.refresh(self)
 
 # ---------- queries ----------
 
@@ -181,8 +188,16 @@ func open_requests() -> Array:
 	var out: Array = []
 	for sid: String in stays:
 		var st: Dictionary = stays[sid]
-		if st["status"] in ["active", "pending_checkout"] and not st["request_done"]:
-			out.append({"guest": Content.guest(st["guest"])["name"], "item": st["request_item"], "room": st["room"], "room_name": String(st["room"]).replace("_", " ").capitalize()})
+		if not st["status"] in ["active", "pending_checkout"]:
+			continue
+		for e: Dictionary in st.get("requests", []):
+			if not e.get("state", "") in Requests.OPEN_STATES:
+				continue
+			var d := Requests.def(e["id"])
+			if d.is_empty():
+				continue
+			out.append({"guest": Content.guest(st["guest"])["name"], "item": d.get("item", ""), "room": st["room"],
+				"room_name": String(st["room"]).replace("_", " ").capitalize(), "id": e["id"], "state": e["state"], "kind": d.get("kind", "")})
 	return out
 
 func errand_available() -> bool:
@@ -295,6 +310,8 @@ func on_clock_event(id: String) -> Array[String]:
 					guest["status"] = "waiting"
 					Ferry.on_arrival(self, slot)
 					notes.append("A guest arrives at the front desk." if slot == 1 else "A second guest arrives.")
+		"asks_afternoon", "asks_evening":
+			notes.append_array(Requests.refresh(self, id))
 		"evening":
 			var seated := Staff.evening(self)
 			if seated > 0:
@@ -375,8 +392,10 @@ func assign_guest(room_id: String, slot: int = 1) -> Dictionary:
 	var sid := "stay_%d" % stay_counter
 	var matched: bool = room_traits(room_id).has(g["pref"])
 	stays[sid] = {"guest": gid, "room": room_id, "checkin_day": day, "checkout_day": day + 1,
-		"matched": matched, "request_item": g["request"]["item"], "request_done": false,
-		"paid": false, "status": "active"}
+		"matched": matched, "requests": [], "paid": false, "status": "active"}
+	guest_log[gid] = day
+	Requests.prepare(self, stays[sid])
+	var opened := Requests.refresh(self, "checkin")
 	rooms[room_id]["condition"] = "occupied"
 	rooms[room_id]["stay_id"] = sid
 	arrival["status"] = "seated"
@@ -385,7 +404,15 @@ func assign_guest(room_id: String, slot: int = 1) -> Dictionary:
 		met.append(gid)
 	if not relationships.has(gid):
 		relationships[gid] = {"affinity": 0, "stage": "acquaintance"}
-	return _ok("%s checks in to %s and would like %s." % [g["name"], room_id.replace("_", " ").capitalize(), Content.data()["items"][g["request"]["item"]]], {"stay_id": sid, "matched": matched})
+	var msg := "%s checks in to %s." % [g["name"], room_id.replace("_", " ").capitalize()]
+	var first := Requests.first_open(stays[sid])
+	if not first.is_empty():
+		var fd := Requests.def(first["id"])
+		if fd.get("kind", "") == "fetch":
+			msg += " They would like %s." % Content.data()["items"].get(fd.get("item", ""), fd.get("item", ""))
+	if not opened.is_empty():
+		msg += " " + " ".join(opened)
+	return _ok(msg, {"stay_id": sid, "matched": matched, "opened": opened})
 
 func take_item(item: String) -> Dictionary:
 	if carrying != "":
@@ -396,21 +423,49 @@ func take_item(item: String) -> Dictionary:
 func put_back_item() -> Dictionary:
 	if carrying == "":
 		return _fail("You aren't carrying anything.")
+	if carrying == "luggage":
+		return _fail("Put the suitcase back on the harbour trolley.")
+	var item := carrying
 	carrying = ""
-	return _ok("You put it back.")
+	return _ok("You put %s back." % Content.data()["items"].get(item, item))
+
+## Leave the item in your hands in lost property at the reception desk.
+func leave_in_lost_property() -> Dictionary:
+	if carrying == "":
+		return _fail("You aren't carrying anything.")
+	if carrying == "luggage":
+		return _fail("The suitcase goes back on the harbour trolley.")
+	if lost_property.has(carrying):
+		return _fail("Lost property already has one of those.")
+	var item := carrying
+	lost_property.append(item)
+	carrying = ""
+	return _ok("You leave %s in lost property." % Content.data()["items"].get(item, item))
+
+func take_from_lost_property(item: String) -> Dictionary:
+	if carrying != "":
+		return _fail("Your hands are full.")
+	if not lost_property.has(item):
+		return _fail("Lost property doesn't have that.")
+	lost_property.erase(item)
+	carrying = item
+	return _ok("You take %s from lost property." % Content.data()["items"].get(item, item))
 
 func deliver_item(room_id: String) -> Dictionary:
 	var s := stay_in_room(room_id)
 	if s.is_empty():
 		return _fail("Nobody is staying here.")
-	if carrying == "" or carrying != s["request_item"]:
+	if carrying == "":
 		return _fail("That isn't what they asked for.")
-	if s["request_done"]:
-		return _fail("They already have what they wanted.")
-	s["request_done"] = true
+	var r := Requests.deliver(self, s, carrying)
+	if not r["ok"]:
+		return _fail(r["msg"])
 	carrying = ""
-	cash += Balance.REQUEST_REWARD
-	return _ok("Request fulfilled: +%d coins." % Balance.REQUEST_REWARD)
+	var notes := Requests.refresh(self)
+	var msg: String = r["msg"]
+	if not notes.is_empty():
+		msg += " " + " ".join(notes)
+	return _ok(msg, {"paid": r["paid"], "request_id": r["id"]})
 
 func stay_net(stay_id: String) -> int:
 	return Balance.STAY_REVENUE - Balance.PREP_COST + (Balance.TIP if stays[stay_id]["matched"] else 0)
@@ -424,6 +479,8 @@ func checkout(stay_id: String) -> Dictionary:
 	if s["status"] != "pending_checkout":
 		return _fail("That guest isn't leaving yet.")
 	var net := stay_net(stay_id)
+	var handover := Requests.on_checkout(self, s)
+	net += int(handover["paid"])
 	s["paid"] = true
 	s["status"] = "settled"
 	paid_stays.append(stay_id)
@@ -436,7 +493,13 @@ func checkout(stay_id: String) -> Dictionary:
 		Rel.on_checkout(self, s["guest"])
 	var name: String = Content.guest(s["guest"])["name"]
 	var tip := " (preference matched, +%d tip)" % Balance.TIP if s["matched"] else ""
-	return _ok("%s checks out: +%d coins%s." % [name, net, tip], {"net": net})
+	var msg := "%s checks out: +%d coins%s." % [name, net, tip]
+	if not (handover["notes"] as Array).is_empty():
+		msg += " " + " ".join(handover["notes"])
+	var opened := Requests.refresh(self)
+	if not opened.is_empty():
+		msg += " " + " ".join(opened)
+	return _ok(msg, {"net": net, "handover": handover["paid"]})
 
 func clean_room(room_id: String) -> Dictionary:
 	if rooms[room_id]["condition"] != "dirty":
@@ -657,7 +720,9 @@ func to_dict() -> Dictionary:
 		"memory_stage": memory_stage, "haunt_tonight": haunt_tonight, "hauntings": hauntings.duplicate(true), "partner": partner,
 		"wings": wings.duplicate(true), "staff": staff.duplicate(true), "festivals_seen": festivals_seen.duplicate(), "endgame": endgame.duplicate(), "stars_best": stars_best, "location": location.duplicate(),
 		"settings": settings.duplicate(), "epilogue_shown": epilogue_shown, "intro_seen": intro_seen,
-		"satchel": satchel.duplicate(), "shore": shore.duplicate(true)}
+		"satchel": satchel.duplicate(), "shore": shore.duplicate(true),
+		"guest_stories": guest_stories.duplicate(true), "guest_log": guest_log.duplicate(),
+		"lost_property": lost_property.duplicate()}
 
 static func validate(d: Variant) -> String:
 	## Returns "" when d is a loadable save, else the reason it isn't.
@@ -751,5 +816,25 @@ func from_dict(d: Dictionary) -> bool:
 			satchel[item] = mini(n, Balance.SATCHEL_CAP)
 	shore = {"day": 0, "taken": [], "bottles_read": []}
 	shore.merge((d.get("shore", {}) as Dictionary).duplicate(true), true)
+	guest_stories = (d.get("guest_stories", {}) as Dictionary).duplicate(true)
+	guest_log = (d.get("guest_log", {}) as Dictionary).duplicate()
+	lost_property = []
+	for item: Variant in d.get("lost_property", []):
+		if item is String and not lost_property.has(item):
+			lost_property.append(item)
+	# Sanitize request entries: unknown ids and unknown states are ignored.
+	for sid: String in stays:
+		var st: Dictionary = stays[sid]
+		var raw: Variant = st.get("requests", [])
+		var clean: Array = []
+		if raw is Array:
+			for entry: Variant in raw:
+				if not entry is Dictionary:
+					continue
+				var id := str(entry.get("id", ""))
+				var state := str(entry.get("state", ""))
+				if not Requests.def(id).is_empty() and state in Requests.STATES:
+					clean.append({"id": id, "state": state})
+		st["requests"] = clean
 	changed.emit()
 	return true

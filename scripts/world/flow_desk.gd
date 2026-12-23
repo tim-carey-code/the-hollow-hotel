@@ -26,6 +26,7 @@ func desk() -> void:
 		opts.append("Write to %s and rearrange the visit" % Rel.first_name(missed_id))
 	if letter_id != "":
 		opts.append("Read the letter from %s" % Rel.first_name(letter_id))
+	opts.append("Lost property")
 	opts.append("Open the guest ledger")
 	opts.append("Never mind")
 	var i: int = await h.box.ask("Reception desk", "A brass bell, a rack of keys and a ledger bound in cracked leather." + ("" if s.errand_available() else " No more errands today."), opts)
@@ -36,8 +37,32 @@ func desk() -> void:
 		await h._say(Rel.reschedule(s, missed_id)["msg"])
 	elif choice.begins_with("Read the letter"):
 		await h._play(Rel.read_letter(s, letter_id))
+	elif choice == "Lost property":
+		await lost_property_menu()
 	elif choice.begins_with("Open"):
 		await h._open_ledger()
+
+func lost_property_menu() -> void:
+	var s := Game.state
+	while true:
+		var opts: Array = []
+		var keys: Array = []
+		if s.carrying != "" and s.carrying != "luggage" and not s.lost_property.has(s.carrying):
+			opts.append("Leave %s" % Content.data()["items"].get(s.carrying, s.carrying))
+			keys.append("leave")
+		for item: String in s.lost_property:
+			opts.append("Take %s" % Content.data()["items"].get(item, item))
+			keys.append("take:" + item)
+		opts.append("Never mind")
+		keys.append("")
+		var i: int = await h.box.ask("Lost property", "One of each item, kept behind the desk.", opts)
+		var k: String = keys[i]
+		if k == "leave":
+			s.leave_in_lost_property()
+		elif k.begins_with("take:"):
+			s.take_from_lost_property(k.substr(5))
+		else:
+			return
 
 func item_source(item: String, flavor: String) -> void:
 	var s := Game.state
@@ -78,7 +103,16 @@ func dinner() -> void:
 func check_in(slot: int = 1) -> void:
 	var s := Game.state
 	var g := Content.guest(s.arrival_slot(slot)["guest"])
-	var text := "\"%s\"\nRequest: %s\nPrefers a %s room." % [g["greeting"], g["request"]["text"], g["pref"]]
+	var greeting: String = g.get("greeting", "")
+	if g.get("greetings", []) is Array and not g["greetings"].is_empty():
+		greeting = String(g["greetings"][0])
+	var plan := Requests.plan_for(s, s.arrival_slot(slot)["guest"])
+	var request_line := ""
+	if not plan.is_empty():
+		var req := Requests.def(plan[0])
+		if not req.is_empty():
+			request_line = "\nRequest: %s" % req.get("ask", req.get("what", ""))
+	var text := "\"%s\"%s\nPrefers a %s room." % [greeting, request_line, g["pref"]]
 	var ready := s.ready_rooms()
 	if ready.is_empty():
 		await h._say(text + "\n(No room is ready. Clean and restock one first.)", g["name"])
@@ -110,13 +144,29 @@ func room_guest() -> void:
 	if st.is_empty():
 		return
 	var g := Content.guest(st["guest"])
-	if Rel.ids().has(st["guest"]) and (s.carrying != st["request_item"] or st["request_done"]):
+	var deliverable := false
+	var open_entry := {}
+	for e: Dictionary in st.get("requests", []):
+		if e.get("state", "") != "open":
+			continue
+		var d := Requests.def(e["id"])
+		if d.get("kind", "") == "fetch" and d.get("item", "") == s.carrying:
+			deliverable = true
+			open_entry = e
+			break
+		if open_entry.is_empty():
+			open_entry = e
+	if Rel.ids().has(st["guest"]) and not deliverable:
 		await h.f5.candidate(st["guest"])
 		return
-	if s.carrying == st["request_item"] and not st["request_done"]:
-		s.deliver_item(h.map_id)
-		await h._say("\"Just what I wanted. Thank you.\"", g["name"])
-	elif st["request_done"]:
+	if deliverable:
+		var r := s.deliver_item(h.map_id)
+		var line := "\"Just what I wanted. Thank you.\"" if r["ok"] else "\"%s\"" % r["msg"]
+		await h._say(line, g["name"])
+	elif not open_entry.is_empty():
+		var d2 := Requests.def(open_entry["id"])
+		await h._say("\"%s\"" % d2.get("ask", d2.get("what", "")), g["name"])
+	elif Requests.has_done(st):
 		await h._say("\"This room is perfect.\"", g["name"])
 	else:
-		await h._say("\"%s\" (Find it in the lobby.)" % g["request"]["text"], g["name"])
+		await h._say("\"This room is perfect.\"", g["name"])

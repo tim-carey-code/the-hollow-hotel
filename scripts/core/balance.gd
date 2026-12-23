@@ -5,7 +5,7 @@ const ROOM_103_REPAIR := 150
 const STAY_REVENUE := 60
 const PREP_COST := 10
 const TIP := 15
-const REQUEST_REWARD := 20
+const REQUEST_REWARD := 12
 const ERRAND_REWARD := 20
 const PHASE_NAMES: Array[String] = ["Morning", "Afternoon", "Evening", "Night"]
 const DAY_START := 420
@@ -25,7 +25,7 @@ const FESTIVAL_SHOP_CLOSE := 1380
 const HAUNT_WARN := 1380   # 23:00: one warning while a haunting is still pending (the walk from the far Shore takes 89 minutes)
 const PHASE_STARTS: Array[int] = [DAY_START, AFTERNOON_START, EVENING_START, NIGHT_START]
 const NIGHT := 3
-const SAVE_VERSION := 5
+const SAVE_VERSION := 6
 
 # Phase 4
 const ROOM_105_REPAIR := 200
@@ -60,3 +60,10 @@ const FISH_PRICE := 6
 const FISH_DINNER_BONUS := 5    # per guest at dinner when fresh fish is served
 const NELL_OPEN := 420
 const NELL_CLOSE := 900
+
+# Phase 6d: Every Guest Matters
+const STORY_REQUEST_REWARD := 20
+const REQUEST_OPEN_CAP := 2
+const REQUESTS_AFTERNOON := 960   # 16:00, guests ask again
+const REQUESTS_EVENING := 1140    # 19:00, guests ask again
+const WAKE_END := 540             # 09:00, wake-ups and the morning boat

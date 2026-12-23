@@ -8,7 +8,46 @@ static func data() -> Dictionary:
 		var parsed: Variant = JSON.parse_string(f.get_as_text())
 		_data = parsed if parsed is Dictionary else {}
 		_merge_fragments()
+		_merge_guests()
 	return _data
+
+## Phase 6d: data/guests.json overlays the guest layer (items, giftable items, sources, guests,
+## candidates' stays, requests, rumours and stories) on top of content.json.
+static func _merge_guests() -> void:
+	var path := "res://data/guests.json"
+	if not FileAccess.file_exists(path):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not parsed is Dictionary:
+		return
+	var gd: Dictionary = parsed
+	var items: Dictionary = _data.get("items", {})
+	for id: String in gd.get("items", {}):
+		items[id] = gd["items"][id]
+	_data["items"] = items
+	_data["giftable"] = gd.get("giftable", [])
+	var sources: Dictionary = _data.get("sources", {})
+	for id: String in gd.get("sources", {}):
+		sources[id] = gd["sources"][id]
+	_data["sources"] = sources
+	var guests: Dictionary = _data.get("guests", {})
+	for id: String in gd.get("guests", {}):
+		var base: Dictionary = guests.get(id, {})
+		base.merge(gd["guests"][id], true)
+		guests[id] = base
+	_data["guests"] = guests
+	var candidates: Dictionary = _data.get("candidates", {})
+	for id: String in gd.get("candidates", {}):
+		if not candidates.has(id):
+			candidates[id] = {}
+		candidates[id].merge(gd["candidates"][id], true)
+	_data["candidates"] = candidates
+	for key: String in ["requests", "rumours", "rumour_wrap", "stories", "satchel_gifts"]:
+		if gd.has(key):
+			_data[key] = gd[key]
+
+static func giftable(item: String) -> bool:
+	return item in data().get("giftable", [])
 
 ## Writers add dialogue in data/dialogue_<name>.json ({"id": node, ...}); ids must be unique.
 static func _merge_fragments() -> void:

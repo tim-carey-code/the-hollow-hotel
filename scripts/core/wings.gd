@@ -111,7 +111,7 @@ static func satisfied_recent(s: GameState) -> bool:
 	var last := settled.slice(maxi(0, settled.size() - 10))
 	var good := 0
 	for st_: Dictionary in last:
-		if bool(st_.get("matched", false)) or bool(st_.get("request_done", false)):
+		if bool(st_.get("matched", false)) or bool(st_.get("request_done", false)) or Requests.has_done(st_):
 			good += 1
 	return good >= 6
 

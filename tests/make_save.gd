@@ -62,7 +62,7 @@ func _initialize() -> void:
 		"ledger":
 			Clock.jump(g, Balance.NIGHT_START)
 			for i in 9:
-				g.stays["extra_%d" % i] = {"guest": "harold_pike", "room": "room_101", "checkin_day": i + 1, "checkout_day": i + 2, "matched": true, "request_item": "candle", "request_done": false, "paid": true, "status": "active"}
+				g.stays["extra_%d" % i] = {"guest": "harold_pike", "room": "room_101", "checkin_day": i + 1, "checkout_day": i + 2, "matched": true, "requests": [{"id": "har_candle", "state": "done"}], "paid": true, "status": "active"}
 			g.met = ["harold_pike", "margaret_soames", "oswin_tate", "clara_dunn"]
 			g.clues = ["clue_ledger", "clue_photo", "clue_letter", "clue_floorplan"]
 			g.relics = ["silver_key"]

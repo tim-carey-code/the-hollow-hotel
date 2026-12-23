@@ -6,8 +6,10 @@ const EVENTS := [
 	[Balance.SHOP_OPEN, "shop_open"],
 	[Balance.BOAT_TIME, "boat"],
 	[Balance.ARRIVAL_TIME, "arrivals"],
+	[Balance.REQUESTS_AFTERNOON, "asks_afternoon"],
 	[Balance.EVENING_START, "evening"],
 	[Balance.SHOP_CLOSE, "shop_close"],
+	[Balance.REQUESTS_EVENING, "asks_evening"],
 	[Balance.NIGHT_START, "night"],
 	[Balance.GUEST_LEAVES, "guest_leaves"],
 	[Balance.FESTIVAL_SHOP_CLOSE, "festival_shop_close"],
@@ -55,6 +57,7 @@ static func jump(s: GameState, target_minute: int) -> Dictionary:
 			return result
 		notes.append_array(s.on_clock_event(id))
 	s.minute = target
+	notes.append_array(Requests.refresh(s))
 	var extra := {"events": fired, "day_ended": false, "night": s.is_night(), "haunt": s.haunt_tonight, "porter": s.porter_tonight}
 	if target != start:
 		return s._ok(" ".join(notes), extra)
