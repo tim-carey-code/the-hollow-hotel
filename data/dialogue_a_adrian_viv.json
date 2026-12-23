@@ -257,6 +257,7 @@
   "next": "adr_performance_3"
  },
  "adr_performance_3": {
+  "sound": "adrian_performance",
   "speaker": "",
   "text": "He plays. The first bars are the ones his grandfather hummed over the washing-up. On the fourth, the chandelier stirs overhead, and the ballroom is no longer empty.",
   "next": "adr_performance_4"
@@ -641,6 +642,7 @@
   "next": "adr_ceremony_2"
  },
  "adr_ceremony_2": {
+  "stinger": "waltz_complete",
   "speaker": "",
   "text": "Then the piano begins on its own. Nobody is on the bench. It plays Eleanor's piece from the first bar, her two pages and then his one, steady, all the way through, the way it was always meant to go.",
   "next": "adr_ceremony_3"
@@ -952,6 +954,7 @@
   "next": "viv_ceremony_5"
  },
  "viv_ceremony_5": {
+  "stinger": "waltz_complete",
   "speaker": "",
   "text": "Somewhere above the ballroom, a door that does not exist closes softly, like someone finishing a chapter. Vivienne laughs, and for once she does not reach for her notebook.",
   "next": "",
@@ -1156,6 +1159,7 @@
   "next": "piano_waltz_5"
  },
  "piano_waltz_5": {
+  "sound": "floor_note",
   "speaker": "",
   "text": "Midnight. The ballroom lamps are turned down for Eleanor's last piece, as was planned. The dancers keep turning in the dark. Then the floor answers: one low note from under the boards, the note she has just played, an octave down and held far too long.",
   "next": "piano_waltz_6"

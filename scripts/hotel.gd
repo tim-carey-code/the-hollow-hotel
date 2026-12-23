@@ -17,6 +17,8 @@ var hud: Hud
 var box: DialogueBox
 var tint: CanvasModulate
 var map_id := "lobby"
+var _last_waltz_day := -1
+var _audio_map := ""
 var props: Array[Dictionary] = []
 var nearest: Dictionary = {}
 var flow := false
@@ -92,7 +94,7 @@ func _ready() -> void:
 	spr.setup("char_player")
 	player.add_child(spr)
 	player.sprite = spr
-	player.stepped.connect(func() -> void: Audio.sfx("shingle_step" if map_id == "seafront" else "step"))
+	player.stepped.connect(func() -> void: Audio.sfx(_step_sound()))
 	actors.add_child(player)
 	cam = Camera2D.new()
 	cam.position = Vector2(320, 180)
@@ -150,7 +152,7 @@ func _save() -> void:
 func _on_state_changed() -> void:
 	# A clock step may run several events (and sleep). Refresh once with the final
 	# state, without overwriting the doze-off wakeup position with the old map.
-	if _stepping_clock:
+	if _stepping_clock or Game.importing_save:
 		return
 	_refresh_state()
 	_save()   # persist at every meaningful state transition, not only when a flow ends
@@ -308,22 +310,40 @@ func _apply_tint() -> void:
 	_rebuild_lights()
 	_apply_audio()
 
+func _step_sound() -> String:
+	## One sound per floor (docs/AUDIO_PLAN.md section 5: doors, footsteps and places).
+	if map_id == "seafront":
+		return "step_shingle"
+	if map_id == "undercroft":
+		return "step_wet_stone"
+	if map_id in ["kitchen", "town", "courtyard", "harbour", "lighthouse"]:
+		return "step_stone"
+	return "step"
+
 func _apply_audio() -> void:
 	if map_id == "corridor" and Game.state.porter_stage == "active" and not _cor_reveal:
-		Audio.play_music("")
+		Audio.play_music("", map_id)
 		Audio.silence_ambience("rain_silent")
+		_audio_map = map_id
 		return
-	if map_id in ["undercroft", "town", "cafe", "antique", "repair", "harbour", "seafront", "courtyard"]:
-		Audio.play_music("")
-	elif map_id == "memory_103":
-		Audio.play_music("memory", true)
-	elif map_id == "ballroom" and _waltz_playing():
-		Audio.play_music("waltz", true)
-	elif Game.state.phase == Balance.NIGHT:
-		Audio.play_music("night")
-	else:
-		Audio.play_music("day")
+	var st := Game.state
+	var cue := SoundRules.music_cue(map_id, st, _waltz_playing())
+	if cue == "waltz" and _last_waltz_day != st.day:
+		Audio.sfx("piano_detuned")
+		_last_waltz_day = st.day
+	Audio.play_music(cue, map_id, cue in ["memory", "waltz"])
 	Audio.ambience_for(map_id)
+	if map_id in SoundRules.OUTDOOR and Calendar.season(st.day) == "summer":
+		Audio.gull_cue(map_id)
+	# One signature cue on arriving in a place, not again on every state change.
+	if map_id != _audio_map:
+		_audio_map = map_id
+		if map_id == "west" and Haunting.pending_tonight(st).has("landing"):
+			Audio.cue("steps_below")
+		if map_id == "kitchen" and Haunting.pending_tonight(st).has("dumbwaiter"):
+			Audio.cue("dumbwaiter_bell")
+		if map_id == "hall" and SoundRules.unease_on("hall", st):
+			Audio.cue("steps_other")
 
 func _waltz_playing() -> bool:
 	## Only when someone is at the piano, or the piano haunting has begun.
@@ -336,9 +356,18 @@ func _go(target: String) -> void:
 	var from := map_id
 	# No door sound outdoors, into a memory, or on top of a story sound.
 	var outdoors := ["town", "harbour", "seafront", "courtyard"]
-	if not (target in outdoors and from in outdoors) and target not in ["memory_103", "undercroft"] and from != "memory_103" and not Audio.story_just_played():
-		Audio.sfx("door")
+	if not (target in outdoors and from in outdoors) and target != "memory_103" and from != "memory_103" and not Audio.story_just_played():
+		Audio.sfx(_door_sound(target))
 	_build_map(target, Maps.spawn_from(target, from))
+
+func _door_sound(target: String) -> String:
+	if target == "undercroft":
+		return "door_cellar"
+	if target in ["cafe", "antique", "repair"]:
+		return "door_shop_bell"
+	if target == "lobby":
+		return "door_front"
+	return "door"
 
 # ---------- effects (honor accessibility settings) ----------
 
@@ -428,6 +457,7 @@ func _tick_clock() -> void:
 	_clock_sample_usec = now
 	var blocked := _controls_locked() or f5.walking or map_id in ["memory_103", "corridor", "undercroft"]
 	var running := Clock.can_tick(blocked, Game.window_focused, Game.page_visible)
+	Audio.set_clock_running(running)
 	var resumed := not _clock_was_running or _clock_focus_revision != Game.clock_focus_revision
 	_clock_was_running = running
 	_clock_focus_revision = Game.clock_focus_revision
@@ -453,6 +483,8 @@ func _step_clock(minutes: int, advance := false) -> Dictionary:
 	_stepping_clock = true
 	var r := Game.state.advance_phase() if advance else Clock.tick(Game.state, minutes)
 	_stepping_clock = false
+	if Game.state.phase != phase_before:
+		_apply_audio()
 	var tide_turned := map_id == "seafront" and Shore.state(Game.state.day, Game.state.minute) != _last_tide
 	if r.get("events", []).has("boat") and map_id in ["harbour", "seafront", "town"]:
 		Audio.sfx("ferry_horn", 0.0 if map_id == "harbour" else -6.0)
@@ -535,6 +567,10 @@ func _play(id: String) -> void:
 		var n := Content.dialogue(node_id)
 		if n.is_empty():
 			return
+		if n.has("sound"):
+			Audio.sfx(String(n["sound"]))
+		if n.has("stinger"):
+			Audio.stinger(String(n["stinger"]))
 		var choices: Array = n.get("choices", [])
 		if choices.is_empty():
 			await box.ask(n["speaker"], n["text"])
@@ -549,13 +585,16 @@ func _play(id: String) -> void:
 
 func _action(a: String) -> void:
 	if a.contains(":"):
-		Actions.run(Game.state, a)
+		if Actions.run(Game.state, a) and a.begins_with("rel:quest_finish:"):
+			Audio.sfx("story_done")
 		return
 	match a:
 		"begin_memory":
 			if Game.state.begin_memory()["ok"]:
+				Audio.sfx("memory_enter")
 				_go("memory_103")
 		"resolve":
+			Audio.sfx("memory_exit")
 			Game.state.resolve_memory(true)
 		"viv_quest_start": Romance.quest_start(Game.state)
 		"viv_quest_finish": Romance.quest_finish(Game.state)
@@ -622,6 +661,8 @@ func _rest(title: String) -> void:
 	await _play_clock_cue(r["events"])
 
 func _open_ledger() -> void:
+	Audio.sfx("ledger_open")
+	Audio.cue("page_turn", 0.25)
 	await box.ask("Guest ledger", "\n".join(Game.state.ledger_lines()), ["Close"])
 
 func _menu() -> void:

@@ -3,9 +3,16 @@
 set -e
 cd "$(dirname "$0")/.."
 godot --headless --import >/dev/null 2>&1 || true
+# Rules tests exercise user:// saves and settings. Keep them in a throwaway
+# profile so they never touch real saves and work in restricted sandboxes.
+TEST_PROFILE="$(mktemp -d "${TMPDIR:-/tmp}/hollow-hotel-tests.XXXXXX")"
+trap 'rm -rf "$TEST_PROFILE"' EXIT
+export XDG_DATA_HOME="$TEST_PROFILE/data"
+export XDG_CONFIG_HOME="$TEST_PROFILE/config"
 godot --headless --path . --script res://tests/run.gd 2>&1 | grep -E "Results|FAIL" ; test ${PIPESTATUS[0]} -eq 0
 godot --headless --path . --script res://tests/check_textures.gd 2>&1 | grep -E "texture check|missing" ; test ${PIPESTATUS[0]} -eq 0
 godot --headless --path . --script res://tests/check_audio.gd 2>&1 | grep -E "audio check|ERROR" ; test ${PIPESTATUS[0]} -eq 0
 python3 tools/validate_art.py
 python3 tools/validate_audio.py
+python3 tools/validate_midi.py
 echo "ALL FAST CHECKS PASSED"

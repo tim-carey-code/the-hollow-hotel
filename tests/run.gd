@@ -20,7 +20,8 @@ func _initialize() -> void:
 			"test_tide_deterministic", "test_finds_once_per_day", "test_satchel_cap", "test_bottles_read_once", "test_nell_trade",
 			"test_tip_never_affinity", "test_older_saves_reach_v5"]:
 		run_test(t)
-	for t: String in ["test_prefs_file", "test_prefs_repair", "test_prefs_seeded_from_save", "test_old_save_settings", "test_voices"]:
+	for t: String in ["test_prefs_file", "test_prefs_repair", "test_prefs_seeded_from_save", "test_old_save_settings", "test_voices",
+			"test_sound_music_states", "test_sound_unease_rules", "test_sound_every_map_follows_section3", "test_sound_weather_beds"]:
 		run_test(t)
 	print("Results: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
@@ -2157,4 +2158,145 @@ func test_voices() -> bool:
 	eq(Voices.pick(some, "ambient", "gulls", 1), -1, "gulls already calling are not doubled")
 	eq(Voices.pick(some, "feedback", "door", 2), 2, "a third door replaces the oldest")
 	eq(Voices.pick(some, "feedback", "coin", 2), 3, "a free voice is used first")
+	return true
+
+func test_sound_music_states() -> bool:
+	var g := fresh()
+	eq(SoundRules.music_cue("lobby", g, false), "hotel_day", "a daytime hotel map takes hotel_day")
+	eq(SoundRules.music_cue("hall", g, false), "hotel_day", "the hall takes hotel_day")
+	eq(SoundRules.music_cue("town", g, false), "", "outdoors has no score")
+	eq(SoundRules.music_cue("cafe", g, false), "", "shops have no score")
+	eq(SoundRules.music_cue("corridor", g, false), "", "the corridor has no score")
+	eq(SoundRules.music_cue("undercroft", g, false), "", "the undercroft has no score")
+	eq(SoundRules.music_cue("lighthouse", g, false), "", "the lighthouse has no score")
+	eq(SoundRules.music_cue("memory_103", g, false), "memory", "a memory takes the memory cue in the day")
+	eq(SoundRules.music_cue("ballroom", g, true), "waltz", "the ballroom piano takes waltz when someone plays")
+	eq(SoundRules.music_cue("ballroom", g, false), "hotel_day", "otherwise the ballroom takes the hotel bed")
+	g.phase = Balance.NIGHT
+	eq(SoundRules.music_cue("hall", g, false), "night_base", "at night a hotel map takes night_base")
+	eq(SoundRules.music_cue("lobby", g, false), "night_base", "the lobby takes night_base, not day")
+	eq(SoundRules.music_cue("owner", g, false), "night_base", "the owner's quarters takes night_base")
+	eq(SoundRules.music_cue("memory_103", g, false), "memory", "a memory stays memory at night")
+	eq(SoundRules.music_cue("ballroom", g, true), "waltz", "the waltz overrides the night bed")
+	return true
+
+func test_sound_unease_rules() -> bool:
+	var g := _haunt_night("piano")
+	eq(Haunting.pending_tonight(g).has("piano"), true, "the piano is pending tonight")
+	eq(SoundRules.unease_on("ballroom", g), true, "night_unease plays in the hotel while a haunting is pending")
+	eq(SoundRules.unease_on("hall", g), true, "night_unease plays in the hall")
+	eq(SoundRules.unease_on("lobby", g), false, "night_unease never plays in the lobby")
+	eq(SoundRules.unease_on("owner", g), false, "night_unease never plays in the owner's quarters")
+	eq(SoundRules.unease_on("corridor", g), false, "the corridor has no score")
+	eq(SoundRules.unease_on("undercroft", g), false, "the undercroft has no score")
+	eq(SoundRules.unease_on("town", g), false, "outdoors has no score")
+	eq(SoundRules.unease_on("memory_103", g), false, "a memory keeps only its own cue")
+	eq(SoundRules.unease_near("ballroom", g), true, "the unease is stronger in the haunted room")
+	eq(SoundRules.unease_near("hall", g), false, "and quieter elsewhere")
+	eq(SoundRules.unease_on("ballroom", fresh()), false, "no unease by day")
+	var quiet := _haunt_night("piano")
+	for id: String in Haunting.pending_tonight(quiet):
+		Haunting.st(quiet, id)["tonight"] = false
+	quiet.porter_tonight = false
+	quiet.haunt_tonight = false
+	eq(Haunting.pending_tonight(quiet).is_empty(), true, "nothing is pending once the cues are cleared")
+	eq(SoundRules.unease_on("hall", quiet), false, "nothing pending means no unease")
+	var rest := _haunt_night("piano")
+	rest.endgame["legacy"] = "rest"
+	eq(SoundRules.unease_on("hall", rest), false, "after Let It Rest the unease never returns")
+	return true
+
+func test_sound_every_map_follows_section3() -> bool:
+	var cat: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/audio.json"))
+	var maps: Array = cat["maps"].keys()
+	var g := fresh()
+	for m: String in maps:
+		if m == "default":
+			continue
+		var in_hotel := SoundRules.HOTEL_MAPS.has(m) and not SoundRules.NO_SCORE.has(m)
+		var day := "hotel_day" if in_hotel else ("memory" if SoundRules.in_memory(m) else "")
+		eq(SoundRules.music_cue(m, g, false), day, m + " daytime music")
+		eq(SoundRules.music_cue(m, g, true), "waltz" if m == "ballroom" else day, m + " waltz override is the ballroom's alone")
+		g.phase = Balance.NIGHT
+		var night := "night_base" if in_hotel else day
+		eq(SoundRules.music_cue(m, g, false), night, m + " quiet-night music")
+		eq(SoundRules.unease_on(m, g), false, m + " has no unease when nothing is pending")
+		var h := _haunt_night("piano")
+		var want := in_hotel and not SoundRules.SAFE_NIGHT.has(m) and not SoundRules.NO_SCORE.has(m)
+		eq(SoundRules.unease_on(m, h), want, m + " unease only while pending, never in lobby or owner's quarters")
+		eq(SoundRules.music_cue(m, h, false), night, m + " keeps its base bed under the unease layer")
+		g.phase = 0
+	# The maps section 3 silences keep no music state at all, day or night.
+	for none: String in ["corridor", "undercroft", "lighthouse", "town", "harbour", "seafront", "courtyard",
+			"cafe", "antique", "repair"]:
+		eq(SoundRules.music_cue(none, fresh(), false), "", none + " has no score")
+	eq(SoundRules.music_cue("ballroom", fresh(), true), "waltz", "the ballroom waltz overrides the day bed")
+	var w := fresh()
+	w.phase = Balance.NIGHT
+	eq(SoundRules.music_cue("ballroom", w, true), "waltz", "the ballroom waltz overrides the night bed")
+	eq(SoundRules.unease_on("ballroom", w), false, "a quiet night has nothing to haunt it")
+	eq(SoundRules.music_cue("memory_103", w, false), "memory", "a memory keeps only its own cue at night")
+	# Weather beds exist for every rule and kind the catalog can select.
+	for map: String in maps:
+		if map == "default":
+			continue
+		var beds := SoundRules.map_beds(map, fresh(), cat)
+		for bed: String in beds:
+			if not cat["ambience"].has(bed):
+				eq(false, true, map + " uses unknown ambience " + bed)
+	return true
+
+func test_sound_weather_beds() -> bool:
+	var cat := {
+		"maps": {"lobby": {"rain_indoor": -25, "clock_tick": -24}, "owner": {"rain": -18, "fire": -24}, "town": {},
+			"room_103": {"rain_indoor": -20}, "room_101": {"rain_indoor": -25}},
+		"weather": {
+			"autumn": {"indoor": {}, "outdoor": {"rain": -22}},
+			"winter": {"indoor": {"snow_wind": -28}, "outdoor": {"wind_outdoor": -22, "snow_wind": -28}},
+			"spring": {"indoor": {"birds": -34}, "outdoor": {"birds": -23, "wind_outdoor": -30}},
+			"summer": {"indoor": {}, "outdoor": {"gulls_loop": -24, "town_voices": -24, "wind_outdoor": -28}},
+			"long_night": {"indoor": {"snow_wind": -32}, "outdoor": {"snow_wind": -32}},
+		},
+	}
+	var g := fresh()
+	var a := SoundRules.map_beds("lobby", g, cat)
+	eq(a.get("clock_tick"), -24.0, "the autumn lobby keeps its clock")
+	eq(a.get("rain_indoor"), -25.0, "and its autumn rain on the windows")
+	eq(SoundRules.map_beds("owner", g, cat).get("fire"), -24.0, "the owner's quarters keeps the fire")
+	eq(SoundRules.map_beds("town", g, cat).get("rain"), -22.0, "outdoors gets autumn rain")
+	eq(SoundRules.map_beds("town", g, cat).has("town_voices"), false, "autumn has no summer voices")
+	eq(SoundRules.map_beds("room_101", g, cat).get("rain_indoor"), -25.0, "guest rooms are quieter")
+	g.day = 29
+	var w := SoundRules.map_beds("lobby", g, cat)
+	eq(w.has("rain_indoor"), false, "winter drops the rain")
+	eq(w.get("snow_wind"), -28.0, "winter brings the snow hush")
+	eq(SoundRules.map_beds("owner", g, cat).has("rain"), false, "muffled rain is autumn only")
+	eq(SoundRules.map_beds("town", g, cat).get("wind_outdoor"), -22.0, "and wind outdoors")
+	g.day = 57
+	eq(SoundRules.map_beds("town", g, cat).get("birds"), -23.0, "spring brings birds")
+	eq(SoundRules.map_beds("lobby", g, cat).get("birds"), -34.0, "indoor birds are faint")
+	eq(SoundRules.map_beds("undercroft", g, cat).has("birds"), false, "the Undercroft hears no weather")
+	eq(SoundRules.map_beds("memory_103", g, cat).has("birds"), false, "a memory hears no weather")
+	eq(SoundRules.map_beds("corridor", g, cat).has("birds"), false, "the corridor hears no weather")
+	g.day = 85
+	var su := SoundRules.map_beds("town", g, cat)
+	eq(su.get("gulls_loop"), -24.0, "summer brings gulls")
+	eq(su.get("town_voices"), -24.0, "and town voices by day")
+	eq(su.has("birds"), false, "and takes the birds away")
+	eq(SoundRules.map_beds("undercroft", g, cat).has("gulls_loop"), false, "no summer gulls underground")
+	eq(SoundRules.map_beds("lobby", g, cat).has("gulls_loop"), cat["weather"]["summer"]["indoor"].has("gulls_loop"), "indoor summer follows the weather table")
+	g.phase = Balance.NIGHT
+	eq(SoundRules.map_beds("town", g, cat).has("town_voices"), false, "town voices rest at night")
+	g.phase = 0
+	g.day = 48   # winter, the Long Night
+	var ln := SoundRules.map_beds("lobby", g, cat)
+	eq(ln.has("rain_indoor"), false, "the Long Night has no rain")
+	eq(ln.get("snow_wind"), -32.0, "the Long Night is hushed")
+	eq(SoundRules.map_beds("undercroft", g, cat).has("snow_wind"), false, "the Long Night's hush stays above ground")
+	g.day = 1
+	g.memory_stage = "none"
+	var thin := float(SoundRules.map_beds("room_103", g, cat).get("rain_indoor"))
+	g.memory_stage = "resolved"
+	var full := float(SoundRules.map_beds("room_103", g, cat).get("rain_indoor"))
+	eq(is_equal_approx(full - thin, 4.0), true, "Room 103's rain is thinner until Eleanor is at peace")
 	return true

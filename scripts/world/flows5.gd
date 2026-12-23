@@ -454,6 +454,10 @@ func lamp(n: int) -> void:
 	var r := Endgame.relight(st)
 	if not r["ok"]:
 		return
+	Audio.sfx("lamp_light", 0.0, false, n - 1)   # each lamp holds its own rising note
+	if n in [4, 6, 11]:
+		Audio.sfx("voice_tones", 0.0, true, 0 if n == 4 else (1 if n == 6 else 2))
+	h._apply_audio()
 	await play_if("base_ring_%d" % n)
 	if n == 4:
 		await play_if("base_echo_eleanor")
@@ -470,6 +474,7 @@ func hollow() -> void:
 	h._rebuild_props()
 	if Game.state.endgame.get("stage", "") == "done":
 		await epilogue()
+		h._apply_audio()
 
 func epilogue() -> void:
 	var st := s()

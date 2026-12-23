@@ -139,6 +139,25 @@ def night_base():
     return c
 
 
+def night_unease():
+    """Eight bars at night_base's tempo: half its loop, so the layers meet every second pass.
+    Four quiet tritones under a whole-step descent, with no theme to resolve."""
+    c = Cue('night_unease', 52, 4, 8); p = c.track('Piano', PIANO, 0, pedal=True); v = c.track('Cello', CELLO, 1)
+    roots = [45, 43, 41, 40]; tritones = [51, 49, 47, 46]
+    root_vels = [(34, 27), (35, 28), (38, 31), (36, 27)]
+    cello_vels = [(28, 32), (30, 36), (34, 44), (38, 31)]
+    pings = [[(2.5, 68, 30), (6.0, 74, 26)], [(2.5, 69, 29), (5.5, 62, 26)],
+             [(2.25, 67, 31), (6.25, 72, 28)], [(1.75, 65, 30), (5.5, 71, 26)]]
+    for j, (r, tr) in enumerate(zip(roots, tritones)):
+        t = c.at(1 + 2 * j)
+        for b, vel in enumerate(root_vels[j]): p.note(t + 4 * b, 3.8, r, vel)
+        p.press(t, t + 8)
+        for b, vel in enumerate(cello_vels[j]): v.note(t + 4 * b, 3.8, tr, vel)
+        for beat, q, vel in pings[j]: p.note(t + beat, 1.6, q, vel)
+    c.marks = [(1, 'Tritone over A'), (3, 'Over G'), (5, 'Over F, growing'), (7, 'Over E, left hanging')]
+    return c
+
+
 W1 = [[(69, 2), (72, 1)], [(76, 2), (74, 1)], [(72, 2), (71, 1)], [(69, 3)], [(67, 2), (71, 1)], [(74, 2), (72, 1)], [(71, 2), (69, 1)], [(67, 3)],
       [(65, 2), (69, 1)], [(72, 2), (71, 1)], [(69, 2), (67, 1)], [(65, 3)], [(64, 2), (68, 1)], [(71, 2), (69, 1)], [(68, 3)], [(64, 3)]]
 W1_CH = ['Am'] * 4 + ['G'] * 4 + ['F'] * 4 + ['E'] * 4
@@ -267,7 +286,7 @@ def preview(c):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for make in (theme, hotel_day, night_base, waltz, waltz_complete, memory):
+    for make in (theme, hotel_day, night_base, night_unease, waltz, waltz_complete, memory):
         c = make(); check(c); write_midi(c)
         if '--preview' in sys.argv: preview(c)
         print(f"{c.name:15} {c.bars:3} bars {c.beats}/4 {c.bpm:4} bpm {c.seconds():6.2f} s  " + ', '.join(f'{t.name} {len(t.notes)}' for t in c.tracks))

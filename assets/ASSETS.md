@@ -11,6 +11,12 @@ All assets are original (no third-party art, audio or fonts shipped; the UI uses
 | `assets/audio/*.ogg` | `python3 tools/gen_audio.py` (additive synthesis, plus the takes below; ffmpeg/libvorbis encode) | Project-owned; files built from a take keep that take's terms |
 | `tools/audio_sources/{door_latch,door_close,door_opens_itself,cupboard_latch,rope_rattle,well_breath,pen_note,sea_waves,tide_loop}.wav` | Stable Audio 3 Small-SFX, run locally; prompt and seed in the `.json` beside each; `door_latch` and `door_close` picked by ear by Tim, the S2 takes are provisional picks by measurement, not yet heard; not shipped | AI-generated; Stability AI Community License and Gemma terms (**read before release**, declare on Steam) |
 | `tools/audio_sources/{desk_bell,wood_tap,wood_steps,wood_step_extra}.wav` | Third-party recordings; source URL, author and date in the `.json` beside each; not shipped | CC0 1.0 |
+| `tools/audio_sources/hotel_day_approved_loop.wav` | Tim's approved `hotel_day` Reaper performance and seamless 25.1.00 loop, supplied 2026-12-23; metadata in the `.json` beside it; mono Vorbis master in `assets/audio/music_day.ogg`, source not shipped | Project-owned, original |
+| `tools/audio_sources/night_base_reaper_{001,002}.wav` | Tim's `night_base` Reaper stems, supplied 2026-12-23; format, hashes, mix settings and report in `night_base_reaper.json`; final mono Vorbis master in `assets/audio/music_night.ogg`, stems not shipped | Project-owned, original |
+| `tools/audio_sources/waltz_reaper_master.wav` | Tim's `waltz` Reaper performance master, supplied 2026-12-23; metadata and hash in `waltz_reaper_master.json`; final mono Vorbis master in `assets/audio/music_waltz.ogg`, source not shipped | Project-owned, original |
+| `tools/audio_sources/memory_reaper_master.wav` | Tim's `memory` Reaper performance master (single music box), supplied 2026-12-23; metadata and hash in `memory_reaper_master.json`; final mono Vorbis master in `assets/audio/music_memory.ogg`, source not shipped | Project-owned, original |
+| `tools/audio_sources/night_unease_reaper_master.wav` | Tim's `night_unease` Reaper performance master, supplied 2026-12-23; metadata and hash in `night_unease_reaper_master.json`; final mono Vorbis master in `assets/audio/music_night_unease.ogg`, source not shipped | Project-owned, original |
+| `tools/audio_sources/waltz_complete_reaper_master.wav` | Tim's `waltz_complete` Reaper performance master, supplied 2026-12-23; metadata and hash in `waltz_complete_reaper_master.json`; final mono Vorbis master in `assets/audio/music_waltz_complete.ogg`, source not shipped | Project-owned, original |
 | `art_src/audio/midi/*.mid` | `python3 tools/gen_midi.py` (theme read from `gen_audio.py`); sources for the Reaper versions, not shipped | Project-owned, original |
 
 ## Art rules (enforced by `python3 tools/validate_art.py`)
@@ -20,17 +26,19 @@ All assets are original (no third-party art, audio or fonts shipped; the UI uses
 - Translucency (Eleanor, lights, fades) is applied at runtime, not baked into pixels.
 
 ## Audio
-Music, rain, fire and most cues are original synthesis in one A-minor world; the files marked Stable Audio or CC0 are built from the takes in the table above. Sounds that matter to the story also appear as captions (Menu > Sound and captions).
+The score is performed in Reaper. Most rain, fire and other cues are synthesized; sounds that use Stable Audio or CC0 takes are built from the sources above. Story sounds also appear as captions (Menu > Sound and captions).
 
 ### Sound files
-All mono Ogg Vorbis from `tools/gen_audio.py`. Loudness targets and budgets are in `docs/AUDIO_PLAN.md` section 7; `python3 tools/validate_audio.py` checks every file and that it has a row here. Which event plays which file, and how loud, is in `data/audio.json`.
+All are mono Ogg Vorbis. `tools/gen_audio.py` builds effects and ambience; the music encoding recipes are in `tools/audio_sources/`. Loudness targets and budgets are in `docs/AUDIO_PLAN.md` section 7; `python3 tools/validate_audio.py` checks every file and that it has a row here. Which event plays which file, and how loud, is in `data/audio.json`.
 
 | File | Use |
 |---|---|
-| `music_day` | Day theme, piano and cello (loop) |
-| `music_night` | Night version, lower and sparser (loop) |
-| `music_waltz` | Ballroom waltz while someone plays or the piano haunting has begun (loop) |
-| `music_memory` | Memory scenes, music box (loop) |
+| `music_day` | Day theme, Tim's approved Reaper performance and loop, final mono Vorbis master (loop) |
+| `music_night` | Quiet night base, Tim's `night_base` Reaper stems mixed and mastered here, final mono Vorbis master (loop) |
+| `music_night_unease` | Haunted-night unease layer, Tim's `night_unease` Reaper performance, final mono Vorbis master (loop, only while a haunting is pending) |
+| `music_waltz` | Ballroom waltz, Tim's `waltz` Reaper performance, true 3/4 unfinished version, final mono Vorbis master (loop) |
+| `music_memory` | Memory rooms, Tim's `memory` Reaper performance (music box), final mono Vorbis master (loop) |
+| `music_waltz_complete` | Ceremony completed waltz, Tim's `waltz_complete` Reaper performance, true 3/4 finished version, final mono Vorbis master (non-looping, clean ending) |
 | `rain` | Rain background (loop) |
 | `fire` | Fire in the owner's room (loop) |
 | `sea_waves` | Waves at the harbour and Shore (loop, Stable Audio) |
@@ -57,10 +65,8 @@ All mono Ogg Vorbis from `tools/gen_audio.py`. Loudness targets and budgets are 
 | `ferry_horn` | Ferry horn |
 | `harbour_bell` | Tide bell, two strikes: low water |
 | `harbour_bell_high` | Tide bell, three strikes: high water |
-| `gulls` | Gulls outdoors |
 | `step_wood_1`, `step_wood_2`, `step_wood_3`, `step_wood_4`, `step_wood_5`, `step_wood_6`, `step_wood_7`, `step_wood_8` | Footstep indoors, eight takes (CC0) |
-| `shingle_step` | Footstep on the beach |
-| `door` | Player opens a door (Stable Audio) |
+| `door` | Player opens an innermost door (Stable Audio) |
 | `guest_arrives` | 13:30 arrival (Stable Audio door, CC0 steps) |
 | `guest_leaves` | 22:00 departure (same) |
 | `clue_noted` | Clue found (Stable Audio) |
@@ -69,8 +75,45 @@ All mono Ogg Vorbis from `tools/gen_audio.py`. Loudness targets and budgets are 
 | `pickup` | Item picked up |
 | `click` | Menus and dialogue |
 
+### S3 additions: places and music
+Place sounds and ambience are generated by `python3 tools/gen_audio.py` using synthesis (oscillators, shaped noise and envelopes); no external recordings, all original project-owned sound. Music performance files are Tim's Reaper performances/masters, supplied 2026-12-23 in the approved order, never synthesized or substituted. All six music states are shipped and listed in `data/audio.json` with no pending entries; ear checks by Tim remain the next step.
+
+`music_day.ogg` is the final mono Vorbis master cut here from Tim's approved Reaper performance and seamless 25.1.00 loop, supplied 2026-12-23 as `tools/audio_sources/hotel_day_approved_loop.wav` (original project-owned performance; no third-party source). It measures -18.1 LUFS and -1.4 dBTP over 75.79 s, and the audio validator passes.
+
+`music_night.ogg` is the final mono Vorbis master cut here from Tim's two `night_base` Reaper stems, supplied 2026-12-23 as `tools/audio_sources/night_base_reaper_001.wav` and `_002.wav` (original project-owned performance; no third-party source). The stems were mixed and mastered here at -20 LUFS (report: -20.0 LUFS, 17.2 LU LRA, -2.0 dBFS peak, 0 clipped, 0 NaN), then cut to the mono game master at -20.1 LUFS and -2.3 dBTP over 67.92 s; the audio validator passes. No performance was synthesized or substituted.
+
+`music_night_unease.ogg`, `music_waltz.ogg`, `music_memory.ogg` and `music_waltz_complete.ogg` are final mono Vorbis masters cut here from Tim's Reaper masters supplied 2026-12-23 as `tools/audio_sources/{night_unease,waltz,memory,waltz_complete}_reaper_master.wav` (original project-owned performances; source hashes and commands in the `.json` beside each). They measure -24.0 LUFS/-9.5 dBTP over 37.92 s (52 bpm score draft; rendered loops are not phase-locked), -18.5 LUFS/-1.1 dBTP over 54.33 s (true 3/4 unfinished), -20.0 LUFS/-2.7 dBTP over 36.57 s, and -18.0 LUFS/-1.8 dBTP over 62.99 s (true 3/4 completed, non-looping, clean ending) respectively. The audio validator passes; all six cues are under the 3 MB file and 96 MB decoded budgets.
+
+| File | Use |
+|---|---|
+| `adrian_performance` | Adrian at the ballroom piano (short phrase before the ceremony) |
+| `piano_detuned` | The piano heard wrong, once per day when the waltz starts |
+| `floor_note` | The low note from under the ballroom floor |
+| `theme_reversed` | The theme played backwards, undercroft as the lamps are lit (loop) |
+| `voice_tones_1`, `voice_tones_2`, `voice_tones_3` | The kept voices under the lamps (undercroft, three takes) |
+| `lamp_light_1`, `lamp_light_2`, `lamp_light_3`, `lamp_light_4`, `lamp_light_5`, `lamp_light_6`, `lamp_light_7`, `lamp_light_8`, `lamp_light_9`, `lamp_light_10`, `lamp_light_11` | One rising note per lamp lit |
+| `long_breath` | The Hollow lets out a long breath (Open the House) |
+| `cave_breath` | Swell at the cave mouth before the tide returns |
+| `memory_enter`, `memory_exit` | Entering and leaving a memory |
+| `story_done` | A quest's last line is finished |
+| `ledger_open`, `page_turn` | Guest ledger open and page turn |
+| `door_front`, `door_shop_bell`, `door_cellar` | Lobby street door, shop bell, undercroft stair |
+| `step_stone_1`, `step_stone_2`, `step_stone_3`, `step_stone_4`, `step_stone_5`, `step_stone_6` | Footsteps on stone (kitchen, town, courtyard, harbour, lighthouse) |
+| `step_wet_stone_1`, `step_wet_stone_2`, `step_wet_stone_3`, `step_wet_stone_4`, `step_wet_stone_5`, `step_wet_stone_6` | Footsteps in the undercroft |
+| `step_shingle_1`, `step_shingle_2`, `step_shingle_3`, `step_shingle_4`, `step_shingle_5`, `step_shingle_6` | Footsteps on the seafront shingle |
+| `rain_indoor` | Rain heard through an autumn window (loop) |
+| `clock_tick` | Lobby clock (loop) |
+| `amb_town` | Town air and low voices by day (loop) |
+| `town_voices` | Distant town voices, summer days (loop) |
+| `gulls_loop`, `gull_call_1`, `gull_call_2`, `gull_call_3`, `gull_call_4`, `gull_call_5` | Harbour and seafront gull bed and calls |
+| `wind_outdoor` | Wind outdoors in winter and spring (loop) |
+| `snow_wind` | Winter snow hush indoors and out (loop) |
+| `birds` | Spring birds, faint indoors (loop) |
+| `large_room`, `room_air`, `kitchen_amb` | Room tone per space (loops) |
+| `draught`, `storm` | Draught in the passage, the Long Night storm (loops) |
+
 ## Phase 5 additions
-Backgrounds: hall, ballroom, library, kitchen, courtyard, west wing, undercroft, seafront. Props: piano (broken/restored), chandelier, well, stove, dumbwaiter, drafting table, lamp ring (on/off), hollow pool, arch door, easel, lantern stall. Characters: Adrian, Morgan, Isolde, Hettie, Beatrice, Pip. Audio: `music_waltz` (ballroom, evenings, once the piano works). All generated by the same tools and validated by `validate_art.py`.
+Backgrounds: hall, ballroom, library, kitchen, courtyard, west wing, undercroft, seafront. Props: piano (broken/restored), chandelier, well, stove, dumbwaiter, drafting table, lamp ring (on/off), hollow pool, arch door, easel, lantern stall. Characters: Adrian, Morgan, Isolde, Hettie, Beatrice, Pip. Audio: the ballroom waltz is now shipped from Tim's Reaper performance (unfinished and completed versions). All generated by the same tools and validated by `validate_art.py`.
 
 ## Phase 6a additions
 Generated draft props: wooden lobby bench (`rest_bench`, 64×32) and upholstered owner's armchair (`rest_chair`, 40×40), bottom-centre anchors. HUD: `clock_sun`, `clock_lamp` and `clock_moon` (12×12 each), with labels for time and phase.

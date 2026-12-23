@@ -1,0 +1,18 @@
+{
+  "name": "hotel_day_approved_loop",
+  "source": "Tim's approved hotel_day Reaper performance and seamless 25.1.00 loop, supplied 2026-12-23",
+  "licence": "Project-owned, original performance",
+  "approved_by": "Tim",
+  "approved_on": "2026-12-23",
+  "loop_mm_ss_cc": "25.1.00",
+  "format": "48 kHz stereo WAV",
+  "duration_s": 75.7895,
+  "master": {
+    "file": "assets/audio/music_day.ogg",
+    "command": "ffmpeg -y -i tools/audio_sources/hotel_day_approved_loop.wav -af volume=1.2dB,alimiter=limit=0.75:attack=2:release=100:level=false -c:a libvorbis -q:a 1 -ar 48000 -ac 1 -fflags +bitexact -flags:a +bitexact assets/audio/music_day.ogg",
+    "lufs": -18.1,
+    "true_peak_dbtp": -1.4,
+    "duration_s": 75.7895,
+    "sha256": "1f2f022e8d979032fd3b0fa1d954ee7d60dc912ddd923103969b787c2e1c1f5a"
+  }
+}
