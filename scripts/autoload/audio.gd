@@ -26,6 +26,7 @@ var _beds: Dictionary = {}       # ambience id -> AudioStreamPlayer
 var _pool: Array[AudioStreamPlayer] = []
 var _voices: Array = []
 var _cache: Dictionary = {}
+var _uses: Dictionary = {}       # sound file -> voices currently playing it
 var _last_take: Dictionary = {}
 var _frame_ids: Dictionary = {}
 var _frame := -1
@@ -50,7 +51,7 @@ func _ready() -> void:
 			AudioServer.set_bus_send(i, pair[1])
 	for i in Voices.COUNT:
 		var p := _player("SFX")
-		p.finished.connect(func() -> void: _voices[i] = {})
+		p.finished.connect(_voice_finished.bind(i))
 		_pool.append(p)
 		_voices.append({})
 	set_hidden(not Game.page_visible)
@@ -370,9 +371,12 @@ func _play_voice(id: String, def: Dictionary, db_offset: float, soften: bool, ta
 	if p.has_meta("tween"):
 		(p.get_meta("tween") as Tween).kill()
 		p.remove_meta("tween")
-	_voices[i] = {"id": id, "class": def["class"], "started": Time.get_ticks_usec()}
+	_release_voice(i)
+	var file := _take(id, def["files"], take)
 	p.bus = def["bus"]
-	p.stream = _load(_take(id, def["files"], take))
+	p.stream = _load(file)
+	_uses[file] = int(_uses.get(file, 0)) + 1
+	_voices[i] = {"id": id, "class": def["class"], "started": Time.get_ticks_usec(), "file": file}
 	var semis := float(def.get("pitch_semitones", 0.0))
 	p.pitch_scale = pow(2.0, randf_range(-semis, semis) / 12.0)
 	var jitter := float(def.get("volume_jitter_db", 0.0))
@@ -386,6 +390,28 @@ func _play_voice(id: String, def: Dictionary, db_offset: float, soften: bool, ta
 		p.play()
 	if def["class"] in ["scare", "story"]:
 		_duck(minf(p.stream.get_length(), 3.0))
+
+func _voice_finished(i: int) -> void:
+	if i < 0 or i >= _pool.size():
+		return
+	_release_voice(i)
+
+func _release_voice(i: int) -> void:
+	## A finished effect gives its decoded sample back; the pool never keeps every sound ever played.
+	var v: Dictionary = _voices[i]
+	if v.is_empty():
+		return
+	_voices[i] = {}
+	_pool[i].stream = null
+	var file := String(v.get("file", ""))
+	if file == "":
+		return
+	var left := int(_uses.get(file, 0)) - 1
+	if left > 0:
+		_uses[file] = left
+	else:
+		_uses.erase(file)
+		_unload(file)
 
 func _take(id: String, files: Array, take := -1) -> String:
 	## Never the same take twice running. An explicit take is used for ordered notes (lamp_light).

@@ -13,6 +13,7 @@ func has_file(name: String) -> void:
 		fail("missing file " + name)
 
 func _initialize() -> void:
+	await process_frame
 	var a: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/audio.json"))
 	var sounds: Dictionary = a["sounds"]
 	for id: String in sounds:
@@ -114,6 +115,24 @@ func _initialize() -> void:
 	for id: String in sounds:
 		if not used.has(id):
 			fail(id + " is never played")
+	# A finished effect releases its decoded sample back to the browser; the pool keeps a fixed
+	# number of voices, not every sound ever played.
+	var audio: Node = get_root().get_node_or_null("Audio")
+	if audio == null or audio._pool.is_empty():
+		fail("Audio autoload is not ready for the memory check")
+	else:
+		var test_id := String(sounds.keys()[0])
+		var test_file := String(sounds[test_id]["files"][0])
+		var stream: AudioStream = audio._load(test_file)
+		if stream == null:
+			fail("could not load " + test_file + " for the memory check")
+		else:
+			audio._uses[test_file] = 1
+			audio._voices[0] = {"id": test_id, "class": sounds[test_id]["class"], "started": 0, "file": test_file}
+			audio._pool[0].stream = stream
+			audio._release_voice(0)
+			if audio._cache.has(test_file) or audio._pool[0].stream != null or audio._uses.has(test_file):
+				fail("a finished effect kept its decoded sample")
 	print("audio check: %d sounds, %d problems" % [sounds.size(), bad])
 	quit(1 if bad > 0 else 0)
 

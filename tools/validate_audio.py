@@ -62,10 +62,14 @@ def main():
     missing = listed - decoded.keys()
     if missing:
         bad.append('missing files: ' + ', '.join(sorted(missing)))
-    # Worst case: the two longest cues during a crossfade, plus every effect and background ever loaded.
+    # Worst case: two music cues while they crossfade, every background (kept cached), and the eight
+    # effect voices (Voices.COUNT); finished effects are released back to the browser.
     music = {m['file'] for m in data['music'].values() if not m.get('pending')}
+    ambience = {m['file'] for m in data['ambience'].values()}
+    effects = {f for s in data['sounds'].values() for f in s['files']}
     held = sum(sorted((v for k, v in decoded.items() if k in music), reverse=True)[:2]) \
-        + sum(v for k, v in decoded.items() if k not in music)
+        + sum(v for k, v in decoded.items() if k in ambience) \
+        + sum(sorted((v for k, v in decoded.items() if k in effects), reverse=True)[:8])
     if size > TOTAL_BYTES:
         bad.append(f'{size:,} bytes of audio is over the {TOTAL_BYTES:,} budget')
     if held > DECODED_BYTES:
