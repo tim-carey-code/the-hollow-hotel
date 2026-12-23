@@ -5,11 +5,12 @@ import json, os, subprocess, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(__file__))
-from gen_audio import LOOPS, OUT, loudness, target
+from gen_audio import LOOPS, MUSIC, OUT, loudness, target
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 TOTAL_BYTES = 3_000_000
 DECODED_BYTES = 96_000_000           # the web player keeps two float channels at 48 kHz
+BACKGROUND_SECONDS = 20
 MIDRANGE = 0.30                      # share of energy above 300 Hz a captioned sound needs on small speakers
 def decode(path):
     info = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_streams', '-of', 'json', path],
@@ -22,24 +23,32 @@ def main():
     bad = []
     data = json.load(open(os.path.join(ROOT, 'data/audio.json'), encoding='utf-8'))
     manifest = open(os.path.join(ROOT, 'assets/ASSETS.md'), encoding='utf-8').read()
+    music = {m['file'] for m in data['music'].values() if not m.get('pending')}
+    ambience = {m['file'] for m in data['ambience'].values()}
+    effects = {f for s in data['sounds'].values() for f in s['files']}
+    if missing_music := MUSIC.keys() - music:
+        bad.append('missing or pending S3 music: ' + ', '.join(sorted(missing_music)))
     captioned = {f for s in data['sounds'].values() if s.get('caption') for f in s['files']}
-    listed = {f for s in data['sounds'].values() for f in s['files']}
-    listed |= {m['file'] for m in data['music'].values() if not m.get('pending')}
-    listed |= {m['file'] for m in data['ambience'].values()}
+    listed = music | ambience | effects
     decoded = {}
+    encoded = {}
     size = 0
     for fn in sorted(os.listdir(OUT)):
         if not fn.endswith('.ogg'):
             continue
         name, path = fn[:-4], os.path.join(OUT, fn)
         fail = lambda why, n=name: bad.append(f'{n}: {why}')
-        size += os.path.getsize(path)
+        encoded[name] = os.path.getsize(path)
+        size += encoded[name]
         info, x = decode(path)
         sr = int(info['sample_rate'])
         if info['codec_name'] != 'vorbis' or info['channels'] != 1:
             fail(f"must be mono Ogg Vorbis, is {info['codec_name']} with {info['channels']} channels")
             continue
-        decoded[name] = len(x) / sr * 48000 * 2 * 4
+        seconds = len(x) / sr
+        decoded[name] = seconds * 48000 * 2 * 4
+        if name in ambience and seconds > BACKGROUND_SECONDS:
+            fail(f'{seconds:.2f} s background exceeds {BACKGROUND_SECONDS} s')
         if name not in listed:
             fail('not used in data/audio.json')
         if f'`{name}`' not in manifest and f'{name}.ogg' not in manifest:
@@ -62,11 +71,8 @@ def main():
     missing = listed - decoded.keys()
     if missing:
         bad.append('missing files: ' + ', '.join(sorted(missing)))
-    # Worst case: two music cues while they crossfade, every background (kept cached), and the eight
+    # Worst case: two music streams (crossfade or night bed plus unease), every cached background, and eight
     # effect voices (Voices.COUNT); finished effects are released back to the browser.
-    music = {m['file'] for m in data['music'].values() if not m.get('pending')}
-    ambience = {m['file'] for m in data['ambience'].values()}
-    effects = {f for s in data['sounds'].values() for f in s['files']}
     held = sum(sorted((v for k, v in decoded.items() if k in music), reverse=True)[:2]) \
         + sum(v for k, v in decoded.items() if k in ambience) \
         + sum(sorted((v for k, v in decoded.items() if k in effects), reverse=True)[:8])
@@ -77,6 +83,8 @@ def main():
     for b in bad:
         print('audio validation:', b)
     print(f"audio validation: {'FAIL' if bad else 'OK'}, {len(decoded)} files, {size / 1e6:.2f} MB, {held / 1e6:.0f} MB decoded at worst")
+    print('audio allocation: ' + ', '.join(f'{label} {sum(encoded.get(f, 0) for f in files):,} bytes'
+          for label, files in [('music', music), ('ambience', ambience), ('effects', effects)]))
     return 1 if bad else 0
 
 

@@ -1,6 +1,6 @@
 {
   "name": "night_unease_reaper_master",
-  "source": "Tim's night_unease Reaper performance, rough mix and master, supplied 2026-12-23; 52 bpm, half of night_base's loop, layered only while Haunting.pending_tonight() is non-empty",
+  "source": "Tim's night_unease Reaper performance, rough mix and master, supplied 2026-12-23; 52 bpm score draft; the game render is not phase-locked to night_base. Layered only while Haunting.pending_tonight() is non-empty in eligible areas",
   "ear_check": "awaiting Tim final ear check",
   "licence": "Project-owned, original performance",
   "supplied_by": "Tim",
