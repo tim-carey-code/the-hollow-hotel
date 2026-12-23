@@ -152,7 +152,7 @@ func _save() -> void:
 func _on_state_changed() -> void:
 	# A clock step may run several events (and sleep). Refresh once with the final
 	# state, without overwriting the doze-off wakeup position with the old map.
-	if _stepping_clock:
+	if _stepping_clock or Game.importing_save:
 		return
 	_refresh_state()
 	_save()   # persist at every meaningful state transition, not only when a flow ends
@@ -322,7 +322,7 @@ func _step_sound() -> String:
 
 func _apply_audio() -> void:
 	if map_id == "corridor" and Game.state.porter_stage == "active" and not _cor_reveal:
-		Audio.play_music("")
+		Audio.play_music("", map_id)
 		Audio.silence_ambience("rain_silent")
 		_audio_map = map_id
 		return
@@ -331,7 +331,7 @@ func _apply_audio() -> void:
 	if cue == "waltz" and _last_waltz_day != st.day:
 		Audio.sfx("piano_detuned")
 		_last_waltz_day = st.day
-	Audio.play_music(cue, cue in ["memory", "waltz"])
+	Audio.play_music(cue, map_id, cue in ["memory", "waltz"])
 	Audio.ambience_for(map_id)
 	if map_id in SoundRules.OUTDOOR and Calendar.season(st.day) == "summer":
 		Audio.gull_cue(map_id)

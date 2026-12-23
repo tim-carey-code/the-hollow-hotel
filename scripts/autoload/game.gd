@@ -66,9 +66,16 @@ func load_game() -> bool:
 		return false
 	return state.from_dict(d)
 
+var importing_save := false
+
 func import_text(text: String) -> bool:
 	var d := SaveManager.parse(text)
-	if d.is_empty() or not state.from_dict(d):
+	if d.is_empty():
+		return false
+	importing_save = true
+	var loaded := state.from_dict(d)
+	importing_save = false
+	if not loaded:
 		return false
 	save()
 	return true
@@ -110,5 +117,6 @@ func _process(delta: float) -> void:
 	d["boat_in"] = Ferry.boat_in(state)
 	debug_world["prefs"] = Prefs.data
 	debug_world["music"] = Audio.music_name()
+	debug_world["unease"] = Audio.unease_active()
 	d["world"] = debug_world
 	Platform.publish_debug(d)

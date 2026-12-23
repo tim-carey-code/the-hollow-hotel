@@ -13,9 +13,12 @@ const AFTER_SCENE := 10.0       # seconds without music after a haunting scene
 
 var catalog: Dictionary = {}
 var _music: AudioStreamPlayer
+var _fading_music: AudioStreamPlayer
+var _fading_file := ""
 var _unease: AudioStreamPlayer
-var _unease_on := false
-var _last_stinger := -100.0
+var _unease_gain := 0.0
+var _stinger: AudioStreamPlayer
+var _stinger_file := ""
 var _gull_day := -1
 var _gull_maps: Dictionary = {}
 var _music_name := ""
@@ -34,6 +37,7 @@ var _last_scare := -100.0
 var _duck_tween: Tween
 var _hidden := false
 var _wanted := ""                # the music the place asks for, also while it is held back
+var _music_map := ""             # live map, which can change before the saved location does
 var _scene := false
 var _quiet_until := -100.0
 var _cue_next := -100.0
@@ -109,9 +113,10 @@ func _music_ready(name: String) -> bool:
 
 # ---------- music ----------
 
-func play_music(name: String, forced := false) -> void:
+func play_music(name: String, map_id: String, forced := false) -> void:
 	_wanted = name
-	if not forced and (_scene or _now() < _quiet_until):
+	_music_map = map_id
+	if _stinger != null or (not forced and (_scene or _now() < _quiet_until)):
 		name = ""
 	if name == _music_name:
 		_sync_unease()
@@ -120,9 +125,9 @@ func play_music(name: String, forced := false) -> void:
 	_music_name = name
 	_played = 0.0
 	_rest_left = 0.0
+	_sync_unease()  # drop the layer before decoding an incoming crossfade cue
 	if name != "" and _music_ready(name):
 		_start_music(1.5)
-	_sync_unease()
 
 func scene_start() -> void:
 	## A haunting scene: the music leaves before it and stays away for a while after.
@@ -138,7 +143,7 @@ func scene_end() -> void:
 	_quiet_until = _now() + AFTER_SCENE
 	get_tree().create_timer(AFTER_SCENE + 0.1).timeout.connect(func() -> void:
 		if not _scene:
-			play_music(_wanted))
+			play_music(_wanted, _music_map))
 
 func _now() -> float:
 	return Time.get_ticks_msec() / 1000.0
@@ -147,30 +152,27 @@ func music_name() -> String:
 	return _music_name
 
 func unease_active() -> bool:
-	return _unease_on
+	return _unease != null
 
 func _unease_file() -> String:
 	return String(catalog["music"]["night_unease"]["file"])
 
 func _sync_unease() -> void:
-	## The unease layer is allowed only while tonight has a pending haunting (SoundRules).
-	var map_id := String(Game.state.location.get("map", ""))
-	var on := not _scene and SoundRules.unease_on(map_id, Game.state) and _music_ready("night_unease")
-	_unease_on = on
+	## Layer only over the night base, not a waltz or a scene's silence.
+	var on := _music_name == "night_base" and _fading_music == null and not _scene and SoundRules.unease_on(_music_map, Game.state) and _music_ready("night_unease")
 	if not on:
 		if _unease != null:
-			var old := _unease
+			# Safe rooms must never play the layer, not even during a fade-out.
+			if _unease.has_meta("tween"):
+				(_unease.get_meta("tween") as Tween).kill()
+			_unease.stop()
+			_unease.stream = null
+			_unease.queue_free()
 			_unease = null
-			var file := _unease_file()
-			var tw := _fade(old, old.volume_linear, 0.0, 0.8)
-			tw.tween_callback(func() -> void:
-				old.stop()
-				old.stream = null
-				old.queue_free()
-				_unload(file))
+			_unload(_unease_file())
 		return
 	var def: Dictionary = catalog["music"]["night_unease"]
-	var db := float(def["db"]) - (0.0 if SoundRules.unease_near(map_id, Game.state) else 6.0)
+	var db := float(def["db"]) - (0.0 if SoundRules.unease_near(_music_map, Game.state) else 6.0)
 	var g := db_to_linear(db)
 	if _unease == null:
 		_unease = _player("MusicDuck")
@@ -178,24 +180,33 @@ func _sync_unease() -> void:
 		_unease.volume_db = SILENT
 		_unease.play()
 		_fade(_unease, 0.0, g, 1.5)
-	elif not is_equal_approx(_unease.volume_linear, g):
+	elif not is_equal_approx(_unease_gain, g):
 		_fade(_unease, _unease.volume_linear, g, 1.0)
+	_unease_gain = g
 
 func stinger(name: String) -> void:
 	## A single music cue over the scene, never looped (waltz_complete at the ceremony).
 	var def: Dictionary = catalog["music"].get(name, {})
 	if def.is_empty() or not _music_ready(name):
 		return
-	if _now() - _last_stinger < 0.5:
+	if _stinger != null:
 		return
-	_last_stinger = _now()
 	if def.has("caption") and Prefs.on("captions"):
 		caption.emit(String(def["caption"]))
-	var p := _player("MusicDuck")
-	p.stream = _load(def["file"], false)
-	p.volume_db = float(def.get("db", -8.0))
-	p.finished.connect(p.queue_free)
-	p.play()
+	# The finished piece replaces the unfinished music rather than playing on top of it.
+	_stop_music(0.8)
+	_music_name = ""
+	_sync_unease()
+	_stinger_file = def["file"]
+	_stinger = _player("MusicDuck")
+	_stinger.stream = _load(_stinger_file, false)
+	_stinger.volume_db = float(def.get("db", -8.0))
+	_stinger.finished.connect(func() -> void:
+		_release_music_player(_stinger, _stinger_file)
+		_stinger = null
+		_stinger_file = ""
+		play_music(_wanted, _music_map))
+	_stinger.play()
 
 func _start_music(secs: float) -> void:
 	if not _music_ready(_music_name):
@@ -212,16 +223,33 @@ func _stop_music(secs: float) -> void:
 	_music = null
 	if old == null:
 		return
+	_finish_music_fade()  # interrupt an older crossfade rather than retaining a third cue
 	var file := String(catalog["music"].get(_music_name, {}).get("file", ""))
 	if file != "" and old.stream != null:
 		_music_pos[_music_name] = old.get_playback_position()
+	_fading_music = old
+	_fading_file = file
 	var tw := _fade(old, old.volume_linear, 0.0, secs)
 	tw.tween_callback(func() -> void:
-		old.stop()
-		old.stream = null
-		old.queue_free()
-		if file != "" and (_music == null or _music.stream != _cache.get(file)):   # the same cue may have come back meanwhile
-			_unload(file))
+		_finish_music_fade()
+		_sync_unease())
+
+func _finish_music_fade() -> void:
+	if _fading_music == null:
+		return
+	_release_music_player(_fading_music, _fading_file)
+	_fading_music = null
+	_fading_file = ""
+
+func _release_music_player(p: AudioStreamPlayer, file: String) -> void:
+	var stream := p.stream
+	if p.has_meta("tween"):
+		(p.get_meta("tween") as Tween).kill()
+	p.stop()
+	p.stream = null
+	p.queue_free()
+	if file != "" and (_music == null or _music.stream != stream):
+		_unload(file)
 
 func _fade(p: AudioStreamPlayer, from: float, to: float, secs: float) -> Tween:
 	## Equal power: a sine up and a cosine down, so a crossfade doesn't dip in the middle.

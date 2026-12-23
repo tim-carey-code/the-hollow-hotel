@@ -149,12 +149,28 @@ assert.equal(await peak(1500, () => cmd('sfx:mirror_sting')), -Infinity, 'Sound 
 await set('sound', 'KeyE');
 console.log(`F: night plays at ${playing.toFixed(1)} dBFS peak; hidden tab and mute are silent`);
 
-// ---- G. music memory: a cue that stops is given back
-for (const minute of [600, 1300, 600, 1300]) { await load({ minute, location: { map: 'lobby', x: 320, y: 280 } }); await sleep(2500); }
-const held = await live(); const total = held.reduce((n, x) => n + x.bytes, 0);
-const long = held.filter(x => x.seconds > 20);
-console.log(`G: ${long.length} music track(s) held, ${(total / 1e6).toFixed(0)} MB decoded in all; playing ${(await S()).world.music}`);
-assert(long.length <= 1, 'only the playing cue stays in memory: ' + JSON.stringify(long)); assert(total < 96e6, 'under the 96 MB budget');
+// ---- G. music memory: only the requested cue(s) are retained after the crossfade.
+const pending = { haunt_tonight: false, hauntings: { piano: { stage: 'none', tonight: true, choice: '' } } };
+const quiet = { haunt_tonight: false, hauntings: {} };
+for (const [map, minute, haunt, music, unease] of [
+  ['hall', 600, pending, 'hotel_day', false],
+  ['hall', 1300, pending, 'night_base', true],
+  ['lobby', 1300, pending, 'night_base', false],
+  ['hall', 1300, pending, 'night_base', true],
+  ['owner', 1300, pending, 'night_base', false],
+  ['hall', 1300, quiet, 'night_base', false],
+]) {
+  await load({ minute, ...haunt, location: { map, x: 320, y: 280 } });
+  await until(s => s.world.map === map && s.world.music === music && s.world.unease === unease,
+    `${map} at ${minute}: ${music}, unease ${unease}`, 5000);
+  await sleep(2000);
+  const held = await live();
+  const total = held.reduce((n, x) => n + x.bytes, 0);
+  const long = held.filter(x => x.seconds > 20);
+  assert.equal(long.length, unease ? 2 : 1, `${map}: only playing cues stay in memory: ${JSON.stringify(long)}`);
+  assert(total < 96e6, `${map}: under the 96 MB decoded budget`);
+  console.log(`G: ${map} at ${minute}, ${long.length} music track(s) held, ${(total / 1e6).toFixed(0)} MB decoded`);
+}
 
 assert.deepEqual(errors, [], 'no browser errors');
 await b.close(); srv.close();
