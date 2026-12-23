@@ -13,7 +13,7 @@ ROOT = os.path.join(os.path.dirname(__file__), '..')
 OUT = os.path.join(ROOT, 'art_src', 'audio', 'midi')
 PREVIEW = os.path.join(ROOT, 'build', 'audio_lab', 'midi_preview')
 PPQ = 480
-PIANO, CELLO, BOX = 0, 42, 10          # General MIDI programs
+PIANO, VIOLA, CELLO, BOX = 0, 41, 42, 10   # General MIDI programs
 
 # chord -> root, fifth, third (left hand, low to high)
 CH = {'Am': (45, 52, 60), 'G': (43, 50, 59), 'F': (41, 48, 57), 'Em': (40, 47, 55), 'E': (40, 47, 56),
@@ -136,6 +136,19 @@ def night_base():
     p.note(t + 4, 5, 56, 38); p.press(t + 4, t + 10)
     v.line(c.at(9), [(41, 8), (45, 8), (40, 8)], 34, legato=0.98)
     c.marks = [(1, 'Fragment 1'), (5, 'Fragment 2'), (9, 'Fragment 3, cello very soft'), (13, 'Question, left open'), (15, 'Written silence')]
+    return c
+
+
+def night_unease():
+    c = Cue('night_unease', 48, 4, 8); d = c.track('Drone', CELLO, 1); g = c.track('Haze', VIOLA, 2); p = c.track('Glass', PIANO, 0, pedal=True)
+    d.note(0, 31.8, 45, 40)                                  # A2 almost the whole loop
+    d.note(0.2, 15.6, 40, 34); d.note(16.2, 15.4, 41, 34)    # E2, then F2: a minor sixth over A
+    g.note(1, 7.6, 52, 32); g.note(9, 7.6, 53, 32)           # E3, F3
+    g.note(17, 7.3, 51, 32); g.note(24.5, 7.3, 52, 30)       # Eb3 tritone against A, then E3 open-ended
+    for beat, notes in ((2, (81, 82)), (10, (76, 78)), (18, (74, 80)), (26, (75, 81))):
+        p.press(beat - 0.1, beat + 4.1)
+        for k, q in enumerate(notes): p.note(beat + k * 0.04, 3.8, q, 34 - k * 2)   # sparse semitone/tritone clusters
+    c.marks = [(1, 'A/E pedal'), (3, 'Haze rises a semitone'), (5, 'Tritone: Eb against A'), (7, 'Returns to E, no cadence'), (8, 'Never resolves; loops')]
     return c
 
 
@@ -267,7 +280,7 @@ def preview(c):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for make in (theme, hotel_day, night_base, waltz, waltz_complete, memory):
+    for make in (theme, hotel_day, night_base, night_unease, waltz, waltz_complete, memory):
         c = make(); check(c); write_midi(c)
         if '--preview' in sys.argv: preview(c)
         print(f"{c.name:15} {c.bars:3} bars {c.beats}/4 {c.bpm:4} bpm {c.seconds():6.2f} s  " + ', '.join(f'{t.name} {len(t.notes)}' for t in c.tracks))

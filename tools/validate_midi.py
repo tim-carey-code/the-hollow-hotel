@@ -2,8 +2,7 @@
 Run: python3 tools/validate_midi.py
 
 Stdlib only. Checks the waltz drafts are true 3/4 (both unfinished and completed),
-the other drafted cues are 4/4, and every draft parses and contains notes.
-night_unease.mid is not drafted yet; once added it is checked as 4/4."""
+the other drafted cues are 4/4, and every draft parses and contains notes."""
 import glob
 import os
 import struct
@@ -13,6 +12,7 @@ ROOT = os.path.join(os.path.dirname(__file__), '..')
 MIDI_DIR = os.path.join(ROOT, 'art_src', 'audio', 'midi')
 WALTZ = {'waltz', 'waltz_complete'}
 FOUR_FOUR = {'theme', 'hotel_day', 'night_base', 'memory', 'night_unease'}
+REQUIRED = WALTZ | FOUR_FOUR
 PPQ = 480
 
 
@@ -108,8 +108,8 @@ def main():
     problems = []
     paths = sorted(glob.glob(os.path.join(MIDI_DIR, '*.mid')))
     names = {os.path.basename(p)[:-4] for p in paths}
-    for missing in sorted(WALTZ - names):
-        problems.append('missing waltz draft: %s.mid' % missing)
+    for missing in sorted(REQUIRED - names):
+        problems.append('missing MIDI draft: %s.mid' % missing)
     for path in paths:
         name = os.path.basename(path)[:-4]
         try:
@@ -129,8 +129,7 @@ def main():
         for problem in problems:
             print('FAIL: ' + problem)
         return 1
-    note = ' (night_unease.mid not drafted yet)' if 'night_unease' not in names else ''
-    print('MIDI drafts: OK, %d files, waltz and waltz_complete in 3/4%s' % (len(paths), note))
+    print('MIDI drafts: OK, %d files, waltz and waltz_complete in 3/4' % len(paths))
     return 0
 
 
