@@ -723,6 +723,21 @@ def harbour_board():
     for y in (5, 10, 15): im.rect(5, y, 20, 1, 'parchment'); im.rect(26, y, 4, 1, 'candle')
     return im
 
+def board_notes():
+    im = Img(44, 36)
+    im.rect(0, 0, 44, 34, 'wood_dark'); im.rect(2, 2, 40, 30, 'wood')
+    im.rect(2, 2, 40, 1, 'wood_light'); im.rect(2, 31, 40, 1, 'shadow')
+    im.rect(6, 6, 11, 12, 'parchment'); im.rect(8, 8, 7, 1, 'parch_dark')
+    im.rect(8, 11, 6, 1, 'parch_dark'); im.rect(8, 14, 7, 1, 'parch_dark')
+    im.px(11, 6, 'candle'); im.px(12, 6, 'candle_dark')
+    im.rect(24, 7, 13, 10, 'parchment'); im.rect(26, 9, 9, 1, 'parch_dark')
+    im.rect(26, 12, 7, 1, 'parch_dark'); im.px(30, 7, 'burgundy')
+    im.rect(10, 21, 14, 8, 'parchment'); im.rect(12, 23, 10, 1, 'parch_dark')
+    im.rect(12, 25, 8, 1, 'parch_dark'); im.px(17, 21, 'candle')
+    im.rect(28, 21, 9, 9, 'parchment'); im.rect(30, 23, 5, 1, 'parch_dark')
+    im.rect(30, 26, 4, 1, 'parch_dark'); im.px(32, 21, 'burgundy')
+    return im
+
 def ned_bench():
     im = Img(40, 20)
     im.rect(2, 2, 36, 3, 'wood'); im.rect(2, 2, 36, 1, 'wood_light'); im.rect(2, 9, 36, 3, 'wood'); im.rect(2, 12, 36, 1, 'wood_dark')
@@ -786,7 +801,7 @@ def crossing_art():
     save(bg_harbour(), 'bg_harbour'); save(_shore(False), 'bg_shore'); save(_shore(True), 'bg_shore_low')
     for f in (0, 1): save(ferry(f), 'ferry_%d' % f)
     save(lighthouse(), 'lighthouse'); save(nell_stall(), 'nell_stall'); save(trolley(False), 'trolley'); save(trolley(True), 'trolley_full')
-    save(mailbag(), 'mailbag'); save(harbour_board(), 'harbour_board'); save(ned_bench(), 'ned_bench'); save(tideline_find(), 'tideline_find')
+    save(mailbag(), 'mailbag'); save(harbour_board(), 'harbour_board'); save(board_notes(), 'board_notes'); save(ned_bench(), 'ned_bench'); save(tideline_find(), 'tideline_find')
     save(harbour_sign(), 'harbour_sign'); save(bottle(), 'bottle'); save(rock_pools(), 'rock_pools'); save(cave_mouth(), 'cave_mouth'); save(gulls(), 'gulls')
     for item in FIND_ICONS: save(find_icon(item), 'find_' + item)
 

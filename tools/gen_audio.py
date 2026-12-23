@@ -602,6 +602,28 @@ def harbour_bell(strikes=2):
         add(out, int(0.45 * k * SR), one, 0.8 - 0.1 * k)
     return out
 
+
+# -------- 6d: request sounds --------
+def knock():
+    out = [0.0] * int(0.8 * SR)
+    for i in range(3):
+        t0 = i * 0.16
+        add(out, int(t0 * SR), tone(196, 0.12, [(1, 0.8), (3.1, 0.7), (7.2, 0.45)], 55, attack=0.001), 0.9 - 0.1 * i)
+        add(out, int(t0 * SR), highpass(noise(int(0.03 * SR), 301 + i), 0.6), 0.5)
+    return out
+
+def thank_you():
+    out = [0.0] * int(0.7 * SR)
+    add(out, 0, tone(hz(76), 0.35, [(1, 1.0), (2.0, 0.25)], 10, attack=0.004), 0.8)
+    add(out, int(0.11 * SR), tone(hz(81), 0.45, [(1, 1.0), (2.0, 0.25)], 9, attack=0.004), 0.8)
+    return out
+
+def board_pin():
+    out = [0.0] * int(0.25 * SR)
+    add(out, 0, tone(hz(90), 0.12, [(1, 1.0), (3.0, 0.3)], 60, attack=0.001), 0.8)
+    add(out, 0, highpass(noise(int(0.02 * SR), 310), 0.5), 0.6)
+    return out
+
 def jobs():
     j = {'rain': rain, 'click': click, 'pickup': pickup, 'coin': coin, 'door': door, 'sting': sting, 'fire': fire,
          'ferry_horn': ferry_horn,
@@ -622,6 +644,7 @@ def jobs():
          'door_front': door_front, 'door_shop_bell': door_shop_bell, 'door_cellar': door_cellar,
          'ledger_open': ledger_open, 'page_turn': page_turn,
          'memory_enter': lambda: memory_sweep(True), 'memory_exit': lambda: memory_sweep(False),
+         'knock': knock, 'thank_you': thank_you, 'board_pin': board_pin,
          'long_breath': lambda: breath(2.2, 111, 0.0), 'cave_breath': lambda: breath(2.2, 112, 0.35)}
     for i, name in enumerate(STEPS):
         j[name] = lambda i=i: steps()[i]

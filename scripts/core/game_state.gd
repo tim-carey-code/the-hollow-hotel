@@ -5,6 +5,7 @@ extends RefCounted
 
 signal changed
 signal message(text: String)
+signal request_paid(guest: String, amount: int)
 
 const SLOTS: Array[String] = ["bed", "lamp", "wall"]
 const ITEM_SOURCES := {"candle": "on the candle shelf in the lobby", "tea": "at the tea kettle in the lobby"}
@@ -213,14 +214,19 @@ func can_enter_memory() -> bool:
 	return haunt_tonight and is_night() and memory_stage != "resolved" and room_vacant("room_103")
 
 func objective() -> String:
+	var wake := Requests.pending_wake_line(self)
+	if wake != "":
+		return wake
 	if not pending_checkouts().is_empty():
 		return "A guest is ready to check out. Speak to them at the desk."
 	if arrival["status"] == "waiting":
 		return "A guest is waiting. Speak to them to choose a room."
 	var night_haunt := Haunting.night_objective(self)
 	if night_haunt != "":
-		return night_haunt   # the 01:00 deadline outranks requests (they wait for tomorrow)
-	var reqs := open_requests()
+		return night_haunt
+	var day_haunt := Haunting.day_objective(self)
+	if day_haunt != "":
+		return day_haunt
 	if carrying == "luggage":
 		var lslot := Ferry.carrying_slot(self)
 		var lroom := Ferry.luggage_room(self, lslot) if lslot > 0 else ""
@@ -232,19 +238,26 @@ func objective() -> String:
 	if carrying == "fish":
 		return "Serve the fish at dinner in the dining room (17:00-20:00) for a fish supper."
 	if carrying != "":
-		var carried: String = Content.data()["items"][carrying]
-		for r: Dictionary in reqs:
-			if r["item"] == carrying:
-				return "Bring %s to %s in %s." % [carried, r["guest"], r["room_name"]]
+		var carried: String = Content.item_name(carrying)
+		var held_line := Requests.carrying_line(self, carrying)
+		if held_line != "":
+			return held_line
 		for rid: String in Rel.present_ids(self):
 			if Rel.room(self, rid) != "" and carrying in Rel.def(rid).get("gifts", {}):
 				return "You could give %s to %s as a gift. They are in %s." % [carried, Rel.first_name(rid), Rel.room(self, rid).replace("_", " ").capitalize()]
-		if reqs.is_empty():
+		var fetch_line := ""
+		for r: Dictionary in Requests.board_rows(self):
+			if r["kind"] == "fetch" and String(r["item"]) != "":
+				fetch_line = "%s wants %s, not %s. Put it back and fetch the right one." % [r["guest"], Content.item_name(r["item"]), carried]
+				break
+		if fetch_line != "":
+			return fetch_line
+		if Requests.any_line(self) == "":
 			return "No guest has asked for %s. Put it back where you found it." % carried
-		return "%s wants %s, not %s. Put it back and fetch the right one." % [reqs[0]["guest"], Content.data()["items"][reqs[0]["item"]], carried]
-	if not reqs.is_empty():
-		var r0: Dictionary = reqs[0]
-		return "%s in %s would like %s. You'll find it %s." % [r0["guest"], r0["room_name"], Content.data()["items"][r0["item"]], ITEM_SOURCES.get(r0["item"], "in the lobby")]
+		return "No guest has asked for %s. Put it back where you found it." % carried
+	var urgent := Requests.urgent_line(self)
+	if urgent != "":
+		return urgent
 	var ro := Rel.objective(self)
 	if ro != "" and memory_stage == "resolved":
 		return ro
@@ -254,9 +267,6 @@ func objective() -> String:
 	var po := Porter.objective(self)
 	if po != "":
 		return po
-	var tonight_line := Haunting.day_objective(self)
-	if tonight_line != "":
-		return tonight_line
 	if memory_stage == "resolved":
 		return "Eleanor rests. Keep the hotel running: guests, repairs, decor."
 	if memory_stage == "active":
@@ -273,10 +283,15 @@ func objective() -> String:
 		return "Place the photograph on Room 103's bedside table."
 	if not clues.has("clue_ledger"):
 		return "Read the guest ledger on the reception desk."
+	if not clues.has("clue_photo"):
+		return "Examine the damaged wallpaper in the lobby."
 	if arrival["status"] == "none" and minute < Balance.ARRIVAL_TIME:
 		return "Look around the hotel. Guests arrive at the desk at 13:30."
 	if phase == Balance.NIGHT:
 		return "Retire to the owner's quarters (door at the left) to end the day."
+	var other := Requests.any_line(self)
+	if other != "":
+		return other
 	for id: String in rooms:
 		var c: String = rooms[id]["condition"]
 		if c == "dirty":
@@ -285,8 +300,6 @@ func objective() -> String:
 			return "Restock %s." % id.replace("_", " ").capitalize()
 	if cash >= Balance.ROOM_103_REPAIR and rooms["room_103"]["condition"] == "locked":
 		return "You can afford to repair Room 103 now."
-	if not clues.has("clue_photo"):
-		return "Examine the damaged wallpaper in the lobby."
 	return "Explore, rest on the lobby bench, or retire to the owner's quarters."
 
 # ---------- time ----------
@@ -418,7 +431,7 @@ func take_item(item: String) -> Dictionary:
 	if carrying != "":
 		return _fail("Your hands are full.")
 	carrying = item
-	return _ok("You pick up %s." % Content.data()["items"][item])
+	return _ok("You pick up %s." % Content.item_name(item))
 
 func put_back_item() -> Dictionary:
 	if carrying == "":
@@ -547,7 +560,7 @@ func shop_buy(shop: String, item: String) -> Dictionary:
 		owned_furniture.append(item)
 		return _ok("Bought: %s. Place it from any room's decor menu. -%d coins." % [Content.furniture(item)["name"], price])
 	carrying = item
-	return _ok("You buy %s. -%d coins." % [Content.data()["items"][item], price])
+	return _ok("You buy %s. -%d coins." % [Content.item_name(item), price])
 
 func do_errand() -> Dictionary:
 	if errand_day == day:
@@ -668,7 +681,7 @@ func ledger_lines() -> Array[String]:
 	if not any:
 		out.append("  (none yet)")
 	for r: Dictionary in open_requests():
-		out.append("  Request: %s in %s wants %s" % [r["guest"], r["room_name"], Content.data()["items"][r["item"]]])
+		out.append("  Request: %s in %s wants %s" % [r["guest"], r["room_name"], Content.item_name(r["item"])])
 	var tomorrow := Content.guest_for_day(day + 1)
 	if tomorrow != "":
 		out.append("  Expected tomorrow: %s (prefers %s)" % [Content.guest(tomorrow)["name"], Content.guest(tomorrow)["pref"]])

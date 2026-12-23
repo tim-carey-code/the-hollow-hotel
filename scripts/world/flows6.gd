@@ -44,6 +44,20 @@ func ferry() -> void:
 
 func mailbag() -> void:
 	var st := s()
+	if st.carrying == "letter":
+		var pr := Requests.post_letter(st)
+		if pr["ok"]:
+			Game.toast.emit(String(pr["msg"]))
+			Audio.sfx("page_turn")
+			h._refresh_state()
+		await h._say(String(pr["msg"]))
+		return
+	var paper_here := Requests.wants_fetch(st, "newspaper") and st.minute >= Balance.BOAT_TIME and Ferry.boat_in(st)
+	if paper_here and st.carrying == "":
+		var i: int = await h.box.ask("Mailbag", "The mailbag came over on the 13:00 boat. A newspaper lies tied to the bundle.", ["Take a newspaper", "Leave it"])
+		if i == 0:
+			await h.fd.item_source("newspaper", "The harbour mailbag. The morning newspaper has come over on the boat.")
+		return
 	if Ferry.boat_in(st) and st.minute >= Balance.BOAT_TIME:
 		await h._say("The mailbag came over on the boat. The harbour boy will carry it up the hill with the post for the hotel.")
 	else:

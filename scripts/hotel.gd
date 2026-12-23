@@ -128,6 +128,8 @@ func _ready() -> void:
 				_run(func() -> void: await box.ask(who, text, ["Continue"])))
 	hud.ledger_pressed.connect(func() -> void: _run(_open_ledger))
 	hud.menu_pressed.connect(func() -> void: _run(_menu))
+	hud.requests_pressed.connect(func() -> void: hud.toggle_board())
+	Game.request_paid.connect(_on_request_paid)
 	add_child(Captions.new())
 	if Game.start_mode == "continue":
 		Game.load_game()
@@ -228,6 +230,7 @@ func _rebuild_props() -> void:
 	for r in Maps.SOLIDS:
 		_solid(sb, r)
 	props = Maps.props(map_id, Game.state)
+	props.append_array(Requests.props(Game.state, map_id))
 	var shown := {}
 	for p in props:
 		var r: Rect2 = p["rect"]
@@ -542,6 +545,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_run(_advance)
 	elif event.is_action_pressed("ledger"):
 		_run(_open_ledger)
+	elif event.is_action_pressed("requests"):
+		hud.toggle_board()
 	elif event.is_action_pressed("cancel"):
 		_run(_menu)
 
@@ -557,6 +562,39 @@ func _run(f: Callable) -> void:
 
 func _say(text: String, speaker := "") -> void:
 	await box.ask(speaker, text)
+
+func _on_request_paid(_guest: String, amount: int) -> void:
+	Audio.sfx("thank_you")
+	if not is_inside_tree():
+		return
+	var start := player.position + Vector2(0, -34)
+	var lbl := Label.new()
+	lbl.text = "+%d" % amount
+	lbl.position = start
+	lbl.add_theme_font_size_override("font_size", 10)
+	lbl.add_theme_color_override("font_color", Color("#F4C77D"))
+	lbl.add_theme_color_override("font_outline_color", Color("#171820"))
+	lbl.add_theme_constant_override("outline_size", 4)
+	lbl.z_index = 60
+	actors.add_child(lbl)
+	var tw := create_tween()
+	tw.tween_property(lbl, "position", start + Vector2(0, -24), 0.95).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(lbl, "modulate:a", 0.0, 0.95).set_delay(0.35)
+	tw.chain().tween_callback(lbl.queue_free)
+	if Prefs.on("reduce_flashes"):
+		return
+	for i in 5:
+		var mote := Polygon2D.new()
+		mote.polygon = PackedVector2Array([Vector2(0, -2), Vector2(2, 0), Vector2(0, 2), Vector2(-2, 0)])
+		mote.color = Color("#F4C77D")
+		var off := Vector2(float((i * 17) % 22) - 11.0, float((i * 7) % 12) - 6.0)
+		mote.position = player.position + off
+		mote.z_index = 59
+		actors.add_child(mote)
+		var mt := create_tween()
+		mt.tween_property(mote, "position", mote.position + Vector2(off.x * 0.8, -18.0 - float(i) * 2.0), 1.1 + float(i) * 0.08)
+		mt.parallel().tween_property(mote, "modulate:a", 0.0, 0.75).set_delay(0.4)
+		mt.chain().tween_callback(mote.queue_free)
 
 func _scene(id: String) -> void:
 	Audio.scene_start()
@@ -665,7 +703,7 @@ func _rest(title: String) -> void:
 func _open_ledger() -> void:
 	Audio.sfx("ledger_open")
 	Audio.cue("page_turn", 0.25)
-	await box.ask("Guest ledger", "\n".join(Game.state.ledger_lines()), ["Close"])
+	await box.ask("Guest ledger", "\n".join(Game.state.ledger_lines()) + Requests.ledger_text(Game.state), ["Close"])
 
 func _menu() -> void:
 	while true:
@@ -716,6 +754,14 @@ func _on_import_text(text: String) -> void:
 
 func _interact(p: Dictionary) -> void:
 	var s := Game.state
+	if String(p["id"]).begins_with("req_"):
+		await _request_prop(p)
+		return
+	var looked := Requests.look_prop(s, map_id, String(p["id"]))
+	if bool(looked.get("handled", false)):
+		await _say(String(looked.get("look_text", looked.get("msg", ""))))
+		_refresh_state()
+		return
 	match String(p["id"]):
 		"door_owner": _go("owner")
 		"door_town": _go("town")
@@ -765,7 +811,11 @@ func _interact(p: Dictionary) -> void:
 		"register": await f5.register()
 		"portrait": await f5.portrait()
 		"tea_urn": await fd.tea_urn()
-		"lib_shelf": await _say("Shelves of damp-spined books. A few have been put back in the wrong order, on purpose.")
+		"lib_shelf":
+			if Requests.wants_fetch(s, "library_book") or s.carrying == "library_book":
+				await fd.item_source("library_book", "Shelves of damp-spined books. One slim volume has a paper slip in it.")
+			else:
+				await _say("Shelves of damp-spined books. A few have been put back in the wrong order, on purpose.")
 		"beatrice": await f5.staff_talk("concierge", "beatrice_intro")
 		"hettie": await f5.staff_talk("housekeeper", "hettie_intro")
 		"stove": await f5.stove()
@@ -805,6 +855,7 @@ func _interact(p: Dictionary) -> void:
 			else:
 				_go("lobby")
 		"desk": await fd.desk()
+		"request_board": await fd.request_board()
 		"ledger":
 			if s.inspect_clue("clue_ledger")["first"]:
 				await _say("Among the old entries, one name repeats every evening in a careful hand: Eleanor Hale, Room 103. Every night, for years. The room is always recorded as empty.")
@@ -831,6 +882,53 @@ func _interact(p: Dictionary) -> void:
 		"memory_photo": await _say("The same photograph, only new. Eleanor is laughing at someone out of frame.")
 		"eleanor": await _eleanor()
 	_apply_tint()
+
+func _request_prop(p: Dictionary) -> void:
+	var s := Game.state
+	var pid := String(p["id"])
+	if pid == "req_tide":
+		var tr := Requests.interact_tide(s)
+		if tr.get("ok", false):
+			Audio.sfx("pickup")
+			await _say(String(tr["msg"]))
+		else:
+			await _say(String(tr["msg"]))
+		_refresh_state()
+		return
+	var rid := pid
+	for prefix: String in ["req_find_", "req_look_", "req_meet_"]:
+		if pid.begins_with(prefix):
+			rid = pid.substr(prefix.length())
+			break
+	var found_stay := ""
+	for sid: String in s.stays:
+		if not Requests.entry(s.stays[sid], rid).is_empty():
+			found_stay = sid
+			break
+	if found_stay == "":
+		return
+	var stay: Dictionary = s.stays[found_stay]
+	var r := Requests.interact(s, stay, rid)
+	if not r.get("ok", false):
+		if String(r.get("msg", "")) != "":
+			await _say(String(r["msg"]))
+		return
+	if String(r.get("item", "")) != "":
+		s.carrying = String(r["item"])
+		Audio.sfx("pickup")
+		await _say(String(r.get("msg", "")))
+	elif r.has("look_text"):
+		await _say(String(r["look_text"]))
+	else:
+		var notes := Requests.refresh(s)
+		if not notes.is_empty():
+			for n: String in notes:
+				Game.toast.emit(n)
+		if int(r.get("paid", 0)) > 0:
+			Game.toast.emit(String(r.get("msg", "")))
+		var guest := Content.guest(stay["guest"])
+		await _say("\"%s\"" % String(r.get("thanks", "Thank you.")), guest["name"])
+	_refresh_state()
 
 func _door_103() -> void:
 	var s := Game.state
@@ -1072,7 +1170,13 @@ func _cupboard() -> void:
 	if Porter.unlocked(s):
 		await _say("The linen cupboard. A thin line of light shows under the door, but only after dark.")
 	else:
-		await _say("A linen cupboard, stacked with sheets. The door sticks. Behind it is a wall, as walls go.")
+		if Requests.wants_fetch(s, "blanket"):
+			var i: int = await box.ask("Linen cupboard", "Stacked with sheets and a folded wool blanket on top.", ["Take a blanket", "Leave it"])
+			if i == 0:
+				var r := s.take_item("blanket")
+				Game.toast.emit(String(r.get("msg", "")))
+		else:
+			await _say("A linen cupboard, stacked with sheets. The door sticks. Behind it is a wall, as walls go.")
 
 func _door_cellar() -> void:
 	if Game.state.porter_stage == "resolved":

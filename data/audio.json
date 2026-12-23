@@ -674,6 +674,45 @@
    "pitch_semitones": 0.0,
    "volume_jitter_db": 0.0,
    "nocaption": "visible player action"
+  },
+  "knock": {
+   "files": [
+    "knock"
+   ],
+   "bus": "SFX",
+   "db": -9,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[You knock at the guest's door]"
+  },
+  "thank_you": {
+   "files": [
+    "thank_you"
+   ],
+   "bus": "SFX",
+   "db": -11,
+   "class": "feedback",
+   "max_voices": 2,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "the guest thanks you"
+  },
+  "board_pin": {
+   "files": [
+    "board_pin"
+   ],
+   "bus": "UI",
+   "db": -12,
+   "class": "ui",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "nocaption": "the request board opens"
   }
  },
  "music": {

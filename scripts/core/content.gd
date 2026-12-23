@@ -74,6 +74,17 @@ static func guest(id: String) -> Dictionary:
 static func furniture(id: String) -> Dictionary:
 	return data()["furniture"].get(id, {})
 
+## Display name for anything that can be carried: ordinary items, furniture, or a Shore find.
+static func item_name(id: String) -> String:
+	var d := data()
+	if d.get("items", {}).has(id):
+		return String(d["items"][id])
+	if d.get("finds", {}).has(id):
+		return String(d["finds"][id].get("name", id.replace("_", " ")))
+	if d.get("furniture", {}).has(id):
+		return String(d["furniture"][id].get("name", id.replace("_", " ")))
+	return id.replace("_", " ").capitalize()
+
 static func dialogue(id: String) -> Dictionary:
 	return data()["dialogue"].get(id, {})
 

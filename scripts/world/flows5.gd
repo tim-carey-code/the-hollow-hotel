@@ -147,6 +147,7 @@ func host_evening() -> void:
 	if r["ok"]:
 		await play_if("ballroom_event")
 		Game.toast.emit(r["msg"])
+		await h.fd.serve_requests("ballroom")
 
 # ---------- generic candidate menu ----------
 
@@ -341,12 +342,15 @@ func dumbwaiter() -> void:
 
 func stove() -> void:
 	var st := s()
-	if st.carrying != "":
-		await h._say("Your hands are full.")
+	var items: Array[String] = []
+	if Requests.wants_fetch(st, "pastry") or st.carrying == "pastry":
+		items.append("pastry")
+	if Requests.wants_fetch(st, "packed_lunch") or st.carrying == "packed_lunch":
+		items.append("packed_lunch")
+	if items.is_empty():
+		await h._say("The stove is still warm. Pastry and a packed lunch sit on the board.")
 		return
-	st.carrying = "pastry"
-	st.changed.emit()
-	Game.toast.emit("Warm pastry. Somebody might like one.")
+	await h.fd.item_menu(items, "Kitchen stove", "Warm from the oven. There is a pastry and a wrapped lunch on the board.")
 
 func dining() -> void:
 	await play_if("dinner_intro")

@@ -12,6 +12,7 @@ var clock_focus_revision := 0
 var _timer := 0.0
 
 signal toast(text: String)
+signal request_paid(guest: String, amount: int)
 signal e2e_say(speaker: String, text: String)   # E2E only: 'say:Speaker|text' opens a dialogue
 signal e2e_spawn(tex: String, x: float, y: float)   # E2E only: 'spawn:char_x,x,y' puts a character in the room
 
@@ -21,6 +22,7 @@ func _ready() -> void:
 	Platform.watch_visibility(_on_visibility_changed)
 	_ensure_actions()
 	state.message.connect(func(t: String) -> void: toast.emit(t))
+	state.request_paid.connect(func(g: String, a: int) -> void: request_paid.emit(g, a))
 	state.new_game()
 	if not Prefs.load_file():
 		# First run since settings moved out of the save: keep what an existing save already chose.
@@ -44,7 +46,7 @@ func _on_visibility_changed(visible: bool) -> void:
 	clock_focus_revision += 1
 
 func _ensure_actions() -> void:
-	var actions := [["ledger", KEY_J]]
+	var actions := [["ledger", KEY_J], ["requests", KEY_R]]
 	if e2e:
 		actions.append(["advance", KEY_TAB])
 	for pair: Array in actions:
@@ -115,6 +117,9 @@ func _process(delta: float) -> void:
 	d["caption"] = str(debug_world.get("caption", ""))
 	d["tide"] = Shore.state(state.day, state.minute)   # derived (6c); never saved
 	d["boat_in"] = Ferry.boat_in(state)
+	d["requests"] = Requests.board_rows(state)
+	d["board_open"] = bool(debug_world.get("board_open", false))
+	d["lost_property"] = state.lost_property.duplicate()
 	debug_world["prefs"] = Prefs.data
 	debug_world["music"] = Audio.music_name()
 	debug_world["unease"] = Audio.unease_active()

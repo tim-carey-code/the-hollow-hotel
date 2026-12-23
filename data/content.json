@@ -590,6 +590,7 @@
   },
   "cafe": {
    "pastry": 8,
+   "packed_lunch": 6,
    "tea": 5
   }
  },
