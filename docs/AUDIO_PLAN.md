@@ -305,14 +305,14 @@ Two auditors disagreed about this, so I checked the exported engine code. Godot'
 
 | Music | Length | Decoded |
 |---|---|---|
-| `hotel_day` | 76 s | 29 MB |
-| `night_base` | 74 s | 28 MB |
-| `night_unease` | 40 s | 15 MB |
-| `waltz` | 56 s | 22 MB |
-| `memory` | 48 s | 18 MB |
-| `waltz_complete`, once per scene | 60 s | 23 MB |
+| `hotel_day` | 75.79 s | 29 MB |
+| `night_base` | 67.92 s | 26 MB |
+| `night_unease` | 37.92 s | 15 MB |
+| `waltz` | 54.33 s | 21 MB |
+| `memory` | 36.57 s | 14 MB |
+| `waltz_complete`, once per scene | 62.99 s | 24 MB |
 
-The heaviest normal moment is the haunted night: about 43 MB of music, 16 MB of backgrounds and 23 MB of effects, or roughly 82 MB. **This only works if music is unloaded when it isn't needed.** Today `Audio` caches everything forever. The engine has an unload call, but nobody has tested it here, so S1 proves it first. If it fails, shorten the loops.
+The heaviest normal moment is the haunted night: about 41 MB of music, 16 MB of backgrounds and 23 MB of effects, or roughly 80 MB; the validator's worst-case bound (two largest music cues crossfading, every background cached, eight effect voices) is 90 MB. **This only works if music is unloaded when it isn't needed.** Today `Audio` caches everything forever. The engine has an unload call, but nobody has tested it here, so S1 proves it first. If it fails, shorten the loops.
 
 **Prerequisite:** `build/web/index.pck` is 68.7 MB because the export picks up `third_party/`. The fix is already described in `docs/CLOUD_SAVES_PLAN.md` section 9. Do it first, or no audio size check means anything.
 
@@ -324,6 +324,7 @@ Starting points, for Tim's ears to overrule. LUFS measures perceived loudness; c
 |---|---|---|---|
 | Day music | -18 LUFS | -26 | -26 |
 | Sparse night music, `memory` | -20 | -28 | -27, -24 |
+| Night unease layer, over `night_base` | -24 | -32 | -32 |
 | Indoor background | -23 | -34 | -30 |
 | Outdoor or Undercroft background, no music | -23 | -28 | Rain at -30, plus music |
 | Footsteps, while walking | -20 | -34 | -36, mostly inaudible bass |
@@ -444,7 +445,7 @@ Stable Audio 3 uses the [Stability AI Community License](https://huggingface.co/
 4. The memory and file budgets pass.
 5. Every P1 row is built, or listed in `FEATURES.md` as a gap Tim accepted.
 
-**Built 2026-12-22 (places and ambience); hotel_day approved and night_base mastered 2026-12-23, remaining music pending.** All map music states and area beds follow section 3 in `scripts/core/sound_rules.gd`, with per-map rules tests and the audio checker; clock tick pauses with game time; the unease layer is allowed only while something is pending and never in the lobby, owner's quarters, corridor, Undercroft or memories; the Undercroft/memories/corridor take no seasonal weather. Every P1 place sound is built and captioned (including stone, wet-stone and shingle steps, doors, Undercroft voices/notes, `floor_note`, `long_breath`, `cave_breath`, Adrian's performance, `piano_detuned`, `clock_tick`, and the season beds). Tim approved the `hotel_day` Reaper performance and its seamless 25.1.00 loop on 2026-12-23. `music_day.ogg` is the final mono Vorbis master made here from that approved source: -18.0 LUFS, -1.6 dBTP, 75.79 s; `python3 tools/validate_audio.py` passes. On 2026-12-23 Tim supplied his two `night_base` Reaper stems; this repo mixed and mastered them to the section 7 quiet-night target (-20.0 LUFS, -2.0 dBFS peak, `tools/audio_sources/night_base_reaper.json`) and cut `music_night.ogg` to the final mono Vorbis game master (-20.1 LUFS, -2.0 dBTP, 67.92 s). `art_src/audio/midi/night_unease.mid` is now drafted as a 40.00 s, 48 bpm, 8-bar 4/4 drone layer with no melody and no cadence. `python3 tools/validate_midi.py` checks all seven score drafts: `waltz` and `waltz_complete` are 3/4 and the rest (including `night_unease`) are 4/4. `night_base` is no longer pending; `night_unease`, `memory`, `waltz` and `waltz_complete` remain listed as pending in `data/audio.json` and stay silent; earlier synthesized loops were removed. **Next in order:** request Tim's Reaper rough mix/stems for `night_unease` (from the new MIDI draft) before arranging or editing that performance. Tim accepted the P2 cut list in `FEATURES.md` on 2026-12-22. Do not substitute synthesized music while awaiting the remaining mixes and ear checks.
+**Built 2026-12-22 (places and ambience); all six music cues shipped from Tim's Reaper performances 2026-12-23; awaiting Tim's ear checks.** All map music states and area beds follow section 3 in `scripts/core/sound_rules.gd`, with per-map rules tests and the audio checker; clock tick pauses with game time; the unease layer is allowed only while something is pending and never in the lobby, owner's quarters, corridor, Undercroft or memories; the Undercroft/memories/corridor take no seasonal weather. Every P1 place sound is built and captioned (including stone, wet-stone and shingle steps, doors, Undercroft voices/notes, `floor_note`, `long_breath`, `cave_breath`, Adrian's performance, `piano_detuned`, `clock_tick`, and the season beds). The P2 cuts Tim accepted on 2026-12-22 remain listed in `FEATURES.md`. On 2026-12-23 Tim supplied his Reaper performances and masters (stems in `/home/tim/Documents/hollow hotel music/`, masters from the referenced mixing session). Final mono Vorbis game masters were made here from those sources, with provenance in `tools/audio_sources/*_reaper_master.json` and `night_base_reaper.json`: `music_day.ogg` -18.1 LUFS, -1.4 dBTP, 75.79 s (approved `hotel_day` loop); `music_night.ogg` -20.1 LUFS, -2.3 dBTP, 67.92 s; `music_night_unease.ogg` -24.0 LUFS, -9.5 dBTP, 37.92 s (52 bpm, 8-bar 4/4 draft, half `night_base`'s loop); `music_waltz.ogg` -18.5 LUFS, -1.1 dBTP, 54.33 s (true 3/4 unfinished); `music_memory.ogg` -20.0 LUFS, -2.7 dBTP, 36.57 s; `music_waltz_complete.ogg` -18.0 LUFS, -1.8 dBTP, 62.99 s (true 3/4 completed, non-looping ceremony cue with a clean ending). `python3 tools/validate_midi.py` checks all seven score drafts: `waltz` and `waltz_complete` are 3/4 and the rest (including `night_unease`) are 4/4. `python3 tools/validate_audio.py` passes with 112 files, 2.94 MB, 90 MB decoded at worst (96 MB budget); all six cues are live in `data/audio.json` with no pending entries. **Next:** Tim's listening/ear checks on the six masters (section 11), and the S4 cross-browser audio tests. No synthesized music is substituted at any point.
 
 ### S4: Final mix (part of 6f)
 **Done when:**

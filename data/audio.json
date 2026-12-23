@@ -683,28 +683,24 @@
    "rests": true
   },
   "night_base": {
-    "file": "music_night",
-    "db": -8
+   "file": "music_night",
+   "db": -8
   },
   "night_unease": {
    "file": "music_night_unease",
-   "db": -8,
-   "pending": "Tim's Reaper mix"
+   "db": -8
   },
   "memory": {
    "file": "music_memory",
-   "db": -8,
-   "pending": "Tim's Reaper rough mix and final master"
+   "db": -8
   },
   "waltz": {
    "file": "music_waltz",
-   "db": -8,
-   "pending": "Tim's Reaper rough mix and final master"
+   "db": -8
   },
   "waltz_complete": {
    "file": "music_waltz_complete",
    "db": -8,
-   "pending": "Tim's Reaper mix",
    "caption": "[The waltz, at last, complete]"
   }
  },

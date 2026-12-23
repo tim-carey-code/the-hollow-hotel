@@ -14,9 +14,14 @@ def hz(midi): return 440.0 * 2 ** ((midi - 69) / 12)
 S3_LOOPS = ['rain', 'fire', 'sea_waves', 'tide_loop', 'undercroft_drone', 'rain_indoor', 'clock_tick', 'amb_town',
             'wind_outdoor', 'snow_wind', 'birds', 'town_voices', 'gulls_loop', 'large_room', 'room_air', 'kitchen_amb',
             'draught', 'storm', 'theme_reversed']
-# music_day and music_night are Tim's Reaper performances, mixed and mastered by hand and never
-# regenerated here. The other music states stay pending until their Reaper mixes arrive.
-LOOPS = {'music_day': -18, 'music_night': -20, **{n: -23 for n in S3_LOOPS}}
+# Every music state is Tim's Reaper performance, mixed and mastered by hand, never regenerated here.
+# night_unease sits under night_base as a texture layer, so it is mastered 4 LU quieter.
+MUSIC = {'music_day': -18, 'music_night': -20, 'music_night_unease': -24,
+         'music_waltz': -18, 'music_memory': -20, 'music_waltz_complete': -18}
+# waltz_complete is a single non-looping ceremony cue; the other five loop in game.
+MUSIC_LOOPS = {'music_day', 'music_night', 'music_night_unease', 'music_waltz', 'music_memory'}
+LOOPS = {**{n: MUSIC[n] for n in MUSIC_LOOPS}, **{n: -23 for n in S3_LOOPS}}
+FULL_LENGTH = set(LOOPS) | set(MUSIC)
 STEPS = ['step_wood_%d' % i for i in range(1, 9)]
 S3_STEPS = ['step_stone_%d' % i for i in range(1, 7)] + ['step_wet_stone_%d' % i for i in range(1, 7)] + \
            ['step_shingle_%d' % i for i in range(1, 7)]
@@ -24,15 +29,15 @@ QUIET = {**{n: -20 for n in STEPS + S3_STEPS}, 'click': -20, 'page_turn': -20, '
 ONE_SHOT = -16
 PEAK = 10 ** (-1.5 / 20)   # leaves room for the encoder to stay under -1 dBTP
 
-def target(name): return LOOPS.get(name, QUIET.get(name, ONE_SHOT))
+def target(name): return MUSIC.get(name, LOOPS.get(name, QUIET.get(name, ONE_SHOT)))
 
 def loudness(path, name):
     """(LUFS, true peak dBTP). One-shots get a second of silence so short files can be measured at all."""
-    pad = '' if name in LOOPS else 'apad=pad_dur=1,'
+    pad = '' if name in FULL_LENGTH else 'apad=pad_dur=1,'
     r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', path, '-af', pad + 'ebur128=peak=true:framelog=info',
                         '-f', 'null', '-'], capture_output=True, text=True, check=True).stderr
     peak = float(re.findall(r'Peak:\s+(-?[\d.]+|-inf) dBFS', r)[-1])
-    if name in LOOPS:
+    if name in FULL_LENGTH:
         return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1]), peak
     return max(float(m) for m in re.findall(r' M:\s*(-?[\d.]+)', r)), peak
 

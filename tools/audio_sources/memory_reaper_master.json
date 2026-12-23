@@ -1,0 +1,24 @@
+{
+  "name": "memory_reaper_master",
+  "source": "Tim's memory Reaper performance (single music box), rough mix and master, supplied 2026-12-23",
+  "ear_check": "awaiting Tim final ear check",
+  "licence": "Project-owned, original performance",
+  "supplied_by": "Tim",
+  "supplied_on": "2026-12-23",
+  "format": "48 kHz stereo 24-bit WAV",
+  "source_master": {
+    "file": "tools/audio_sources/memory_reaper_master.wav",
+    "sha256": "00d918cdc2a3093ea97c4d5c21bf11c6370b46363d68ea0d16556a3f198454b5",
+    "sha256_of_ogg": "878d5559b3f0c8f21e9f2785a22e7f08e0d6d5632866aa09a5d4aa610671ba36",
+    "duration_s": 36.567875
+  },
+  "master": {
+    "file": "assets/audio/music_memory.ogg",
+    "command": "ffmpeg -y -i tools/audio_sources/memory_reaper_master.wav -af volume=1.4dB -c:a libvorbis -q:a 1 -ar 48000 -ac 1 -fflags +bitexact -flags:a +bitexact assets/audio/music_memory.ogg",
+    "lufs": -20.0,
+    "true_peak_dbtp": -2.7,
+    "duration_s": 36.567875,
+    "sha256": "878d5559b3f0c8f21e9f2785a22e7f08e0d6d5632866aa09a5d4aa610671ba36"
+  },
+  "loop": true
+}

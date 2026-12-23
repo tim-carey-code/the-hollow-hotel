@@ -47,9 +47,10 @@
   },
   "master": {
     "file": "assets/audio/music_night.ogg",
-    "command": "ffmpeg -y -i 'night_base - Master.wav' -af \"pan=mono|c0=0.5*c0+0.5*c1,volume=3.6dB,alimiter=limit=0.78:attack=2:release=100:level=false\" -c:a libvorbis -q:a 3 -ar 48000 -ac 1 -fflags +bitexact -flags:a +bitexact assets/audio/music_night.ogg",
+    "command": "ffmpeg -y -i build/audio_lab/night_base/night_base - Master.wav -af \"pan=mono|c0=0.5*c0+0.5*c1,volume=3.6dB,alimiter=limit=0.78:attack=2:release=100:level=false\" -c:a libvorbis -q:a 1 -ar 48000 -ac 1 -fflags +bitexact -flags:a +bitexact assets/audio/music_night.ogg",
     "lufs": -20.1,
-    "true_peak_dbtp": -2.0,
-    "duration_s": 67.923
+    "true_peak_dbtp": -2.3,
+    "duration_s": 67.923,
+    "sha256": "9bde1fd7a157f52e58deef8e9f77851ac5c5095271fdc5f8589f98c9cd9cc1f1"
   }
 }
