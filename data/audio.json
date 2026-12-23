@@ -684,7 +684,8 @@
   },
   "night_base": {
    "file": "music_night",
-   "db": -8
+   "db": -8,
+   "pending": "Tim's Reaper rough mix and final master"
   },
   "night_unease": {
    "file": "music_night_unease",
@@ -693,11 +694,13 @@
   },
   "memory": {
    "file": "music_memory",
-   "db": -8
+   "db": -8,
+   "pending": "Tim's Reaper rough mix and final master"
   },
   "waltz": {
    "file": "music_waltz",
-   "db": -8
+   "db": -8,
+   "pending": "Tim's Reaper rough mix and final master"
   },
   "waltz_complete": {
    "file": "music_waltz_complete",

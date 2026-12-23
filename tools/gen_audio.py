@@ -14,7 +14,9 @@ def hz(midi): return 440.0 * 2 ** ((midi - 69) / 12)
 S3_LOOPS = ['rain', 'fire', 'sea_waves', 'tide_loop', 'undercroft_drone', 'rain_indoor', 'clock_tick', 'amb_town',
             'wind_outdoor', 'snow_wind', 'birds', 'town_voices', 'gulls_loop', 'large_room', 'room_air', 'kitchen_amb',
             'draught', 'storm', 'theme_reversed']
-LOOPS = {'music_day': -18, 'music_night': -20, 'music_waltz': -18, 'music_memory': -20, **{n: -23 for n in S3_LOOPS}}
+# music_day is Tim's approved Reaper render (kept by hand, never regenerated here). The other music
+# states are pending their approved Reaper mixes and stay silent until those arrive.
+LOOPS = {'music_day': -18, **{n: -23 for n in S3_LOOPS}}
 STEPS = ['step_wood_%d' % i for i in range(1, 9)]
 S3_STEPS = ['step_stone_%d' % i for i in range(1, 7)] + ['step_wet_stone_%d' % i for i in range(1, 7)] + \
            ['step_shingle_%d' % i for i in range(1, 7)]
@@ -599,8 +601,6 @@ def jobs():
     j = {'rain': rain, 'click': click, 'pickup': pickup, 'coin': coin, 'door': door, 'sting': sting, 'fire': fire,
          'ferry_horn': ferry_horn,
          'harbour_bell': harbour_bell, 'harbour_bell_high': lambda: harbour_bell(3),
-         'music_day': lambda: music('day'), 'music_night': lambda: music('night'), 'music_memory': lambda: music('memory'),
-         'music_waltz': lambda: music('waltz'),
          'reception_bell': reception_bell, 'bell_behind': bell_behind, 'clock_half_strike': clock_half_strike,
          'clock_one': clock_one, 'piano_note_far': piano_note_far, 'piano_starts': piano_starts,
          'cupboard_latch': cupboard_latch, 'dumbwaiter': dumbwaiter, 'well_breath': well_breath,
