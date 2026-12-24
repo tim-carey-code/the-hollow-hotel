@@ -147,6 +147,7 @@ func host_evening() -> void:
 	if r["ok"]:
 		await play_if("ballroom_event")
 		Game.toast.emit(r["msg"])
+		await h.fd.serve_requests("ballroom")
 
 # ---------- generic candidate menu ----------
 
@@ -158,9 +159,13 @@ func candidate(id: String) -> void:
 	while true:
 		var opts: Array = ["Talk"]
 		var keys: Array = ["talk"]
-		if st.carrying != "":
+		if st.carrying != "" and Content.giftable(st.carrying):
 			opts.append("Give %s %s" % [Rel.first_name(id), Content.data()["items"].get(st.carrying, st.carrying)])
 			keys.append("gift")
+		var satchel_gift := Rel.satchel_gift_item(st, id)
+		if satchel_gift != "":
+			opts.append("Give %s %s" % [Rel.first_name(id), Content.data()["items"].get(satchel_gift, satchel_gift)])
+			keys.append("gift_satchel")
 		if Rel.keepsake_available(st, id):
 			opts.append("Give %s what you found" % Rel.first_name(id))
 			keys.append("keepsake")
@@ -216,6 +221,13 @@ func candidate(id: String) -> void:
 					await h._play(gid if not Content.dialogue(gid).is_empty() else "%s_gift_other" % p)
 				else:
 					await h._say(res2["msg"])
+			"gift_satchel":
+				var res3 := Rel.give_gift(st, id, satchel_gift)
+				if res3["ok"]:
+					var gid2 := "%s_gift_%s" % [p, satchel_gift]
+					await h._play(gid2 if not Content.dialogue(gid2).is_empty() else "%s_gift_other" % p)
+				else:
+					await h._say(res3["msg"])
 			"keepsake": await play_if("adr_keepsake" if id == "adrian" else p + "_keepsake")
 			"quest": await play_if(p + "_quest_start")
 			"quest_end": await play_if(p + "_quest_end")
@@ -330,12 +342,15 @@ func dumbwaiter() -> void:
 
 func stove() -> void:
 	var st := s()
-	if st.carrying != "":
-		await h._say("Your hands are full.")
+	var items: Array[String] = []
+	if Requests.wants_fetch(st, "pastry") or st.carrying == "pastry":
+		items.append("pastry")
+	if Requests.wants_fetch(st, "packed_lunch") or st.carrying == "packed_lunch":
+		items.append("packed_lunch")
+	if items.is_empty():
+		await h._say("The stove is still warm. Pastry and a packed lunch sit on the board.")
 		return
-	st.carrying = "pastry"
-	st.changed.emit()
-	Game.toast.emit("Warm pastry. Somebody might like one.")
+	await h.fd.item_menu(items, "Kitchen stove", "Warm from the oven. There is a pastry and a wrapped lunch on the board.")
 
 func dining() -> void:
 	await play_if("dinner_intro")

@@ -3,6 +3,7 @@ extends CanvasLayer
 
 signal ledger_pressed
 signal menu_pressed
+signal requests_pressed
 
 var _top: Label
 var _clock: Label
@@ -12,6 +13,10 @@ var _bottom: Label
 var _prompt: Label
 var _toast: Label
 var _toast_time := 0.0
+var _requests: Button
+var _carry: Label
+var board: RequestBoard
+var board_open := false
 
 func _ready() -> void:
 	layer = 10
@@ -41,6 +46,11 @@ func _ready() -> void:
 	_top.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_top.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	bar.add_child(_top)
+	_requests = Button.new()
+	_requests.text = "Requests (0)"
+	_requests.focus_mode = Control.FOCUS_NONE
+	_requests.pressed.connect(func() -> void: requests_pressed.emit())
+	bar.add_child(_requests)
 	for pair: Array in [["Ledger (J)", ledger_pressed], ["Menu (Esc)", menu_pressed]]:
 		var b := Button.new()
 		b.text = pair[0]
@@ -60,6 +70,15 @@ func _ready() -> void:
 	_toast.size = Vector2(624, 20)
 	_toast.add_theme_color_override("font_color", Color("#83C0BA"))
 	root.add_child(_toast)
+	_carry = Label.new()
+	_carry.position = Vector2(456, 322)
+	_carry.size = Vector2(176, 16)
+	_carry.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_carry.add_theme_color_override("font_color", Color("#E6D6B6"))
+	_carry.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_carry)
+	board = RequestBoard.new()
+	root.add_child(board)
 	Game.toast.connect(show_toast)
 
 func show_toast(text: String) -> void:
@@ -71,15 +90,35 @@ func show_toast(text: String) -> void:
 
 func update_view(map_title: String, prompt: String) -> void:
 	var s := Game.state
-	var carry := "" if s.carrying == "" else "   Carrying: %s" % Content.data()["items"][s.carrying]
+	_carry.text = "" if s.carrying == "" else "Carrying: %s" % Content.item_name(s.carrying)
 	_clock_icon.texture = _clock_icons[s.phase]
 	_clock.text = "%s %s" % [s.clock(), s.phase_name()]
 	var late := Haunting.late_now(s)
 	_clock.add_theme_color_override("font_color", Color("#E8963C") if late else Color("#F4C77D"))
 	Game.debug_world["clock_late"] = late
-	_top.text = "Day %d   Coins: %d%s   [%s]" % [s.day, s.cash, carry, map_title]
+	_top.text = "Day %d   Coins: %d   [%s]" % [s.day, s.cash, map_title]
 	_bottom.text = "Next: " + s.objective()
 	_prompt.text = prompt
+	_requests.text = "Requests (%d)" % Requests.open_count(s)
+	board.visible = board_open and not Game.busy()
+	Game.debug_world["board_open"] = board.visible
+	if board.visible:
+		board.refresh(s)
+
+func toggle_board() -> void:
+	board_open = not board_open
+	board.visible = board_open and not Game.busy()
+	if board_open:
+		Audio.sfx("board_pin")
+		board.grab_focus()
+	elif board.has_focus():
+		board.release_focus()
+
+func close_board() -> void:
+	board_open = false
+	board.visible = false
+	if board.has_focus():
+		board.release_focus()
 
 func _process(delta: float) -> void:
 	if _toast_time > 0.0:

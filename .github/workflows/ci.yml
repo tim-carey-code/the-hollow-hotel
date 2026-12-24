@@ -25,6 +25,10 @@ jobs:
           godot --headless --path . --script res://tests/run.gd
       - name: Texture check
         run: godot --headless --path . --script res://tests/check_textures.gd
+      - name: Map reachability check
+        run: godot --headless --path . --script res://tests/check_maps_reachable.gd
+      - name: Interior reachability check
+        run: godot --headless --path . --script res://tests/check_spots.gd
       - name: Art palette validation
         run: python3 tools/validate_art.py
       - name: Sound catalogue check
@@ -34,3 +38,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y ffmpeg
           pip install numpy
           python3 tools/validate_audio.py
+      - name: MIDI validation
+        run: python3 tools/validate_midi.py
+      - name: Story sheet check
+        run: python3 tools/story_sheet.py --check

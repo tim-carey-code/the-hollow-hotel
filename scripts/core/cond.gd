@@ -36,6 +36,10 @@ static func check(s: GameState, c: Variant) -> bool:
 		return Wings.restored(s, d["wing"])
 	if d.has("haunting"):
 		return Haunting.at_least(s, d["haunting"], d.get("at_least", "resolved"))
+	if d.has("story"):
+		return GuestStory.finished(s, d["story"])
+	if d.has("bottle"):
+		return s.shore.get("bottles_read", []).has(d["bottle"])
 	if d.has("rel"):
 		var r: Dictionary = Rel.v(s, d["rel"])
 		if d.has("hint"):

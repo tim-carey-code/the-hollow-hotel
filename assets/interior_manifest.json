@@ -1,0 +1,32 @@
+{
+  "inputs": {
+    "art_src/interior_kit.aseprite": "07560fe099e4c2a188a40f2e8f11ad0286dc1a765f5950edd0c1d796502c90a3",
+    "art_src/interior_kit.png": "726389b2d1c9976156b901a127b26a3ab0c9f24d4600b0c481b41156d9c8f3ed",
+    "tools/gen_art.py": "ebb72bd0697b666e120926bc8c153bfb07a228598a8e1b9c920ffc4535b277b9",
+    "tools/pixel.py": "d73d6565946e00966ffe8ed98f135d3188724e2eba6e1dd49143190a3a613758"
+  },
+  "outputs": {
+    "assets/art/bg_antique.png": "c5673adc3acb14baecd96305dbbfb853d2f03d8b0cc6c216e18cf8cf4a074c8b",
+    "assets/art/bg_ballroom.png": "7ca4ec40c2b44209f62604970f5653e1842749561a1a5f4fe97bb736b1e29496",
+    "assets/art/bg_cafe.png": "617ec5b2a974aeb06ce598c32754d1bbdf5dccb8b2bce208cab0c23086a51e29",
+    "assets/art/bg_corridor.png": "aabc7b81bbb8c50bc4522574a66377063de3fbe0089537b0288b2650da1364e9",
+    "assets/art/bg_hall.png": "26ce8da6d07839c1df49571064b883b21a2f0bafe6a26bb2be7f083daf7f2e9a",
+    "assets/art/bg_kitchen.png": "e7d89512349e4c7205987b4260858426cdbae205b11e79ed8ec0c3482cb93081",
+    "assets/art/bg_library.png": "81826b1be00405e85eb8e0d64d164f139e31271636181a110066e6a49457e959",
+    "assets/art/bg_lobby.png": "d703272066b2c2df0ce172fb32e1e5765e7260cfadc4952efde4c482a5c463bc",
+    "assets/art/bg_memory_103.png": "11b3343a39e329d3853f59a789d7f2eb99234d013499495a4fcb5ff486e68d8a",
+    "assets/art/bg_owner.png": "1661242949ad38ac5c7ec9ca0909f67cc360a515018c121059a40271689ab1a3",
+    "assets/art/bg_repair.png": "4e682544710b8a0a4a7edff8fe22968fab63bd8629e23880adcaf04434a41d25",
+    "assets/art/bg_room.png": "87d931438a7a605cd03e8a4edcf785f5c568916f0738758013fb039f9382f8ee",
+    "assets/art/bg_room_101.png": "46b67d10f7b94ec30011a31ab971563acf56003a3355dcc7f116f68f17a9ab85",
+    "assets/art/bg_room_103.png": "473fa1d2b34e3da478d15443c9706e0b3334187fb09a2fa421ca7226f9b4ddbb",
+    "assets/art/bg_room_105.png": "d11fe085a444ddc9a1eab069a8200d13db79974353f8632cff0f683bf20a0f0b",
+    "assets/art/bg_room_107.png": "47ca1aa1eed998e79547d4f64ec8f711f066aeecb2e59c2ecc590fdfab907a9a",
+    "assets/art/bg_room_109.png": "1a1f58b286ee94b755bdb060e5a5f628848fe76ee9cb2c6ae42fb8bdc9ed73ca",
+    "assets/art/bg_room_111.png": "8bba52d5157963b12439f3b26dc294734afee230bf75a5cde1ca3ea92dc265c8",
+    "assets/art/bg_undercroft.png": "053464ea34f3b64467fa329d94c6441a6a10999858ca21a2c8a5c3cb46061cfc",
+    "assets/art/bg_west.png": "707e116fe4425e4d8bc4e4c8bbc7be8601f8b53898c8ba112797ed96807b7761"
+  },
+  "source": "Aseprite atlas composited by gen_art.py",
+  "status": "draft; pending in-game and human review"
+}

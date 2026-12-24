@@ -18,10 +18,20 @@ func _initialize() -> void:
 		run_test(t)
 	for t: String in ["test_migration_v4_v5", "test_luggage_once", "test_luggage_sent_up_no_penalty", "test_no_boat_long_night",
 			"test_tide_deterministic", "test_finds_once_per_day", "test_satchel_cap", "test_bottles_read_once", "test_nell_trade",
-			"test_tip_never_affinity", "test_older_saves_reach_v5"]:
+			"test_tip_never_affinity", "test_older_saves_reach_v5", "test_migration_v5_v6", "test_lost_property",
+			"test_gift_only_giftable", "test_request_pay_once", "test_checkout_hands_over",
+			"test_request_kinds_pay_once", "test_satchel_fetch_delivery", "test_request_open_cap", "test_request_hours",
+			"test_request_unavailable", "test_wake_missed_no_penalty", "test_objective_order",
+			"test_word_unlocks", "test_no_guest_before_rumour", "test_nell_tells_once", "test_guest_pool_deterministic",
+			"test_story_beat_once", "test_story_missed_reschedule", "test_story_first_missed_waits_both_slots", "test_story_fixed_reservation_no_retry", "test_story_priority_after_candidates",
+			"test_away_pool_skips_unfinished_story", "test_visit_index_skips_story_stays",
+			"test_story_scene_survives_sleep", "test_ivy_room_101", "test_theo_stall_hours",
+			"test_guest_art_and_keepsake_furniture", "test_rejected_import_atomic"]:
 		run_test(t)
 	for t: String in ["test_prefs_file", "test_prefs_repair", "test_prefs_seeded_from_save", "test_old_save_settings", "test_voices",
 			"test_sound_music_states", "test_sound_unease_rules", "test_sound_every_map_follows_section3", "test_sound_weather_beds"]:
+		run_test(t)
+	for t: String in ["test_room_mystery_rules", "test_keeper_pages_persist", "test_conjuror_cards", "test_request_board_contrast"]:
 		run_test(t)
 	print("Results: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
@@ -43,6 +53,75 @@ func fresh() -> GameState:
 	var g := GameState.new()
 	g.new_game()
 	return g
+
+func test_room_mystery_rules() -> bool:
+	var g := fresh()
+	eq(Haunting.unlocked(g, "dog"), false, "dog waits for west wing")
+	Wings.st(g, "west_wing")["state"] = "restored"
+	eq(Haunting.unlocked(g, "dog"), true, "west wing opens dog mystery")
+	eq(Haunting.ready_for_night(g, "dog"), false, "no cue before placing lead")
+	eq(Haunting.place_memory_object(g, "dog", "bed_foot")["ok"], false, "lead needs clues")
+	for clue: String in ["dog_lead", "dog_book"]:
+		eq(Haunting.record_memory_clue(g, "dog", clue)["first"], true, clue)
+		eq(Haunting.record_memory_clue(g, "dog", clue)["first"], false, clue + " only once")
+	eq(Haunting.record_memory_clue(g, "dog", "dog_letters")["ok"], false, "letters require purchase")
+	Clock.jump(g, Balance.SHOP_OPEN)
+	var cash := g.cash
+	eq(Haunting.buy_memory_part(g, "dog_letters", "lucien")["ok"], true, "buy letters")
+	eq(Haunting.buy_memory_part(g, "dog_letters", "lucien")["ok"], false, "cannot buy letters twice")
+	eq(g.cash, cash - 15, "letters charged once")
+	eq(Haunting.place_memory_object(g, "dog", "bed_foot")["ok"], true, "place lead")
+	Clock.jump(g, Balance.NIGHT_START)
+	eq(Haunting.pending_tonight(g).has("dog"), true, "dog appears in tonight list")
+	eq(Haunting.enter(g, "dog")["ok"], true, "enter dog mystery")
+	eq(Haunting.reach_end(g, "dog")["ok"], true, "reach Bramble")
+	var wrong := Haunting.choose(g, "dog", "sit")
+	eq(wrong["ok"], false, "wrong answer rejected")
+	eq(String(wrong["msg"]).is_empty(), false, "wrong answer hints")
+	eq(Haunting.resume_point(g, "dog"), "choice", "wrong answer preserves progress")
+	eq(Haunting.choose(g, "dog", "lead")["ok"], true, "lead resolves dog mystery")
+	eq(Haunting.choose(g, "dog", "lead")["ok"], false, "no repeated reward")
+	eq(g.relics.count("bramble_tag"), 1, "one collar tag")
+	eq(g.owned_furniture.count("spaniel_portrait"), 1, "one keepsake")
+	eq(g.memory_stage, "none", "Eleanor unaffected")
+	return true
+
+func test_keeper_pages_persist() -> bool:
+	var g := fresh()
+	g.memory_stage = "resolved"
+	g.flags["seen_seafront"] = true
+	var initial := Haunting.keeper_windows(g).size()
+	g.rooms["room_103"]["condition"] = "ready"
+	Wings.st(g, "library")["state"] = "restored"
+	eq(Haunting.keeper_windows(g).size(), initial + 2, "count follows room and wing restoration")
+	Haunting.record_memory_clue(g, "keeper", "keeper_nell")
+	eq(Haunting.keeper_page_available(g, "keeper_log_1"), false, "page waits for low tide")
+	g.day += 3
+	eq(Haunting.keeper_page_available(g, "keeper_log_1"), true, "missed low tide does not lose page")
+	eq(Haunting.record_memory_clue(g, "keeper", "keeper_log_1")["ok"], true, "collect washed-up page")
+	eq(Haunting.keeper_page_available(g, "keeper_log_2"), false, "second page waits for its own tide")
+	g.day += 3
+	eq(Haunting.keeper_page_available(g, "keeper_log_2"), true, "second page persists")
+	return true
+
+func test_conjuror_cards() -> bool:
+	var g := fresh()
+	eq(Haunting.unlocked(g, "conjuror"), false, "conjuror waits for room repair")
+	g.rooms["room_111"]["condition"] = "dirty"
+	for clue: String in ["trick_ledger", "trick_teacup"]:
+		Haunting.record_memory_clue(g, "conjuror", clue)
+	eq(Haunting.open_conjuror_trunk(g)["ok"], false, "two cards insufficient")
+	Haunting.record_memory_clue(g, "conjuror", "trick_piano")
+	eq(Haunting.open_conjuror_trunk(g)["ok"], true, "three cards open trunk")
+	Haunting.record_memory_clue(g, "conjuror", "trick_poster")
+	eq(Haunting.place_memory_object(g, "conjuror", "dressing_table")["ok"], true, "deck on dressing table")
+	Clock.jump(g, Balance.NIGHT_START)
+	Haunting.enter(g, "conjuror")
+	Haunting.reach_end(g, "conjuror")
+	eq(Haunting.answer_conjuror(g, ["lantern", "silk", "dove_cage"])["ok"], false, "wrong order only hints")
+	eq(Haunting.resume_point(g, "conjuror"), "choice", "puzzle retries")
+	eq(Haunting.answer_conjuror(g, ["silk", "lantern", "dove_cage"])["ok"], true, "correct order resolves")
+	return true
 
 ## Day 1: check in Harold, deliver candle, advance to day 2 and pay out.
 func day1_to_day2(g: GameState, deliver := true) -> void:
@@ -166,6 +245,40 @@ func test_corrupt_fallback() -> bool:
 	SaveManager.delete_all()
 	return true
 
+func test_rejected_import_atomic() -> bool:
+	SaveManager.delete_all()
+	var g := fresh()
+	g.cash = 150
+	SaveManager.write(g.to_dict())
+	var slot := FileAccess.get_file_as_string(SaveManager.CURRENT)
+	var bad: Dictionary = g.to_dict()
+	bad["cash"] = 999
+	bad["guest_log"] = []
+	eq(g.from_dict(bad), false, "from_dict rejects a malformed v6 save before adopting it")
+	eq(g.cash, 150, "direct rejected load leaves live coins")
+	var parsed := SaveManager.parse(JSON.stringify(bad))
+	eq(parsed.is_empty() or not g.from_dict(parsed), true, "malformed v6 import is rejected")
+	eq(g.cash, 150, "rejected import leaves live coins")
+	eq(g.guest_log is Dictionary, true, "rejected import leaves live guest log")
+	eq(g.day, 1, "rejected import leaves live clock")
+	eq(FileAccess.get_file_as_string(SaveManager.CURRENT), slot, "rejected import leaves save slot")
+	var bad_stories: Array = [
+		{"visit": [], "again": false, "next_visit": 0, "scene": ""},
+		{"visit": 0, "again": false, "next_visit": {}, "scene": ""},
+		{"visit": -1, "again": false, "next_visit": 0, "scene": ""},
+		{"visit": 0, "again": "no", "next_visit": 0, "scene": ""},
+		{"visit": 0, "again": false, "next_visit": 0, "scene": 3},
+	]
+	for i: int in bad_stories.size():
+		var bad_story: Dictionary = g.to_dict()
+		bad_story["guest_stories"] = {"ivy_penhallow": bad_stories[i]}
+		eq(g.from_dict(bad_story), false, "malformed guest story entry %d is rejected" % i)
+		eq(SaveManager.parse(JSON.stringify(bad_story)).is_empty(), true, "malformed guest story entry %d fails import parsing" % i)
+		eq(g.guest_stories.has("ivy_penhallow"), false, "rejected guest story entry %d is not adopted" % i)
+	eq(FileAccess.get_file_as_string(SaveManager.CURRENT), slot, "rejected story import leaves save slot")
+	SaveManager.delete_all()
+	return true
+
 func test_no_softlock() -> bool:
 	# Broke player can still earn via the errand every day and a missed guest doesn't block progress.
 	var g := fresh()
@@ -184,7 +297,7 @@ func test_full_arc() -> bool:
 	var g := fresh()
 	day1_to_day2(g)                                  # day 2 morning, Harold pending
 	g.checkout("stay_1")
-	eq(g.cash, 185, "165 + 20 request")
+	eq(g.cash, 177, "165 + 12 request")
 	eq(g.repair_room("room_103")["ok"], true, "repair 103")
 	g.inspect_clue("clue_ledger"); g.inspect_clue("clue_photo")
 	eq(g.place_photo()["ok"], true, "place photo")
@@ -222,6 +335,8 @@ func test_request_objective() -> bool:
 	var o := g.objective()
 	eq(o.contains("wants a candle, not a cup of tea"), true, "wrong item is called out: " + o)
 	g.put_back_item()
+	g.clues.append("clue_ledger")
+	g.clues.append("clue_photo")
 	eq(g.objective().contains("candle shelf"), true, "request names where to find the item")
 	g.take_item("candle")
 	eq(g.objective().contains("Harold Pike in Room 101"), true, "right item names guest and room")
@@ -919,8 +1034,11 @@ func test_concierge_holds_candidates() -> bool:
 func test_second_arrival() -> bool:
 	var g := fresh()
 	g.rooms["room_107"]["condition"] = "dirty"
+	g.day = 4
+	g.memory_stage = "resolved"
 	g._start_day()
-	eq(g.arrival2["guest"] != "" and g.arrival2["guest"] != g.arrival["guest"], true, "a second, different guest is due")
+	eq(g.arrival["guest"], "ivy_penhallow", "the first arrival is Ivy's story visit")
+	eq(g.arrival2["guest"], "dorothea_pembrook", "a second, different guest is due")
 	Clock.jump(g, Balance.ARRIVAL_TIME)
 	eq(g.arrival["status"], "waiting", "first arrival is waiting at the desk")
 	eq(g.arrival2["status"], "waiting", "second arrival is waiting at the desk")
@@ -1140,7 +1258,7 @@ func test_clock_event_once() -> bool:
 func test_clock_jump_in_order() -> bool:
 	var g := fresh()
 	eq(Clock.shop_open(g), false, "shops closed at 07:00")
-	eq(Clock.jump(g, 21 * 60)["events"], ["shop_open", "boat", "arrivals", "evening", "shop_close", "night"], "normal day's events are chronological")
+	eq(Clock.jump(g, 21 * 60)["events"], ["shop_open", "boat", "arrivals", "asks_afternoon", "evening", "shop_close", "asks_evening", "night"], "normal day's events are chronological")
 	eq(g.arrival["status"], "waiting", "unseated guest remains through 21:00")
 	eq(Clock.jump(g, 22 * 60)["events"], ["guest_leaves"], "the guest leaves at 22:00, not nightfall")
 	var lantern := fresh()
@@ -1148,7 +1266,7 @@ func test_clock_jump_in_order() -> bool:
 	lantern._start_day()
 	eq(Clock.jump(lantern, 9 * 60)["events"], ["shop_open"], "shops open at 09:00")
 	eq(Clock.shop_open(lantern), true, "shop query opens on the boundary")
-	eq(Clock.jump(lantern, 22 * 60 + 59)["events"], ["boat", "arrivals", "evening", "night", "guest_leaves"], "festival skips the usual closing event")
+	eq(Clock.jump(lantern, 22 * 60 + 59)["events"], ["boat", "arrivals", "asks_afternoon", "evening", "asks_evening", "night", "guest_leaves"], "festival skips the usual closing event")
 	eq(Clock.shop_open(lantern), true, "Lantern Festival shops still open at 22:59")
 	eq(Clock.where(lantern, "lucien").get("map", ""), "antique", "festival extends the shopkeeper's schedule")
 	eq(Clock.tick(lantern, 1)["events"], ["festival_shop_close", "late"], "festival shops close at exactly 23:00, then the haunt warning passes")
@@ -1280,8 +1398,8 @@ func _without_luggage(a: Dictionary) -> Dictionary:
 
 func test_migration_v3_v4() -> bool:
 	for row: Array in [["morning", 480, []], ["waiting", 720, ["shop_open"]],
-			["night_haunt", 1260, ["shop_open", "boat", "arrivals", "evening", "shop_close", "night"]],
-			["midgame", 1020, ["shop_open", "boat", "arrivals", "evening"]]]:
+			["night_haunt", 1260, ["shop_open", "boat", "arrivals", "asks_afternoon", "evening", "shop_close", "asks_evening", "night"]],
+			["midgame", 1020, ["shop_open", "boat", "arrivals", "asks_afternoon", "evening"]]]:
 		var id: String = row[0]
 		var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/save_v3_%s.json" % id))
 		eq(int(raw["version"]), 3, id + " is a historical v3 save")
@@ -1333,9 +1451,15 @@ func sim_arrivals(g: GameState) -> void:
 			g.assign_guest(ready[0], slot)
 	for sid: String in g.stays:
 		var st: Dictionary = g.stays[sid]
-		if st["status"] == "active" and not st["request_done"] and g.carrying == "":
-			g.take_item(st["request_item"])
-			g.deliver_item(st["room"])
+		if st["status"] == "active" and g.carrying == "":
+			for entry: Dictionary in st.get("requests", []):
+				if not Requests.OPEN_STATES.has(entry.get("state", "")):
+					continue
+				var req := Requests.def(entry.get("id", ""))
+				if req.get("kind", "") == "fetch":
+					g.take_item(req.get("item", ""))
+					g.deliver_item(st["room"])
+					break
 	g.carrying = ""
 
 func sim_spend(g: GameState) -> void:
@@ -1693,8 +1817,8 @@ func test_haunt_objective_tonight() -> bool:
 	_haunt_world(g, "piano")
 	Clock.jump(g, Balance.ARRIVAL_TIME)
 	g.assign_guest("room_101")
-	eq(g.objective().contains("would like"), true, "by day the request leads")
-	eq(g.objective().contains("Tonight from 21:00"), false, "a request still outranks the day line")
+	eq(g.objective().contains("Tonight from 21:00"), true, "by day tonight's haunting leads")
+	eq(g.objective().contains("would like"), false, "the day line outranks an ordinary request")
 	Clock.jump(g, Balance.NIGHT_START - 1)
 	Clock.jump(g, Balance.NIGHT_START)
 	eq(g.open_requests().is_empty(), false, "the request is still open")
@@ -1745,7 +1869,8 @@ func test_room_103_occupied_waits() -> bool:
 	Clock.jump(g, Balance.ARRIVAL_TIME)
 	eq(g.assign_guest("room_103")["ok"], true, "a guest takes Room 103")
 	for sid: String in g.stays:
-		g.stays[sid]["request_done"] = true   # the occupied-room line is for a quiet night
+		for entry: Dictionary in g.stays[sid].get("requests", []):
+			entry["state"] = "done"   # the occupied-room line is for a quiet night
 	Clock.jump(g, Balance.NIGHT_START)
 	eq(g.haunt_tonight, true, "the cue is set")
 	eq(g.can_enter_memory(), false, "but the room is occupied")
@@ -1864,7 +1989,7 @@ func test_migration_v4_v5() -> bool:
 		eq(GameState.validate(migrated), "", id + " migrates to v5 and validates")
 		var g := GameState.new()
 		eq(g.from_dict(migrated), true, id + " loads")
-		eq(g.to_dict()["version"], 5, id + " resaves at v5")
+		eq(g.to_dict()["version"], Balance.SAVE_VERSION, id + " resaves at the current version")
 		eq(g.satchel, {}, id + " starts with an empty satchel")
 		eq(g.shore["bottles_read"], [], id + " has read no bottles")
 		eq(String(g.arrival.get("luggage", "x")), "", id + " migrated guest has no luggage on the quay")
@@ -2132,7 +2257,7 @@ func test_prefs_seeded_from_save() -> bool:
 	return true
 
 func test_old_save_settings() -> bool:
-	eq(Balance.SAVE_VERSION, 5, "S1 does not change the save version")
+	eq(Balance.SAVE_VERSION, 6, "version 6 for requests")
 	var d := fresh().to_dict()
 	d["settings"] = {"reduce_flashes": true, "captions": false, "clock_speed": "relaxed"}
 	var g := GameState.new()
@@ -2299,4 +2424,828 @@ func test_sound_weather_beds() -> bool:
 	g.memory_stage = "resolved"
 	var full := float(SoundRules.map_beds("room_103", g, cat).get("rain_indoor"))
 	eq(is_equal_approx(full - thin, 4.0), true, "Room 103's rain is thinner until Eleanor is at peace")
+	return true
+
+# ======================= Phase 6d: requests and hands =======================
+
+
+## A bare stay with hand-picked requests, for testing one rule at a time.
+func req_stay(g: GameState, ids: Array, guest := "margaret_soames", day := 1) -> Dictionary:
+	var st := {"guest": guest, "room": "room_101", "checkin_day": day, "checkout_day": day + 1,
+		"matched": true, "requests": [], "paid": false, "status": "active"}
+	for id: Variant in ids:
+		st["requests"].append({"id": String(id), "state": "open"})
+	g.stays["req_%d" % (g.stays.size() + 1)] = st
+	return st
+
+
+func test_migration_v5_v6() -> bool:
+	for f: String in ["save_v5_morning", "save_v5_waiting", "save_v5_open_request", "save_v5_checkout_due", "save_v5_night_haunt", "save_v5_satchel"]:
+		var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/%s.json" % f))
+		eq(int(raw["version"]), 5, f + " is a real v5 save")
+		var migrated := SaveManager.migrate(raw.duplicate(true))
+		eq(GameState.validate(migrated), "", f + " migrates to v6 and validates")
+		eq(int(migrated["version"]), 6, f + " is version 6")
+		var g := GameState.new()
+		eq(g.from_dict(migrated), true, f + " loads")
+		eq(int(g.to_dict()["version"]), Balance.SAVE_VERSION, f + " resaves at the current version")
+		eq(g.day, int(raw["day"]), f + " keeps day")
+		eq(g.cash, int(raw["cash"]), f + " keeps cash")
+		eq(g.guest_stories, {}, f + " starts with no story record")
+		eq(g.lost_property, [], f + " starts with an empty lost property box")
+		for k: String in ["guest_stories", "lost_property", "guest_log"]:
+			eq(g.to_dict().has(k), true, f + " saves " + k)
+		if f == "save_v5_open_request":
+			eq(g.stays["stay_1"]["requests"], [{"id": "har_candle", "state": "open"}], "v5 open request becomes an open v6 request")
+			eq(g.stays["stay_1"].has("request_item"), false, "old request item is gone")
+			eq(g.stays["stay_1"].has("request_done"), false, "old request flag is gone")
+			eq(g.guest_log.get("harold_pike", 0), 1, "guest log filled from check-in days")
+		if f == "save_v5_checkout_due":
+			eq(Requests.entry(g.stays["stay_1"], "har_candle").get("state", ""), "open", "v5 leaving guest keeps the open request until checkout")
+		if f == "save_v5_night_haunt":
+			eq(g.fired_today.has("asks_afternoon"), true, "the 16:00 hour is marked passed")
+			eq(g.fired_today.has("asks_evening"), true, "the 19:00 hour is marked passed")
+			var before := g.fired_today.size()
+			Clock.jump(g, g.minute)
+			eq(g.fired_today.size(), before, "loading does not replay the new hours")
+		if f == "save_v5_satchel":
+			for item: String in raw.get("satchel", {}):
+				eq(int(g.satchel.get(item, -1)), int(raw["satchel"][item]), "satchel find kept: " + item)
+			eq(g.shore, raw.get("shore", {}), "shore record is kept")
+	return true
+
+func test_lost_property() -> bool:
+	var g := fresh()
+	eq(g.leave_in_lost_property()["ok"], false, "empty hands have nothing to leave")
+	eq(g.take_from_lost_property("candle")["ok"], false, "the box starts empty")
+	g.carrying = "luggage"
+	eq(g.leave_in_lost_property()["ok"], false, "suitcases do not go in lost property")
+	eq(g.put_back_item()["ok"], false, "and they still go back on the trolley")
+	g.carrying = ""
+	for item: String in ["candle", "tea", "fish", "book", "blanket"]:
+		eq(g.take_item(item)["ok"], true, "pick up " + item)
+		eq(g.leave_in_lost_property()["ok"], true, "leave %s in lost property" % item)
+		eq(g.carrying, "", "hands are free after leaving " + item)
+		eq(g.lost_property.has(item), true, "lost property holds " + item)
+	eq(g.take_item("candle")["ok"], true, "pick up another candle")
+	eq(g.leave_in_lost_property()["ok"], false, "lost property holds one of each item")
+	eq(g.carrying, "candle", "refused deposit leaves the item in hand")
+	eq(g.put_back_item()["ok"], true, "any other item can be put back")
+	eq(g.carrying, "", "hands are free again")
+	eq(g.lost_property.size(), 5, "the box keeps one of each item")
+	eq(g.take_from_lost_property("fish")["ok"], true, "take one item back")
+	eq(g.carrying, "fish", "the item is in hand")
+	eq(g.lost_property.has("fish"), false, "and has left the box")
+	eq(g.take_from_lost_property("tea")["ok"], false, "cannot take a second item with full hands")
+	eq(g.take_from_lost_property("not_an_item")["ok"], false, "unknown items are refused")
+	return true
+
+func test_gift_only_giftable() -> bool:
+	var g := fresh()
+	viv_stay(g)
+	g.carrying = "luggage"
+	eq(Rel.give_gift(g, "vivienne")["ok"], false, "a suitcase cannot be given as a present")
+	eq(g.carrying, "luggage", "the refused suitcase stays in hand")
+	g.carrying = "blanket"
+	eq(Rel.give_gift(g, "vivienne")["ok"], false, "items off the giftable list cannot be given")
+	eq(g.carrying, "blanket", "the refused blanket stays in hand")
+	g.carrying = "book"
+	eq(Rel.give_gift(g, "vivienne")["ok"], true, "a giftable item can be given")
+	eq(g.carrying, "", "the gift leaves the hand")
+	# Satchel finds given to the candidate who likes them.
+	var m := fresh()
+	stay_with(m, "morgan")
+	m.satchel = {"sea_glass": 1, "driftwood": 1}
+	var r := Rel.give_gift(m, "morgan", "sea_glass")
+	eq(r["ok"], true, "Morgan accepts sea glass from the satchel")
+	eq(r.get("item", ""), "sea_glass", "the satchel gift is named")
+	eq(m.satchel.has("sea_glass"), false, "the sea glass is spent")
+	eq(m.satchel.get("driftwood", 0), 1, "other finds are untouched")
+	# A refused gift does not use the daily allowance, and a second proper gift that day is refused.
+	eq(Rel.give_gift(g, "vivienne")["ok"], false, "only one gift a day")
+	g.carrying = "tea"
+	eq(Rel.give_gift(g, "vivienne")["ok"], false, "a proper second gift is refused too")
+	return true
+
+func test_request_pay_once() -> bool:
+	var g := fresh()
+	Clock.jump(g, Balance.ARRIVAL_TIME)
+	var r := g.assign_guest("room_101")
+	eq(r["ok"], true, "Harold checks in")
+	var stay: Dictionary = g.stays[r["stay_id"]]
+	eq(stay["requests"], [{"id": "har_candle", "state": "open"}], "one request opens at check-in")
+	eq(Requests.first_open(stay).get("id", ""), "har_candle", "the open request is the candle")
+	eq(g.cash, 100, "no pay before delivering")
+	eq(g.take_item("candle")["ok"], true, "pick up the candle")
+	var d := g.deliver_item("room_101")
+	eq(d["ok"], true, "candle delivered")
+	eq(int(d.get("paid", 0)), 12, "a request pays 12")
+	eq(g.cash, 112, "cash rises by 12")
+	eq(Requests.entry(stay, "har_candle").get("state", ""), "done", "the request is done")
+	eq(g.deliver_item("room_101")["ok"], false, "delivering again is refused")
+	eq(g.cash, 112, "no second payment")
+	var h := _reload(g)
+	eq(h.cash, 112, "cash survives reload")
+	eq(Requests.entry(h.stays[r["stay_id"]], "har_candle").get("state", ""), "done", "done survives reload")
+	h.carrying = "candle"
+	eq(h.deliver_item("room_101")["ok"], false, "a done request cannot be paid after reload")
+	eq(h.cash, 112, "still no second payment")
+	# The stay settles without paying the request again.
+	g.advance_phase(); g.advance_phase()
+	g.sleep()
+	var c := g.checkout(r["stay_id"])
+	eq(c["ok"], true, "checkout succeeds")
+	eq(g.cash, 177, "stay 65 + request 12 on top of 100")
+	eq(int(c.get("handover", 0)), 0, "no hand-over pay for a done request")
+	return true
+
+func test_checkout_hands_over() -> bool:
+	# Their thing left in lost property is handed over and paid when the bill settles.
+	var g := fresh()
+	Clock.jump(g, Balance.ARRIVAL_TIME)
+	var a := g.assign_guest("room_101")
+	eq(g.take_item("candle")["ok"], true, "pick up the candle")
+	eq(g.leave_in_lost_property()["ok"], true, "leave it in lost property")
+	g.advance_phase(); g.advance_phase()
+	g.sleep()
+	var r := g.checkout(a["stay_id"])
+	eq(r["ok"], true, "guest checks out")
+	eq(int(r.get("handover", 0)), 12, "lost property hand-over pays the request")
+	eq(g.cash, 177, "100 + 65 stay + 12 request")
+	eq(g.lost_property, [], "the candle has gone with the guest")
+	eq(Requests.entry(g.stays[a["stay_id"]], "har_candle").get("state", ""), "done", "the request is done")
+	# Their thing carried in hand is handed over and paid too.
+	var h := fresh()
+	Clock.jump(h, Balance.ARRIVAL_TIME)
+	var b := h.assign_guest("room_101")
+	h.take_item("candle")
+	h.advance_phase(); h.advance_phase()
+	h.sleep()
+	var r2 := h.checkout(b["stay_id"])
+	eq(r2["ok"], true, "second guest checks out")
+	eq(int(r2.get("handover", 0)), 12, "hand-over from your hands pays the request")
+	eq(h.carrying, "", "the candle leaves your hands")
+	eq(h.cash, 177, "same total from the hand")
+	# Nothing of theirs to hand over: nothing paid, nothing penalised.
+	var k := fresh()
+	Clock.jump(k, Balance.ARRIVAL_TIME)
+	var c := k.assign_guest("room_101")
+	k.advance_phase(); k.advance_phase()
+	k.sleep()
+	var r3 := k.checkout(c["stay_id"])
+	eq(r3["ok"], true, "third guest checks out empty-handed")
+	eq(int(r3.get("handover", 0)), 0, "no hand-over pay")
+	eq(k.cash, 165, "stay only, no penalty")
+	eq(Requests.entry(k.stays[c["stay_id"]], "har_candle").get("state", ""), "missed", "ignored request is missed")
+	return true
+
+
+func test_request_kinds_pay_once() -> bool:
+	# One of each kind pays once; a second attempt refuses and pays nothing.
+	var g := fresh()
+	Clock.jump(g, Balance.ARRIVAL_TIME)
+	var ws := req_stay(g, ["har_wake"], "harold_pike")
+	g.day = 2
+	g.minute = 7 * 60 + 30
+	var c := g.cash
+	var r := Requests.knock(g, ws, "har_wake")
+	eq(r.get("ok", false), true, "wake knock accepted in the morning")
+	eq(int(r.get("paid", 0)), Requests.reward_for("har_wake"), "wake pays its reward")
+	eq(Requests.knock(g, ws, "har_wake").get("ok", false), false, "a second knock is refused")
+	eq(g.cash, c + Requests.reward_for("har_wake"), "wake paid exactly once")
+
+	var p := fresh()
+	Clock.jump(p, Balance.ARRIVAL_TIME)
+	var ps := req_stay(p, ["mar_post"])
+	eq(Requests.take_letter(p, ps, "mar_post").get("ok", false), true, "letter taken")
+	eq(p.carrying, "letter", "letter is in hand")
+	eq(Requests.post_letter(p).get("ok", false), true, "letter posted with boat in")
+	eq(p.carrying, "", "posting empties the hand")
+	eq(Requests.entry(ps, "mar_post").get("state", ""), "ready", "post waits for the guest")
+	var pc := p.cash
+	var pt := Requests.tell_done(p, ps, "mar_post")
+	eq(pt.get("ok", false), true, "posted letter told to the guest")
+	eq(int(pt.get("paid", 0)), Requests.reward_for("mar_post"), "post pays its reward")
+	eq(Requests.tell_done(p, ps, "mar_post").get("ok", false), false, "post cannot be told twice")
+	eq(p.cash, pc + Requests.reward_for("mar_post"), "post paid once")
+
+	var rg := fresh()
+	var rs := req_stay(rg, ["theo_afternoon"], "theo_lark")
+	var opts: Array = Requests.def("theo_afternoon")["options"]
+	var wrong := -1
+	var right := -1
+	for i: int in opts.size():
+		if bool(opts[i].get("right", false)):
+			right = i
+		elif wrong < 0:
+			wrong = i
+	var wr := Requests.recommend(rg, rs, "theo_afternoon", wrong)
+	eq(wr.get("ok", false), true, "wrong advice is accepted as a hint")
+	eq(wr.get("right", true), false, "wrong advice says it is wrong")
+	eq(Requests.entry(rs, "theo_afternoon").get("state", ""), "open", "wrong advice keeps the request open")
+	eq(rg.cash, 100, "wrong advice pays nothing")
+	var rc := rg.cash
+	var rr := Requests.recommend(rg, rs, "theo_afternoon", right)
+	eq(rr.get("ok", false), true, "right advice accepted")
+	eq(rr.get("right", false), true, "right advice marked right")
+	eq(int(rr.get("paid", 0)), Requests.reward_for("theo_afternoon"), "recommend pays")
+	eq(Requests.recommend(rg, rs, "theo_afternoon", right).get("ok", false), false, "recommend cannot pay twice")
+	eq(rg.cash, rc + Requests.reward_for("theo_afternoon"), "recommend paid once")
+
+	var mg := fresh()
+	var ms := req_stay(mg, ["ivy_bench"], "ivy_penhallow")
+	mg.minute = 16 * 60
+	eq(Requests.meet_now(mg, ms, "ivy_bench").get("ok", false), false, "too early to meet")
+	mg.minute = 17 * 60 + 30
+	eq(Requests.meet_now(mg, ms, "ivy_bench").get("ok", false), false, "meeting needs the tea")
+	mg.carrying = "tea"
+	var mc := mg.cash
+	var mr := Requests.meet_now(mg, ms, "ivy_bench")
+	eq(mr.get("ok", false), true, "meeting accepted with tea at the right hour")
+	eq(int(mr.get("paid", 0)), Requests.reward_for("ivy_bench"), "meet pays")
+	eq(String(mr.get("scene", "")), "ivy_3_bench", "the bench meet hands back its story scene")
+	eq(mg.carrying, "", "meeting spends the tea")
+	eq(Requests.meet_now(mg, ms, "ivy_bench").get("ok", false), false, "meet cannot pay twice")
+	eq(mg.cash, mc + Requests.reward_for("ivy_bench"), "meet paid once")
+
+	var sg := fresh()
+	var ss := req_stay(sg, ["bas_dinner"], "basil_crump")
+	sg.minute = 16 * 60
+	eq(Requests.service_ran(sg, "dinner").get("ok", false), false, "dinner does not pay before its window")
+	sg.minute = 18 * 60
+	var sr := Requests.service_ran(sg, "dinner")
+	eq(sr.get("ok", false), true, "dinner service in its window pays")
+	eq(int(sr.get("paid", 0)), Requests.reward_for("bas_dinner"), "service meet pays reward")
+	eq(Requests.service_ran(sg, "dinner").get("ok", false), false, "service meet pays once")
+	eq(sg.cash, 100 + Requests.reward_for("bas_dinner"), "service meet paid exactly once")
+
+	var fg := fresh()
+	var fs := req_stay(fg, ["mar_thimble"], "margaret_soames")
+	eq(Requests.take_lost(fg, fs, "mar_thimble").get("ok", false), true, "lost item picked up")
+	eq(Requests.entry(fs, "mar_thimble").get("state", ""), "taken", "lost item marked taken")
+	eq(Requests.take_lost(fg, fs, "mar_thimble").get("ok", false), false, "lost item cannot be picked up twice")
+	fg.carrying = "thimble"
+	var fc := fg.cash
+	var fr := Requests.deliver(fg, fs, "thimble")
+	eq(fr.get("ok", false), true, "found item delivered")
+	eq(int(fr.get("paid", 0)), Requests.reward_for("mar_thimble"), "find pays")
+	eq(Requests.deliver(fg, fs, "thimble").get("ok", false), false, "find cannot pay twice")
+	eq(fg.cash, fc + Requests.reward_for("mar_thimble"), "find paid once")
+
+	var lg := fresh()
+	var ls := req_stay(lg, ["ivy_initials"], "ivy_penhallow")
+	eq(Requests.look_at(lg, ls, "ivy_initials").get("ok", false), true, "look-at accepted")
+	eq(Requests.entry(ls, "ivy_initials").get("state", ""), "ready", "look-at waits for telling")
+	var lc := lg.cash
+	var lr := Requests.tell_done(lg, ls, "ivy_initials")
+	eq(lr.get("ok", false), true, "look-at told done")
+	eq(int(lr.get("paid", 0)), Requests.reward_for("ivy_initials"), "look-at pays")
+	eq(Requests.tell_done(lg, ls, "ivy_initials").get("ok", false), false, "look-at cannot pay twice")
+	eq(lg.cash, lc + Requests.reward_for("ivy_initials"), "look-at paid once")
+	return true
+
+func test_satchel_fetch_delivery() -> bool:
+	var g := fresh()
+	var stay := req_stay(g, ["har_feather"], "harold_pike")
+	g.satchel["gull_feather"] = 1
+	var before := g.cash
+	var r := Requests.deliver_from_satchel(g, stay)
+	eq(r.get("ok", false), true, "satchel fetch accepted")
+	eq(int(r.get("paid", 0)), Requests.reward_for("har_feather"), "satchel fetch pays its reward")
+	eq(g.satchel.get("gull_feather", 0), 0, "satchel fetch consumes the feather")
+	eq(g.cash, before + Requests.reward_for("har_feather"), "satchel fetch paid once")
+	eq(Requests.entry(stay, "har_feather").get("state", ""), "done", "satchel fetch closes the request")
+	eq(Requests.deliver_from_satchel(g, stay).get("ok", false), false, "satchel fetch cannot pay twice")
+	var find := req_stay(g, ["mar_thimble"], "margaret_soames")
+	g.satchel["thimble"] = 1
+	var fr := Requests.deliver_from_satchel(g, find)
+	eq(fr.get("ok", false), true, "satchel find accepted")
+	eq(g.satchel.get("thimble", 0), 0, "satchel find consumes the thimble")
+	return true
+
+
+func test_request_open_cap() -> bool:
+	var g := fresh()
+	Clock.jump(g, Balance.ARRIVAL_TIME)
+	g.arrival["status"] = "none"
+	var st := {"guest": "margaret_soames", "room": "room_101", "checkin_day": 1, "checkout_day": 2,
+		"matched": true, "paid": false, "status": "active", "requests": [
+			{"id": "har_candle", "state": "waiting"},
+			{"id": "mar_tea", "state": "waiting"},
+			{"id": "osw_tea", "state": "waiting"}]}
+	g.stays["cap"] = st
+	Requests.refresh(g, "asks_afternoon")
+	eq(Requests.entry(st, "har_candle").get("state", ""), "open", "first waiting request opens")
+	eq(Requests.entry(st, "mar_tea").get("state", ""), "open", "second waiting request opens")
+	eq(Requests.entry(st, "osw_tea").get("state", ""), "waiting", "third waits at the cap")
+	eq(Requests.open_count(g), Balance.REQUEST_OPEN_CAP, "hotel-wide cap is respected")
+	# A wake-up call is not a request and does not wait for a slot.
+	st["requests"].append({"id": "har_wake", "state": "waiting"})
+	Requests.refresh(g, "asks_afternoon")
+	eq(Requests.entry(st, "har_wake").get("state", ""), "open", "wake-up bypasses the cap")
+	eq(Requests._open_count(g), Balance.REQUEST_OPEN_CAP, "wake-up is not counted toward the cap")
+	return true
+
+
+func test_request_hours() -> bool:
+	var g := fresh()
+	Clock.jump(g, Balance.ARRIVAL_TIME)
+	g.arrival["status"] = "none"
+	var st := {"guest": "margaret_soames", "room": "room_101", "checkin_day": 1, "checkout_day": 2,
+		"matched": true, "paid": false, "status": "active", "requests": [
+			{"id": "har_candle", "state": "waiting"},
+			{"id": "theo_afternoon", "state": "waiting"},
+			{"id": "mar_post", "state": "waiting"},
+			{"id": "har_wake", "state": "waiting"}]}
+	g.stays["hours"] = st
+	g.minute = Balance.NIGHT_START
+	Requests.refresh(g, "asks_evening")
+	eq(Requests.entry(st, "har_candle").get("state", ""), "waiting", "fetch waits overnight, not opened at 21:00")
+	eq(Requests.entry(st, "theo_afternoon").get("state", ""), "dropped", "recommend window is gone at 21:00")
+	eq(Requests.entry(st, "mar_post").get("state", ""), "dropped", "unasked post is dropped at 21:00")
+	eq(Requests.entry(st, "har_wake").get("state", ""), "waiting", "wake-up waits for the morning")
+	# Next morning: fetch and wake-up open at 07:00; the rest are gone.
+	g.day = 2
+	g.minute = Balance.DAY_START
+	Requests.refresh(g, "asks_morning")
+	eq(Requests.entry(st, "har_candle").get("state", ""), "open", "fetch opens at 07:00 next day")
+	eq(Requests.entry(st, "har_wake").get("state", ""), "open", "wake-up opens at 07:00 next day")
+	eq(Requests.entry(st, "theo_afternoon").get("state", ""), "dropped", "recommend stays dropped")
+	eq(Requests.entry(st, "mar_post").get("state", ""), "dropped", "post stays dropped")
+	# Late check-in at night may still ask.
+	var h := fresh()
+	Clock.jump(h, Balance.ARRIVAL_TIME)
+	h.arrival["status"] = "none"
+	h.day = 1
+	h.minute = Balance.NIGHT_START + 20
+	var hs := {"guest": "margaret_soames", "room": "room_103", "checkin_day": 1, "checkout_day": 2,
+		"matched": true, "paid": false, "status": "active", "requests": [
+			{"id": "har_candle", "state": "waiting"}]}
+	h.stays["late"] = hs
+	Requests.refresh(h, "checkin")
+	eq(Requests.entry(hs, "har_candle").get("state", ""), "open", "late check-in may still open a fetch")
+	return true
+
+
+func test_request_unavailable() -> bool:
+	# On the Long Night the boat does not run: post and boat-dependent asks stay closed.
+	var g := fresh()
+	g.day = 48
+	eq(Calendar.festival(48), "long_night", "day 48 is the Long Night")
+	g.minute = Balance.ARRIVAL_TIME
+	eq(Requests._askable(g, "mar_post"), false, "post is unaskable on the Long Night")
+	eq(Requests._askable(g, "osw_paper"), false, "needs_boat fetch is unaskable on the Long Night")
+	eq(Requests._askable(g, "har_candle"), true, "ordinary fetch is still askable inside")
+	return true
+
+
+func test_wake_missed_no_penalty() -> bool:
+	var g := fresh()
+	var st := req_stay(g, ["har_wake"], "harold_pike")
+	g.day = 2
+	g.minute = Balance.WAKE_END
+	var c := g.cash
+	Requests.refresh(g, "asks_morning")
+	eq(Requests.entry(st, "har_wake").get("state", ""), "missed", "no knock by 09:00 is missed")
+	eq(g.cash, c, "a missed wake-up call costs no coins")
+	return true
+
+
+func test_objective_order() -> bool:
+	# Walk the priority list in section 8.
+	# Wake-up call leads even a waiting guest at the desk.
+	var w := fresh()
+	_haunt_world(w, "piano")
+	Clock.jump(w, Balance.ARRIVAL_TIME)
+	req_stay(w, ["har_wake"], "harold_pike", 1)
+	w.day = 2
+	w.minute = 7 * 60 + 30
+	eq(w.objective().contains("Knock at"), true, "wake-up call leads: " + w.objective())
+	# Desk before tonight's haunting.
+	var d := fresh()
+	_haunt_world(d, "piano")
+	Clock.jump(d, Balance.ARRIVAL_TIME)
+	eq(d.objective().contains("waiting"), true, "waiting guest leads tonight's haunting")
+	d.assign_guest("room_101")
+	eq(d.objective().contains("Tonight from 21:00"), true, "tonight's haunting follows the desk")
+	# Haunting before what's in your hands.
+	d.take_item("tea")
+	eq(d.objective().contains("Tonight from 21:00"), true, "tonight's haunting outranks a held item")
+	# Hands before urgent/story.
+	var h := fresh()
+	h.memory_stage = "resolved"
+	req_stay(h, ["har_candle"], "harold_pike")
+	h.carrying = "tea"
+	eq(h.objective().contains("candle") and h.objective().contains("tea"), true, "wrong held item is called out first")
+	h.carrying = "candle"
+	eq(h.objective().contains("Harold Pike"), true, "right held item names the guest")
+	# An urgent request before the main story.
+	var u := fresh()
+	Clock.jump(u, Balance.ARRIVAL_TIME)
+	u.arrival["status"] = "none"
+	req_stay(u, ["theo_afternoon"], "theo_lark")
+	u.minute = 15 * 60
+	eq(u.objective().contains("Read the guest ledger"), true, "main story beats a non-urgent request")
+	u.minute = 17 * 60 + 30
+	eq(u.objective().contains("Hurry"), true, "a request under two hours leads the main story")
+	# Main story before any other request.
+	var m := fresh()
+	Clock.jump(m, Balance.ARRIVAL_TIME)
+	m.arrival["status"] = "none"
+	req_stay(m, ["har_candle"], "harold_pike")
+	eq(m.objective().contains("Read the guest ledger"), true, "main story beats an ordinary request")
+	m.clues.append("clue_ledger")
+	m.clues.append("clue_photo")
+	eq(m.objective().contains("candle"), true, "ordinary request follows main story")
+	# Housekeeping after requests.
+	var k := fresh()
+	Clock.jump(k, Balance.ARRIVAL_TIME)
+	k.arrival["status"] = "none"
+	k.clues.append("clue_ledger")
+	k.clues.append("clue_photo")
+	k.rooms["room_105"]["condition"] = "dirty"
+	eq(k.objective().contains("Clean Room 105"), true, "housekeeping is reached when nothing else asks")
+	req_stay(k, ["har_candle"], "harold_pike")
+	eq(k.objective().contains("candle") and not k.objective().contains("Clean Room 105"), true, "a request beats housekeeping")
+	return true
+
+
+func test_word_unlocks() -> bool:
+	var g := fresh()
+	eq(Word.all_true(g).is_empty(), true, "nothing true at the start")
+	eq(Word.unlocked(g, "dorothea_pembrook"), false, "Eleanor's rumour has not started")
+	g.memory_stage = "resolved"
+	eq(Word.unlocked(g, "dorothea_pembrook"), true, "Eleanor's memory unlocks Dorothea")
+	eq(Word.line_of(g, Word.all_true(g)[0]).contains("forty years"), true, "the rumour names the letter")
+	g.hauntings["porter"] = {"stage": "resolved", "choice": "stay", "tonight": false}
+	for r: Dictionary in Word.all_true(g):
+		if String(r.get("id", "")) == "porter":
+			eq(Word.line_of(g, r).contains("still does his rounds"), true, "Porter's rumour follows the choice")
+			eq((r.get("unlocks", []) as Array).has("silas_wren"), true, "Porter's rumour unlocks Silas")
+			eq(Word.unlocked(g, "silas_wren"), true, "Silas can come once the Porter is free")
+	g.hauntings["piano"] = {"stage": "resolved", "choice": "", "tonight": false}
+	eq(Word.unlocked(g, "agnes_thrale"), true, "the piano unlocks Agnes")
+	eq(Word.unlocked(g, "rosalind_kemp"), false, "the keeper is still locked")
+	return true
+
+func test_no_guest_before_rumour() -> bool:
+	var g := fresh()
+	g.day = 6
+	g.relationships.clear()
+	for id: String in ["ivy_penhallow", "theo_lark", "harold_pike"]:
+		g.guest_stories[id] = {"visit": 3, "again": false, "next_visit": 0, "scene": ""}
+	var before := Guests.for_day(g, 6, 1)
+	eq(before != "dorothea_pembrook", true, "Dorothea does not arrive before the rumour")
+	g.memory_stage = "resolved"
+	var after := Guests.for_day(g, 6, 1)
+	eq(after, "dorothea_pembrook", "Dorothea arrives once Eleanor's story is out")
+	return true
+
+func test_nell_tells_once() -> bool:
+	var g := fresh()
+	g.memory_stage = "resolved"
+	g.hauntings["piano"] = {"stage": "resolved", "choice": "", "tonight": false}
+	var first := Shore.nell_gossip(g)
+	eq(first.contains("forty years"), true, "Nell's first rumour is Eleanor's")
+	eq(Word.heard(g, "eleanor"), true, "the rumour is marked heard")
+	var second := Shore.nell_gossip(g)
+	eq(second.contains("piano"), false, "Nell does not tell two rumours in one day")
+	eq(Word.heard(g, "piano"), false, "the second rumour waits for tomorrow")
+	g.day += 1
+	var third := Shore.nell_gossip(g)
+	eq(third.contains("piano"), true, "the next day she tells the next true rumour")
+	g.day += 1
+	var fourth := Shore.nell_gossip(g)
+	eq(fourth.contains("forty years"), false, "a heard rumour is never told again")
+	return true
+
+func test_guest_pool_deterministic() -> bool:
+	var g := fresh()
+	# Nothing changes on a lookup, and a reload gives the same answer.
+	var before := JSON.stringify(g.to_dict())
+	var days: Array = []
+	for d in range(1, 41):
+		days.append(Guests.for_day(g, d, 1))
+	eq(JSON.stringify(g.to_dict()), before, "for_day does not mutate the save")
+	var h := GameState.new()
+	h.from_dict(SaveManager.migrate(JSON.parse_string(before)))
+	var same := true
+	for d in range(1, 41):
+		if Guests.for_day(h, d, 1) != days[d - 1]:
+			same = false
+	eq(same, true, "a reload gives the same guest for every day")
+	var any_empty := false
+	for d in range(1, 41):
+		if String(days[d - 1]) == "":
+			any_empty = true
+	eq(any_empty, false, "the first place is never empty")
+	# No guest returns within two days.
+	var cool_ok := true
+	for gid: String in g.guest_log:
+		g.guest_log[gid] = 10
+		eq(Guests.for_day(g, 11, 1) != g.guest_log.keys()[0] or g.guest_log.size() > 1, true, "cooldown excludes a guest just departed")
+		cool_ok = cool_ok and Guests.for_day(g, 12, 1) != gid if g.guest_log.size() == 1 else cool_ok
+	eq(cool_ok, true, "a guest is not picked again the day after or two days after")
+	# Expected tomorrow agrees with the real next-day start.
+	var k := fresh()
+	var expected := Guests.for_day(k, k.day + 1, 1)
+	k.advance_phase(); k.advance_phase(); k.sleep()
+	eq(k.arrival["guest"], expected, "Expected tomorrow is right when nothing changes overnight")
+	return true
+
+
+## Put a story guest at the desk with one room ready, without depending on the calendar.
+func _story_checkin(g: GameState, gid: String, room := "room_101") -> Dictionary:
+	g.arrival = {"guest": gid, "status": "waiting"}
+	g.arrival2 = {"guest": "", "status": "none"}
+	if g.rooms.has(room):
+		g.rooms[room]["condition"] = "ready"
+	var r := g.assign_guest(room)
+	return g.stays.get(String(r.get("stay_id", "")), {})
+
+func _checkout_story(g: GameState, stay: Dictionary) -> Dictionary:
+	stay["status"] = "pending_checkout"
+	return g.checkout(String(_stay_id(g, stay)))
+
+func _stay_id(g: GameState, stay: Dictionary) -> String:
+	for sid: String in g.stays:
+		if g.stays[sid] == stay:
+			return sid
+	return ""
+
+func test_story_beat_once() -> bool:
+	var g := fresh()
+	g.day = 4
+	g.minute = 16 * 60
+	g._start_day()
+	var stay := _story_checkin(g, "ivy_penhallow")
+	eq(stay.get("guest", ""), "ivy_penhallow", "Ivy checks in on her story day")
+	var ids: Array = []
+	for e: Dictionary in stay.get("requests", []):
+		ids.append(e.get("id", ""))
+	eq(ids.has("ivy_spectacles") and ids.has("ivy_blanket"), true, "Ivy's first visit asks for spectacles and a blanket")
+	eq(ids.has("ivy_initials"), false, "a later story request is not asked early")
+	Requests.entry(stay, "ivy_spectacles")["state"] = "done"
+	var before := g.day
+	var r := _checkout_story(g, stay)
+	eq(r.get("ok", false), true, "Ivy checks out")
+	eq(r.get("scene", ""), "ivy_1_leave", "the success goodbye scene is returned")
+	var st: Dictionary = g.guest_stories["ivy_penhallow"]
+	eq(int(st["visit"]), 1, "a visit counts once when the key request is done")
+	eq(int(st["next_visit"]), before + 7 + 1, "the next visit follows the gap")
+	eq(bool(st["again"]), false, "a completed visit is not a retry")
+	var again := _checkout_story(g, stay)
+	eq(again.get("ok", false), false, "the same stay cannot settle twice")
+	eq(int(g.guest_stories["ivy_penhallow"]["visit"]), 1, "checking out twice does not count the beat twice")
+	return true
+
+func test_story_missed_reschedule() -> bool:
+	var g := fresh()
+	g.day = 4
+	g.minute = 16 * 60
+	g._start_day()
+	var stay := _story_checkin(g, "ivy_penhallow")
+	var r := _checkout_story(g, stay)
+	eq(r.get("ok", false), true, "Ivy leaves without the key")
+	eq(r.get("scene", ""), "ivy_1_again", "a missed visit returns the again scene")
+	var st: Dictionary = g.guest_stories["ivy_penhallow"]
+	eq(int(st["visit"]), 0, "a missed visit does not advance")
+	eq(bool(st["again"]), true, "the next greeting is the retry greeting")
+	eq(int(st["next_visit"]), g.day + 8, "she comes back a week later")
+	eq(GuestStory.greeting(g, "ivy_penhallow"), String(Content.data()["stories"]["ivy_penhallow"]["visits"][0]["greeting_again"]), "retry uses greeting_again")
+	# A guest who never gets a room is rescheduled three days later, never lost.
+	var h := fresh()
+	h.day = 4
+	h.minute = 16 * 60
+	h._start_day()
+	h.arrival = {"guest": "ivy_penhallow", "status": "waiting"}
+	h.arrival2 = {"guest": "", "status": "none"}
+	h.sleep()
+	var hs: Dictionary = h.guest_stories.get("ivy_penhallow", {})
+	eq(int(hs.get("next_visit", 0)), 4 + 3, "an unseated story guest tries again three days later")
+	eq(int(hs.get("visit", 0)), 0, "no-room retry does not count a visit")
+	return true
+
+func test_story_first_missed_waits_both_slots() -> bool:
+	var g := fresh()
+	g.day = 4
+	g.minute = 16 * 60
+	g._start_day()
+	g.arrival = {"guest": "ivy_penhallow", "status": "waiting"}
+	g.arrival2 = {"guest": "", "status": "none"}
+	g.sleep()
+	eq(int(GuestStory.st(g, "ivy_penhallow").get("visit", 0)), 0, "first missed visit does not count")
+	eq(int(GuestStory.st(g, "ivy_penhallow").get("next_visit", 0)), 7, "first missed visit retries after three days")
+	eq(Guests.for_day(g, 6, 1) != "ivy_penhallow", true, "slot 1 skips Ivy until her retry date")
+	eq(Guests.for_day(g, 6, 2) != "ivy_penhallow", true, "slot 2 skips Ivy until her retry date")
+	eq(Guests.for_day(g, 7, 2), "ivy_penhallow", "slot 2 brings Ivy back on the retry date")
+	eq(Guests.for_day(g, 7, 1, "vivienne"), "ivy_penhallow", "slot 1 brings Ivy back on the retry date")
+	return true
+
+func test_story_fixed_reservation_no_retry() -> bool:
+	# Harold's day-1 booking is an ordinary stay: missing it must not start his story before day 10.
+	var g := fresh()
+	for n: int in 4:
+		g.minute = 16 * 60
+		g.arrival = {"guest": Guests.for_day(g, g.day, 1), "status": "waiting"}
+		g.arrival2 = {"guest": "", "status": "none"}
+		g.sleep()
+	eq(g.day, 5, "four unserved days end on day 5")
+	eq(g.guest_stories.has("harold_pike"), false, "Harold's missed fixed booking records no story retry")
+	eq(Guests._story_due(g, "harold_pike", 6), false, "Harold's story waits for day 10")
+	eq(Guests._story_due(g, "harold_pike", 10), true, "Harold's story can start on day 10")
+	# An existing save with the old early retry still respects first_day.
+	var h := fresh()
+	GuestStory.st(h, "harold_pike")["again"] = true
+	GuestStory.st(h, "harold_pike")["next_visit"] = 4
+	eq(Guests._story_due(h, "harold_pike", 9), false, "saved early retry waits for day 10")
+	eq(Guests._story_due(h, "harold_pike", 10), true, "saved early retry starts on day 10")
+	# A missed story visit still retries three days later.
+	var missed_day := g.day
+	g.minute = 16 * 60
+	g.arrival = {"guest": "ivy_penhallow", "status": "waiting"}
+	g.arrival2 = {"guest": "", "status": "none"}
+	g.sleep()
+	eq(int(GuestStory.st(g, "ivy_penhallow").get("next_visit", 0)), missed_day + 3, "a missed story visit retries three days later")
+	eq(Guests._story_due(g, "ivy_penhallow", missed_day + 3), true, "the retry date brings the story guest back")
+	return true
+
+func test_story_priority_after_candidates() -> bool:
+	var g := fresh()
+	Rel.introduce(g, "vivienne", 4)
+	Rel.v(g, "vivienne")["next_visit"] = 4
+	var day4 := Guests.for_day(g, 4, 1)
+	eq(day4, "vivienne", "a due candidate comes before the story guest")
+	var second := Guests.for_day(g, 4, 2, day4)
+	eq(second, "ivy_penhallow", "the story guest can take the second place that day")
+	var h := fresh()
+	Rel.introduce(h, "vivienne", 4)
+	Rel.v(h, "vivienne")["next_visit"] = 4
+	GuestStory.st(h, "theo_lark")["visit"] = 2
+	GuestStory.st(h, "theo_lark")["next_visit"] = 4
+	GuestStory.st(h, "ivy_penhallow")["visit"] = 3       # finished: stays out of the story step
+	var s1 := Guests.for_day(h, 4, 1)
+	var s2 := Guests.for_day(h, 4, 2, s1)
+	eq(s1 == "vivienne", true, "the candidate is still first")
+	eq(s2 == "theo_lark", true, "only one story guest is picked a day")
+	return true
+
+func test_away_pool_skips_unfinished_story() -> bool:
+	# A "start" guest with an unfinished story waits for the story step, not the away pool.
+	var g := fresh()
+	g.guest_log = {"harold_pike": 1, "margaret_soames": 1, "oswin_tate": 1, "clara_dunn": 1}
+	eq(Guests._away(g, 5, ""), "margaret_soames", "day 5 away pool skips Harold while his story is unfinished")
+	eq(Guests.for_day(g, 5, 1) != "harold_pike", true, "for_day never sends an unfinished story guest as away-longest")
+	# Once the story is finished he rejoins the ordinary pool.
+	var visits: int = (Content.data().get("stories", {}).get("harold_pike", {}).get("visits", []) as Array).size()
+	GuestStory.st(g, "harold_pike")["visit"] = visits
+	eq(Guests._away(g, 5, ""), "harold_pike", "a finished story rejoins the away pool")
+	return true
+
+func test_visit_index_skips_story_stays() -> bool:
+	# Story visits must not advance the ordinary request-set rotation (PHASE6D_PLAN 67).
+	var g := fresh()
+	g.stays["s1"] = {"guest": "harold_pike", "room": "room_101", "checkin_day": 1, "checkout_day": 2, "status": "settled"}
+	eq(Requests._visit_index(g, "harold_pike"), 1, "the day-1 fixed booking is an ordinary visit")
+	g.stays["s2"] = {"guest": "harold_pike", "room": "room_105", "checkin_day": 10, "checkout_day": 11, "status": "settled", "story": true}
+	eq(Requests._visit_index(g, "harold_pike"), 1, "a story stay marked at checkout does not count")
+	g.stays["s2"].erase("story")
+	eq(Requests._visit_index(g, "harold_pike"), 1, "a legacy unmarked story stay is skipped while its story is unfinished")
+	g.stays["s3"] = {"guest": "harold_pike", "room": "room_101", "checkin_day": 14, "checkout_day": 15, "status": "settled"}
+	eq(Requests._visit_index(g, "harold_pike"), 1, "a later ordinary stay of an unfinished story is still a story visit")
+	GuestStory.st(g, "harold_pike")["visit"] = 99    # finished story
+	# Residual legacy case: an unmarked story stay counts once its story is finished;
+	# saves made after this fix carry the "story" marker and stay exact.
+	eq(Requests._visit_index(g, "harold_pike"), 3, "after the story ends, ordinary stays count again")
+	return true
+
+func test_story_scene_survives_sleep() -> bool:
+	var g := fresh()
+	g.day = 4
+	g.minute = 16 * 60
+	g._start_day()
+	var stay := _story_checkin(g, "ivy_penhallow")
+	g.sleep()                                   # day 5: checkout is now pending
+	eq(stay["status"], "pending_checkout", "the stay is due out the next morning")
+	var r := g.sleep()                          # settles the bill overnight
+	eq(int(r.get("settled", 0)), 1, "the overnight bill settled itself")
+	var st: Dictionary = g.guest_stories["ivy_penhallow"]
+	eq(String(st.get("scene", "")), "ivy_1_again", "the owed goodbye scene is saved")
+	eq(int(st["visit"]), 0, "the missed visit stays missed")
+	var raw: Dictionary = JSON.parse_string(JSON.stringify(g.to_dict()))
+	var h := GameState.new()
+	eq(h.from_dict(raw), true, "the save loads again")
+	eq(String(h.guest_stories["ivy_penhallow"].get("scene", "")), "ivy_1_again", "the goodbye survives a reload")
+	eq(GuestStory.owed_scenes(h).has("ivy_1_again"), true, "the hotel can find the owed scene next morning")
+	GuestStory.clear_owed(h)
+	eq(GuestStory.owed_scenes(h).is_empty(), true, "playing the scene clears it")
+	return true
+
+func test_ivy_room_101() -> bool:
+	# Visit 2 with no Room 101 set up: only tea is asked, and the visit does not advance.
+	var g := fresh()
+	g.day = 5
+	GuestStory.st(g, "ivy_penhallow")["visit"] = 1
+	var stay := _story_checkin(g, "ivy_penhallow", "room_101")
+	var ids: Array = []
+	for e: Dictionary in stay.get("requests", []):
+		ids.append(e.get("id", ""))
+	eq(ids, ["ivy_two_cups"], "without the candle lamp and seascape Ivy asks only for tea")
+	Requests.entry(stay, "ivy_two_cups")["state"] = "done"
+	var r := _checkout_story(g, stay)
+	eq(int(g.guest_stories["ivy_penhallow"]["visit"]), 1, "the room-not-ready stay does not advance")
+	eq(r.get("scene", ""), "", "the ordinary farewell is not a story scene")
+	eq(bool(g.guest_stories["ivy_penhallow"]["again"]), true, "she will try again")
+	# Room 101 set up: initials plus tea, and the key advances the visit.
+	var h := fresh()
+	h.day = 5
+	GuestStory.st(h, "ivy_penhallow")["visit"] = 1
+	h.rooms["room_101"]["furniture"]["lamp"] = "candle_lamp"
+	h.rooms["room_101"]["furniture"]["wall"] = "seascape"
+	var hs := _story_checkin(h, "ivy_penhallow", "room_101")
+	var hids: Array = []
+	for e: Dictionary in hs.get("requests", []):
+		hids.append(e.get("id", ""))
+	eq(hids.has("ivy_initials") and hids.has("ivy_two_cups"), true, "the set-up room asks for the initials and tea")
+	Requests.entry(hs, "ivy_initials")["state"] = "done"
+	var hr := _checkout_story(h, hs)
+	eq(int(h.guest_stories["ivy_penhallow"]["visit"]), 2, "finding the initials advances Ivy to visit 3")
+	eq(hr.get("scene", ""), "ivy_2_leave", "visit 2 uses its success goodbye")
+	# Wrong room even with Room 101 set up: only tea, no advance.
+	var k := fresh()
+	k.day = 5
+	GuestStory.st(k, "ivy_penhallow")["visit"] = 1
+	k.rooms["room_101"]["furniture"]["lamp"] = "candle_lamp"
+	k.rooms["room_101"]["furniture"]["wall"] = "seascape"
+	var ks := _story_checkin(k, "ivy_penhallow", "room_103")
+	var kids: Array = []
+	for e: Dictionary in ks.get("requests", []):
+		kids.append(e.get("id", ""))
+	eq(kids, ["ivy_two_cups"], "in another room Ivy asks only for tea")
+	Requests.entry(ks, "ivy_two_cups")["state"] = "done"
+	var kr := _checkout_story(k, ks)
+	eq(int(k.guest_stories["ivy_penhallow"]["visit"]), 1, "the wrong room does not advance the story")
+	eq(kr.get("scene", ""), "", "a wrong room gets the ordinary farewell")
+	return true
+
+func test_theo_stall_hours() -> bool:
+	var g := fresh()
+	g.day = 1
+	g.minute = 9 * 60
+	g.location = {"map": "harbour", "x": 250.0, "y": 150.0}
+	eq(GuestStory.afterwards_open(g, "theo_lark"), false, "Theo is not at the stall before his story ends")
+	g.guest_stories["theo_lark"] = {"visit": 3, "again": false, "next_visit": 0, "scene": ""}
+	eq(GuestStory.afterwards_open(g, "theo_lark"), true, "Theo is at the stall from 09:00 after his story")
+	g.minute = 8 * 60 + 59
+	eq(GuestStory.afterwards_open(g, "theo_lark"), false, "not before 09:00")
+	g.minute = 14 * 60 + 59
+	eq(GuestStory.afterwards_selling(g, "theo_lark"), false, "he does not sell before 15:00")
+	g.minute = 15 * 60
+	eq(GuestStory.afterwards_selling(g, "theo_lark"), true, "he sells the fish and buys finds after 15:00")
+	eq(Shore.nell_open(g), false, "Nell has gone home at 15:00")
+	eq(Shore.stall_trader(g), "theo", "Theo takes the stall at 15:00")
+	var fish := Shore.buy_fish(g)
+	eq(fish["ok"], true, "Theo sells fish after 15:00")
+	eq(String(fish["msg"]).contains("Theo"), true, "the fish is wrapped by Theo")
+	eq(Shore.buy_fish(g)["ok"], false, "hands full after buying from Theo")
+	g.carrying = ""
+	g.satchel["sea_glass"] = 1
+	var sold := Shore.sell_find(g, "sea_glass")
+	eq(sold["ok"], true, "Theo buys a find after 15:00")
+	eq(String(sold["msg"]).contains("Theo"), true, "Theo pays for the find")
+	g.minute = 17 * 60 + 59
+	eq(GuestStory.afterwards_open(g, "theo_lark"), true, "still there at 17:59")
+	g.minute = 18 * 60
+	eq(GuestStory.afterwards_open(g, "theo_lark"), false, "gone at 18:00")
+	eq(Shore.stall_trader(g), "", "the stall is shut at 18:00")
+	eq(Shore.buy_fish(g)["ok"], false, "no fish after 18:00")
+	g.minute = 12 * 60
+	g.location = {"map": "lobby", "x": 0.0, "y": 0.0}
+	eq(GuestStory.afterwards_open(g, "theo_lark"), false, "only in the harbour")
+	return true
+
+func test_guest_art_and_keepsake_furniture() -> bool:
+	var forged := ["ivy_penhallow", "theo_lark", "dorothea_pembrook", "silas_wren", "agnes_thrale",
+		"basil_crump", "rosalind_kemp", "fennimore_gale"]
+	for id: String in forged:
+		eq(Guests.has_art(id), true, id + " has a sheet and portrait")
+		eq(Content.portrait_for(String(Content.guest(id).get("name", ""))) != "", true, id + " speaks with a portrait")
+	for id: String in ["ivy_photograph", "ferry_timetable"]:
+		eq(int(Content.furniture(id).get("cost", -1)), 0, id + " is a story keepsake, not a shop item")
+		eq(ResourceLoader.exists("res://assets/art/picture_%s.png" % id), true, id + " has wall art")
+	var g := fresh()
+	var cash_before := g.cash
+	eq(g.set_furniture("room_101", "ivy_photograph")["ok"], false, "keepsake cannot be bought or placed before it is found")
+	eq(g.cash, cash_before, "refused keepsake costs nothing")
+	eq(g.owned_furniture.has("ivy_photograph"), false, "refused keepsake is not owned")
+	g.owned_furniture.append("ivy_photograph")
+	eq(g.set_furniture("room_101", "ivy_photograph")["ok"], true, "found keepsake can be placed")
+	for item: String in ["birds_book", "spectacles", "thimble", "cufflink", "page_nine", "notebook",
+			"tuning_fork", "lace_glove"]:
+		eq(ResourceLoader.exists("res://assets/art/find_%s.png" % item), true, item + " has a find icon")
+	return true
+
+func test_request_board_contrast() -> bool:
+	for ink: Color in [Contrast.BOARD_TITLE, Contrast.BOARD_BODY, Contrast.BOARD_MUTED, Contrast.BOARD_DEADLINE]:
+		eq(Contrast.ratio(ink, Contrast.BOARD_BG) >= 7.0, true, "request board text meets AAA contrast")
 	return true

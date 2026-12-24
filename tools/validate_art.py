@@ -83,6 +83,15 @@ if os.path.exists(MANIFEST):
         elif hashlib.sha256(open(out, 'rb').read()).hexdigest() != v.get('export_hash'):
             print('FAIL manifest', k, 'PNG differs from its export (hand-edited?), run tools/export_art.py'); bad += 1
 
+# ---- checked-in indexed atlas and downstream compositions ----
+with open(os.path.join(ROOT, 'assets', 'interior_manifest.json')) as f:
+    interior = json.load(f)
+for entry in ('inputs', 'outputs'):
+    for name, expected in interior[entry].items():
+        path = os.path.join(ROOT, name)
+        if not os.path.isfile(path) or hashlib.sha256(open(path, 'rb').read()).hexdigest() != expected:
+            print('FAIL interior manifest:', name, 'missing or changed; re-export or regenerate the kit and refresh its hashes'); bad += 1
+
 # ---- every named speaker has a portrait (section 2.6); the speaker -> portrait map is content.json "portraits" ----
 if os.path.exists(CONTENT):
     c = json.load(open(CONTENT))
@@ -95,6 +104,14 @@ if os.path.exists(CONTENT):
     for name, pid in sorted(speakers.items()):
         if not os.path.exists(os.path.join(ART, 'portrait_' + pid + '.png')):
             print('FAIL portrait: speaker', repr(name), 'has no portrait_' + pid + '.png'); bad += 1
+
+    # ---- every story/rumour guest has both an overworld sheet and a portrait ----
+    guests_path = os.path.join(ROOT, 'data', 'guests.json')
+    if os.path.exists(guests_path):
+        for gid in sorted(json.load(open(guests_path)).get('guests', {})):
+            for prefix in ('char_', 'portrait_'):
+                if not os.path.exists(os.path.join(ART, prefix + gid + '.png')):
+                    print('FAIL guest art:', gid, 'is missing', prefix + gid + '.png'); bad += 1
 
     # ---- spirit sheets need a 1 px transparent border in every cell (glow and shimmer sample neighbours) ----
     for tex in c.get('spirits', []):

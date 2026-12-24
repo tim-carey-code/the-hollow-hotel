@@ -1,17 +1,24 @@
 // Full-game E2E: serves build/web, plays 3+ days through real keyboard input in Chromium.
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import assert from 'assert';
 
-const root = path.resolve('build/web');
+const root = path.resolve(process.env.HH_WEB_ROOT || 'build/web');
 const types = { '.html':'text/html','.js':'text/javascript','.wasm':'application/wasm','.png':'image/png' };
 const srv = http.createServer((q,r)=>{ const u=q.url.split('?')[0]; const f=path.join(root,u==='/'?'index.html':u);
-  fs.readFile(f,(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); r.end(d);});}).listen(8098);
-const browser = await chromium.launch({ executablePath:'/usr/bin/chromium', args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--no-sandbox'] });
+  fs.readFile(f,(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); r.end(d);});});
+await new Promise((resolve, reject) => { srv.once('error', reject); srv.listen(0, '127.0.0.1', resolve); });
+const kind = process.env.HH_BROWSER || 'chromium';
+const engine = { chromium, firefox, webkit }[kind] || chromium;
+const launch = kind === 'chromium'
+  ? { executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--no-sandbox'] }
+  : {};
+console.log('browser:', kind);
+const browser = await engine.launch(launch);
 const ctx = await browser.newContext({ viewport:{width:1280,height:720} });
 const page = await ctx.newPage();
 const errs=[]; page.on('console',m=>{ if(m.type()==='error') errs.push(m.text()); }); page.on('pageerror',e=>errs.push(String(e)));
-const URL='http://localhost:8098/?e2e=1';
+const URL=`http://127.0.0.1:${srv.address().port}/?e2e=1`;
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 const S = () => page.evaluate(() => window.__hh);
 async function until(fn, what, ms=15000){ const t=Date.now(); for(;;){ const s=await S(); if(s && fn(s)) return s; if(Date.now()-t>ms) throw new Error('timeout: '+what+' '+JSON.stringify(s&&{map:s.world?.map,ui:s.ui_open,dlg:s.world?.dialog})); await sleep(40);} }
@@ -76,21 +83,21 @@ await act('shelf', [/Take/]);                      assert.equal((await state()).
 await tab();                                       assert.equal((await state()).phase,1);
 await waitForArrival();
 await act('guest_waiting', [/Room 101/]);          assert.equal((await state()).rooms.room_101.condition,'occupied');
-await act('door_101'); await shot('02_room101'); await act('guest_room');    s=await state(); assert.equal(s.cash,120,'request reward');
+await act('door_101'); await shot('02_room101'); await act('guest_room');    s=await state(); assert.equal(s.cash,112,'standard request reward');
 await act('door_out'); await tab(); await tab();   assert.equal((await state()).phase,3);
 await act('door_owner'); await act('owner_bed',[/Sleep/]);
 s=await state(); assert.equal(s.day,2); assert.equal(s.phase,0);
 
 // ---- day 2: checkout pays once, repair 103, place photo ----
 await goTo('door_out'); await key('KeyE'); await sleep(300);
-await act('guest_checkout',[/Settle/]);            s=await state(); assert.equal(s.cash,185,'165+20 request');
+await act('guest_checkout',[/Settle/]);            s=await state(); assert.equal(s.cash,177,'165+12 request');
 await sleep(2500);   // let the web build sync the save to IndexedDB before reloading
 // Reload: progress must persist, nothing pays twice.
 await page.reload(); await sleep(5000); await page.mouse.click(5,5); await sleep(300);
 await key('KeyE'); await until(s=>s.world && s.world.map, 'reloaded');
-s=await state(); assert.equal(s.cash,185,'cash after reload'); assert.equal(s.day,2); assert.equal(s.paid_stays.length,1);
+s=await state(); assert.equal(s.cash,177,'cash after reload'); assert.equal(s.day,2); assert.equal(s.paid_stays.length,1);
 assert.equal(s.world.props.filter(p=>p.id==='guest_checkout').length,0,'no second checkout after reload');
-await act('door_103',[/Repair/]);                  s=await state(); assert.equal(s.cash,35); assert.notEqual(s.rooms.room_103.condition,'locked');
+await act('door_103',[/Repair/]);                  s=await state(); assert.equal(s.cash,27); assert.notEqual(s.rooms.room_103.condition,'locked');
 await act('door_103'); await act('bedside',[/Place/]); assert((await state()).flags.photo_placed);
 await act('door_out');
 // Clean and restock room 101 for Margaret.

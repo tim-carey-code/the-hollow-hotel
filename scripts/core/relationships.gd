@@ -181,19 +181,46 @@ static func talk(s: GameState, id: String) -> Dictionary:
 	return s._ok("", {"gained": _gain(s, id, Balance.TALK_GAIN)})
 
 static func gift_value(id: String, item: String) -> int:
+	var sg: Dictionary = Content.data().get("satchel_gifts", {}).get(id, {})
+	if sg.has(item):
+		return int(sg[item])
 	return int(def(id).get("gifts", {}).get(item, 1))
 
-static func give_gift(s: GameState, id: String) -> Dictionary:
+## The satchel find this candidate accepts as a present today, or "".
+static func satchel_gift_item(s: GameState, id: String) -> String:
+	for item: String in Content.data().get("satchel_gifts", {}).get(id, {}):
+		if int(s.satchel.get(item, 0)) > 0:
+			return item
+	return ""
+
+static func is_giftable_hand(s: GameState) -> bool:
+	return s.carrying != "" and Content.giftable(s.carrying)
+
+static func give_gift(s: GameState, id: String, from_satchel: String = "") -> Dictionary:
 	if not is_present(s, id):
 		return s._fail("%s is not here." % def(id)["name"].split(" ")[0])
-	if s.carrying == "":
-		return s._fail("You have nothing to give.")
 	var r := v(s, id)
 	if int(r["gift_day"]) == s.day:
 		return s._fail("You have already given them something today.")
-	var item := s.carrying
+	var item := from_satchel
+	if item == "":
+		if s.carrying == "":
+			return s._fail("You have nothing to give.")
+		if not Content.giftable(s.carrying):
+			return s._fail("That isn't a present.")
+		item = s.carrying
+	else:
+		if not Content.data().get("satchel_gifts", {}).get(id, {}).has(item):
+			return s._fail("That isn't a present for them.")
+		if int(s.satchel.get(item, 0)) <= 0:
+			return s._fail("You don't have one to give.")
 	r["gift_day"] = s.day
-	s.carrying = ""
+	if from_satchel == "":
+		s.carrying = ""
+	else:
+		s.satchel[item] = int(s.satchel.get(item, 0)) - 1
+		if int(s.satchel[item]) <= 0:
+			s.satchel.erase(item)
 	return s._ok("", {"gained": _gain(s, id, gift_value(id, item)), "item": item})
 
 # ---------- personal quest ----------

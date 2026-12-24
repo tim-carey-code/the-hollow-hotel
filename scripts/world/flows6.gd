@@ -33,7 +33,11 @@ func on_enter(map: String) -> void:
 # ---------- harbour ----------
 
 func board() -> void:
-	await h._say("\n".join(Ferry.board_lines(s())), "Sailings")
+	var lines := Ferry.board_lines(s())
+	var word := Word.board_line(s())
+	if word != "":
+		lines.append(word)
+	await h._say("\n".join(lines), "Sailings")
 
 func ferry() -> void:
 	var st := s()
@@ -44,6 +48,20 @@ func ferry() -> void:
 
 func mailbag() -> void:
 	var st := s()
+	if st.carrying == "letter":
+		var pr := Requests.post_letter(st)
+		if pr["ok"]:
+			Game.toast.emit(String(pr["msg"]))
+			Audio.sfx("page_turn")
+			h._refresh_state()
+		await h._say(String(pr["msg"]))
+		return
+	var paper_here := Requests.wants_fetch(st, "newspaper") and st.minute >= Balance.BOAT_TIME and Ferry.boat_in(st)
+	if paper_here and st.carrying == "":
+		var i: int = await h.box.ask("Mailbag", "The mailbag came over on the 13:00 boat. A newspaper lies tied to the bundle.", ["Take a newspaper", "Leave it"])
+		if i == 0:
+			await h.fd.item_source("newspaper", "The harbour mailbag. The morning newspaper has come over on the boat.")
+		return
 	if Ferry.boat_in(st) and st.minute >= Balance.BOAT_TIME:
 		await h._say("The mailbag came over on the boat. The harbour boy will carry it up the hill with the post for the hotel.")
 	else:
@@ -79,18 +97,24 @@ func nell() -> void:
 	if not Shore.nell_open(st):
 		await h._say("Nell's stall is shut. She sells from 07:00 to 15:00.")
 		return
+	if await h.fm.keeper_nell():
+		return
 	var gossip := Shore.nell_gossip(st)
 	if gossip != "":
 		await h._say(gossip, "Nell Gannet")
+	await _stall_shop("Nell Gannet")
+
+func _stall_shop(speaker: String) -> void:
 	while true:
 		var opts: Array[String] = ["Buy a fish (%d coins)" % Balance.FISH_PRICE]
 		var items: Array[String] = []
+		var st := s()
 		for item: String in st.satchel:
 			if int(st.satchel[item]) > 0:
 				opts.append("Sell %s (%d coins, you have %d)" % [_sentence(Shore.find_name(item)), Shore.find_value(item), int(st.satchel[item])])
 				items.append(item)
 		opts.append("That's all")
-		var i: int = await h.box.ask("Nell Gannet", "Coins: %d." % st.cash, opts)
+		var i: int = await h.box.ask(speaker, "Coins: %d." % st.cash, opts)
 		if i == 0:
 			var r := Shore.buy_fish(st)
 			_toast(r)
@@ -104,9 +128,24 @@ func nell() -> void:
 		else:
 			return
 
+## Theo keeps the stall with Nell by day and takes over the till from 15:00 to 18:00.
+func theo() -> void:
+	var st := s()
+	if not GuestStory.afterwards_open(st, "theo_lark"):
+		await h._say("Theo is not at the stall just now.")
+		return
+	var line := GuestStory.afterwards_talk(st, "theo_lark")
+	if line != "":
+		await h._play(line)
+	if GuestStory.afterwards_selling(st, "theo_lark"):
+		await _stall_shop("Theo Lark")
+
 func stall() -> void:
-	if Shore.nell_open(s()):
+	var trader := Shore.stall_trader(s())
+	if trader == "nell":
 		await nell()
+	elif trader == "theo":
+		await theo()
 	else:
 		await h._say("Nell's stall, shuttered. A slate says: FISH 7 TILL 3. FINDS BOUGHT. NO GULLS.")
 
@@ -124,10 +163,10 @@ func bottle() -> void:
 		h._refresh_state()
 
 func bench() -> void:
-	await h._say("A weathered bench facing the point. The plaque reads: 'Edwin Reed, keeper. He counted our lights.'")
+	await h.fm.keeper_bench()
 
 func lighthouse() -> void:
-	await h._say("The lighthouse door is rusted shut. Someone has tied a fresh ribbon to the handle anyway.")
+	await h.fm.lighthouse_door()
 
 func cave() -> void:
 	Audio.sfx("cave_breath")

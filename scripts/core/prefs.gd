@@ -4,7 +4,7 @@ class_name Prefs
 
 const PATH := "user://settings.cfg"
 const DEFAULTS := {"master": 1.0, "music": 1.0, "ambience": 1.0, "sfx": 1.0, "ui": 1.0, "sound": true,
-	"captions": true, "large_captions": false, "mute_hidden": true, "reduce_loud": false,
+	"captions": true, "large_captions": false, "large_text": false, "mute_hidden": true, "reduce_loud": false,
 	"reduce_flashes": false, "reduce_shake": false}
 const VOLUMES: Array[String] = ["master", "music", "ambience", "sfx", "ui"]
 

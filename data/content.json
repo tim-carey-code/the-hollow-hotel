@@ -1,72 +1,20 @@
 {
  "guests": {
-  "harold_pike": {
-   "name": "Harold Pike",
-   "pref": "quiet",
-   "request": {
-    "item": "candle",
-    "text": "A candle for reading, if you have one."
-   },
-   "greeting": "Quiet rooms are hard to find these days. I hope yours is one.",
-   "luggage_line": "Thank you. There are books in there, mostly about other people's quiet rooms."
-  },
-  "margaret_soames": {
-   "name": "Margaret Soames",
-   "pref": "warm",
-   "request": {
-    "item": "tea",
-    "text": "A cup of tea would be lovely."
-   },
-   "greeting": "I do like a room that feels lived in. Warm, if you can manage it.",
-   "luggage_line": "Oh, you're kind. My late husband packed this case. I've never had the heart to repack it properly."
-  },
-  "oswin_tate": {
-   "name": "Oswin Tate",
-   "pref": "elegant",
-   "request": {
-    "item": "candle",
-    "text": "Something to read by, perhaps? A candle."
-   },
-   "greeting": "I trust the hotel still keeps up appearances.",
-   "luggage_line": "Careful with the corners. That case has been to better hotels than this, and it has never been carried up a hill by the owner."
-  },
-  "clara_dunn": {
-   "name": "Clara Dunn",
-   "pref": "mysterious",
-   "request": {
-    "item": "tea",
-    "text": "Tea, please. Strong."
-   },
-   "greeting": "They say this place has stories. I'd like a room that looks like it has.",
-   "luggage_line": "You carried it all the way up? There's a notebook in there full of other people's ghost stories. Maybe I'll add yours."
-  },
   "vivienne": {
    "name": "Vivienne Ashcroft",
    "pref": "quiet",
-   "request": {
-    "item": "tea",
-    "text": "Tea, if it is no trouble. I write badly without it."
-   },
    "greeting": "I will need a quiet room. My pages do not like to be overheard.",
    "luggage_line": "It is mostly paper. Paper is heavier than people think. So are first chapters."
   },
   "adrian": {
    "name": "Adrian Thorne",
    "pref": "elegant",
-   "request": {
-    "item": "candle",
-    "text": "A candle for the piano, if the house has one. I read better in warm light."
-   },
    "greeting": "I hear there is a ballroom with a piano. I promise to be gentle with it.",
    "luggage_line": "That's the music case's quieter brother. Socks and one good shirt. The shirt is for the ballroom."
   },
   "morgan": {
    "name": "Morgan Reed",
    "pref": "mysterious",
-   "request": {
-    "item": "tea",
-    "text": "Tea, and a window that faces the sea if you have one. Light matters."
-   },
    "greeting": "Morgan Reed. I photograph overlooked places. Your back stairs are going to be famous.",
    "luggage_line": "Mind the left side, that's the glass plates. The right side is all jumpers. I pack for darkrooms and for weather."
   }
@@ -157,6 +105,27 @@
    "trait": "mysterious",
    "cost": 30,
    "shop": true
+  },
+  "lens_lamp": {
+   "slot": "lamp",
+   "name": "Lens lamp",
+   "trait": "quiet",
+   "cost": 0,
+   "keepsake": true
+  },
+  "spaniel_portrait": {
+   "slot": "wall",
+   "name": "Spaniel portrait",
+   "trait": "quiet",
+   "cost": 0,
+   "keepsake": true
+  },
+  "lazenby_hat": {
+   "slot": "wall",
+   "name": "Lazenby’s top hat",
+   "trait": "elegant",
+   "cost": 0,
+   "keepsake": true
   }
  },
  "items": {
@@ -555,18 +524,84 @@
    "candle": 2
   }
  },
-  "schedules": {
-   "nell": [{"from": "07:00", "to": "15:00", "map": "harbour", "spot": "stall"}],
-   "barista": [{"from": "09:00", "to": "18:00", "map": "cafe", "spot": "counter", "shop_hours": true}],
-   "lucien": [{"from": "09:00", "to": "18:00", "map": "antique", "spot": "counter", "shop_hours": true}],
-   "rowan": [{"from": "09:00", "to": "18:00", "map": "repair", "spot": "workbench", "shop_hours": true}],
-   "ambrose": [{"from": "21:00", "to": "01:00", "map": "lobby", "spot": "porter"}],
-   "vivienne": [{"from": "17:00", "to": "21:00", "map": "ballroom", "spot": "guest_floor"}],
-   "adrian": [{"from": "17:00", "to": "21:00", "map": "ballroom", "spot": "guest_floor"}],
-   "morgan": [{"from": "17:00", "to": "21:00", "map": "ballroom", "spot": "guest_floor"}],
-   "isolde": [{"from": "21:00", "to": "01:00", "map": "courtyard", "spot": "well"}]
-  },
-  "shop": {
+ "schedules": {
+  "nell": [
+   {
+    "from": "07:00",
+    "to": "15:00",
+    "map": "harbour",
+    "spot": "stall"
+   }
+  ],
+  "barista": [
+   {
+    "from": "09:00",
+    "to": "18:00",
+    "map": "cafe",
+    "spot": "counter",
+    "shop_hours": true
+   }
+  ],
+  "lucien": [
+   {
+    "from": "09:00",
+    "to": "18:00",
+    "map": "antique",
+    "spot": "counter",
+    "shop_hours": true
+   }
+  ],
+  "rowan": [
+   {
+    "from": "09:00",
+    "to": "18:00",
+    "map": "repair",
+    "spot": "workbench",
+    "shop_hours": true
+   }
+  ],
+  "ambrose": [
+   {
+    "from": "21:00",
+    "to": "01:00",
+    "map": "lobby",
+    "spot": "porter"
+   }
+  ],
+  "vivienne": [
+   {
+    "from": "17:00",
+    "to": "21:00",
+    "map": "ballroom",
+    "spot": "guest_floor"
+   }
+  ],
+  "adrian": [
+   {
+    "from": "17:00",
+    "to": "21:00",
+    "map": "ballroom",
+    "spot": "guest_floor"
+   }
+  ],
+  "morgan": [
+   {
+    "from": "17:00",
+    "to": "21:00",
+    "map": "ballroom",
+    "spot": "guest_floor"
+   }
+  ],
+  "isolde": [
+   {
+    "from": "21:00",
+    "to": "01:00",
+    "map": "courtyard",
+    "spot": "well"
+   }
+  ]
+ },
+ "shop": {
   "antique": {
    "velvet_bed": 40,
    "antique_lamp": 25,
@@ -576,6 +611,7 @@
   },
   "cafe": {
    "pastry": 8,
+   "packed_lunch": 6,
    "tea": 5
   }
  },
@@ -796,6 +832,160 @@
   }
  },
  "hauntings": {
+  "keeper": {
+   "kind": "memory",
+   "place": "the lighthouse",
+   "room": "lighthouse",
+   "ghost": "ned",
+   "memory_map": "memory_lighthouse",
+   "unlock": {
+    "all": [
+     {
+      "memory": "resolved"
+     },
+     {
+      "flag": "seen_seafront"
+     }
+    ]
+   },
+   "clues": {
+    "keeper_plaque": "shore_plaque",
+    "keeper_nell": "nell",
+    "keeper_log_1": "shore_log_1",
+    "keeper_log_2": "shore_log_2"
+   },
+   "object": {
+    "item": "keeper_log",
+    "prop": "lamp_desk",
+    "requires": {
+     "all": [
+      {
+       "flag": "keeper_mechanism"
+      },
+      {
+       "flag": "keeper_lens"
+      }
+     ]
+    }
+   },
+   "night_cue": "Out on the point, the lighthouse lamp is turning. Nobody lit it.",
+   "cue_sound": "lighthouse_turn",
+   "memory_props": [
+    "gallery_window",
+    "ned"
+   ],
+   "choices": {
+    "counted": {
+     "correct": true
+    }
+   },
+   "rewards": {
+    "relics": [
+     "keepers_tally"
+    ],
+    "furniture": [
+     "lens_lamp"
+    ],
+    "flags": [
+     "lighthouse_lit",
+     "rumour_keeper"
+    ]
+   }
+  },
+  "dog": {
+   "kind": "memory",
+   "place": "Room 107",
+   "room": "room_107",
+   "ghost": "bramble",
+   "memory_map": "memory_107",
+   "unlock": {
+    "wing": "west_wing"
+   },
+   "clues": {
+    "dog_lead": "lead_hook",
+    "dog_book": "beatrice_book",
+    "dog_letters": "lucien_letters"
+   },
+   "object": {
+    "item": "dog_lead",
+    "prop": "bed_foot"
+   },
+   "night_cue": "Something scratches at Room 107's door.",
+   "cue_sound": "dog_scratch",
+   "memory_props": [
+    "bramble",
+    "memory_quay"
+   ],
+   "choices": {
+    "call": {
+     "hint": "Bramble whimpers and goes back to the door."
+    },
+    "sit": {
+     "hint": "Bramble whimpers and goes back to the door."
+    },
+    "lead": {
+     "correct": true
+    }
+   },
+   "rewards": {
+    "relics": [
+     "bramble_tag"
+    ],
+    "furniture": [
+     "spaniel_portrait"
+    ],
+    "flags": [
+     "rumour_dog"
+    ]
+   }
+  },
+  "conjuror": {
+   "kind": "memory",
+   "place": "Room 111",
+   "room": "room_111",
+   "ghost": "lazenby",
+   "memory_map": "memory_111",
+   "unlock": {
+    "room_open": "room_111"
+   },
+   "clues": {
+    "trick_ledger": "ledger",
+    "trick_teacup": "guest_teacup",
+    "trick_piano": "piano_bench",
+    "trick_poster": "lucien_poster"
+   },
+   "object": {
+    "item": "trick_deck",
+    "prop": "dressing_table",
+    "requires": {
+     "flag": "conjuror_trunk"
+    }
+   },
+   "night_cue": "Candlelight and faint applause come from Room 111.",
+   "cue_sound": "applause_faint",
+   "memory_props": [
+    "silk",
+    "lantern",
+    "dove_cage",
+    "lazenby"
+   ],
+   "choices": {
+    "sequence": {
+     "correct": true
+    }
+   },
+   "rewards": {
+    "relics": [
+     "trick_card"
+    ],
+    "furniture": [
+     "lazenby_hat"
+    ],
+    "flags": [
+     "rumour_conjuror"
+    ]
+   }
+  },
   "eleanor": {
    "place": "Room 103",
    "objective": "Something is wrong in Room 103. Check the mirror before 01:00.",
@@ -1039,21 +1229,53 @@
    "wage": 20
   }
  },
- "spirits": ["char_eleanor", "char_isolde", "char_ambrose", "char_hollow", "char_honora"],
+ "spirits": [
+  "char_eleanor",
+  "char_isolde",
+  "char_ambrose",
+  "char_hollow",
+  "char_honora",
+  "char_ned",
+  "char_bramble",
+  "char_lazenby"
+ ],
  "portraits": {
   "You": "player",
-  "Vivienne": "vivienne", "Vivienne Ashcroft": "vivienne",
-  "Eleanor": "eleanor", "Eleanor Hale": "eleanor",
-  "Adrian": "adrian", "Adrian Thorne": "adrian",
-  "Morgan": "morgan", "Morgan Reed": "morgan",
-  "Isolde": "isolde", "Isolde Fairfax": "isolde",
-  "Ambrose Quill": "ambrose", "Ambrose": "ambrose",
+  "Vivienne": "vivienne",
+  "Vivienne Ashcroft": "vivienne",
+  "Eleanor": "eleanor",
+  "Eleanor Hale": "eleanor",
+  "Adrian": "adrian",
+  "Adrian Thorne": "adrian",
+  "Morgan": "morgan",
+  "Morgan Reed": "morgan",
+  "Isolde": "isolde",
+  "Isolde Fairfax": "isolde",
+  "Ambrose Quill": "ambrose",
+  "Ambrose": "ambrose",
   "Lucien Blackwood": "lucien",
   "Rowan": "rowan",
-  "Hettie Moss": "hettie", "Beatrice Finch": "beatrice",
-  "Harold Pike": "harold_pike", "Margaret Soames": "margaret_soames",
-  "Oswin Tate": "oswin_tate", "Clara Dunn": "clara_dunn",
-  "Tilly Penn": "barista", "Nell Gannet": "nell", "Honora Pell": "honora", "The Hollow": "hollow"
+  "Hettie Moss": "hettie",
+  "Beatrice Finch": "beatrice",
+  "Harold Pike": "harold_pike",
+  "Margaret Soames": "margaret_soames",
+  "Oswin Tate": "oswin_tate",
+  "Clara Dunn": "clara_dunn",
+  "Ivy Penhallow": "ivy_penhallow",
+  "Theo Lark": "theo_lark",
+  "Dorothea Pembrook": "dorothea_pembrook",
+  "Silas Wren": "silas_wren",
+  "Agnes Thrale": "agnes_thrale",
+  "Basil Crump": "basil_crump",
+  "Rosalind Kemp": "rosalind_kemp",
+  "Fennimore Gale": "fennimore_gale",
+  "Tilly Penn": "barista",
+  "Nell Gannet": "nell",
+  "Honora Pell": "honora",
+  "The Hollow": "hollow",
+  "Ned": "ned",
+  "Bramble": "bramble",
+  "Lazenby": "lazenby"
  },
  "finds": {
   "sea_glass": {

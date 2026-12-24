@@ -5,6 +5,7 @@ extends RefCounted
 
 signal changed
 signal message(text: String)
+signal request_paid(guest: String, amount: int)
 
 const SLOTS: Array[String] = ["bed", "lamp", "wall"]
 const ITEM_SOURCES := {"candle": "on the candle shelf in the lobby", "tea": "at the tea kettle in the lobby"}
@@ -57,6 +58,9 @@ var epilogue_shown := false
 var intro_seen := false
 var satchel: Dictionary = {}   # 6c: finds by kind, at most Balance.SATCHEL_CAP each
 var shore: Dictionary = {"day": 0, "taken": [], "bottles_read": []}
+var guest_stories: Dictionary = {}  # 6d: story guest id -> {visit, again, next_visit, scene}
+var guest_log: Dictionary = {}      # 6d: guest id -> last arrival day
+var lost_property: Array = []       # 6d: items left at reception, at most one of each
 
 func _ok(msg: String = "", extra: Dictionary = {}) -> Dictionary:
 	var r := {"ok": true, "msg": msg}
@@ -100,6 +104,9 @@ func new_game() -> void:
 	intro_seen = false
 	satchel = {}
 	shore = {"day": 0, "taken": [], "bottles_read": []}
+	guest_stories = {}
+	guest_log = {}
+	lost_property = []
 	rooms = {
 		"room_101": {"condition": "ready", "stay_id": "", "furniture": {"bed": "plain_bed", "lamp": "reading_lamp", "wall": "seascape"}},
 		"room_103": {"condition": "locked", "stay_id": "", "furniture": {"bed": "plain_bed", "lamp": "oil_lamp", "wall": "blank_wall"}},
@@ -116,18 +123,13 @@ func _start_day() -> void:
 	minute = Balance.DAY_START
 	fired_today.clear()
 	Rel.maybe_introduce(self)
-	var gid := Content.guest_for_day(day)
-	var visitor := Rel.visitor_today(self)
-	if visitor != "":
-		gid = visitor
+	var gid := Guests.for_day(self, day, 1)
 	arrival = {"guest": gid, "status": "none"}
 	arrival2 = {"guest": "", "status": "none"}
-	if rooms.has("room_107") and rooms["room_107"]["condition"] != "locked":
-		var g2 := Content.guest_for_day(day + 2)
-		if g2 == gid or Rel.ids().has(g2):
-			g2 = Content.guest_for_day(day + 3)
-		if g2 != gid and not Rel.ids().has(g2) and Ferry.boat_runs(day):
-			arrival2 = {"guest": g2, "status": "none"}   # no boat on the Long Night: only the walk-in comes
+	if rooms.has("room_107") and rooms["room_107"]["condition"] != "locked" and Ferry.boat_runs(day):
+		var g2 := Guests.for_day(self, day, 2, gid)
+		if g2 != "":
+			arrival2 = {"guest": g2, "status": "none"}
 	haunt_tonight = false
 	Haunting.clear_tonight(self)
 	Staff.morning(self)
@@ -135,6 +137,7 @@ func _start_day() -> void:
 		var s: Dictionary = stays[id]
 		if s["status"] == "active" and int(s["checkout_day"]) <= day:
 			s["status"] = "pending_checkout"
+	Requests.refresh(self)
 
 # ---------- queries ----------
 
@@ -181,8 +184,16 @@ func open_requests() -> Array:
 	var out: Array = []
 	for sid: String in stays:
 		var st: Dictionary = stays[sid]
-		if st["status"] in ["active", "pending_checkout"] and not st["request_done"]:
-			out.append({"guest": Content.guest(st["guest"])["name"], "item": st["request_item"], "room": st["room"], "room_name": String(st["room"]).replace("_", " ").capitalize()})
+		if not st["status"] in ["active", "pending_checkout"]:
+			continue
+		for e: Dictionary in st.get("requests", []):
+			if not e.get("state", "") in Requests.OPEN_STATES:
+				continue
+			var d := Requests.def(e["id"])
+			if d.is_empty():
+				continue
+			out.append({"guest": Content.guest(st["guest"])["name"], "item": d.get("item", ""), "room": st["room"],
+				"room_name": String(st["room"]).replace("_", " ").capitalize(), "id": e["id"], "state": e["state"], "kind": d.get("kind", "")})
 	return out
 
 func errand_available() -> bool:
@@ -198,14 +209,19 @@ func can_enter_memory() -> bool:
 	return haunt_tonight and is_night() and memory_stage != "resolved" and room_vacant("room_103")
 
 func objective() -> String:
+	var wake := Requests.pending_wake_line(self)
+	if wake != "":
+		return wake
 	if not pending_checkouts().is_empty():
 		return "A guest is ready to check out. Speak to them at the desk."
 	if arrival["status"] == "waiting":
 		return "A guest is waiting. Speak to them to choose a room."
 	var night_haunt := Haunting.night_objective(self)
 	if night_haunt != "":
-		return night_haunt   # the 01:00 deadline outranks requests (they wait for tomorrow)
-	var reqs := open_requests()
+		return night_haunt
+	var day_haunt := Haunting.day_objective(self)
+	if day_haunt != "":
+		return day_haunt
 	if carrying == "luggage":
 		var lslot := Ferry.carrying_slot(self)
 		var lroom := Ferry.luggage_room(self, lslot) if lslot > 0 else ""
@@ -217,19 +233,26 @@ func objective() -> String:
 	if carrying == "fish":
 		return "Serve the fish at dinner in the dining room (17:00-20:00) for a fish supper."
 	if carrying != "":
-		var carried: String = Content.data()["items"][carrying]
-		for r: Dictionary in reqs:
-			if r["item"] == carrying:
-				return "Bring %s to %s in %s." % [carried, r["guest"], r["room_name"]]
+		var carried: String = Content.item_name(carrying)
+		var held_line := Requests.carrying_line(self, carrying)
+		if held_line != "":
+			return held_line
 		for rid: String in Rel.present_ids(self):
 			if Rel.room(self, rid) != "" and carrying in Rel.def(rid).get("gifts", {}):
 				return "You could give %s to %s as a gift. They are in %s." % [carried, Rel.first_name(rid), Rel.room(self, rid).replace("_", " ").capitalize()]
-		if reqs.is_empty():
+		var fetch_line := ""
+		for r: Dictionary in Requests.board_rows(self):
+			if r["kind"] == "fetch" and String(r["item"]) != "":
+				fetch_line = "%s wants %s, not %s. Put it back and fetch the right one." % [r["guest"], Content.item_name(r["item"]), carried]
+				break
+		if fetch_line != "":
+			return fetch_line
+		if Requests.any_line(self) == "":
 			return "No guest has asked for %s. Put it back where you found it." % carried
-		return "%s wants %s, not %s. Put it back and fetch the right one." % [reqs[0]["guest"], Content.data()["items"][reqs[0]["item"]], carried]
-	if not reqs.is_empty():
-		var r0: Dictionary = reqs[0]
-		return "%s in %s would like %s. You'll find it %s." % [r0["guest"], r0["room_name"], Content.data()["items"][r0["item"]], ITEM_SOURCES.get(r0["item"], "in the lobby")]
+		return "No guest has asked for %s. Put it back where you found it." % carried
+	var urgent := Requests.urgent_line(self)
+	if urgent != "":
+		return urgent
 	var ro := Rel.objective(self)
 	if ro != "" and memory_stage == "resolved":
 		return ro
@@ -239,9 +262,6 @@ func objective() -> String:
 	var po := Porter.objective(self)
 	if po != "":
 		return po
-	var tonight_line := Haunting.day_objective(self)
-	if tonight_line != "":
-		return tonight_line
 	if memory_stage == "resolved":
 		return "Eleanor rests. Keep the hotel running: guests, repairs, decor."
 	if memory_stage == "active":
@@ -258,10 +278,15 @@ func objective() -> String:
 		return "Place the photograph on Room 103's bedside table."
 	if not clues.has("clue_ledger"):
 		return "Read the guest ledger on the reception desk."
+	if not clues.has("clue_photo"):
+		return "Examine the damaged wallpaper in the lobby."
 	if arrival["status"] == "none" and minute < Balance.ARRIVAL_TIME:
 		return "Look around the hotel. Guests arrive at the desk at 13:30."
 	if phase == Balance.NIGHT:
 		return "Retire to the owner's quarters (door at the left) to end the day."
+	var other := Requests.any_line(self)
+	if other != "":
+		return other
 	for id: String in rooms:
 		var c: String = rooms[id]["condition"]
 		if c == "dirty":
@@ -270,8 +295,6 @@ func objective() -> String:
 			return "Restock %s." % id.replace("_", " ").capitalize()
 	if cash >= Balance.ROOM_103_REPAIR and rooms["room_103"]["condition"] == "locked":
 		return "You can afford to repair Room 103 now."
-	if not clues.has("clue_photo"):
-		return "Examine the damaged wallpaper in the lobby."
 	return "Explore, rest on the lobby bench, or retire to the owner's quarters."
 
 # ---------- time ----------
@@ -295,6 +318,8 @@ func on_clock_event(id: String) -> Array[String]:
 					guest["status"] = "waiting"
 					Ferry.on_arrival(self, slot)
 					notes.append("A guest arrives at the front desk." if slot == 1 else "A second guest arrives.")
+		"asks_afternoon", "asks_evening":
+			notes.append_array(Requests.refresh(self, id))
 		"evening":
 			var seated := Staff.evening(self)
 			if seated > 0:
@@ -326,9 +351,12 @@ func arrival_slot(n: int) -> Dictionary:
 	return arrival if n == 1 else arrival2
 
 func _guest_leaves() -> void:
-	## An unserved guest leaves without penalty. Vivienne is rescheduled, never lost.
-	if Rel.ids().has(arrival["guest"]):
-		Rel.on_missed(self, arrival["guest"])
+	## An unserved guest leaves without penalty. Vivienne and story guests are rescheduled.
+	var gid := String(arrival["guest"])
+	if Rel.ids().has(gid):
+		Rel.on_missed(self, gid)
+	elif GuestStory.story_stay(self, gid, day) and not Staff.holds_candidates(self):
+		GuestStory.on_missed(self, gid)
 	arrival["status"] = "left"
 
 func doze_off() -> Dictionary:
@@ -352,6 +380,9 @@ func sleep(wake_message: String = "") -> Dictionary:
 	if arrival["status"] == "waiting":
 		_guest_leaves()
 	if arrival2["status"] == "waiting":
+		var gid2 := String(arrival2["guest"])
+		if GuestStory.story_stay(self, gid2, day) and not Staff.holds_candidates(self):
+			GuestStory.on_missed(self, gid2)
 		arrival2["status"] = "left"
 	if memory_stage == "active":
 		memory_stage = "none"
@@ -359,7 +390,7 @@ func sleep(wake_message: String = "") -> Dictionary:
 	cash += Endgame.nightly_perk(self)
 	day += 1
 	_start_day()
-	return _ok("Day %d begins." % day if wake_message.is_empty() else wake_message, {"settled": settled, "wages": wages, "missed": missed})
+	return _ok("Day %d begins." % day if wake_message.is_empty() else wake_message, {"settled": settled, "wages": wages, "missed": missed, "scenes": GuestStory.owed_scenes(self)})
 
 # ---------- guests and rooms ----------
 
@@ -375,8 +406,10 @@ func assign_guest(room_id: String, slot: int = 1) -> Dictionary:
 	var sid := "stay_%d" % stay_counter
 	var matched: bool = room_traits(room_id).has(g["pref"])
 	stays[sid] = {"guest": gid, "room": room_id, "checkin_day": day, "checkout_day": day + 1,
-		"matched": matched, "request_item": g["request"]["item"], "request_done": false,
-		"paid": false, "status": "active"}
+		"matched": matched, "requests": [], "paid": false, "status": "active"}
+	guest_log[gid] = day
+	Requests.prepare(self, stays[sid])
+	var opened := Requests.refresh(self, "checkin")
 	rooms[room_id]["condition"] = "occupied"
 	rooms[room_id]["stay_id"] = sid
 	arrival["status"] = "seated"
@@ -385,32 +418,68 @@ func assign_guest(room_id: String, slot: int = 1) -> Dictionary:
 		met.append(gid)
 	if not relationships.has(gid):
 		relationships[gid] = {"affinity": 0, "stage": "acquaintance"}
-	return _ok("%s checks in to %s and would like %s." % [g["name"], room_id.replace("_", " ").capitalize(), Content.data()["items"][g["request"]["item"]]], {"stay_id": sid, "matched": matched})
+	var msg := "%s checks in to %s." % [g["name"], room_id.replace("_", " ").capitalize()]
+	var first := Requests.first_open(stays[sid])
+	if not first.is_empty():
+		var fd := Requests.def(first["id"])
+		if fd.get("kind", "") == "fetch":
+			msg += " They would like %s." % Content.data()["items"].get(fd.get("item", ""), fd.get("item", ""))
+	if not opened.is_empty():
+		msg += " " + " ".join(opened)
+	return _ok(msg, {"stay_id": sid, "matched": matched, "opened": opened})
 
 func take_item(item: String) -> Dictionary:
 	if carrying != "":
 		return _fail("Your hands are full.")
 	carrying = item
-	return _ok("You pick up %s." % Content.data()["items"][item])
+	return _ok("You pick up %s." % Content.item_name(item))
 
 func put_back_item() -> Dictionary:
 	if carrying == "":
 		return _fail("You aren't carrying anything.")
+	if carrying == "luggage":
+		return _fail("Put the suitcase back on the harbour trolley.")
+	var item := carrying
 	carrying = ""
-	return _ok("You put it back.")
+	return _ok("You put %s back." % Content.data()["items"].get(item, item))
+
+## Leave the item in your hands in lost property at the reception desk.
+func leave_in_lost_property() -> Dictionary:
+	if carrying == "":
+		return _fail("You aren't carrying anything.")
+	if carrying == "luggage":
+		return _fail("The suitcase goes back on the harbour trolley.")
+	if lost_property.has(carrying):
+		return _fail("Lost property already has one of those.")
+	var item := carrying
+	lost_property.append(item)
+	carrying = ""
+	return _ok("You leave %s in lost property." % Content.data()["items"].get(item, item))
+
+func take_from_lost_property(item: String) -> Dictionary:
+	if carrying != "":
+		return _fail("Your hands are full.")
+	if not lost_property.has(item):
+		return _fail("Lost property doesn't have that.")
+	lost_property.erase(item)
+	carrying = item
+	return _ok("You take %s from lost property." % Content.data()["items"].get(item, item))
 
 func deliver_item(room_id: String) -> Dictionary:
 	var s := stay_in_room(room_id)
 	if s.is_empty():
 		return _fail("Nobody is staying here.")
-	if carrying == "" or carrying != s["request_item"]:
+	if carrying == "":
 		return _fail("That isn't what they asked for.")
-	if s["request_done"]:
-		return _fail("They already have what they wanted.")
-	s["request_done"] = true
+	var r := Requests.deliver(self, s, carrying)
+	if not r["ok"]:
+		return _fail(r["msg"])
 	carrying = ""
-	cash += Balance.REQUEST_REWARD
-	return _ok("Request fulfilled: +%d coins." % Balance.REQUEST_REWARD)
+	var notes := Requests.refresh(self)
+	var msg: String = r["msg"]
+	if not notes.is_empty():
+		msg += " " + " ".join(notes)
+	return _ok(msg, {"paid": r["paid"], "request_id": r["id"]})
 
 func stay_net(stay_id: String) -> int:
 	return Balance.STAY_REVENUE - Balance.PREP_COST + (Balance.TIP if stays[stay_id]["matched"] else 0)
@@ -424,6 +493,9 @@ func checkout(stay_id: String) -> Dictionary:
 	if s["status"] != "pending_checkout":
 		return _fail("That guest isn't leaving yet.")
 	var net := stay_net(stay_id)
+	var handover := Requests.on_checkout(self, s)
+	var story := GuestStory.on_checkout(self, s)
+	net += int(handover["paid"])
 	s["paid"] = true
 	s["status"] = "settled"
 	paid_stays.append(stay_id)
@@ -436,7 +508,18 @@ func checkout(stay_id: String) -> Dictionary:
 		Rel.on_checkout(self, s["guest"])
 	var name: String = Content.guest(s["guest"])["name"]
 	var tip := " (preference matched, +%d tip)" % Balance.TIP if s["matched"] else ""
-	return _ok("%s checks out: +%d coins%s." % [name, net, tip], {"net": net})
+	var msg := "%s checks out: +%d coins%s." % [name, net, tip]
+	if not (handover["notes"] as Array).is_empty():
+		msg += " " + " ".join(handover["notes"])
+	var keepsake := String(story.get("keepsake", ""))
+	if keepsake != "":
+		var kname := Content.item_name(keepsake) if Content.data().get("items", {}).has(keepsake) \
+			else String(Content.furniture(keepsake).get("name", keepsake.replace("_", " ").capitalize()))
+		msg += " Left behind: %s." % kname
+	var opened := Requests.refresh(self)
+	if not opened.is_empty():
+		msg += " " + " ".join(opened)
+	return _ok(msg, {"net": net, "handover": handover["paid"], "scene": String(story.get("scene", "")), "keepsake": keepsake})
 
 func clean_room(room_id: String) -> Dictionary:
 	if rooms[room_id]["condition"] != "dirty":
@@ -484,7 +567,7 @@ func shop_buy(shop: String, item: String) -> Dictionary:
 		owned_furniture.append(item)
 		return _ok("Bought: %s. Place it from any room's decor menu. -%d coins." % [Content.furniture(item)["name"], price])
 	carrying = item
-	return _ok("You buy %s. -%d coins." % [Content.data()["items"][item], price])
+	return _ok("You buy %s. -%d coins." % [Content.item_name(item), price])
 
 func do_errand() -> Dictionary:
 	if errand_day == day:
@@ -526,6 +609,8 @@ func set_furniture(room_id: String, item_id: String) -> Dictionary:
 	if item.is_empty():
 		return _fail("Unknown item.")
 	if not owned_furniture.has(item_id):
+		if item.get("keepsake", false):
+			return _fail("%s belongs to the haunting, not the furniture shop." % item["name"])
 		if item.get("shop", false):
 			return _fail("%s is only sold at the antique shop in town." % item["name"])
 		if cash < int(item["cost"]):
@@ -605,8 +690,12 @@ func ledger_lines() -> Array[String]:
 	if not any:
 		out.append("  (none yet)")
 	for r: Dictionary in open_requests():
-		out.append("  Request: %s in %s wants %s" % [r["guest"], r["room_name"], Content.data()["items"][r["item"]]])
-	var tomorrow := Content.guest_for_day(day + 1)
+		var item := String(r.get("item", ""))
+		if item == "":
+			out.append("  Request: %s in %s (%s)" % [r["guest"], r["room_name"], r.get("kind", "")])
+		else:
+			out.append("  Request: %s in %s wants %s" % [r["guest"], r["room_name"], Content.item_name(item)])
+	var tomorrow := Guests.for_day(self, day + 1, 1)
 	if tomorrow != "":
 		out.append("  Expected tomorrow: %s (prefers %s)" % [Content.guest(tomorrow)["name"], Content.guest(tomorrow)["pref"]])
 	out.append("")
@@ -657,7 +746,9 @@ func to_dict() -> Dictionary:
 		"memory_stage": memory_stage, "haunt_tonight": haunt_tonight, "hauntings": hauntings.duplicate(true), "partner": partner,
 		"wings": wings.duplicate(true), "staff": staff.duplicate(true), "festivals_seen": festivals_seen.duplicate(), "endgame": endgame.duplicate(), "stars_best": stars_best, "location": location.duplicate(),
 		"settings": settings.duplicate(), "epilogue_shown": epilogue_shown, "intro_seen": intro_seen,
-		"satchel": satchel.duplicate(), "shore": shore.duplicate(true)}
+		"satchel": satchel.duplicate(), "shore": shore.duplicate(true),
+		"guest_stories": guest_stories.duplicate(true), "guest_log": guest_log.duplicate(),
+		"lost_property": lost_property.duplicate()}
 
 static func validate(d: Variant) -> String:
 	## Returns "" when d is a loadable save, else the reason it isn't.
@@ -689,16 +780,110 @@ static func validate(d: Variant) -> String:
 		return "bad rooms"
 	if not dd["stays"] is Dictionary or not dd["arrival"] is Dictionary or not dd.get("settings", {}) is Dictionary:
 		return "bad save data"
+	var shape := _shape_error(dd)
+	if shape != "":
+		return shape
 	return ""
 
 static func _whole_number(value: Variant) -> bool:
 	return value is int or (value is float and is_finite(value) and floorf(value) == value)
+
+## Full type check for the optional fields. Legacy saves may omit fields; anything
+## present must have the right shape before from_dict touches state.
+static func _shape_error(dd: Dictionary) -> String:
+	for k: String in ["arrival2", "flags", "relationships", "hauntings", "wings", "staff", "endgame", "location", "shore", "satchel", "guest_stories", "guest_log"]:
+		if dd.has(k) and not dd[k] is Dictionary:
+			return "bad " + k
+	for k: String in ["paid_stays", "clues", "relics", "owned_furniture", "met", "festivals_seen", "lost_property"]:
+		if dd.has(k) and not dd[k] is Array:
+			return "bad " + k
+	for k: String in ["clues", "relics", "owned_furniture", "met", "paid_stays", "festivals_seen", "lost_property"]:
+		if dd.has(k):
+			for item: Variant in dd[k]:
+				if not item is String:
+					return "bad " + k
+	if dd.has("fired_today") and not dd["fired_today"] is Array:
+		return "bad clock"
+	for k: String in ["carrying", "memory_stage", "partner"]:
+		if dd.has(k) and not dd[k] is String:
+			return "bad " + k
+	for k: String in ["haunt_tonight", "epilogue_shown", "intro_seen"]:
+		if dd.has(k) and not dd[k] is bool:
+			return "bad " + k
+	for k: String in ["stay_counter", "errand_day", "last_settled_day", "stars_best"]:
+		if dd.has(k) and not _whole_number(dd[k]):
+			return "bad " + k
+	if dd.has("rooms"):
+		for rid: Variant in dd["rooms"]:
+			if not dd["rooms"][rid] is Dictionary:
+				return "bad rooms"
+			var room: Dictionary = dd["rooms"][rid]
+			if not room.get("condition", "") is String or not room.get("stay_id", "") is String \
+					or not room.get("furniture", {}) is Dictionary:
+				return "bad rooms"
+	if dd.has("stays"):
+		for sid: Variant in dd["stays"]:
+			if not dd["stays"][sid] is Dictionary:
+				return "bad stays"
+			var st: Dictionary = dd["stays"][sid]
+			if st.has("requests") and not st["requests"] is Array:
+				return "bad requests"
+	if dd.has("satchel"):
+		for item: Variant in dd["satchel"]:
+			if not item is String or not _whole_number(dd["satchel"][item]):
+				return "bad satchel"
+	if dd.has("shore"):
+		var shore_d: Dictionary = dd["shore"]
+		if shore_d.has("day") and not _whole_number(shore_d["day"]):
+			return "bad shore"
+		if shore_d.has("taken") and not shore_d["taken"] is Array:
+			return "bad shore"
+		if shore_d.has("bottles_read") and not shore_d["bottles_read"] is Array:
+			return "bad shore"
+	if dd.has("guest_stories"):
+		for gid: Variant in dd["guest_stories"]:
+			if not dd["guest_stories"][gid] is Dictionary:
+				return "bad guest_stories"
+			var story: Dictionary = dd["guest_stories"][gid]
+			if not story.get("again", false) is bool or not story.get("scene", "") is String:
+				return "bad guest_stories"
+			for key: String in ["visit", "next_visit"]:
+				if story.has(key) and (not _whole_number(story[key]) or int(story[key]) < 0):
+					return "bad guest_stories"
+	if dd.has("guest_log"):
+		for gid: Variant in dd["guest_log"]:
+			if not dd["guest_log"][gid] is int and not dd["guest_log"][gid] is float:
+				return "bad guest_log"
+			if not _whole_number(dd["guest_log"][gid]):
+				return "bad guest_log"
+	if dd.has("relationships"):
+		for cid: Variant in dd["relationships"]:
+			if not dd["relationships"][cid] is Dictionary:
+				return "bad relationships"
+	if dd.has("hauntings"):
+		for hid: Variant in dd["hauntings"]:
+			if not dd["hauntings"][hid] is Dictionary:
+				return "bad hauntings"
+	return ""
 
 func from_dict(d: Dictionary) -> bool:
 	if validate(d) != "":
 		return false
 	if int(d["version"]) < Balance.SAVE_VERSION:
 		d = SaveManager.migrate(d)
+		if validate(d) != "":
+			return false
+	# Decode into a temporary state so a failed load can never mutate the live run.
+	var candidate := GameState.new()
+	if not candidate._load_dict(d):
+		return false
+	_adopt(candidate)
+	changed.emit()
+	return true
+
+func _load_dict(d: Dictionary) -> bool:
+	if validate(d) != "":
+		return false
 	day = int(d["day"])
 	minute = int(d["minute"])
 	fired_today.assign(d["fired_today"])
@@ -751,5 +936,63 @@ func from_dict(d: Dictionary) -> bool:
 			satchel[item] = mini(n, Balance.SATCHEL_CAP)
 	shore = {"day": 0, "taken": [], "bottles_read": []}
 	shore.merge((d.get("shore", {}) as Dictionary).duplicate(true), true)
-	changed.emit()
+	guest_stories = (d.get("guest_stories", {}) as Dictionary).duplicate(true)
+	guest_log = (d.get("guest_log", {}) as Dictionary).duplicate()
+	lost_property = []
+	for item: Variant in d.get("lost_property", []):
+		if item is String and not lost_property.has(item):
+			lost_property.append(item)
+	# Sanitize request entries: unknown ids and unknown states are ignored.
+	for sid: String in stays:
+		var st: Dictionary = stays[sid]
+		var raw: Variant = st.get("requests", [])
+		var clean: Array = []
+		if raw is Array:
+			for entry: Variant in raw:
+				if not entry is Dictionary:
+					continue
+				var id := str(entry.get("id", ""))
+				var state := str(entry.get("state", ""))
+				if not Requests.def(id).is_empty() and state in Requests.STATES:
+					clean.append({"id": id, "state": state})
+		st["requests"] = clean
 	return true
+
+func _adopt(other: GameState) -> void:
+	day = other.day
+	minute = other.minute
+	fired_today.assign(other.fired_today)
+	cash = other.cash
+	rooms = other.rooms
+	stays = other.stays
+	paid_stays = other.paid_stays
+	stay_counter = other.stay_counter
+	arrival = other.arrival
+	arrival2 = other.arrival2
+	errand_day = other.errand_day
+	last_settled_day = other.last_settled_day
+	carrying = other.carrying
+	clues = other.clues
+	flags = other.flags
+	relics = other.relics
+	owned_furniture = other.owned_furniture
+	met = other.met
+	relationships = other.relationships
+	memory_stage = other.memory_stage
+	hauntings = other.hauntings
+	partner = other.partner
+	wings = other.wings
+	staff = other.staff
+	festivals_seen = other.festivals_seen
+	endgame = other.endgame
+	stars_best = other.stars_best
+	haunt_tonight = other.haunt_tonight
+	location = other.location
+	settings = other.settings
+	epilogue_shown = other.epilogue_shown
+	intro_seen = other.intro_seen
+	satchel = other.satchel
+	shore = other.shore
+	guest_stories = other.guest_stories
+	guest_log = other.guest_log
+	lost_property = other.lost_property

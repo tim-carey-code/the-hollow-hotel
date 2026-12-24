@@ -116,35 +116,42 @@ func _process(_delta: float) -> void:
 		_apply_pulse()
 
 func _apply_pulse() -> void:
-	var p := 0.0 if Prefs.on("reduce_flashes") else 0.08
+	var reduced := Prefs.on("reduce_flashes")
+	var p := 0.0 if reduced else 0.08
 	if p != _pulse:
 		_pulse = p
 		_mat.set_shader_parameter("pulse", p)
 		Game.debug_world["spirit_pulse"] = p
 		if _glow != null:
 			_glow.modulate.a = 0.34 if p > 0.0 else 0.28
+	if _motes != null:
+		_motes.visible = not reduced
+		_motes.emitting = not reduced
+		Game.debug_world["spirit_motes"] = _motes.visible
+	_mat.set_shader_parameter("shimmer", 0.0 if reduced else 0.35)
 
 ## Leaves: dissolves into motes, then frees itself. Non-spirits just free.
 func dissolve_out() -> void:
 	if not spirit:
 		queue_free()
 		return
-	var burst := CPUParticles2D.new()
-	burst.amount = MOTE_COUNT
-	burst.one_shot = true
-	burst.explosiveness = 0.9
-	burst.lifetime = 1.4
-	burst.position = Vector2(0, -22)
-	burst.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	burst.emission_rect_extents = Vector2(9, 16)
-	burst.direction = Vector2(0, -1)
-	burst.spread = 40.0
-	burst.gravity = Vector2.ZERO
-	burst.initial_velocity_min = 8.0
-	burst.initial_velocity_max = 18.0
-	burst.color = Color(0.85, 0.95, 0.9, 0.9)
-	add_child(burst)
-	burst.emitting = true
+	if not Prefs.on("reduce_flashes"):
+		var burst := CPUParticles2D.new()
+		burst.amount = MOTE_COUNT
+		burst.one_shot = true
+		burst.explosiveness = 0.9
+		burst.lifetime = 1.4
+		burst.position = Vector2(0, -22)
+		burst.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		burst.emission_rect_extents = Vector2(9, 16)
+		burst.direction = Vector2(0, -1)
+		burst.spread = 40.0
+		burst.gravity = Vector2.ZERO
+		burst.initial_velocity_min = 8.0
+		burst.initial_velocity_max = 18.0
+		burst.color = Color(0.85, 0.95, 0.9, 0.9)
+		add_child(burst)
+		burst.emitting = true
 	if _motes != null:
 		_motes.emitting = false
 	var tw := create_tween()

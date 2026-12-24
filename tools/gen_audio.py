@@ -602,6 +602,56 @@ def harbour_bell(strikes=2):
         add(out, int(0.45 * k * SR), one, 0.8 - 0.1 * k)
     return out
 
+
+# -------- 6d: request sounds --------
+def knock():
+    out = [0.0] * int(0.8 * SR)
+    for i in range(3):
+        t0 = i * 0.16
+        add(out, int(t0 * SR), tone(196, 0.12, [(1, 0.8), (3.1, 0.7), (7.2, 0.45)], 55, attack=0.001), 0.9 - 0.1 * i)
+        add(out, int(t0 * SR), highpass(noise(int(0.03 * SR), 301 + i), 0.6), 0.5)
+    return out
+
+def thank_you():
+    out = [0.0] * int(0.7 * SR)
+    add(out, 0, tone(hz(76), 0.35, [(1, 1.0), (2.0, 0.25)], 10, attack=0.004), 0.8)
+    add(out, int(0.11 * SR), tone(hz(81), 0.45, [(1, 1.0), (2.0, 0.25)], 9, attack=0.004), 0.8)
+    return out
+
+def board_pin():
+    out = [0.0] * int(0.25 * SR)
+    add(out, 0, tone(hz(90), 0.12, [(1, 1.0), (3.0, 0.3)], 60, attack=0.001), 0.8)
+    add(out, 0, highpass(noise(int(0.02 * SR), 310), 0.5), 0.6)
+    return out
+
+# -------- 6e: memory sounds --------
+def lighthouse_turn():
+    out = [0.0] * int(2.2 * SR)
+    for k in range(3):
+        t0 = k * 0.7
+        add(out, int(t0 * SR), lowpass(tone(92, 0.6, [(1, 0.9), (2.7, 0.25)], 18, attack=0.05), 0.12), 0.55)
+        add(out, int((t0 + 0.05) * SR), highpass(noise(int(0.18 * SR), 401 + k), 0.25), 0.18)
+    return out
+
+def dog_scratch():
+    out = [0.0] * int(0.75 * SR)
+    for k in range(4):
+        t0 = 0.05 + k * 0.15
+        add(out, int(t0 * SR), highpass(noise(int(0.07 * SR), 420 + k), 0.65), 0.5)
+        add(out, int(t0 * SR), tone(130 - k * 8, 0.05, [(1, 0.5), (2.2, 0.2)], 40, attack=0.002), 0.3)
+    return out
+
+def applause_faint():
+    out = [0.0] * int(2.0 * SR)
+    rng = 77
+    for k in range(22):
+        rng = (rng * 1103515245 + 12345) & 0x7fffffff
+        t0 = (rng / 0x7fffffff) * 1.55
+        f = 700 + (rng % 900)
+        add(out, int(t0 * SR), highpass(noise(int(0.035 * SR), 450 + k), 0.55), 0.16 + (k % 3) * 0.04)
+        add(out, int(t0 * SR), tone(f, 0.03, [(1, 0.6)], 60, attack=0.001), 0.10)
+    return out
+
 def jobs():
     j = {'rain': rain, 'click': click, 'pickup': pickup, 'coin': coin, 'door': door, 'sting': sting, 'fire': fire,
          'ferry_horn': ferry_horn,
@@ -622,6 +672,8 @@ def jobs():
          'door_front': door_front, 'door_shop_bell': door_shop_bell, 'door_cellar': door_cellar,
          'ledger_open': ledger_open, 'page_turn': page_turn,
          'memory_enter': lambda: memory_sweep(True), 'memory_exit': lambda: memory_sweep(False),
+         'knock': knock, 'thank_you': thank_you, 'board_pin': board_pin,
+         'lighthouse_turn': lighthouse_turn, 'dog_scratch': dog_scratch, 'applause_faint': applause_faint,
          'long_breath': lambda: breath(2.2, 111, 0.0), 'cave_breath': lambda: breath(2.2, 112, 0.35)}
     for i, name in enumerate(STEPS):
         j[name] = lambda i=i: steps()[i]

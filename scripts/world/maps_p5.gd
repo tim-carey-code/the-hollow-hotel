@@ -149,9 +149,12 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 		"harbour":
 			out.append(_p("door_out", "Back to the square", Rect2(24, 60, 36, 36), "door_normal"))
 			out.append(_p("board", "Sailings board", Rect2(100, 58, 34, 38), "harbour_board", false, Vector2(117, 118)))
-			out.append(_p("stall", "Nell's fish stall" + ("" if Shore.nell_open(s) else " (shut)"), Rect2(190, 64, 80, 32), "nell_stall", true, Vector2(230, 118)))
+			out.append(_p("stall", "Fish stall" + ("" if Shore.stall_open(s) else " (shut)"), Rect2(190, 64, 80, 32), "nell_stall", true, Vector2(230, 118)))
 			if Maps._scheduled_at(s, "nell", "harbour", "stall"):
 				out.append(_p("nell", "Nell Gannet (fish)", Rect2(222, 92, 16, 26), "char_nell", false, Vector2(230, 140), "actor"))
+			if GuestStory.afterwards_open(s, "theo_lark"):
+				var theo_label := "Theo Lark (fish)" if GuestStory.afterwards_selling(s, "theo_lark") else "Theo Lark"
+				out.append(_p("theo", theo_label, Rect2(254, 92, 16, 26), "char_theo_lark", false, Vector2(262, 140), "actor"))
 			var waiting := Ferry.waiting_on_quay(s)
 			var tl := "Luggage trolley"
 			if not waiting.is_empty():
@@ -182,6 +185,10 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			if not Shore.bottle_today(s).is_empty():
 				out.append(_p("bottle", "A bottle in the shingle", Rect2(350, 208, 12, 14), "bottle", false, Vector2(356, 224)))
 			out.append(_p("lighthouse", "The lighthouse", Rect2(500, 20, 64, 108), "lighthouse", true, Vector2(532, 150)))
+			if Haunting.unlocked(s, "keeper"):
+				for pg: String in ["keeper_log_1", "keeper_log_2"]:
+					if Haunting.keeper_page_available(s, pg):
+						out.append(_p("keeper_page_" + pg.substr(pg.length() - 1), "A page washed up in a bottle", Rect2(530, 196, 16, 14), "tideline_find", false, Vector2(538, 216)))
 			if Shore.cave_open(s):
 				out.append(_p("cave", "The cave mouth", Rect2(586, 70, 40, 40), "cave_mouth", false, Vector2(606, 132)))
 		"undercroft":

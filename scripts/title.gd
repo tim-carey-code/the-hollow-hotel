@@ -18,7 +18,7 @@ func _ready() -> void:
 	center.add_child(v)
 	var t := Label.new()
 	t.text = "THE HOLLOW HOTEL"
-	t.add_theme_font_size_override("font_size", 26)
+	UiTheme.set_font(t, 26)
 	t.add_theme_color_override("font_color", Color("#F4C77D"))
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
@@ -33,7 +33,8 @@ func _ready() -> void:
 	if first == null:
 		first = nb
 	_btn(v, "Import Save File", func() -> void: Platform.request_import(_on_import))
-	_btn(v, "Sound and captions", _sound_page)
+	_btn(v, "Sound and settings", _sound_page)
+	_btn(v, "Credits", _credits_page)
 	var warn := Label.new()
 	warn.text = "This game has sudden sounds."
 	warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -52,6 +53,12 @@ func _sound_page() -> void:
 	var back := get_viewport().gui_get_focus_owner()
 	await SoundPage.open(self)
 	_refresh_loud()
+	if back != null:
+		back.grab_focus()
+
+func _credits_page() -> void:
+	var back := get_viewport().gui_get_focus_owner()
+	await CreditsPage.open(self)
 	if back != null:
 		back.grab_focus()
 

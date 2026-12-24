@@ -89,8 +89,61 @@ static func migrate(d: Dictionary) -> Dictionary:
 			fired.append("boat")
 		d["fired_today"] = fired
 		v = 5
+	if v < 6:
+		# v5 -> v6 (6d): requests on each stay, story records, arrival log, lost property.
+		var stays6: Dictionary = d.get("stays", {})
+		for sid: String in stays6:
+			var st: Dictionary = stays6[sid]
+			var preq: Variant = st.get("requests", [])
+			if preq is Array and not (preq as Array).is_empty():
+				continue
+			var reqs: Array = []
+			var rid := _request_id_for(st.get("guest", ""), st.get("request_item", ""))
+			if rid != "":
+				var state := "missed"
+				if bool(st.get("request_done", false)):
+					state = "done"
+				elif st.get("status", "") in ["active", "pending_checkout"]:
+					state = "open"
+				reqs.append({"id": rid, "state": state})
+			st["requests"] = reqs
+			st.erase("request_item")
+			st.erase("request_done")
+		d["stays"] = stays6
+		var stories: Dictionary = d.get("guest_stories", {})
+		d["guest_stories"] = stories
+		d["lost_property"] = d.get("lost_property", [])
+		var log: Dictionary = d.get("guest_log", {})
+		for sid: String in stays6:
+			var st2: Dictionary = stays6[sid]
+			var gid: String = st2.get("guest", "")
+			if gid == "":
+				continue
+			var cd := int(st2.get("checkin_day", 0))
+			if not log.has(gid) or cd > int(log[gid]):
+				log[gid] = cd
+		d["guest_log"] = log
+		var fired6: Array = d.get("fired_today", [])
+		var minute6 := int(d.get("minute", 0))
+		if minute6 >= Balance.REQUESTS_AFTERNOON and not fired6.has("asks_afternoon"):
+			fired6.append("asks_afternoon")
+		if minute6 >= Balance.REQUESTS_EVENING and not fired6.has("asks_evening"):
+			fired6.append("asks_evening")
+		d["fired_today"] = fired6
+		v = 6
 	d["version"] = v
 	return d
+
+## The request a v5 stay carried: its guest's first request matching the old item.
+static func _request_id_for(guest: String, item: String) -> String:
+	var first := Requests.first_id_for_guest(guest)
+	if first != "" and Requests.def(first).get("item", "") == item:
+		return first
+	for rid: String in Requests.all_defs():
+		var d: Dictionary = Requests.all_defs()[rid]
+		if d.get("guest", "") == guest and d.get("kind", "") == "fetch" and d.get("item", "") == item:
+			return rid
+	return ""
 
 static func write(state: Dictionary) -> bool:
 	_ensure_dir()
