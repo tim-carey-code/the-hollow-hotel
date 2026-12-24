@@ -264,5 +264,16 @@ const props = s => s.world.props.map(q => q.id);
   console.log('H: hands emptied into lost property OK');
   assert.deepEqual(g.errors, [], 'browser errors in H'); await g.p.close();
 }
+{ // ---- I. a saved goodbye plays on Continue and clears after it finishes
+  const pending = JSON.parse(save('p6d_ivy_visit1'));
+  pending.guest_stories.ivy_penhallow = { visit: 1, next_visit: 14, again: false, scene: 'ivy_1_leave' };
+  const g = await newPage(JSON.stringify(pending));
+  const lines = await talk(g, null, 80);
+  const s = await g.S();
+  assert.equal(s.guest_stories.ivy_penhallow.scene, '', 'a saved goodbye scene is cleared once Continue plays it');
+  assert(lines.some(t => /Ivy|spectacles|husband|fifty years/i.test(t)), 'the saved goodbye scene plays: ' + lines.join(' | ').slice(0, 200));
+  console.log('I: saved goodbye on Continue OK');
+  assert.deepEqual(g.errors, [], 'browser errors in I'); await g.p.close();
+}
 await b.close(); srv.close();
 console.log('phase6d: all OK');
