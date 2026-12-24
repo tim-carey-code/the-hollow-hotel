@@ -3,6 +3,7 @@ extends Node
 
 var state := GameState.new()
 var ui_open := 0
+var save_count := 0          # successful save writes (E2E can assert a flow did not save)
 var start_mode := "new"      # new | continue
 var debug_world: Dictionary = {}
 var e2e := false
@@ -83,7 +84,8 @@ func import_text(text: String) -> bool:
 	return true
 
 func save() -> void:
-	SaveManager.write(state.to_dict())
+	if SaveManager.write(state.to_dict()):
+		save_count += 1
 
 func _process(delta: float) -> void:
 	if not e2e:
@@ -121,6 +123,7 @@ func _process(delta: float) -> void:
 	d["board_open"] = bool(debug_world.get("board_open", false))
 	d["text_size"] = UiTheme.font_size(11)
 	d["lost_property"] = state.lost_property.duplicate()
+	d["save_count"] = save_count
 	debug_world["prefs"] = Prefs.data
 	debug_world["music"] = Audio.music_name()
 	debug_world["unease"] = Audio.unease_active()

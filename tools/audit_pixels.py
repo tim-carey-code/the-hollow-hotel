@@ -199,6 +199,14 @@ def main():
     shots = sorted(Path('build/shots').glob('audit_*_*.png'))
     out = {}
     failures = []
+    expected = {f'audit_{size}_{state}.png'
+                for size in ('800x600', '1024x600', '1280x720', '1920x1080', '844x390')
+                for state in ('title', 'dialog', 'hud', 'scroll', 'ledger', 'board', 'menu', 'settings')}
+    present = {p.name for p in shots}
+    missing = sorted(expected - present)
+    if missing:
+        failures.append(f'missing {len(missing)} expected screenshot(s): ' + ', '.join(missing[:8]) +
+                        (' ...' if len(missing) > 8 else ''))
     for p in shots:
         if p.stem.endswith('FAIL'):
             continue

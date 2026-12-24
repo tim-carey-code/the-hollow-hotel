@@ -131,7 +131,7 @@ func _ready() -> void:
 			if not flow and not Game.busy():
 				_run(func() -> void: await box.ask(who, text, ["Continue"])))
 	hud.ledger_pressed.connect(func() -> void: _run(_open_ledger))
-	hud.menu_pressed.connect(func() -> void: _run(_menu))
+	hud.menu_pressed.connect(func() -> void: _run(_menu, false))
 	hud.requests_pressed.connect(func() -> void: hud.toggle_board())
 	Game.request_paid.connect(_on_request_paid)
 	captions = Captions.new()
@@ -594,15 +594,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		if hud.board_open:
 			hud.close_board()
 		else:
-			_run(_menu)
+			_run(_menu, false)
 
-func _run(f: Callable) -> void:
+func _run(f: Callable, save_after := true) -> void:
+	## Menu flows pass save_after=false: closing the pause menu without choosing
+	## anything must not rewrite the save file.
 	if _controls_locked() or f5.walking:
 		return
 	flow = true
 	await f.call()
 	flow = false
-	_save()
+	if save_after:
+		_save()
 
 # ---------- helpers ----------
 

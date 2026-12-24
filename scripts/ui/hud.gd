@@ -104,11 +104,15 @@ func update_view(map_title: String, prompt: String) -> void:
 	_prompt.text = prompt
 	_requests.text = "Requests %d (R)" % Requests.open_count(s)
 	board.visible = board_open and not Game.busy()
+	if not board.visible and board.has_focus():
+		board.release_focus()
 	Game.debug_world["board_open"] = board.visible
 	if board.visible:
 		board.refresh(s)
 
 func toggle_board() -> void:
+	if Game.busy():
+		return
 	board_open = not board_open
 	board.visible = board_open and not Game.busy()
 	if board_open:
@@ -130,9 +134,11 @@ func layout_debug() -> Dictionary:
 	var p := _prompt.get_global_rect()
 	var c := _carry.get_global_rect()
 	var b := board.get_global_rect()
+	var r := _requests.get_global_rect()
 	return {"prompt": [p.position.x, p.position.y, p.size.x, p.size.y],
 		"carry": [c.position.x, c.position.y, c.size.x, c.size.y],
-		"board": [b.position.x, b.position.y, b.size.x, b.size.y]}
+		"board": [b.position.x, b.position.y, b.size.x, b.size.y],
+		"requests": [r.position.x, r.position.y, r.size.x, r.size.y]}
 
 func _process(delta: float) -> void:
 	if _toast_time > 0.0:

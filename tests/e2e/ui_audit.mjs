@@ -30,7 +30,8 @@ const stateOf = p => p.evaluate(() => {
     sound_page_rect: w.sound_page_rect ?? null, hud_layout: w.hud_layout ?? null, captions_rect: w.captions_rect ?? null,
     ui_size: w.ui_size ?? null, requests_label: w.requests_label ?? null, toast: w.toast ?? null,
     title: w.title ?? null,
-    prefs: w.prefs ?? null, text_size: w.text_size ?? null, ui_open: window.__hh?.ui_open ?? null };
+    prefs: w.prefs ?? null, text_size: w.text_size ?? null, ui_open: window.__hh?.ui_open ?? null,
+    save_count: window.__hh?.save_count ?? null };
 });
 const inside = (rect, ui, label, size) => {
   assert(Array.isArray(rect) && rect.length === 4, `${size}: ${label} rect missing (${JSON.stringify(rect)})`);
@@ -118,6 +119,7 @@ for (const [w, h] of sizes) {
     assert(capRect[0] + capRect[2] <= boardRect[0], `${size}: captions cannot overlap the request board (${capRect[0]}+${capRect[2]} <= ${boardRect[0]})`);
 
     await p.keyboard.press('Escape'); await sleep(400);   // board closed by cancel
+    const saveBase = (await stateOf(p)).save_count;
     await p.keyboard.press('Escape'); await sleep(900);   // pause menu
     await waitDialog(p, "d.options?.includes('Resume')", 'pause menu');
     await shot(p, `${size}_menu`);
@@ -126,13 +128,24 @@ for (const [w, h] of sizes) {
     inside(menu.panel_rect, entry.states.menu.ui_size, 'pause panel', size);
     assert(menu.options[menu.focus] === 'Resume', `${size}: pause default focus is Resume (${menu.options[menu.focus]})`);
 
-    // Esc-Enter-Enter must resume, never save or quit to title.
+    // Clicking the HUD Requests button while the menu is open must not steal focus or queue the board.
+    const req = entry.states.menu.hud_layout.requests;
+    const sc = Math.min(w / 640, h / 360), ox = (w - 640 * sc) / 2, oy = (h - 360 * sc) / 2;
+    await p.mouse.click(ox + (req[0] + req[2] / 2) * sc, oy + (req[1] + req[3] / 2) * sc);
+    await sleep(400);
+    const clicked = await stateOf(p);
+    assert(clicked.board_open === false && clicked.board_focus === false, `${size}: Requests click during pause does not open or focus the board`);
+    assert(clicked.dialog && clicked.dialog.options[clicked.dialog.focus] === 'Resume', `${size}: Requests click during pause keeps Resume focused`);
+
+    // Esc-Enter-Enter must resume, never save or quit to title, and never rewrite the save.
     await p.keyboard.press('Enter'); await sleep(600);
     await p.waitForFunction(() => window.__hh?.ui_open === 0 && !window.__hh?.world?.dialog, null, { timeout: 10000 });
     await p.keyboard.press('Enter'); await sleep(500);
     const after = await stateOf(p);
     assert(after.map === 'lobby' && !after.dialog, `${size}: round trip stays in the game`);
     assert(after.toast !== 'Game saved.', `${size}: round trip never saves (${after.toast})`);
+    assert(after.save_count === saveBase, `${size}: closing the pause menu leaves the save untouched (${saveBase} -> ${after.save_count})`);
+    assert(after.board_open === false, `${size}: no request board pops open after the pause menu`);
 
     await p.keyboard.press('Escape'); await sleep(800);   // pause again; Resume is focused
     await waitDialog(p, "d.options?.includes('Sound and settings')", 'pause menu reopened');
@@ -152,6 +165,47 @@ for (const [w, h] of sizes) {
     const prefs1 = (await stateOf(p)).prefs;
     entry.slider_check = { before: prefs0, after: prefs1 };
     assert(prefs0.master - prefs1.master >= 0.04, `${size}: master slider responds (${prefs0.master} -> ${prefs1.master})`);
+
+    // Quit to title: Cancel returns to the pause menu without saving.
+    await p.keyboard.press('Escape'); await sleep(700);
+    await waitDialog(p, "d.options?.includes('Resume')", 'pause menu after settings');
+    let q = await stateOf(p);
+    assert(q.dialog.options[q.dialog.focus] === 'Resume', `${size}: pause menu returns focused on Resume after settings`);
+    const saveBeforeQuit = q.save_count;
+    await p.keyboard.press('ArrowUp'); await sleep(300);
+    q = await stateOf(p);
+    assert(q.dialog.options[q.dialog.focus] === 'Quit to title', `${size}: Quit to title reached by keyboard (${q.dialog.options[q.dialog.focus]})`);
+    await p.keyboard.press('KeyE'); await sleep(500);
+    await waitDialog(p, "d.options?.includes('Save and quit') && d.options?.includes('Cancel')", 'quit confirmation');
+    q = await stateOf(p);
+    assert(q.dialog.options[q.dialog.focus] === 'Cancel', `${size}: quit confirmation defaults to Cancel (${q.dialog.options[q.dialog.focus]})`);
+    await p.keyboard.press('Escape'); await sleep(700);
+    await waitDialog(p, "d.options?.includes('Resume')", 'pause menu after cancelling quit');
+    q = await stateOf(p);
+    assert(q.dialog.options[q.dialog.focus] === 'Resume', `${size}: cancelling quit returns to the pause menu`);
+    assert(q.map === 'lobby' && q.save_count === saveBeforeQuit, `${size}: cancelling quit stays in the game without saving`);
+
+    // Save and quit: writes the save and lands on the title with Continue present.
+    await p.keyboard.press('ArrowUp'); await sleep(300);
+    q = await stateOf(p);
+    assert(q.dialog.options[q.dialog.focus] === 'Quit to title', `${size}: Quit to title reached again`);
+    await p.keyboard.press('KeyE'); await sleep(500);
+    await waitDialog(p, "d.options?.includes('Save and quit')", 'quit confirmation again');
+    await p.keyboard.press('ArrowUp'); await sleep(300);
+    q = await stateOf(p);
+    assert(q.dialog.options[q.dialog.focus] === 'Save and quit', `${size}: intent to save and quit selected`);
+    await p.keyboard.press('KeyE');
+    await p.waitForFunction(() => {
+      const t = window.__hh?.world?.title;
+      return t && t.focus >= 0 && (t.options || []).includes('Continue');
+    }, null, { timeout: 20000 });
+    await sleep(400);
+    const savedTitle = await stateOf(p);
+    entry.quit_to_title = savedTitle.title;
+    assert(savedTitle.title.options[savedTitle.title.focus] === 'Continue', `${size}: saved game returns to Continue on the title`);
+    assert(savedTitle.save_count >= saveBeforeQuit + 1, `${size}: Save and quit writes the save (${saveBeforeQuit} -> ${savedTitle.save_count})`);
+    const titleCy = savedTitle.ui_size[1] / 2;
+    assert(!savedTitle.title.rects.some(r => titleCy >= r[1] && titleCy <= r[1] + r[3]), `${size}: saved-game title has no button on the vertical centre`);
   } catch (err) {
     entry.error = String(err).slice(0, 300);
     try { await shot(p, `${size}_FAIL`); } catch {}

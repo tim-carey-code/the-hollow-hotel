@@ -73,6 +73,8 @@ i.onchange=()=>{
   if(!finish())return;
   const r=new FileReader();
   r.onload=()=>window.__hh_import(String(r.result));
+  r.onerror=()=>window.__hh_import_cancel();
+  r.onabort=()=>window.__hh_import_cancel();
   r.readAsText(f);
 };
 window.addEventListener('focus',onFocus,{once:true});

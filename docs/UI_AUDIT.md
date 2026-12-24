@@ -49,12 +49,12 @@ All seven findings are fixed; no finding was left accepted.
 
 | Finding | Status | Where |
 |---|---|---|
-| F1 menu default focus on Save game | fixed | 7a: pause opens on Resume; Quit to title asks Save and quit / Cancel; `tests/run.gd` and `ui_audit.mjs` assert the default, and Esc-Enter-Enter never saves or quits |
-| F2 integer letterboxing wastes small windows | fixed | 7b: `scale_mode="fractional"`; `tools/audit_pixels.py` asserts the content rect fills the window per the fractional fit at all five viewports |
+| F1 menu default focus on Save game | fixed | 7a: pause opens on Resume; Quit to title asks Save and quit / Cancel; `tests/run.gd` and `ui_audit.mjs` assert the default, and `ui_audit.mjs` drives both the Cancel and Save-and-quit paths of the confirmation |
+| F2 integer letterboxing wastes small windows | fixed | 7b: `scale_mode="fractional"`; `tools/audit_pixels.py` asserts the content rect fills the window per the fractional fit at all five viewports (and fails if any of the 40 viewport/state screenshots is missing) |
 | F3 scroll hint missing on speakerless text | fixed | 7a: dedicated hint label in `dialogue_box.gd` shown for every scrollable text; audited with speaker and speakerless captures |
 | F4 Requests button lacks key hint | fixed | 7a: label is `Requests N (R)`, preserving the open count; asserted in `ui_audit.mjs` |
 | F5 web import cancel is a silent no-op | fixed | 7c: `Platform.request_import` reports cancel on web (`cancel` event plus focus-regain fallback) and native; title shows `Save import cancelled.` and pause shows the toast; `phase6f.mjs` covers cancel and invalid-file feedback |
-| F6 Import Save File at title centre | fixed | 7c: Import sits below Continue/New Game with Sound and settings, the sound toggle and Credits, styled smaller/muted and away from the centre (the viewport centre lands on no button); responsive test keeps the corner click; title has its own message line |
+| F6 Import Save File at title centre | fixed | 7c/7 fix: Import sits below Continue/New Game with Sound and settings, the sound toggle and Credits, styled smaller/muted; the title column splits around the vertical centre so no button lands on it with or without a save (asserted in `ui_audit.mjs` on the fresh title and after Save and quit); responsive test keeps the corner click; title has its own message line |
 | F7 prompt vs carry overlap risk | fixed | 7b: prompt is bounded to 440 design px with ellipsis before carry at x=456; captions are 320 px wide and wrap clear of the request board; layout rects asserted at five viewports |
 
 **Decisions resolved by Tim:** fractional scaling everywhere; Import stays on the title but demoted to a secondary action; import cancel gives visible feedback on web and native; Quit to title asks for confirmation.

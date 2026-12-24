@@ -19,6 +19,7 @@ var _speaker_base := ""
 const MAX_TEXT_H := 210.0
 var _opts: VBoxContainer
 var _buttons: Array[Button] = []
+var _published_focus := 0
 var _active := false
 
 func _ready() -> void:
@@ -108,6 +109,7 @@ func ask(speaker: String, text: String, options: Array = ["Continue"], default_f
 	var focus := 0
 	if not options.is_empty():
 		focus = clampi(default_focus, 0, options.size() - 1)
+		_published_focus = focus
 		_buttons[focus].grab_focus.call_deferred()
 	Game.debug_world["dialog"] = {"speaker": speaker, "text": text, "options": options, "focus": focus,
 		"portrait": _portrait.visible, "portrait_tex": _portrait_tex,
@@ -148,6 +150,7 @@ func _scrollable() -> bool:
 	return _scroll.visible and _scroll.get_v_scroll_bar().max_value > _scroll.get_v_scroll_bar().page + 1.0
 
 func _publish(i: int) -> void:
+	_published_focus = i
 	if Game.debug_world.has("dialog"):
 		Game.debug_world["dialog"]["focus"] = i
 
@@ -167,7 +170,11 @@ func _focus_index() -> int:
 	for i in _buttons.size():
 		if _buttons[i].has_focus():
 			return i
-	return 0
+	# Focus lost (e.g. to a HUD control while a menu is open): fall back to the last
+	# published option rather than option 0, which would silently pick the first entry.
+	if _buttons.is_empty():
+		return 0
+	return clampi(_published_focus, 0, _buttons.size() - 1)
 
 func _input(event: InputEvent) -> void:
 	if not _active or _buttons.is_empty():

@@ -11,25 +11,51 @@ func _ready() -> void:
 	bg.color = Color("#171820")
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
+	# Two columns split around the vertical centre (y=180 in the 640x360 design space):
+	# the primary actions end at y=175 and the rest start at y=185, so no button ever
+	# sits on the viewport centre, whether or not Continue is present.
+	var sep := 4 if Prefs.on("large_text") else 6
+	var top := VBoxContainer.new()
+	top.anchor_left = 0.5
+	top.anchor_right = 0.5
+	top.anchor_top = 0.0
+	top.anchor_bottom = 0.5
+	top.offset_left = -160
+	top.offset_right = 160
+	top.offset_top = 0
+	top.offset_bottom = -5
+	top.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	top.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	top.alignment = BoxContainer.ALIGNMENT_END
+	top.add_theme_constant_override("separation", sep)
+	add_child(top)
 	var v := VBoxContainer.new()
-	v.custom_minimum_size = Vector2(320, 0)
-	v.add_theme_constant_override("separation", 6)
-	center.add_child(v)
+	v.anchor_left = 0.5
+	v.anchor_right = 0.5
+	v.anchor_top = 0.5
+	v.anchor_bottom = 1.0
+	v.offset_left = -160
+	v.offset_right = 160
+	v.offset_top = 5
+	v.offset_bottom = 0
+	v.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	v.grow_vertical = Control.GROW_DIRECTION_END
+	v.alignment = BoxContainer.ALIGNMENT_BEGIN
+	v.add_theme_constant_override("separation", sep)
+	add_child(v)
 	var t := Label.new()
 	t.text = "THE HOLLOW HOTEL"
 	UiTheme.set_font(t, 26)
 	t.add_theme_color_override("font_color", Color("#F4C77D"))
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(t)
+	top.add_child(t)
 	var sub := Label.new()
 	sub.text = "Every room has a story. Some of them never checked out."
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(sub)
+	top.add_child(sub)
 	var has_save := SaveManager.has_save()
 	var labels := MenuRules.title_labels(has_save, Prefs.on("reduce_loud"))
+	var primary := ["Continue", "New Game", "Sound and settings"]
 	for label: String in labels:
 		var cb: Callable
 		if label == "Continue":
@@ -47,18 +73,19 @@ func _ready() -> void:
 				_refresh_loud()
 		else:
 			cb = _import_pressed
+		var box := top if label in primary else v
 		if label.begins_with("Reduce sudden loud sounds"):
 			# The warning sits immediately above the sound toggle.
 			var warn := Label.new()
 			warn.text = "This game has sudden sounds."
 			warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			v.add_child(warn)
+			box.add_child(warn)
 		if label == "Import Save File":
 			# A rare action: smaller, narrower and kept away from the visual centre.
 			var gap := Control.new()
 			gap.custom_minimum_size.y = 8
-			v.add_child(gap)
-		var b := _btn(v, label, cb)
+			box.add_child(gap)
+		var b := _btn(box, label, cb)
 		if label == "Import Save File":
 			b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			b.custom_minimum_size.x = 190

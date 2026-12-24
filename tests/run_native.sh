@@ -3,6 +3,9 @@
 # Usage: tests/run_native.sh
 # Skipped (exit 0) when no display or audio server is reachable, so CI can call it.
 # Override detection with HH_DISPLAY_DRIVER=wayland|x11, HH_AUDIO_DRIVER=PulseAudio|ALSA, HH_HEADLESS=1.
+# Audio is always isolated through a PulseAudio/PipeWire null sink: if isolation cannot be set up
+# (no pactl, null-sink load failure, or ALSA) the check skips rather than playing on the player's
+# real output device.
 set -e
 cd "$(dirname "$0")/.."
 
@@ -52,15 +55,29 @@ cleanup() {
 trap cleanup EXIT
 
 # Play into a private null sink so the check never makes noise on the player's speakers.
+# Require the sink: without it we would be playing on the real default device.
 # HH_NATIVE_SINK lets native_check.gd record the sink monitor and measure real device output.
-if [ "$AUDIO_DRIVER" = "PulseAudio" ] && command -v pactl >/dev/null 2>&1 && pactl info >/dev/null 2>&1; then
-  SINK_MODULE="$(pactl load-module module-null-sink sink_name=hh_native_check sink_properties=device.description=HollowHotelNativeCheck 2>/dev/null || true)"
-  if [ -n "$SINK_MODULE" ]; then
-    pactl set-sink-volume hh_native_check 100% >/dev/null 2>&1 || true
-    pactl set-sink-mute hh_native_check 0 >/dev/null 2>&1 || true
-    export PULSE_SINK=hh_native_check
-    export HH_NATIVE_SINK=hh_native_check
+if [ "$AUDIO_DRIVER" = "PulseAudio" ]; then
+  if ! command -v pactl >/dev/null 2>&1 || ! pactl info >/dev/null 2>&1; then
+    echo "native check: skipped (PulseAudio server not reachable via pactl; cannot isolate audio)"
+    exit 0
   fi
+  SINK_NAME="hh_native_check_$$"
+  SINK_MODULE="$(pactl load-module module-null-sink sink_name="$SINK_NAME" sink_properties=device.description=HollowHotelNativeCheck 2>/dev/null || true)"
+  if [ -z "$SINK_MODULE" ]; then
+    echo "native check: skipped (could not load a null sink; refusing to play on the default output)"
+    exit 0
+  fi
+  pactl set-sink-volume "$SINK_NAME" 100% >/dev/null 2>&1 || true
+  pactl set-sink-mute "$SINK_NAME" 0 >/dev/null 2>&1 || true
+  export PULSE_SINK="$SINK_NAME"
+  export HH_NATIVE_SINK="$SINK_NAME"
+elif [ "$AUDIO_DRIVER" = "ALSA" ]; then
+  echo "native check: skipped (ALSA output cannot be isolated from the real device; use PulseAudio/PipeWire for the audio check)"
+  exit 0
+else
+  echo "native check: skipped (unsupported audio driver '$AUDIO_DRIVER'; cannot isolate audio)"
+  exit 0
 fi
 
 LOG="$TEST_PROFILE/godot.log"

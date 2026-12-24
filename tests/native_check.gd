@@ -153,8 +153,12 @@ func _check_maps() -> void:
 	var fewest := 100000
 	for id: String in ids:
 		current_scene.call("_go", id)
-		await _frames(3)
-		await create_timer(0.06).timeout
+		# _build_map fades in from full black over 0.25 s; wait for it before clearing
+		# dialogs and capturing, or maps without intro text are sampled mid-fade.
+		await _until(func() -> bool:
+			var f: ColorRect = current_scene.get("fade") as ColorRect
+			return f == null or f.color.a <= 0.001, 1.0)
+		await _frames(2)
 		# A first-visit scene can open on entering a map: clear it so the map itself is captured.
 		for i in 16:
 			if not bool(game.call("busy")):
@@ -216,24 +220,44 @@ func _device_capture() -> bool:
 	var out: Array = []
 	return OS.execute("bash", ["-c", "command -v parec"], out) == 0
 
+func _shell_quote(s: String) -> String:
+	return "'" + s.replace("'", "'\\''") + "'"
+
 func _device_peak(secs: float, actions: Callable) -> Dictionary:
 	var path := shot_dir.path_join("_capture.raw")
 	DirAccess.remove_absolute(path)
-	var cmd := "exec parec --device=%s.monitor --raw --format=float32le --rate=%d --channels=2 --latency-msec=20 --process-time-msec=20 > %s" % [_sink, MONITOR_RATE, path]
+	var cmd := "exec parec --device=%s --raw --format=float32le --rate=%d --channels=2 --latency-msec=20 --process-time-msec=20 > %s" % [
+		_shell_quote(_sink + ".monitor"), MONITOR_RATE, _shell_quote(path)]
 	var pid := OS.create_process("bash", ["-c", cmd])
+	if pid <= 0:
+		# Never call OS.kill with a failed pid (-1 would signal every process we can reach).
+		push_error("could not start the parec audio capture")
+		return {"peak": 0.0, "db": -INF, "error": "could not start parec capture process"}
 	await create_timer(0.35).timeout   # let the monitor stream start before the sound
 	actions.call()
 	await create_timer(secs).timeout
 	OS.kill(pid)
 	await create_timer(0.15).timeout
+	if not FileAccess.file_exists(path):
+		push_error("audio capture file was not created: %s" % path)
+		return {"peak": 0.0, "db": -INF, "error": "capture file was not created"}
 	var data := FileAccess.get_file_as_bytes(path)
 	DirAccess.remove_absolute(path)
+	if data.is_empty():
+		push_error("audio capture file is empty")
+		return {"peak": 0.0, "db": -INF, "error": "capture file is empty"}
 	var peak := 0.0
 	var i := 0
 	while i + 4 <= data.size():
 		peak = maxf(peak, absf(data.decode_float(i)))
 		i += 4
 	return {"peak": peak, "db": (20.0 * log(peak) / log(10.0)) if peak > 0.0 else -INF}
+
+func _peak_ok(peak: Dictionary, what: String) -> bool:
+	if peak.has("error"):
+		check(false, "%s failed: %s" % [what, peak["error"]])
+		return false
+	return true
 
 func _bus_peak(secs: float, actions: Callable) -> Dictionary:
 	## Fallback when there is no monitor to record: an AudioEffectCapture on Master.
@@ -294,9 +318,13 @@ func _check_audio() -> void:
 	audio_node.call("apply_prefs")
 	await create_timer(1.2).timeout
 	var quiet: Dictionary = await _peak(0.6, func() -> void: pass)
+	if not _peak_ok(quiet, "silence check"):
+		return
 	check(float(quiet["db"]) < -70.0, "silent with music and ambience off (%.1f dBFS)" % quiet["db"])
 
 	var full: Dictionary = await _peak(2.0, func() -> void: audio_node.call("sfx", "mirror_sting"))
+	if not _peak_ok(full, "mirror_sting measure"):
+		return
 	var expect := STING_DB + float(catalog["sounds"]["mirror_sting"]["db"])
 	check(absf(float(full["db"]) - expect) <= 2.5, "mirror_sting measures %.1f dBFS (file %.1f plus %.0f dB = %.1f, within 2.5 dB)" % [
 		full["db"], STING_DB, float(catalog["sounds"]["mirror_sting"]["db"]), expect])
@@ -304,6 +332,8 @@ func _check_audio() -> void:
 	Prefs.data["reduce_loud"] = true
 	await create_timer(1.2).timeout
 	var soft: Dictionary = await _peak(2.0, func() -> void: audio_node.call("sfx", "mirror_sting"))
+	if not _peak_ok(soft, "softened sting measure"):
+		return
 	Prefs.data["reduce_loud"] = false
 	var softened := float(full["db"]) - float(soft["db"])
 	check(softened > 3.5 and softened < 8.5, "reduce sudden loud sounds lowers the scare by %.1f dB (about 6 expected)" % softened)
@@ -312,6 +342,8 @@ func _check_audio() -> void:
 	var worst: Dictionary = await _peak(3.0, func() -> void:
 		for id: String in WORST_STACK:
 			audio_node.call("sfx", id))
+	if not _peak_ok(worst, "worst-case stack measure"):
+		return
 	check(float(worst["db"]) <= -1.0, "worst-case %d-sound stack peaks at %.1f dBFS (under -1 required)" % [WORST_STACK.size(), worst["db"]])
 
 	Prefs.data["sound"] = false
@@ -319,6 +351,8 @@ func _check_audio() -> void:
 	await create_timer(0.3).timeout
 	if _device:
 		var muted: Dictionary = await _peak(0.8, func() -> void: audio_node.call("sfx", "mirror_sting"))
+		if not _peak_ok(muted, "muted measure"):
+			return
 		check(float(muted["db"]) < -70.0, "Sound off reaches the device as silence (%.1f dBFS)" % muted["db"])
 	else:
 		check(AudioServer.is_bus_mute(master), "Sound off mutes the Master bus")
@@ -329,4 +363,6 @@ func _check_audio() -> void:
 	audio_node.call("apply_prefs")
 	await create_timer(1.2).timeout
 	var playing: Dictionary = await _peak(1.5, func() -> void: pass)
+	if not _peak_ok(playing, "unmuted mix measure"):
+		return
 	check(float(playing["db"]) > -60.0, "the game's own mix makes sound after unmuting (%.1f dBFS)" % playing["db"])
