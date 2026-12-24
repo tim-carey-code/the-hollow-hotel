@@ -2557,6 +2557,7 @@ func test_request_kinds_pay_once() -> bool:
 	var mr := Requests.meet_now(mg, ms, "ivy_bench")
 	eq(mr.get("ok", false), true, "meeting accepted with tea at the right hour")
 	eq(int(mr.get("paid", 0)), Requests.reward_for("ivy_bench"), "meet pays")
+	eq(String(mr.get("scene", "")), "ivy_3_bench", "the bench meet hands back its story scene")
 	eq(mg.carrying, "", "meeting spends the tea")
 	eq(Requests.meet_now(mg, ms, "ivy_bench").get("ok", false), false, "meet cannot pay twice")
 	eq(mg.cash, mc + Requests.reward_for("ivy_bench"), "meet paid once")

@@ -77,7 +77,7 @@ The long-term loop is restoration → reputation → new visitors → new myster
 | Standard completed stay | 60 coins revenue |
 | Room preparation | 10 coins operating cost per stay |
 | Matched guest preference | 15 coin tip |
-| Optional request | 20 coin reward |
+| Optional guest request (6d) | 12 coins, or 20 for a story’s key request, plus reimbursement for eligible purchases |
 | Reception fallback errand | 20 coins, once per day |
 
 Example: one completed stay plus a preference tip produces 65 coins net (60 + 15 − 10), giving the player 165 coins before other optional expenses. They can afford the first repair. These values are design placeholders intended to make early progress feel achievable.

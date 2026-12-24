@@ -439,7 +439,8 @@ func _physics_process(_delta: float) -> void:
 	Game.debug_world = {"cor": cor, "map": map_id, "player": [player.position.x, player.position.y], "props": plist,
 		"lane": Maps.LANE_Y, "flow": flow, "dialog": Game.debug_world.get("dialog", {}), "toast": Game.debug_world.get("toast", ""),
 		"caption": Game.debug_world.get("caption", ""), "captions": Game.debug_world.get("captions", []), "sound_page": Game.debug_world.get("sound_page", ""), "clock_late": Game.debug_world.get("clock_late", false),
-		"spirit_pulse": Game.debug_world.get("spirit_pulse", -1.0), "spirits": spirits}
+		"spirit_pulse": Game.debug_world.get("spirit_pulse", -1.0), "spirits": spirits,
+		"board_open": Game.debug_world.get("board_open", false)}
 	if Game.debug_world["dialog"].is_empty():
 		Game.debug_world.erase("dialog")
 
@@ -928,7 +929,11 @@ func _request_prop(p: Dictionary) -> void:
 		if int(r.get("paid", 0)) > 0:
 			Game.toast.emit(String(r.get("msg", "")))
 		var guest := Content.guest(stay["guest"])
-		await _say("\"%s\"" % String(r.get("thanks", "Thank you.")), guest["name"])
+		var scene := String(r.get("scene", ""))
+		if scene != "":
+			await _play(scene)
+		else:
+			await _say("\"%s\"" % String(r.get("thanks", "Thank you.")), guest["name"])
 	_refresh_state()
 
 func _door_103() -> void:

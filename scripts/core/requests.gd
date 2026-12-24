@@ -749,6 +749,7 @@ static func _pay(s: GameState, e: Dictionary, d: Dictionary) -> Dictionary:
 	if pay > 0:
 		s.request_paid.emit(String(d.get("guest", "")), pay)
 	return {"ok": true, "paid": pay, "id": e["id"], "thanks": String(d.get("thanks", "")),
+		"scene": String(d.get("scene", "")),
 		"msg": "Request fulfilled: +%d coins." % pay}
 
 ## Find the open/taken request with this id on the stay.
