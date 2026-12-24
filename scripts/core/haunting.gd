@@ -6,6 +6,11 @@ class_name Haunting
 const ORDER: Array[String] = ["none", "active", "walked", "resolved"]
 ## Own their rules and state elsewhere (GameState.haunt_tonight, Porter); content.json only holds their texts.
 const SPECIAL: Array[String] = ["eleanor", "porter"]
+const MEMORY_PURCHASES := {
+	"keeper_mechanism": ["keeper", "rowan", 120],
+	"keeper_lens": ["keeper", "lucien", 40],
+	"dog_letters": ["dog", "lucien", 15],
+}
 
 static func def(id: String) -> Dictionary:
 	return Content.data().get("hauntings", {}).get(id, {})
@@ -33,6 +38,8 @@ static func record_memory_clue(s: GameState, id: String, clue: String) -> Dictio
 	var clues: Dictionary = d.get("clues", {}) if d.get("kind") == "memory" else {}
 	if not clues.has(clue) or not unlocked(s, id):
 		return s._fail("")
+	if clue == "dog_letters" and not bool(s.flags.get("dog_letters_paid", false)):
+		return s._fail("")
 	if id == "keeper" and clue in ["keeper_log_1", "keeper_log_2"] and not s.clues.has(clue) and not keeper_page_available(s, clue):
 		return s._fail("")
 	if id == "keeper" and not s.clues.has(clue):
@@ -40,6 +47,31 @@ static func record_memory_clue(s: GameState, id: String, clue: String) -> Dictio
 		if following != "":
 			s.flags[following + "_at"] = _next_low(s.day, s.minute)
 	return s.inspect_clue(clue)
+
+static func buy_memory_part(s: GameState, part: String, seller: String) -> Dictionary:
+	var offer: Array = MEMORY_PURCHASES.get(part, [])
+	if offer.is_empty() or seller != offer[1] or not unlocked(s, offer[0]) or not Clock.shop_open(s):
+		return s._fail("")
+	var key := part + "_paid" if part == "dog_letters" else part
+	if s.flags.get(key, false):
+		return s._fail("")
+	var cost: int = offer[2]
+	if s.cash < cost:
+		return s._fail("That costs %d coins. You have %d." % [cost, s.cash])
+	s.cash -= cost
+	s.flags[key] = true
+	if part == "dog_letters":
+		return record_memory_clue(s, "dog", part)
+	return s._ok("")
+
+static func open_conjuror_trunk(s: GameState) -> Dictionary:
+	if not unlocked(s, "conjuror") or s.flags.get("conjuror_trunk", false):
+		return s._fail("")
+	for clue: String in ["trick_ledger", "trick_teacup", "trick_piano"]:
+		if not s.clues.has(clue):
+			return s._fail("")
+	s.flags["conjuror_trunk"] = true
+	return s._ok("")
 
 static func keeper_page_available(s: GameState, clue: String) -> bool:
 	var when: int = int(s.flags.get(clue + "_at", -1))

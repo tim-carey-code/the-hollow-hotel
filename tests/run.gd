@@ -30,7 +30,7 @@ func _initialize() -> void:
 	for t: String in ["test_prefs_file", "test_prefs_repair", "test_prefs_seeded_from_save", "test_old_save_settings", "test_voices",
 			"test_sound_music_states", "test_sound_unease_rules", "test_sound_every_map_follows_section3", "test_sound_weather_beds"]:
 		run_test(t)
-	for t: String in ["test_room_mystery_rules", "test_keeper_pages_persist"]:
+	for t: String in ["test_room_mystery_rules", "test_keeper_pages_persist", "test_conjuror_cards"]:
 		run_test(t)
 	print("Results: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
@@ -60,9 +60,15 @@ func test_room_mystery_rules() -> bool:
 	eq(Haunting.unlocked(g, "dog"), true, "west wing opens dog mystery")
 	eq(Haunting.ready_for_night(g, "dog"), false, "no cue before placing lead")
 	eq(Haunting.place_memory_object(g, "dog", "bed_foot")["ok"], false, "lead needs clues")
-	for clue: String in Haunting.def("dog")["clues"]:
+	for clue: String in ["dog_lead", "dog_book"]:
 		eq(Haunting.record_memory_clue(g, "dog", clue)["first"], true, clue)
 		eq(Haunting.record_memory_clue(g, "dog", clue)["first"], false, clue + " only once")
+	eq(Haunting.record_memory_clue(g, "dog", "dog_letters")["ok"], false, "letters require purchase")
+	Clock.jump(g, Balance.SHOP_OPEN)
+	var cash := g.cash
+	eq(Haunting.buy_memory_part(g, "dog_letters", "lucien")["ok"], true, "buy letters")
+	eq(Haunting.buy_memory_part(g, "dog_letters", "lucien")["ok"], false, "cannot buy letters twice")
+	eq(g.cash, cash - 15, "letters charged once")
 	eq(Haunting.place_memory_object(g, "dog", "bed_foot")["ok"], true, "place lead")
 	Clock.jump(g, Balance.NIGHT_START)
 	eq(Haunting.pending_tonight(g).has("dog"), true, "dog appears in tonight list")
@@ -95,6 +101,25 @@ func test_keeper_pages_persist() -> bool:
 	eq(Haunting.keeper_page_available(g, "keeper_log_2"), false, "second page waits for its own tide")
 	g.day += 3
 	eq(Haunting.keeper_page_available(g, "keeper_log_2"), true, "second page persists")
+	return true
+
+func test_conjuror_cards() -> bool:
+	var g := fresh()
+	eq(Haunting.unlocked(g, "conjuror"), false, "conjuror waits for room repair")
+	g.rooms["room_111"]["condition"] = "dirty"
+	for clue: String in ["trick_ledger", "trick_teacup"]:
+		Haunting.record_memory_clue(g, "conjuror", clue)
+	eq(Haunting.open_conjuror_trunk(g)["ok"], false, "two cards insufficient")
+	Haunting.record_memory_clue(g, "conjuror", "trick_piano")
+	eq(Haunting.open_conjuror_trunk(g)["ok"], true, "three cards open trunk")
+	Haunting.record_memory_clue(g, "conjuror", "trick_poster")
+	eq(Haunting.place_memory_object(g, "conjuror", "dressing_table")["ok"], true, "deck on dressing table")
+	Clock.jump(g, Balance.NIGHT_START)
+	Haunting.enter(g, "conjuror")
+	Haunting.reach_end(g, "conjuror")
+	eq(Haunting.answer_conjuror(g, ["lantern", "silk", "dove_cage"])["ok"], false, "wrong order only hints")
+	eq(Haunting.resume_point(g, "conjuror"), "choice", "puzzle retries")
+	eq(Haunting.answer_conjuror(g, ["silk", "lantern", "dove_cage"])["ok"], true, "correct order resolves")
 	return true
 
 ## Day 1: check in Harold, deliver candle, advance to day 2 and pay out.
