@@ -139,8 +139,10 @@ func _fit_text() -> void:
 	_speaker.text = _speaker_base
 	_hint.visible = scrollable
 	if Game.debug_world.has("dialog"):
+		var pr := _panel.get_global_rect()
 		Game.debug_world["dialog"]["scrollable"] = scrollable
 		Game.debug_world["dialog"]["scroll_hint"] = _hint.visible
+		Game.debug_world["dialog"]["panel_rect"] = [pr.position.x, pr.position.y, pr.size.x, pr.size.y]
 
 func _scrollable() -> bool:
 	return _scroll.visible and _scroll.get_v_scroll_bar().max_value > _scroll.get_v_scroll_bar().page + 1.0

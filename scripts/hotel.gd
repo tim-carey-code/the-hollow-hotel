@@ -54,6 +54,7 @@ var fd: FlowDesk
 var fm: FlowMemory
 var _ferry: Sprite2D
 var _ferry_t := 0.0
+var captions: Captions
 var _last_tide := ""
 
 func _ready() -> void:
@@ -133,7 +134,8 @@ func _ready() -> void:
 	hud.menu_pressed.connect(func() -> void: _run(_menu))
 	hud.requests_pressed.connect(func() -> void: hud.toggle_board())
 	Game.request_paid.connect(_on_request_paid)
-	add_child(Captions.new())
+	captions = Captions.new()
+	add_child(captions)
 	if Game.start_mode == "continue":
 		Game.load_game()
 	else:
@@ -466,11 +468,12 @@ func _physics_process(_delta: float) -> void:
 		cor = {"sil": [_sil_pos.x, _sil_pos.y] if _sil != null else [], "out": _lamp_out.count(true), "reveal": _cor_reveal}
 	Game.debug_world = {"cor": cor, "map": map_id, "player": [player.position.x, player.position.y], "props": plist,
 		"lane": Maps.LANE_Y, "flow": flow, "dialog": Game.debug_world.get("dialog", {}), "toast": Game.debug_world.get("toast", ""),
-		"caption": Game.debug_world.get("caption", ""), "captions": Game.debug_world.get("captions", []), "sound_page": Game.debug_world.get("sound_page", ""), "clock_late": Game.debug_world.get("clock_late", false),
+		"caption": Game.debug_world.get("caption", ""), "captions": Game.debug_world.get("captions", []), "sound_page": Game.debug_world.get("sound_page", ""), "sound_page_rect": Game.debug_world.get("sound_page_rect", []), "clock_late": Game.debug_world.get("clock_late", false),
 		"spirit_pulse": Game.debug_world.get("spirit_pulse", -1.0), "spirits": spirits,
 		"spirit_motes": Game.debug_world.get("spirit_motes", false),
 		"board_open": Game.debug_world.get("board_open", false), "board_focus": hud.board.has_focus(),
-		"requests_label": hud.requests_label()}
+		"requests_label": hud.requests_label(), "hud_layout": hud.layout_debug(), "captions_rect": captions.rect_debug(),
+		"ui_size": [get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y]}
 	if Game.debug_world["dialog"].is_empty():
 		Game.debug_world.erase("dialog")
 

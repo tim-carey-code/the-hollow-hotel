@@ -11,6 +11,7 @@ const TOGGLES := [["sound", "Sound"], ["reduce_loud", "Reduce sudden loud sounds
 
 var _rows: Array[Control] = []
 var _ids: Array[String] = []
+var _panel: PanelContainer
 
 static func open(parent: Node) -> void:
 	var page := SoundPage.new()
@@ -30,12 +31,12 @@ func _ready() -> void:
 	center.theme = UiTheme.make()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
-	var panel := PanelContainer.new()
-	center.add_child(panel)
+	_panel = PanelContainer.new()
+	center.add_child(_panel)
 	var v := VBoxContainer.new()
 	v.custom_minimum_size.x = 380
 	v.add_theme_constant_override("separation", 2)
-	panel.add_child(v)
+	_panel.add_child(v)
 	var title := Label.new()
 	title.text = "Sound and settings"
 	title.add_theme_color_override("font_color", Color("#F4C77D"))
@@ -105,6 +106,8 @@ func _store(key: String, value: Variant) -> void:
 
 func _publish() -> void:
 	Game.debug_world["sound_page"] = _ids[_focus()]
+	var r := _panel.get_global_rect()
+	Game.debug_world["sound_page_rect"] = [r.position.x, r.position.y, r.size.x, r.size.y]
 
 func _focus() -> int:
 	for i in _rows.size():

@@ -66,11 +66,9 @@ def decode_png(path):
     return img[:, :, :3]  # drop alpha; page bg is opaque where it matters
 
 def content_rect(img):
-    """Bounding box of pixels differing from the corner-sampled page background."""
-    bg = img[1, 1].astype(np.int16)
-    diff = np.abs(img.astype(np.int16) - bg).sum(axis=2)
-    mask = diff > 24
-    ys, xs = np.where(mask)
+    """Bounding box of the game content: letterbox bars are the page's pure black."""
+    nonblack = img.astype(np.int16).sum(axis=2) > 12
+    ys, xs = np.where(nonblack)
     if len(xs) == 0:
         return None
     return int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())
@@ -136,16 +134,39 @@ def hud_overlap(img, rect):
     right_has = cream(xm, x1).mean() if x1 > xm else 0.0
     return {'prompt_zone_text_cols': float(left_has), 'carry_zone_text_cols': float(right_has)}
 
+def expected_content_rect(w, h):
+    """Fractional scaling with aspect keep: the 640x360 canvas fits inside the window, centred."""
+    s = min(w / 640.0, h / 360.0)
+    cw, ch = 640.0 * s, 360.0 * s
+    left, top = (w - cw) / 2.0, (h - ch) / 2.0
+    return (left, top, left + cw - 1.0, top + ch - 1.0), s
+
+def layout_check(img, rect):
+    (ex0, ey0, ex1, ey1), s = expected_content_rect(img.shape[1], img.shape[0])
+    tol = 2.5
+    errs = []
+    for name, actual, expected in [('left', rect[0], ex0), ('top', rect[1], ey0),
+                                   ('right', rect[2], ex1), ('bottom', rect[3], ey1)]:
+        if abs(actual - expected) > tol:
+            errs.append(f'{name} {actual:.1f} != {expected:.1f}')
+    result = {'expected_content_rect': [round(ex0, 1), round(ey0, 1), round(ex1, 1), round(ey1, 1)],
+              'expected_scale': round(s, 3), 'layout_ok': not errs, 'layout_errors': errs}
+    return result
+
 def analyze(path):
     img = decode_png(path)
     rect = content_rect(img)
     if rect is None:
-        return {'blank': True}
+        return {'blank': True, 'layout_ok': False, 'layout_errors': ['blank image']}
     x0, y0, x1, y1 = rect
     r = {'size': [img.shape[1], img.shape[0]], 'content_rect': rect,
          'scale': round((x1 - x0 + 1) / 640.0, 3), 'scale_y': round((y1 - y0 + 1) / 360.0, 3),
          'margins': [x0, y0, img.shape[1] - 1 - x1, img.shape[0] - 1 - y1],
          'near_black': round(near_black_frac(img, rect), 4)}
+    r.update(layout_check(img, rect))
+    if r['near_black'] > 0.07:
+        r['layout_ok'] = False
+        r['layout_errors'].append(f"near-black {r['near_black']:.3f} > 0.07")
     name = Path(path).stem  # audit_<w>x<h>_<state>
     state = name.rsplit('_', 1)[1]
     if state == 'title':
@@ -161,14 +182,23 @@ def analyze(path):
 def main():
     shots = sorted(Path('build/shots').glob('audit_*_*.png'))
     out = {}
+    failures = []
     for p in shots:
         if p.stem.endswith('FAIL'):
             continue
         try:
             out[p.name] = analyze(p)
         except Exception as e:
-            out[p.name] = {'error': str(e)[:200]}
+            out[p.name] = {'error': str(e)[:200], 'layout_ok': False, 'layout_errors': [str(e)[:200]]}
+        entry = out[p.name]
+        if entry.get('error') or not entry.get('layout_ok', False):
+            failures.append(p.name + ': ' + ('; '.join(entry.get('layout_errors', [])) or str(entry.get('error', 'not ok'))))
+    Path('build/shots/pixels.json').write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))
+    if failures:
+        print('pixel layout check FAILED:\n  ' + '\n  '.join(failures), file=sys.stderr)
+        sys.exit(1)
+    print(f'pixel layout check: {len(out)} screenshots, fractional fill OK', file=sys.stderr)
 
 if __name__ == '__main__':
     main()

@@ -63,6 +63,9 @@ func _ready() -> void:
 	root.add_child(_bottom)
 	_prompt = Label.new()
 	_prompt.position = Vector2(8, 320)
+	_prompt.size = Vector2(440, 18)
+	_prompt.clip_text = true
+	_prompt.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_prompt.add_theme_color_override("font_color", Color("#F4C77D"))
 	root.add_child(_prompt)
 	_toast = Label.new()
@@ -122,6 +125,14 @@ func close_board() -> void:
 
 func requests_label() -> String:
 	return _requests.text
+
+func layout_debug() -> Dictionary:
+	var p := _prompt.get_global_rect()
+	var c := _carry.get_global_rect()
+	var b := board.get_global_rect()
+	return {"prompt": [p.position.x, p.position.y, p.size.x, p.size.y],
+		"carry": [c.position.x, c.position.y, c.size.x, c.size.y],
+		"board": [b.position.x, b.position.y, b.size.x, b.size.y]}
 
 func _process(delta: float) -> void:
 	if _toast_time > 0.0:
