@@ -109,7 +109,8 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			out.append(_p("door_105", "Room 105 (locked)" if locked105 else "Room 105", Rect2(214, 60, 34, 36), "door_locked" if locked105 else "door_normal"))
 			out.append(_p("wallpaper", "Damaged wallpaper", Rect2(154, 56, 50, 40), "wallpaper_photo" if not s.clues.has("clue_photo") else "wallpaper_empty"))
 			out.append(_p("desk", "Reception desk", Rect2(252, 100, 110, 26), "desk", true, Vector2(307, 144)))
-			out.append(_p("request_board", "Request board", Rect2(306, 54, 44, 36), "board_notes", false, Vector2(328, 100)))
+			# Leave the hall doorway clear; the desk used to block the board's entire reach circle.
+			out.append(_p("request_board", "Request board", Rect2(237, 54, 44, 36), "board_notes", false, Vector2(245, 114)))
 			out.append(_p("ledger", "Guest ledger", Rect2(410, 100, 22, 26), "lectern", true))
 			out.append(_p("door_town", "Out to the town", Rect2(434, 60, 34, 36), "door_normal"))
 			out.append(_p("door_hall", "Grand Hall", Rect2(366, 60, 34, 36), "door_arch"))
