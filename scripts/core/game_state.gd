@@ -355,7 +355,7 @@ func _guest_leaves() -> void:
 	var gid := String(arrival["guest"])
 	if Rel.ids().has(gid):
 		Rel.on_missed(self, gid)
-	elif GuestStory.active(self, gid) and not Staff.holds_candidates(self):
+	elif GuestStory.story_stay(self, gid, day) and not Staff.holds_candidates(self):
 		GuestStory.on_missed(self, gid)
 	arrival["status"] = "left"
 
@@ -381,7 +381,7 @@ func sleep(wake_message: String = "") -> Dictionary:
 		_guest_leaves()
 	if arrival2["status"] == "waiting":
 		var gid2 := String(arrival2["guest"])
-		if GuestStory.active(self, gid2) and not Staff.holds_candidates(self):
+		if GuestStory.story_stay(self, gid2, day) and not Staff.holds_candidates(self):
 			GuestStory.on_missed(self, gid2)
 		arrival2["status"] = "left"
 	if memory_stage == "active":
@@ -840,6 +840,12 @@ static func _shape_error(dd: Dictionary) -> String:
 		for gid: Variant in dd["guest_stories"]:
 			if not dd["guest_stories"][gid] is Dictionary:
 				return "bad guest_stories"
+			var story: Dictionary = dd["guest_stories"][gid]
+			if not story.get("again", false) is bool or not story.get("scene", "") is String:
+				return "bad guest_stories"
+			for key: String in ["visit", "next_visit"]:
+				if story.has(key) and (not _whole_number(story[key]) or int(story[key]) < 0):
+					return "bad guest_stories"
 	if dd.has("guest_log"):
 		for gid: Variant in dd["guest_log"]:
 			if not dd["guest_log"][gid] is int and not dd["guest_log"][gid] is float:

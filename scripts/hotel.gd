@@ -202,6 +202,8 @@ func _build_map(id: String, pos: Vector2) -> void:
 	elif Maps5.handles(id) and id != "undercroft":
 		_map_entry = true
 		await get_tree().process_frame   # let the calling interaction finish before the first-visit scene starts
+		while flow:
+			await get_tree().process_frame   # a startup goodbye scene plays before the map introduction
 		await f5.on_enter(id)
 		await f6.on_enter(id)
 		_map_entry = false

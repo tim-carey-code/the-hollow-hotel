@@ -275,5 +275,21 @@ const props = s => s.world.props.map(q => q.id);
   console.log('I: saved goodbye on Continue OK');
   assert.deepEqual(g.errors, [], 'browser errors in I'); await g.p.close();
 }
+{ // ---- J. a saved goodbye and an unseen map introduction both play, goodbye first
+  const g = await newPage(save('p6d_harbour_goodbye'));
+  let s = await g.S();
+  assert.equal(s.world.map, 'harbour', 'the harbour fixture loads');
+  const lines = await talk(g, null, 120);
+  s = await g.S();
+  assert.equal(s.guest_stories.ivy_penhallow.scene, '', 'the saved goodbye scene is cleared once played');
+  assert.equal(s.flags.seen_harbour, true, 'the harbour introduction is marked seen');
+  const goodbye = lines.findIndex(t => /husband|fifty years|candle lamp|seascape/i.test(t));
+  const harbour = lines.findIndex(t => /The harbour:/i.test(t));
+  assert(goodbye >= 0, 'the saved goodbye scene plays: ' + lines.join(' | ').slice(0, 300));
+  assert(harbour > goodbye, 'the harbour introduction plays after the goodbye: ' + lines.join(' | ').slice(0, 400));
+  await g.p.screenshot({ path: 'build/shots/p6d_harbour_goodbye.png' });
+  console.log('J: saved goodbye then harbour introduction OK');
+  assert.deepEqual(g.errors, [], 'browser errors in J'); await g.p.close();
+}
 await b.close(); srv.close();
 console.log('phase6d: all OK');

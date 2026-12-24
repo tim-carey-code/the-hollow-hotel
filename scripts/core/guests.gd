@@ -56,7 +56,7 @@ static func _story_due(s: GameState, id: String, day: int) -> bool:
 	var first := int(d.get("first_day", 1))
 	if done == 0:
 		var retry := int(st.get("next_visit", 0))
-		return day >= (retry if retry > 0 else first)
+		return day >= first and (retry <= 0 or day >= retry)
 	var next_day := int(st.get("next_visit", 0))
 	return next_day > 0 and day >= next_day
 

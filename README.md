@@ -77,7 +77,7 @@ static host without those headers; itch.io HTML5 uploads work directly.
 ## Testing
 
 Fast checks (rules tests, texture existence, interior reachability, art/audio
-and MIDI validation, web package contents — no browser):
+and MIDI validation — no browser):
 
 ```sh
 ./tests/run_all.sh

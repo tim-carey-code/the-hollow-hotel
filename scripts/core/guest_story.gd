@@ -105,8 +105,7 @@ static func is_story_guest(id: String) -> bool:
 
 ## A story guest who never got a room. No penalty; three days later.
 static func on_missed(s: GameState, id: String) -> void:
-	var d := def(id)
-	if d.is_empty() or finished(s, id):
+	if not story_stay(s, id, s.day):
 		return
 	var state := st(s, id)
 	state["again"] = true

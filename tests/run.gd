@@ -23,7 +23,7 @@ func _initialize() -> void:
 			"test_request_kinds_pay_once", "test_satchel_fetch_delivery", "test_request_open_cap", "test_request_hours",
 			"test_request_unavailable", "test_wake_missed_no_penalty", "test_objective_order",
 			"test_word_unlocks", "test_no_guest_before_rumour", "test_nell_tells_once", "test_guest_pool_deterministic",
-			"test_story_beat_once", "test_story_missed_reschedule", "test_story_first_missed_waits_both_slots", "test_story_priority_after_candidates",
+			"test_story_beat_once", "test_story_missed_reschedule", "test_story_first_missed_waits_both_slots", "test_story_fixed_reservation_no_retry", "test_story_priority_after_candidates",
 			"test_story_scene_survives_sleep", "test_ivy_room_101", "test_theo_stall_hours",
 			"test_guest_art_and_keepsake_furniture", "test_rejected_import_atomic"]:
 		run_test(t)
@@ -261,6 +261,20 @@ func test_rejected_import_atomic() -> bool:
 	eq(g.guest_log is Dictionary, true, "rejected import leaves live guest log")
 	eq(g.day, 1, "rejected import leaves live clock")
 	eq(FileAccess.get_file_as_string(SaveManager.CURRENT), slot, "rejected import leaves save slot")
+	var bad_stories: Array = [
+		{"visit": [], "again": false, "next_visit": 0, "scene": ""},
+		{"visit": 0, "again": false, "next_visit": {}, "scene": ""},
+		{"visit": -1, "again": false, "next_visit": 0, "scene": ""},
+		{"visit": 0, "again": "no", "next_visit": 0, "scene": ""},
+		{"visit": 0, "again": false, "next_visit": 0, "scene": 3},
+	]
+	for i: int in bad_stories.size():
+		var bad_story: Dictionary = g.to_dict()
+		bad_story["guest_stories"] = {"ivy_penhallow": bad_stories[i]}
+		eq(g.from_dict(bad_story), false, "malformed guest story entry %d is rejected" % i)
+		eq(SaveManager.parse(JSON.stringify(bad_story)).is_empty(), true, "malformed guest story entry %d fails import parsing" % i)
+		eq(g.guest_stories.has("ivy_penhallow"), false, "rejected guest story entry %d is not adopted" % i)
+	eq(FileAccess.get_file_as_string(SaveManager.CURRENT), slot, "rejected story import leaves save slot")
 	SaveManager.delete_all()
 	return true
 
@@ -3025,6 +3039,34 @@ func test_story_first_missed_waits_both_slots() -> bool:
 	eq(Guests.for_day(g, 6, 2) != "ivy_penhallow", true, "slot 2 skips Ivy until her retry date")
 	eq(Guests.for_day(g, 7, 2), "ivy_penhallow", "slot 2 brings Ivy back on the retry date")
 	eq(Guests.for_day(g, 7, 1, "vivienne"), "ivy_penhallow", "slot 1 brings Ivy back on the retry date")
+	return true
+
+func test_story_fixed_reservation_no_retry() -> bool:
+	# Harold's day-1 booking is an ordinary stay: missing it must not start his story before day 10.
+	var g := fresh()
+	for n: int in 4:
+		g.minute = 16 * 60
+		g.arrival = {"guest": Guests.for_day(g, g.day, 1), "status": "waiting"}
+		g.arrival2 = {"guest": "", "status": "none"}
+		g.sleep()
+	eq(g.day, 5, "four unserved days end on day 5")
+	eq(g.guest_stories.has("harold_pike"), false, "Harold's missed fixed booking records no story retry")
+	eq(Guests._story_due(g, "harold_pike", 6), false, "Harold's story waits for day 10")
+	eq(Guests._story_due(g, "harold_pike", 10), true, "Harold's story can start on day 10")
+	# An existing save with the old early retry still respects first_day.
+	var h := fresh()
+	GuestStory.st(h, "harold_pike")["again"] = true
+	GuestStory.st(h, "harold_pike")["next_visit"] = 4
+	eq(Guests._story_due(h, "harold_pike", 9), false, "saved early retry waits for day 10")
+	eq(Guests._story_due(h, "harold_pike", 10), true, "saved early retry starts on day 10")
+	# A missed story visit still retries three days later.
+	var missed_day := g.day
+	g.minute = 16 * 60
+	g.arrival = {"guest": "ivy_penhallow", "status": "waiting"}
+	g.arrival2 = {"guest": "", "status": "none"}
+	g.sleep()
+	eq(int(GuestStory.st(g, "ivy_penhallow").get("next_visit", 0)), missed_day + 3, "a missed story visit retries three days later")
+	eq(Guests._story_due(g, "ivy_penhallow", missed_day + 3), true, "the retry date brings the story guest back")
 	return true
 
 func test_story_priority_after_candidates() -> bool:

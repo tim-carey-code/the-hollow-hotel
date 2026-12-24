@@ -225,6 +225,13 @@ func _make_p6d(g: GameState, scenario: String) -> void:
 			var stay := _p6d_stay(g, "ivy_penhallow", "room_101", 0)
 			_p6d_open(stay, ["ivy_spectacles", "ivy_blanket"])
 			g.location = {"map": "lobby", "x": 320.0, "y": 210.0}
+		"p6d_harbour_goodbye":
+			g.day = 5
+			g.last_settled_day = 5
+			g.minute = 18 * 60 + 55
+			g.flags["seen_harbour"] = false
+			g.guest_stories["ivy_penhallow"] = {"visit": 1, "again": false, "next_visit": 14, "scene": "ivy_1_leave"}
+			g.location = {"map": "harbour", "x": 230.0, "y": 200.0}
 		"p6d_ivy_checkout":
 			g.day = 5
 			g.last_settled_day = 5
