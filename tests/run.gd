@@ -24,7 +24,8 @@ func _initialize() -> void:
 			"test_request_unavailable", "test_wake_missed_no_penalty", "test_objective_order",
 			"test_word_unlocks", "test_no_guest_before_rumour", "test_nell_tells_once", "test_guest_pool_deterministic",
 			"test_story_beat_once", "test_story_missed_reschedule", "test_story_priority_after_candidates",
-			"test_story_scene_survives_sleep", "test_ivy_room_101", "test_theo_stall_hours"]:
+			"test_story_scene_survives_sleep", "test_ivy_room_101", "test_theo_stall_hours",
+			"test_guest_art_and_keepsake_furniture"]:
 		run_test(t)
 	for t: String in ["test_prefs_file", "test_prefs_repair", "test_prefs_seeded_from_save", "test_old_save_settings", "test_voices",
 			"test_sound_music_states", "test_sound_unease_rules", "test_sound_every_map_follows_section3", "test_sound_weather_beds"]:
@@ -3002,11 +3003,38 @@ func test_theo_stall_hours() -> bool:
 	eq(GuestStory.afterwards_selling(g, "theo_lark"), false, "he does not sell before 15:00")
 	g.minute = 15 * 60
 	eq(GuestStory.afterwards_selling(g, "theo_lark"), true, "he sells the fish and buys finds after 15:00")
+	eq(Shore.nell_open(g), false, "Nell has gone home at 15:00")
+	eq(Shore.stall_trader(g), "theo", "Theo takes the stall at 15:00")
+	var fish := Shore.buy_fish(g)
+	eq(fish["ok"], true, "Theo sells fish after 15:00")
+	eq(String(fish["msg"]).contains("Theo"), true, "the fish is wrapped by Theo")
+	eq(Shore.buy_fish(g)["ok"], false, "hands full after buying from Theo")
+	g.carrying = ""
+	g.satchel["sea_glass"] = 1
+	var sold := Shore.sell_find(g, "sea_glass")
+	eq(sold["ok"], true, "Theo buys a find after 15:00")
+	eq(String(sold["msg"]).contains("Theo"), true, "Theo pays for the find")
 	g.minute = 17 * 60 + 59
 	eq(GuestStory.afterwards_open(g, "theo_lark"), true, "still there at 17:59")
 	g.minute = 18 * 60
 	eq(GuestStory.afterwards_open(g, "theo_lark"), false, "gone at 18:00")
+	eq(Shore.stall_trader(g), "", "the stall is shut at 18:00")
+	eq(Shore.buy_fish(g)["ok"], false, "no fish after 18:00")
 	g.minute = 12 * 60
 	g.location = {"map": "lobby", "x": 0.0, "y": 0.0}
 	eq(GuestStory.afterwards_open(g, "theo_lark"), false, "only in the harbour")
+	return true
+
+func test_guest_art_and_keepsake_furniture() -> bool:
+	var forged := ["ivy_penhallow", "theo_lark", "dorothea_pembrook", "silas_wren", "agnes_thrale",
+		"basil_crump", "rosalind_kemp", "fennimore_gale"]
+	for id: String in forged:
+		eq(Guests.has_art(id), true, id + " has a sheet and portrait")
+		eq(Content.portrait_for(String(Content.guest(id).get("name", ""))) != "", true, id + " speaks with a portrait")
+	for id: String in ["ivy_photograph", "ferry_timetable"]:
+		eq(int(Content.furniture(id).get("cost", -1)), 0, id + " is a story keepsake, not a shop item")
+		eq(ResourceLoader.exists("res://assets/art/picture_%s.png" % id), true, id + " has wall art")
+	for item: String in ["birds_book", "spectacles", "thimble", "cufflink", "page_nine", "notebook",
+			"tuning_fork", "lace_glove"]:
+		eq(ResourceLoader.exists("res://assets/art/find_%s.png" % item), true, item + " has a find icon")
 	return true

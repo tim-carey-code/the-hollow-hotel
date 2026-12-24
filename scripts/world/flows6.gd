@@ -100,15 +100,19 @@ func nell() -> void:
 	var gossip := Shore.nell_gossip(st)
 	if gossip != "":
 		await h._say(gossip, "Nell Gannet")
+	await _stall_shop("Nell Gannet")
+
+func _stall_shop(speaker: String) -> void:
 	while true:
 		var opts: Array[String] = ["Buy a fish (%d coins)" % Balance.FISH_PRICE]
 		var items: Array[String] = []
+		var st := s()
 		for item: String in st.satchel:
 			if int(st.satchel[item]) > 0:
 				opts.append("Sell %s (%d coins, you have %d)" % [_sentence(Shore.find_name(item)), Shore.find_value(item), int(st.satchel[item])])
 				items.append(item)
 		opts.append("That's all")
-		var i: int = await h.box.ask("Nell Gannet", "Coins: %d." % st.cash, opts)
+		var i: int = await h.box.ask(speaker, "Coins: %d." % st.cash, opts)
 		if i == 0:
 			var r := Shore.buy_fish(st)
 			_toast(r)
@@ -122,9 +126,24 @@ func nell() -> void:
 		else:
 			return
 
+## Theo keeps the stall with Nell by day and takes over the till from 15:00 to 18:00.
+func theo() -> void:
+	var st := s()
+	if not GuestStory.afterwards_open(st, "theo_lark"):
+		await h._say("Theo is not at the stall just now.")
+		return
+	var line := GuestStory.afterwards_talk(st, "theo_lark")
+	if line != "":
+		await h._play(line)
+	if GuestStory.afterwards_selling(st, "theo_lark"):
+		await _stall_shop("Theo Lark")
+
 func stall() -> void:
-	if Shore.nell_open(s()):
+	var trader := Shore.stall_trader(s())
+	if trader == "nell":
 		await nell()
+	elif trader == "theo":
+		await theo()
 	else:
 		await h._say("Nell's stall, shuttered. A slate says: FISH 7 TILL 3. FINDS BOUGHT. NO GULLS.")
 

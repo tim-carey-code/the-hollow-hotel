@@ -216,6 +216,17 @@ def picture(variant):
         im.rect(7, 5, 38, 26, 'fog_light'); im.rect(7, 19, 38, 12, 'fog'); im.rect(30, 8, 8, 8, 'candle')
         for x in range(8, 44, 6): im.rect(x, 22 + (x % 4), 4, 1, 'spec_dark')
         im.rect(14, 14, 2, 8, 'wood_dark'); im.rect(12, 14, 6, 2, 'parchment')
+    elif variant == 'ivy_photograph':
+        im.rect(7, 5, 38, 26, 'fog_light'); im.rect(9, 7, 34, 22, 'parch_dark')
+        im.rect(13, 11, 10, 12, 'plum_dark'); im.rect(16, 12, 4, 4, 'parchment'); im.rect(14, 17, 8, 6, 'plum')
+        im.rect(27, 10, 12, 14, 'plum_dark'); im.rect(31, 11, 4, 4, 'parchment'); im.rect(29, 16, 9, 8, 'plum')
+        im.rect(13, 23, 24, 2, 'black'); im.rect(36, 11, 2, 10, 'candle')
+    elif variant == 'ferry_timetable':
+        im.rect(7, 5, 38, 26, 'parchment'); im.rect(9, 7, 34, 2, 'black')
+        for y in (11, 15, 19, 23, 27):
+            im.rect(10, y, 32, 1, 'parch_dark')
+        im.rect(14, 9, 2, 20, 'parch_dark'); im.rect(30, 9, 2, 20, 'parch_dark')
+        im.rect(21, 9, 1, 20, 'parch_dark'); im.rect(18, 12, 5, 2, 'burgundy'); im.rect(33, 16, 3, 2, 'burgundy')
     else:
         im.rect(7, 5, 38, 26, 'fog_light'); im.rect(10, 8, 12, 4, 'spectral'); im.rect(30, 22, 10, 3, 'spec_dark')
     return im
@@ -789,6 +800,14 @@ FIND_ICONS = {
     'amber': ((4, 5, 8, 7, 'candle_dark'), (5, 4, 6, 7, 'candle'), (6, 5, 2, 2, 'white'), (8, 8, 2, 2, 'wood')),
     'gull_egg': ((5, 3, 6, 10, 'parch_dark'), (4, 5, 8, 7, 'parchment'), (6, 6, 1, 1, 'wood'), (9, 9, 1, 1, 'wood'), (6, 4, 2, 2, 'white')),
     'starfish': ((7, 1, 2, 14, 'candle_dark'), (1, 6, 14, 2, 'candle_dark'), (3, 3, 2, 2, 'candle'), (11, 3, 2, 2, 'candle'), (3, 11, 2, 2, 'candle'), (11, 11, 2, 2, 'candle'), (6, 6, 4, 4, 'candle')),
+    'spectacles': ((2, 7, 1, 2, 'candle_dark'), (3, 6, 4, 5, 'candle_dark'), (4, 7, 2, 3, 'fog_light'), (7, 8, 2, 1, 'candle_dark'), (9, 6, 4, 5, 'candle_dark'), (10, 7, 2, 3, 'fog_light'), (13, 7, 1, 2, 'candle_dark')),
+    'thimble': ((6, 2, 4, 2, 'fog_light'), (5, 4, 6, 8, 'fog'), (5, 4, 2, 8, 'white'), (10, 5, 1, 7, 'fog_dark'), (5, 12, 6, 2, 'fog_dark'), (7, 5, 1, 1, 'fog_dark'), (9, 6, 1, 1, 'fog_dark'), (8, 8, 1, 1, 'fog_dark'), (6, 9, 1, 1, 'fog_dark')),
+    'cufflink': ((4, 6, 7, 6, 'candle_dark'), (5, 5, 5, 6, 'candle'), (6, 6, 2, 2, 'white'), (9, 4, 4, 3, 'wood'), (11, 3, 2, 2, 'candle'), (4, 11, 7, 1, 'wood_dark')),
+    'page_nine': ((3, 2, 10, 12, 'parchment'), (3, 2, 10, 1, 'white'), (12, 2, 1, 2, 'parch_dark'), (4, 4, 8, 1, 'parch_dark'), (4, 6, 6, 1, 'parch_dark'), (6, 8, 4, 4, 'burgundy'), (6, 8, 1, 4, 'burgundy'), (9, 9, 1, 2, 'burg_dark')),
+    'notebook': ((3, 2, 10, 12, 'wood_dark'), (4, 2, 8, 12, 'wood'), (4, 2, 2, 12, 'wood_light'), (11, 2, 1, 12, 'wood_light'), (6, 5, 4, 5, 'parchment'), (6, 6, 4, 1, 'parch_dark'), (6, 8, 3, 1, 'parch_dark')),
+    'tuning_fork': ((7, 3, 2, 11, 'fog'), (7, 3, 1, 10, 'white'), (5, 1, 2, 5, 'fog_light'), (9, 1, 2, 5, 'fog_light'), (5, 1, 1, 5, 'fog_dark'), (10, 1, 1, 5, 'fog_dark'), (6, 5, 4, 2, 'fog'), (7, 13, 2, 2, 'fog_dark')),
+    'lace_glove': ((5, 3, 7, 5, 'white'), (5, 4, 2, 3, 'parchment'), (7, 2, 1, 4, 'white'), (9, 2, 1, 4, 'white'), (11, 3, 1, 3, 'white'), (4, 7, 8, 5, 'white'), (6, 8, 5, 4, 'parchment'), (3, 5, 1, 3, 'white'), (5, 13, 4, 2, 'white'), (6, 14, 2, 1, 'parch_dark')),
+    'birds_book': ((3, 2, 10, 12, 'spec_dark'), (4, 2, 8, 12, 'spectral'), (4, 2, 2, 12, 'white'), (10, 2, 1, 12, 'spec_dark'), (6, 4, 4, 6, 'parchment'), (7, 6, 2, 1, 'black'), (8, 8, 2, 2, 'candle'), (5, 12, 6, 1, 'parch_dark')),
 }
 
 def find_icon(item):
@@ -815,7 +834,7 @@ def main():
     for v in ('plain', 'quilt', 'brass', 'old', 'owner', 'velvet'): save(bed(v), 'bed_' + v)
     save(bedside(False), 'bedside'); save(bedside(True), 'bedside_photo')
     for v in ('oil_lamp', 'candle_lamp', 'reading_lamp', 'antique_lamp'): save(lamp(v), 'lamp_' + v)
-    for v in ('blank_wall', 'seascape', 'gilded_mirror', 'old_portrait'): save(picture(v), 'picture_' + v)
+    for v in ('blank_wall', 'seascape', 'gilded_mirror', 'old_portrait', 'ivy_photograph', 'ferry_timetable'): save(picture(v), 'picture_' + v)
     save(mirror(), 'mirror'); save(tray(True), 'tray_stocked'); save(tray(False), 'tray_empty')
     for f in (0, 1): save(fireplace(f), 'fireplace_%d' % f)
     save(letter_desk(), 'letter_desk')

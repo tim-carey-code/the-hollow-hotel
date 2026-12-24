@@ -96,6 +96,14 @@ if os.path.exists(CONTENT):
         if not os.path.exists(os.path.join(ART, 'portrait_' + pid + '.png')):
             print('FAIL portrait: speaker', repr(name), 'has no portrait_' + pid + '.png'); bad += 1
 
+    # ---- every story/rumour guest has both an overworld sheet and a portrait ----
+    guests_path = os.path.join(ROOT, 'data', 'guests.json')
+    if os.path.exists(guests_path):
+        for gid in sorted(json.load(open(guests_path)).get('guests', {})):
+            for prefix in ('char_', 'portrait_'):
+                if not os.path.exists(os.path.join(ART, prefix + gid + '.png')):
+                    print('FAIL guest art:', gid, 'is missing', prefix + gid + '.png'); bad += 1
+
     # ---- spirit sheets need a 1 px transparent border in every cell (glow and shimmer sample neighbours) ----
     for tex in c.get('spirits', []):
         path = os.path.join(ART, tex + '.png')

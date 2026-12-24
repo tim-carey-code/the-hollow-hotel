@@ -794,6 +794,7 @@ func _interact(p: Dictionary) -> void:
 		"mailbag": await f6.mailbag()
 		"trolley": await f6.trolley()
 		"nell": await f6.nell()
+		"theo": await f6.theo()
 		"stall": await f6.stall()
 		"tide_a", "tide_b": await f6.take_find(String(p["id"]))
 		"rockpool": await f6.take_find(Shore.POOL_SPOT)

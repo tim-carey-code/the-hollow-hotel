@@ -133,8 +133,19 @@ static func read_bottle(s: GameState) -> Dictionary:
 static func nell_open(s: GameState) -> bool:
 	return not Clock.where(s, "nell").is_empty()
 
+## Who is behind the fish stall: Nell 07:00-15:00, Theo 15:00-18:00 after his story.
+static func stall_open(s: GameState) -> bool:
+	return nell_open(s) or GuestStory.afterwards_selling(s, "theo_lark")
+
+static func stall_trader(s: GameState) -> String:
+	if nell_open(s):
+		return "nell"
+	if GuestStory.afterwards_selling(s, "theo_lark"):
+		return "theo"
+	return ""
+
 static func buy_fish(s: GameState) -> Dictionary:
-	if not nell_open(s):
+	if not stall_open(s):
 		return s._fail("Nell's stall is shut. She sells from 07:00 to 15:00.")
 	if s.carrying != "":
 		return s._fail("Your hands are full.")
@@ -142,10 +153,11 @@ static func buy_fish(s: GameState) -> Dictionary:
 		return s._fail("Fish is %d coins. You have %d." % [Balance.FISH_PRICE, s.cash])
 	s.cash -= Balance.FISH_PRICE
 	s.carrying = "fish"
-	return s._ok("Nell wraps a fish in newspaper. -%d coins." % Balance.FISH_PRICE)
+	var who := "Theo" if stall_trader(s) == "theo" else "Nell"
+	return s._ok("%s wraps a fish in newspaper. -%d coins." % [who, Balance.FISH_PRICE])
 
 static func sell_find(s: GameState, item: String) -> Dictionary:
-	if not nell_open(s):
+	if not stall_open(s):
 		return s._fail("Nell's stall is shut.")
 	if int(s.satchel.get(item, 0)) <= 0:
 		return s._fail("You don't have any.")
@@ -154,7 +166,8 @@ static func sell_find(s: GameState, item: String) -> Dictionary:
 	if int(s.satchel[item]) <= 0:
 		s.satchel.erase(item)
 	s.cash += value
-	return s._ok("Nell buys %s: +%d coins." % [find_name(item), value], {"value": value})
+	var who := "Theo" if stall_trader(s) == "theo" else "Nell"
+	return s._ok("%s buys %s: +%d coins." % [who, find_name(item), value], {"value": value})
 
 ## One line of gossip a day; the first ever mentions Ned.
 static func nell_gossip(s: GameState) -> String:

@@ -6,6 +6,13 @@ static func _cooled(s: GameState, gid: String, day: int) -> bool:
 	var last := int(s.guest_log.get(gid, 0))
 	return last <= 0 or day - last >= 3
 
+## A rumour guest only steps off the boat once their sheet and portrait are drawn.
+static func has_art(gid: String) -> bool:
+	for prefix: String in ["char_", "portrait_"]:
+		if not ResourceLoader.exists("res://assets/art/%s%s.png" % [prefix, gid]):
+			return false
+	return true
+
 static func _eligible(s: GameState, gid: String, day: int, avoid: String) -> bool:
 	if gid == avoid or gid == "":
 		return false
@@ -68,6 +75,8 @@ static func _rumour(s: GameState, day: int, avoid: String) -> String:
 		if s.guest_log.has(id):
 			continue
 		if not Word.unlocked(s, id):
+			continue
+		if not has_art(id):
 			continue
 		if _eligible(s, id, day, avoid):
 			return id

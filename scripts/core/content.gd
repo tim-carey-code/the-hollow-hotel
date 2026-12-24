@@ -45,6 +45,13 @@ static func _merge_guests() -> void:
 	for key: String in ["requests", "rumours", "rumour_wrap", "stories", "satchel_gifts"]:
 		if gd.has(key):
 			_data[key] = gd[key]
+	var furniture: Dictionary = _data.get("furniture", {})
+	for sid: String in gd.get("stories", {}):
+		var k: Dictionary = gd["stories"][sid].get("keepsake", {})
+		if k.has("furniture"):
+			furniture[k["furniture"]] = {"slot": k.get("slot", "wall"),
+				"name": k.get("name", k["furniture"]), "trait": k.get("trait", ""), "cost": 0}
+	_data["furniture"] = furniture
 
 static func giftable(item: String) -> bool:
 	return item in data().get("giftable", [])

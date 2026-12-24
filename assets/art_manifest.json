@@ -48,6 +48,13 @@
   "path": "art_src/characters/adrian.aseprite",
   "source": "aseprite"
  },
+ "char_agnes_thrale.png": {
+  "export_hash": "519f3b78d95595b2457421471bfe7e2db47205acf7d64835a8a3a6bad46e31ec",
+  "hash": "841e9baef3ca5349684fb44c216e05944eebc7fa39a914b8142c5cfc1222faf2",
+  "kind": "character",
+  "path": "art_src/characters/agnes_thrale.aseprite",
+  "source": "aseprite"
+ },
  "char_ambrose.png": {
   "export_hash": "d7727659b2a3d3ef9971fdb0fd2721199bb19b2a5443971614937d642e611565",
   "hash": "ba2cd4062c13be9a6cbb8ef1a39057375d111ffdbaaf867835de618f64543a00",
@@ -60,6 +67,13 @@
   "hash": "eb6bc06823151d1ab22f5c1fd4b98ba66f5169d79030abb2f6964191bf1a36bc",
   "kind": "character",
   "path": "art_src/characters/barista.aseprite",
+  "source": "aseprite"
+ },
+ "char_basil_crump.png": {
+  "export_hash": "ac71432458d0f88580f48aa66bd0ed6d25e8642088a26df48d658e7bea72c637",
+  "hash": "b9bf96a73db8f41bde0784d702bcef2435790b7b3dd90e08e782472f3322429e",
+  "kind": "character",
+  "path": "art_src/characters/basil_crump.aseprite",
   "source": "aseprite"
  },
  "char_beatrice.png": {
@@ -76,11 +90,25 @@
   "path": "art_src/characters/clara_dunn.aseprite",
   "source": "aseprite"
  },
+ "char_dorothea_pembrook.png": {
+  "export_hash": "6e83a90adf21f65dd1017e0a33a0c6ec916f8e77ce7dbf9222c7b099bc8f26af",
+  "hash": "e287f8de88e6bef41af41107c735ce374275553b1e18ad293ccb69c8f8d1dfd5",
+  "kind": "character",
+  "path": "art_src/characters/dorothea_pembrook.aseprite",
+  "source": "aseprite"
+ },
  "char_eleanor.png": {
   "export_hash": "069587afdbdeda43d6bfc619aba0a56e588e1b27ce822087be4b57bf9e673eca",
   "hash": "c42071de09f859d44cdbcfd20cc66255b92a1b569126a4be1567d38829a5038e",
   "kind": "character",
   "path": "art_src/characters/eleanor.aseprite",
+  "source": "aseprite"
+ },
+ "char_fennimore_gale.png": {
+  "export_hash": "fe8d96f3195c8205ed4b10c5ac466de104f11a3027d2bc1f7e2e4f430310b14f",
+  "hash": "ee5ffc5658e899795539fdbb62d331507a4f0b31a72d4453bba643c17861035e",
+  "kind": "character",
+  "path": "art_src/characters/fennimore_gale.aseprite",
   "source": "aseprite"
  },
  "char_harold_pike.png": {
@@ -116,6 +144,13 @@
   "hash": "4c77f21bbf9cf5c0866a05b1d8a035af76e29d8d8f18281dd6ef5e810dadc838",
   "kind": "character",
   "path": "art_src/characters/isolde.aseprite",
+  "source": "aseprite"
+ },
+ "char_ivy_penhallow.png": {
+  "export_hash": "fa8d68127e586d996d9fa085a25db58ef79210f0d3e003af48f3d2a5a7140453",
+  "hash": "4ee4339213be1e08a16302dd0900a7dc9dc82891c4c6622afdb649d1f6653769",
+  "kind": "character",
+  "path": "art_src/characters/ivy_penhallow.aseprite",
   "source": "aseprite"
  },
  "char_lucien.png": {
@@ -167,11 +202,32 @@
   "path": "art_src/characters/player.aseprite",
   "source": "aseprite"
  },
+ "char_rosalind_kemp.png": {
+  "export_hash": "8e986acafd5d6c758877ad739736c0da76700b739ecd5f3be4fd53b22af56470",
+  "hash": "3ab36b0f6b1a9b7dc21ab70d44b20d284fe97832533e85f42ffcb181ad9842b4",
+  "kind": "character",
+  "path": "art_src/characters/rosalind_kemp.aseprite",
+  "source": "aseprite"
+ },
  "char_rowan.png": {
   "export_hash": "d95487717d9e0c3bead7e2a0bf981e2079d4ef4bc8bfbab432798d44278f53ca",
   "hash": "c45a278e85025001b6072bdeac1c29cb4f911af5797c2c2bbd5987da27e2ede5",
   "kind": "character",
   "path": "art_src/characters/rowan.aseprite",
+  "source": "aseprite"
+ },
+ "char_silas_wren.png": {
+  "export_hash": "d7635827905eee93c91726954f53d5a00ff01eeb03ec7dae5326de774028bf72",
+  "hash": "0704cea9c9a63ce26b8bc638d47640d47fc8bc8494cf3a73cbc823ef83b7882a",
+  "kind": "character",
+  "path": "art_src/characters/silas_wren.aseprite",
+  "source": "aseprite"
+ },
+ "char_theo_lark.png": {
+  "export_hash": "7dc486cfa34680ce3f6c39530b3c1327be565e285be18c14c0319c1076fd4916",
+  "hash": "964782344dd70c41a6d5ae115f4ced01b8aa5860cd129c4955691e8f0b4a0a3a",
+  "kind": "character",
+  "path": "art_src/characters/theo_lark.aseprite",
   "source": "aseprite"
  },
  "char_vivienne.png": {
@@ -328,6 +384,13 @@
   "path": "art_src/portraits/adrian.aseprite",
   "source": "aseprite"
  },
+ "portrait_agnes_thrale.png": {
+  "export_hash": "3a91bc38f0c28ca6f5cb60571cee8caa7702e2e448d917a3a3ec43882c647a3f",
+  "hash": "5fd02eb4458f5194910a4b31ff4e9d74a7b1289b57a984ef5063b78b86db0b29",
+  "kind": "portrait",
+  "path": "art_src/portraits/agnes_thrale.aseprite",
+  "source": "aseprite"
+ },
  "portrait_ambrose.png": {
   "export_hash": "19fa8c7f8911427892267a0ffcc20cffeccfa9c22b72bd951a223f278d07b1ff",
   "hash": "2e30099d409b9a6864c08203cf94113b44974bac567ce92a7da4ad614ebaad13",
@@ -340,6 +403,13 @@
   "hash": "489d86ac1f94d6ea981fc5ffdd002b16700bbaac0d794da31e11492f17f6470a",
   "kind": "portrait",
   "path": "art_src/portraits/barista.aseprite",
+  "source": "aseprite"
+ },
+ "portrait_basil_crump.png": {
+  "export_hash": "bb1354c462d4b7995396be145e12423c16956aea12f34ffa827b0803cf6c71b2",
+  "hash": "268def63d55731ed04b848c12af34ab8c4b6db857254d9bee0d938a6fa16fb72",
+  "kind": "portrait",
+  "path": "art_src/portraits/basil_crump.aseprite",
   "source": "aseprite"
  },
  "portrait_beatrice.png": {
@@ -356,11 +426,25 @@
   "path": "art_src/portraits/clara_dunn.aseprite",
   "source": "aseprite"
  },
+ "portrait_dorothea_pembrook.png": {
+  "export_hash": "ce21c6b5d6a575047dcdbd87dbf88bc1d932aed7ffff95cd97078cf32a6ce178",
+  "hash": "eeffd33fa875398a0be1dbba78bb44a07297af30c4341a05e6af28f59af0fc1c",
+  "kind": "portrait",
+  "path": "art_src/portraits/dorothea_pembrook.aseprite",
+  "source": "aseprite"
+ },
  "portrait_eleanor.png": {
   "export_hash": "cedf4f6274bce6a3ec0a01eadfe0f4e3a529fe99c5465aece74ca6f7e3340539",
   "hash": "0a945a7fed84f6d837c61ce3bf729f49c988ae1df820f543cc87a913d8082b4d",
   "kind": "portrait",
   "path": "art_src/portraits/eleanor.aseprite",
+  "source": "aseprite"
+ },
+ "portrait_fennimore_gale.png": {
+  "export_hash": "23232d55a27354385c18440619013d145166c95773a7f476de57d8ecfd85d16a",
+  "hash": "835fef0adedd64867fc9733abf11ab388f59308c4f9fd2f3fa31bb7660dd18e0",
+  "kind": "portrait",
+  "path": "art_src/portraits/fennimore_gale.aseprite",
   "source": "aseprite"
  },
  "portrait_harold_pike.png": {
@@ -396,6 +480,13 @@
   "hash": "31de009f062ed652c7723cb9d694dd8e33109418b076a0a0e058cc40f5b3a4c1",
   "kind": "portrait",
   "path": "art_src/portraits/isolde.aseprite",
+  "source": "aseprite"
+ },
+ "portrait_ivy_penhallow.png": {
+  "export_hash": "cb1fba95659ed5bb74ad620ba0ce6de988dcae27499ae609977823781bdf61e0",
+  "hash": "f0d90319ea15c9806e6b1a9a59b8fb34490794af4573f8fbbab0eeb7845dc910",
+  "kind": "portrait",
+  "path": "art_src/portraits/ivy_penhallow.aseprite",
   "source": "aseprite"
  },
  "portrait_lucien.png": {
@@ -440,11 +531,32 @@
   "path": "art_src/portraits/player.aseprite",
   "source": "aseprite"
  },
+ "portrait_rosalind_kemp.png": {
+  "export_hash": "e0d0dabcd4634e6e291266ea9015ec6d505593924c43d47bc46728f757b54452",
+  "hash": "4a74488d83f71ea6754eb3f7c7df0b2e4ad9f76f083f5c2a40c772b31f590942",
+  "kind": "portrait",
+  "path": "art_src/portraits/rosalind_kemp.aseprite",
+  "source": "aseprite"
+ },
  "portrait_rowan.png": {
   "export_hash": "cef3d8abf386a47f88a82fd03337852e9f2f57ce7dd5bd0c838b59b835318e3e",
   "hash": "e49a4bd1e42343a4772058b0da0e8e98a9d6026b6df0d961c0d88801ea25cc4c",
   "kind": "portrait",
   "path": "art_src/portraits/rowan.aseprite",
+  "source": "aseprite"
+ },
+ "portrait_silas_wren.png": {
+  "export_hash": "f38d6e949f7481ba022d89088f2dae2d2ac4580cba7f35849c950560a4d8f9ee",
+  "hash": "a3b016469f8e914c2477c098d88401db587e5e34f974ff8459a6489934eb70c5",
+  "kind": "portrait",
+  "path": "art_src/portraits/silas_wren.aseprite",
+  "source": "aseprite"
+ },
+ "portrait_theo_lark.png": {
+  "export_hash": "0caa083864d8b805b062472f5f3567af1f913741f73f4a4fd2c86bc1329992cb",
+  "hash": "8991cc064e1f23d62633083384be0abbdadfd2d5562357eeec0325c36405c12d",
+  "kind": "portrait",
+  "path": "art_src/portraits/theo_lark.aseprite",
   "source": "aseprite"
  },
  "portrait_vivienne.png": {
