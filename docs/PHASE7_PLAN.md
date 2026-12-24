@@ -1,6 +1,6 @@
 # Phase 7 plan: "Everything Reads" (UI/UX pass)
 
-Status: BUILT (2026-12-24), decisions resolved below; automated validation running, supervised playtest gate pending. Built on `docs/UI_AUDIT.md` (same date), reviewed against merged PR7 (`ae39714` / merge `09cd9b7`). Slices 7a–7c are committed; 7d validates the build and updates docs.
+Status: COMPLETE (2026-12-24), decisions resolved below. Built on `docs/UI_AUDIT.md` (same date), reviewed against merged PR7 (`ae39714` / merge `09cd9b7`). Slices 7a–7d are committed and the supervised playtest passed.
 
 **Already decided by Tim:**
 - (a) UI/UX is Phase 7 (renumbered 2026-12-24: native desktop moved to Phase 8, mobile stays Phase 9), so it lands before native controller work and the mobile phase builds on it.
@@ -60,7 +60,8 @@ Phase 6 shipped content-complete and playable, but the audit shows the UI is fun
 - `tests/e2e/ui_audit.mjs`: five viewports, 0 failed. `python3 tools/audit_pixels.py`: 40 screenshots, fractional fill and title-centre checks OK.
 - Browser e2e passed on the final export: `audio`, `compressed`, `fps` (60 FPS software GL), `haunt`, `ledger`, `looks`, `migrations` (22 fixtures), `phase4`, `phase5`, `phase5b`, `phase6a`, `phase6c`, `phase6d`, `phase6e`, `phase6f`, `playthrough`, `responsive`, `smoke`, `ui_audit`.
 - `fullgame.mjs`: passed (exit 0; every stage to 7e, all routes complete and persisted).
-- Supervised playtest (Tim + playtester, small and large windows): pending.
+- Supervised playtest (Tim + playtester, small and large windows): **passed**, no blocking findings.
+- Accepted follow-up polish notes (non-blocking, recorded for a later pass): whether "Look in your satchel" belongs in the pause menu, and a deeper visual polish pass for the title and menus.
 
 ## Out of scope (recorded so it isn't lost)
 - Controller navigation — Phase 8a delivers it; this phase keeps keyboard/mouse correct so Phase 8 only adds the pad.

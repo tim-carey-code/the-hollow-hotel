@@ -59,6 +59,8 @@ All seven findings are fixed; no finding was left accepted.
 
 **Decisions resolved by Tim:** fractional scaling everywhere; Import stays on the title but demoted to a secondary action; import cancel gives visible feedback on web and native; Quit to title asks for confirmation.
 
+**Supervised playtest (2026-12-24):** passed on the final Web build at small and large windows; no blocking UI findings. Follow-up polish notes (satchel placement and deeper visual styling of title/menus) are recorded in `docs/PHASE7_PLAN.md` as non-blocking.
+
 ## Decision items for Tim (resolved in Phase 7, see Resolution)
 
 1. **Letterbox policy** (F2): keep integer scale everywhere (crisp, big bars on small windows) vs fractional scale under 2× (fills the window, slightly soft pixels). Recommendation: fractional scale below 2× with `canvas_items`; pixel-art damage at 1.33× is minimal at this art density.
