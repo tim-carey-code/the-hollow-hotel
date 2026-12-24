@@ -83,6 +83,17 @@ and MIDI validation — no browser):
 ./tests/run_all.sh
 ```
 
+On a desktop with a display and PulseAudio/PipeWire, `run_all.sh` also runs
+`tests/run_native.sh`. That check is **not** headless: it boots the real game
+with the GL Compatibility renderer, starts a new game through keyboard input,
+renders every map to `build/native/*.png`, measures real-GPU frame rate while
+walking, and plays sounds into a private null sink, recording its monitor to
+measure real device output (levels against `data/audio.json`, reduced scares,
+the worst-case stack and mute). It skips itself when no display or audio server
+is reachable. `HH_HEADLESS=1 ./tests/run_all.sh` forces the headless-only run,
+and `tests/run_native.sh` runs the native check alone; override driver choice
+with `HH_DISPLAY_DRIVER=wayland|x11` or `HH_AUDIO_DRIVER=PulseAudio|ALSA`.
+
 Full browser tests (export first, then run; the playthrough is ~5–10 minutes
 under software GL):
 

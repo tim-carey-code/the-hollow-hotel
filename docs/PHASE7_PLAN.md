@@ -57,6 +57,7 @@ Phase 6 shipped content-complete and playable, but the audit shows the UI is fun
 
 ### Validation (2026-12-24)
 - Fast checks (`tests/run_all.sh`): 3666 rules assertions pass; texture, interior reachability, audio catalogue, art/audio/MIDI validation all pass.
+- Native non-headless check (`tests/run_native.sh`, also run by `run_all.sh` when a display and PulseAudio/PipeWire exist; skips itself headless, `HH_HEADLESS=1` forces headless-only): 26/26 — real GL Compatibility renderer (NVIDIA RTX 2070, Wayland and X11), new game started through keyboard input, all 27 maps rendered to `build/native/`, real-GPU frame rate measured while walking (~179 fps), 118 audio files decoded and device-level output measured through a private null sink (levels, reduced scares, worst-case stack, mute).
 - `tests/e2e/ui_audit.mjs`: five viewports, 0 failed. `python3 tools/audit_pixels.py`: 40 screenshots, fractional fill and title-centre checks OK.
 - Browser e2e passed on the final export: `audio`, `compressed`, `fps` (60 FPS software GL), `haunt`, `ledger`, `looks`, `migrations` (22 fixtures), `phase4`, `phase5`, `phase5b`, `phase6a`, `phase6c`, `phase6d`, `phase6e`, `phase6f`, `playthrough`, `responsive`, `smoke`, `ui_audit`.
 - `fullgame.mjs`: passed (exit 0; every stage to 7e, all routes complete and persisted).
