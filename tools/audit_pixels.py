@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Pixel-level layout analysis for the UI/UX audit screenshots (no PIL: manual PNG decode).
+
+For each audit_<w>x<h>_<state>.png it computes, in viewport pixels:
+  - content rect (letterbox detection vs the page background sampled at the corners)
+  - implied integer scale factor (content_w/640) and margins
+  - near-black coverage inside the content rect (blank-render detector)
+  - for specific states, targeted probes (title center button, dialogue panel band,
+    request-board rect, HUD overlap zones)
+
+Outputs JSON to stdout. Run from the repo root of the audit copy.
+"""
+import json, struct, sys, zlib
+from pathlib import Path
+import numpy as np
+
+def decode_png(path):
+    data = Path(path).read_bytes()
+    assert data[:8] == b'\x89PNG\r\n\x1a\n', path
+    pos, w, h, bitd, ctype = 8, 0, 0, 0, 0
+    idat = bytearray()
+    while pos < len(data):
+        ln = struct.unpack('>I', data[pos:pos+4])[0]
+        typ = data[pos+4:pos+8]
+        chunk = data[pos+8:pos+8+ln]
+        if typ == b'IHDR':
+            w, h, bitd, ctype = struct.unpack('>IIBB', chunk[:10])
+        elif typ == b'IDAT':
+            idat.extend(chunk)
+        pos += 12 + ln
+    assert bitd == 8 and ctype in (2, 6), f'{path}: bitd={bitd} ctype={ctype}'
+    raw = zlib.decompress(bytes(idat))
+    nch = 3 if ctype == 2 else 4
+    stride = w * nch
+    out = np.empty((h, stride), dtype=np.uint8)
+    prev = np.zeros(stride, dtype=np.uint8)
+    p = 0
+    for y in range(h):
+        f = raw[p]; p += 1
+        line = np.frombuffer(raw, dtype=np.uint8, count=stride, offset=p).copy(); p += stride
+        if f == 0:
+            pass
+        elif f == 1:
+            for i in range(nch, stride):
+                line[i] = (int(line[i]) + int(line[i-nch])) & 0xFF
+        elif f == 2:
+            line = (line.astype(np.int32) + prev.astype(np.int32)).astype(np.uint8)
+        elif f == 3:
+            for i in range(stride):
+                a = int(line[i-nch]) if i >= nch else 0
+                line[i] = (int(line[i]) + (a + int(prev[i])) // 2) & 0xFF
+        elif f == 4:
+            for i in range(stride):
+                a = int(line[i-nch]) if i >= nch else 0
+                b = int(prev[i])
+                c = int(prev[i-nch]) if i >= nch else 0
+                pp = a + b - c
+                pa, pb, pc = abs(pp-a), abs(pp-b), abs(pp-c)
+                pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                line[i] = (int(line[i]) + pr) & 0xFF
+        else:
+            raise ValueError(f'filter {f}')
+        out[y] = line
+        prev = line
+    img = out.reshape(h, w, nch)
+    return img[:, :, :3]  # drop alpha; page bg is opaque where it matters
+
+def content_rect(img):
+    """Bounding box of pixels differing from the corner-sampled page background."""
+    bg = img[1, 1].astype(np.int16)
+    diff = np.abs(img.astype(np.int16) - bg).sum(axis=2)
+    mask = diff > 24
+    ys, xs = np.where(mask)
+    if len(xs) == 0:
+        return None
+    return int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())
+
+def near_black_frac(img, rect, thresh=18):
+    x0, y0, x1, y1 = rect
+    sub = img[y0:y1+1, x0:x1+1].astype(np.int16)
+    return float((sub.sum(axis=2) < thresh * 3).mean())
+
+def title_center_button(img, rect):
+    """Which button band holds the exact viewport center? Buttons: bg #394452/#624052, focus ring #F4C77D."""
+    x0, y0, x1, y1 = rect
+    cx, cy = (img.shape[1] // 2, img.shape[0] // 2)
+    btn = ((np.abs(img[:, :, 0].astype(np.int16) - 57) < 14) & (np.abs(img[:, :, 1].astype(np.int16) - 68) < 14) &
+           (np.abs(img[:, :, 2].astype(np.int16) - 82) < 14))
+    btn |= ((np.abs(img[:, :, 0].astype(np.int16) - 98) < 14) & (np.abs(img[:, :, 1].astype(np.int16) - 64) < 14) &
+            (np.abs(img[:, :, 2].astype(np.int16) - 82) < 14))
+    col = btn[:, cx]
+    bands = []
+    inb, start = False, 0
+    for y, v in enumerate(col):
+        if v and not inb: inb, start = True, y
+        elif not v and inb: inb = False; bands.append((start, y - 1))
+    if inb: bands.append((start, len(col) - 1))
+    bands = [(a, b) for a, b in bands if b - a > 4]
+    hit = next(((a, b) for a, b in bands if a <= cy <= b), None)
+    # focus ring: bright #F4C77D pixels in a thin frame near a band
+    ring = ((np.abs(img[:, :, 0].astype(np.int16) - 244) < 26) & (np.abs(img[:, :, 1].astype(np.int16) - 199) < 26) &
+            (np.abs(img[:, :, 2].astype(np.int16) - 125) < 26))
+    ring_col = ring[:, cx]
+    ring_band = next(((a, b) for a, b in bands if ring_col[a:b+1].any()), None)
+    return {'center_y': cy, 'button_bands_in_center_column': bands, 'center_hits_button': hit is not None,
+            'focused_button_band': ring_band}
+
+def panel_band(img, rect, design_h_frac_top=0.45):
+    """Detect a wide dark-wood/frame panel occupying the lower part of the content rect (dialogue box)."""
+    x0, y0, x1, y1 = rect
+    cw, ch = x1 - x0 + 1, y1 - y0 + 1
+    top = y0 + int(ch * design_h_frac_top)
+    sub = img[top:y1+1, x0:x1+1].astype(np.int16)
+    # frame/panel = dark, brownish or desaturated dark pixels, not near-black and not cream text
+    dark = (sub.sum(axis=2) < 200 * 3) & (sub.sum(axis=2) > 25 * 3)
+    return float(dark.mean())
+
+def right_panel(img, rect):
+    """Request board: frame panel in the top-right of the content rect."""
+    x0, y0, x1, y1 = rect
+    cw, ch = x1 - x0 + 1, y1 - y0 + 1
+    sub = img[y0 + int(ch * 0.15):y0 + int(ch * 0.9), x1 - int(cw * 0.4):x1+1].astype(np.int16)
+    dark = (sub.sum(axis=2) < 200 * 3) & (sub.sum(axis=2) > 25 * 3)
+    return float(dark.mean())
+
+def hud_overlap(img, rect):
+    """Prompt (left, y~320/360) vs carry (right, x>456/640, y~322/360) text collision in design space."""
+    x0, y0, x1, y1 = rect
+    sx = (x1 - x0 + 1) / 640.0
+    ytop = y0 + int(318 * (y1 - y0 + 1) / 360.0)
+    ybot = y0 + int(340 * (y1 - y0 + 1) / 360.0)
+    xl, xr = x0 + int(8 * sx), x0 + int(452 * sx)
+    xm = x0 + int(456 * sx)
+    cream = lambda a, b: ((img[ytop:ybot, a:b, 0].astype(np.int16) > 150) & (img[ytop:ybot, a:b, 1].astype(np.int16) > 130)).any(axis=0)
+    left_has = cream(xl, xr).mean() if xr > xl else 0.0
+    right_has = cream(xm, x1).mean() if x1 > xm else 0.0
+    return {'prompt_zone_text_cols': float(left_has), 'carry_zone_text_cols': float(right_has)}
+
+def analyze(path):
+    img = decode_png(path)
+    rect = content_rect(img)
+    if rect is None:
+        return {'blank': True}
+    x0, y0, x1, y1 = rect
+    r = {'size': [img.shape[1], img.shape[0]], 'content_rect': rect,
+         'scale': round((x1 - x0 + 1) / 640.0, 3), 'scale_y': round((y1 - y0 + 1) / 360.0, 3),
+         'margins': [x0, y0, img.shape[1] - 1 - x1, img.shape[0] - 1 - y1],
+         'near_black': round(near_black_frac(img, rect), 4)}
+    name = Path(path).stem  # audit_<w>x<h>_<state>
+    state = name.rsplit('_', 1)[1]
+    if state == 'title':
+        r['title'] = title_center_button(img, rect)
+    elif state in ('dialog', 'ledger'):
+        r['lower_panel_frac'] = round(panel_band(img, rect), 3)
+    elif state == 'board':
+        r['right_panel_frac'] = round(right_panel(img, rect), 3)
+    elif state == 'hud':
+        r['hud'] = hud_overlap(img, rect)
+    return r
+
+def main():
+    shots = sorted(Path('build/shots').glob('audit_*_*.png'))
+    out = {}
+    for p in shots:
+        if p.stem.endswith('FAIL'):
+            continue
+        try:
+            out[p.name] = analyze(p)
+        except Exception as e:
+            out[p.name] = {'error': str(e)[:200]}
+    print(json.dumps(out, indent=1))
+
+if __name__ == '__main__':
+    main()
