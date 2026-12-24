@@ -768,7 +768,7 @@ func _menu() -> void:
 				Game.toast.emit("Save exported.")
 				return
 			2:
-				Platform.request_import(_on_import_text)
+				Platform.request_import(_on_import_text, _on_import_cancel)
 				return
 			3, 4:
 				var key := "reduce_flashes" if i == 3 else "reduce_shake"
@@ -796,6 +796,9 @@ func _on_import_text(text: String) -> void:
 		Game.start_mode = "continue"
 	else:
 		Game.toast.emit("That file is not a valid Hollow Hotel save.")
+
+func _on_import_cancel() -> void:
+	Game.toast.emit("Save import cancelled.")
 
 # ---------- interactions ----------
 

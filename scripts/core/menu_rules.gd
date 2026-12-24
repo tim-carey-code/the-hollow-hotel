@@ -24,3 +24,23 @@ static func quit_confirm_options() -> Array[String]:
 
 static func quit_confirm_default_index(options: Array) -> int:
 	return options.find("Cancel")
+
+static func loud_label(reduce_loud: bool) -> String:
+	return "Reduce sudden loud sounds: " + ("ON" if reduce_loud else "off")
+
+static func title_labels(has_save: bool, reduce_loud: bool) -> Array[String]:
+	var out: Array[String] = []
+	if has_save:
+		out.append("Continue")
+	out.append("New Game")
+	out.append("Sound and settings")
+	out.append(loud_label(reduce_loud))
+	out.append("Credits")
+	out.append("Import Save File")
+	return out
+
+static func title_default_index(_has_save: bool) -> int:
+	return 0
+
+static func title_import_index(has_save: bool, reduce_loud: bool = false) -> int:
+	return title_labels(has_save, reduce_loud).find("Import Save File")

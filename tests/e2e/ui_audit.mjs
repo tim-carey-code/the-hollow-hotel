@@ -29,6 +29,7 @@ const stateOf = p => p.evaluate(() => {
     board_open: !!w.board_open, board_focus: !!w.board_focus, sound_page: w.sound_page ?? null, credits_page: !!w.credits_page,
     sound_page_rect: w.sound_page_rect ?? null, hud_layout: w.hud_layout ?? null, captions_rect: w.captions_rect ?? null,
     ui_size: w.ui_size ?? null, requests_label: w.requests_label ?? null, toast: w.toast ?? null,
+    title: w.title ?? null,
     prefs: w.prefs ?? null, text_size: w.text_size ?? null, ui_open: window.__hh?.ui_open ?? null };
 });
 const inside = (rect, ui, label, size) => {
@@ -53,8 +54,19 @@ for (const [w, h] of sizes) {
     await p.goto(`http://127.0.0.1:${PORT}/?e2e=1`);
     p.on('filechooser', fc => {});  // never start a real picker; Playwright cancels it
     await sleep(5000);
+    await p.waitForFunction(() => window.__hh?.world?.title?.focus >= 0, null, { timeout: 20000 });
     await shot(p, `${size}_title`);
     entry.states.title = await stateOf(p);
+    const title = entry.states.title.title;
+    assert(title && title.focus >= 0, `${size}: title focus published`);
+    assert(title.options[title.focus] === 'New Game' || title.options[title.focus] === 'Continue', `${size}: title starts on New Game/Continue (${title.options[title.focus]})`);
+    for (let i = 0; i < title.options.length; i++) inside(title.rects[i], title.ui_size, `title ${title.options[i]}`, size);
+    const importIdx = title.options.indexOf('Import Save File');
+    assert(importIdx >= 0 && importIdx > title.options.indexOf('Sound and settings'), `${size}: Import is demoted below the secondary actions`);
+    const importRect = title.rects[importIdx];
+    const tcx = title.ui_size[0] / 2, tcy = title.ui_size[1] / 2;
+    const centerIsImport = tcx >= importRect[0] && tcx <= importRect[0] + importRect[2] && tcy >= importRect[1] && tcy <= importRect[1] + importRect[3];
+    assert(!centerIsImport, `${size}: Import button is clear of the visual centre (${importRect.map(v => v.toFixed(1)).join(',')})`);
 
     await p.keyboard.press('KeyE');
     await p.waitForFunction(() => window.__hh?.world?.map === 'lobby', null, { timeout: 60000 });

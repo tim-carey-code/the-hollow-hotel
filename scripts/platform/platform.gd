@@ -43,18 +43,45 @@ static func export_text(filename: String, text: String) -> void:
 		OS.shell_open(OS.get_user_data_dir())
 
 static var _import_cb: JavaScriptObject
+static var _import_cancel_cb: JavaScriptObject
 static var _import_ref: Callable
+static var _import_cancel_ref: Callable
 
-static func request_import(on_text: Callable) -> void:
-	## Calls on_text(String) with the chosen file's contents (web file picker, native file dialog).
+static func request_import(on_text: Callable, on_cancel: Callable = Callable()) -> void:
+	## Calls on_text(String) with the chosen file's contents, or on_cancel() when the picker is dismissed.
 	if is_web():
 		_import_ref = on_text
+		_import_cancel_ref = on_cancel
 		_import_cb = JavaScriptBridge.create_callback(func(args: Array) -> void: _import_ref.call(str(args[0])))
+		_import_cancel_cb = JavaScriptBridge.create_callback(func(_args: Array) -> void:
+			if _import_cancel_ref.is_valid():
+				_import_cancel_ref.call())
 		var win := JavaScriptBridge.get_interface("window")
 		win.__hh_import = _import_cb
-		JavaScriptBridge.eval("(()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{const r=new FileReader();r.onload=()=>window.__hh_import(String(r.result));r.readAsText(i.files[0]);};i.click();})()", true)
+		win.__hh_import_cancel = _import_cancel_cb
+		JavaScriptBridge.eval("""(()=>{
+const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.style.display='none';
+document.body.appendChild(i);
+let done=false;
+const finish=()=>{if(done)return false;done=true;window.removeEventListener('focus',onFocus);i.remove();return true;};
+const cancel=()=>{if(finish())window.__hh_import_cancel();};
+const onFocus=()=>{setTimeout(()=>{if(!done&&(!i.files||i.files.length===0))cancel();},400);};
+i.addEventListener('cancel',cancel);
+i.onchange=()=>{
+  const f=i.files&&i.files[0];
+  if(!f){cancel();return;}
+  if(!finish())return;
+  const r=new FileReader();
+  r.onload=()=>window.__hh_import(String(r.result));
+  r.readAsText(f);
+};
+window.addEventListener('focus',onFocus,{once:true});
+i.click();
+})()""", true)
 	else:
 		DisplayServer.file_dialog_show("Import save", "", "", false, DisplayServer.FILE_DIALOG_MODE_OPEN_FILE,
 			PackedStringArray(["*.json"]), func(ok: bool, paths: PackedStringArray, _f: int) -> void:
 				if ok and paths.size() > 0:
-					on_text.call(FileAccess.get_file_as_string(paths[0])))
+					on_text.call(FileAccess.get_file_as_string(paths[0]))
+				elif on_cancel.is_valid():
+					on_cancel.call())

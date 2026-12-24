@@ -73,7 +73,9 @@ const row = async id => {                                   // move to a row of 
 // ---- A. title: silent until the player does something, and the settings page is there
 await boot();
 assert.equal(await peak(1500), -Infinity, 'silent before the first key press');
-await press('ArrowDown', 2); await press('Enter');          // New Game, Import, Sound and settings
+const title = await until(x => x.world?.title?.focus >= 0 && (x.world.title.options || []).includes('Sound and settings'), 'title options');
+const soundSteps = (title.world.title.options.indexOf('Sound and settings') - title.world.title.focus + title.world.title.options.length) % title.world.title.options.length;
+await press('ArrowDown', soundSteps); await press('Enter');
 await until(s => s.world.sound_page, 'the page opens from the title');
 await row('music'); await press('KeyA', 4);
 await row('reduce_loud'); await press('KeyE');

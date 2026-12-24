@@ -23,6 +23,12 @@ const press = async (k, n=1) => { for(let i=0;i<n;i++){ await p.keyboard.press(k
 const until = async (cond, label, ms=30000) => { const end=Date.now()+ms; let s; while(Date.now()<end){ s=await S(); if(s && cond(s)) return s; await sleep(40); } throw new Error(`timeout: ${label} (${JSON.stringify(s&&{map:s.world?.map,page:s.world?.sound_page,prefs:s.world?.prefs,board:s.world?.board_open,focus:s.world?.board_focus})})`); };
 const boot = async () => { await p.goto('http://localhost:8102/?e2e=1'); await p.waitForFunction(()=>window.__hh?.world?.prefs, null, {timeout:60000}); await sleep(800); };
 const row = async id => { for(let i=0;i<16;i++){ if((await S()).world.sound_page===id) return; await press('KeyS'); } throw new Error('no settings row '+id); };
+const titleChoose = async label => {
+  const s = await until(x => x.world?.title?.focus >= 0 && (x.world.title.options || []).includes(label), 'title option ' + label);
+  const t = s.world.title;
+  const steps = (t.options.indexOf(label) - t.focus + t.options.length) % t.options.length;
+  await press('ArrowDown', steps); await press('Enter');
+};
 const loadFixture = async name => {
   const text = fs.readFileSync(`build/saves/${name}.json`,'utf8');
   await cmd('load:' + text);
@@ -33,13 +39,13 @@ fs.mkdirSync('build/shots',{recursive:true});
 
 // A. Larger text is a live setting and survives a reload.
 await boot();
-await press('ArrowDown', 2); await press('Enter');          // New Game, Import, Sound and settings
+await titleChoose('Sound and settings');
 await until(s => s.world.sound_page, 'settings page opens');
 await row('large_text'); await press('KeyE');
 let s = await until(x => x.world.prefs.large_text === true && x.text_size === 14, 'large text applies live');
 await p.screenshot({ path:'build/shots/phase6f_large_text.png' });
 await press('Escape'); await until(x => !x.world.sound_page, 'settings closes');
-await press('ArrowDown'); await press('Enter');     // Credits sits below Sound and settings.
+await titleChoose('Credits');     // Credits sits below Sound and settings.
 await until(x => x.world.credits_page === true, 'credits opens from the title');
 await p.screenshot({ path:'build/shots/phase6f_credits.png' });
 await press('Escape'); await until(x => !x.world.credits_page, 'credits closes');
@@ -92,9 +98,22 @@ assert.notEqual((await S()).world.map, 'room_103', 'state changed before import'
 await p.reload();
 await p.waitForFunction(()=>window.__hh?.world?.prefs, null, {timeout:60000});
 await sleep(800);
-const chooserPromise = p.waitForEvent('filechooser', { timeout:15000 });
-await press('ArrowDown', 2); await press('Enter');          // Continue, New Game, Import Save File
-const chooser = await chooserPromise;
+// Cancel and invalid-file feedback on the title, then the valid import.
+let chooserPromise = p.waitForEvent('filechooser', { timeout:15000 });
+await titleChoose('Import Save File');
+let chooser = await chooserPromise;
+await (await chooser.element()).dispatchEvent('cancel');
+await until(x => x.world?.title?.message === 'Save import cancelled.', 'cancelled import feedback');
+const invalidPath = path.resolve('build/shots/phase6f_invalid.json');
+fs.writeFileSync(invalidPath, '{}');
+chooserPromise = p.waitForEvent('filechooser', { timeout:15000 });
+await titleChoose('Import Save File');
+chooser = await chooserPromise;
+await chooser.setFiles(invalidPath);
+await until(x => x.world?.title?.message === 'That file is not a valid Hollow Hotel save.', 'invalid import feedback');
+chooserPromise = p.waitForEvent('filechooser', { timeout:15000 });
+await titleChoose('Import Save File');
+chooser = await chooserPromise;
 await chooser.setFiles(exportedPath);
 await until(x => x.world.map && x.ui_open === 0, 'imported save loads into the game', 60000);
 s = await S();

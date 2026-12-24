@@ -79,29 +79,39 @@ def near_black_frac(img, rect, thresh=18):
     return float((sub.sum(axis=2) < thresh * 3).mean())
 
 def title_center_button(img, rect):
-    """Which button band holds the exact viewport center? Buttons: bg #394452/#624052, focus ring #F4C77D."""
+    """Which button band holds the exact viewport center? Buttons: bg #394452/#624052, focus ring #F4C77D.
+    Standard title buttons are 320 design px wide; the demoted Import button is 190 design px wide."""
     x0, y0, x1, y1 = rect
+    scale = (y1 - y0 + 1) / 360.0
     cx, cy = (img.shape[1] // 2, img.shape[0] // 2)
     btn = ((np.abs(img[:, :, 0].astype(np.int16) - 57) < 14) & (np.abs(img[:, :, 1].astype(np.int16) - 68) < 14) &
            (np.abs(img[:, :, 2].astype(np.int16) - 82) < 14))
     btn |= ((np.abs(img[:, :, 0].astype(np.int16) - 98) < 14) & (np.abs(img[:, :, 1].astype(np.int16) - 64) < 14) &
             (np.abs(img[:, :, 2].astype(np.int16) - 82) < 14))
-    col = btn[:, cx]
+    sub = btn[y0:y1+1, x0:x1+1]
+    rows = sub.sum(axis=1) >= max(8, int(60 * scale))
     bands = []
     inb, start = False, 0
-    for y, v in enumerate(col):
-        if v and not inb: inb, start = True, y
-        elif not v and inb: inb = False; bands.append((start, y - 1))
-    if inb: bands.append((start, len(col) - 1))
-    bands = [(a, b) for a, b in bands if b - a > 4]
-    hit = next(((a, b) for a, b in bands if a <= cy <= b), None)
+    for i, v in enumerate(rows):
+        if v and not inb: inb, start = True, i
+        elif not v and inb: inb = False; bands.append((start, i - 1))
+    if inb: bands.append((start, len(rows) - 1))
+    bands = [(a, b) for a, b in bands if b - a >= 4]
+    info = []
+    for a, b in bands:
+        cols = np.where(sub[a:b+1].any(axis=0))[0]
+        wpx = int(cols.max() - cols.min() + 1) if len(cols) else 0
+        info.append((y0 + a, y0 + b, wpx))
+    hit = next(((a, b, w) for a, b, w in info if a <= cy <= b), None)
+    hit_wd = round(hit[2] / scale, 1) if hit else None
     # focus ring: bright #F4C77D pixels in a thin frame near a band
     ring = ((np.abs(img[:, :, 0].astype(np.int16) - 244) < 26) & (np.abs(img[:, :, 1].astype(np.int16) - 199) < 26) &
             (np.abs(img[:, :, 2].astype(np.int16) - 125) < 26))
     ring_col = ring[:, cx]
-    ring_band = next(((a, b) for a, b in bands if ring_col[a:b+1].any()), None)
-    return {'center_y': cy, 'button_bands_in_center_column': bands, 'center_hits_button': hit is not None,
-            'focused_button_band': ring_band}
+    ring_band = next(((a, b) for a, b, _w in info if ring_col[a:b+1].any()), None)
+    return {'center_y': cy, 'button_bands': info, 'center_hits_button': hit is not None,
+            'center_on_import': bool(hit and hit_wd is not None and hit_wd < 240.0),
+            'center_band_width_design': hit_wd, 'focused_button_band': ring_band}
 
 def panel_band(img, rect, design_h_frac_top=0.45):
     """Detect a wide dark-wood/frame panel occupying the lower part of the content rect (dialogue box)."""
@@ -171,6 +181,12 @@ def analyze(path):
     state = name.rsplit('_', 1)[1]
     if state == 'title':
         r['title'] = title_center_button(img, rect)
+        if r['title']['center_hits_button']:
+            r['layout_ok'] = False
+            r['layout_errors'].append('title centre lands on a button')
+        if r['title'].get('center_on_import'):
+            r['layout_ok'] = False
+            r['layout_errors'].append('Import button sits at the viewport centre')
     elif state in ('dialog', 'ledger'):
         r['lower_panel_frac'] = round(panel_band(img, rect), 3)
     elif state == 'board':
