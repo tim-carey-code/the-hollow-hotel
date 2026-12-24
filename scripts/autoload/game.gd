@@ -3,6 +3,7 @@ extends Node
 
 var state := GameState.new()
 var ui_open := 0
+var save_count := 0          # successful save writes (E2E can assert a flow did not save)
 var start_mode := "new"      # new | continue
 var debug_world: Dictionary = {}
 var e2e := false
@@ -69,6 +70,7 @@ func load_game() -> bool:
 	return state.from_dict(d)
 
 var importing_save := false
+var _e2e_block_saves := false   # E2E-only: exercise save-failure feedback without touching real storage
 
 func import_text(text: String) -> bool:
 	var d := SaveManager.parse(text)
@@ -82,8 +84,13 @@ func import_text(text: String) -> bool:
 	save()
 	return true
 
-func save() -> void:
-	SaveManager.write(state.to_dict())
+func save() -> bool:
+	if _e2e_block_saves:
+		return false
+	if SaveManager.write(state.to_dict()):
+		save_count += 1
+		return true
+	return false
 
 func _process(delta: float) -> void:
 	if not e2e:
@@ -105,6 +112,8 @@ func _process(delta: float) -> void:
 		var a := cmd.substr(6).split(",")
 		if a.size() == 3:
 			e2e_spawn.emit(a[0], float(a[1]), float(a[2]))
+	elif cmd.begins_with("block_saves:"):
+		_e2e_block_saves = cmd.substr(12) == "1"
 	_timer += delta
 	if _timer < 0.1:
 		return
@@ -121,6 +130,8 @@ func _process(delta: float) -> void:
 	d["board_open"] = bool(debug_world.get("board_open", false))
 	d["text_size"] = UiTheme.font_size(11)
 	d["lost_property"] = state.lost_property.duplicate()
+	d["save_count"] = save_count
+	d["saves_blocked"] = _e2e_block_saves
 	debug_world["prefs"] = Prefs.data
 	debug_world["music"] = Audio.music_name()
 	debug_world["unease"] = Audio.unease_active()

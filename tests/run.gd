@@ -26,12 +26,13 @@ func _initialize() -> void:
 			"test_story_beat_once", "test_story_missed_reschedule", "test_story_first_missed_waits_both_slots", "test_story_fixed_reservation_no_retry", "test_story_priority_after_candidates",
 			"test_away_pool_skips_unfinished_story", "test_visit_index_skips_story_stays",
 			"test_story_scene_survives_sleep", "test_ivy_room_101", "test_theo_stall_hours",
-			"test_guest_art_and_keepsake_furniture", "test_rejected_import_atomic"]:
+			"test_guest_art_and_keepsake_furniture", "test_rejected_import_atomic", "test_save_write_failure"]:
 		run_test(t)
 	for t: String in ["test_prefs_file", "test_prefs_repair", "test_prefs_seeded_from_save", "test_old_save_settings", "test_voices",
 			"test_sound_music_states", "test_sound_unease_rules", "test_sound_every_map_follows_section3", "test_sound_weather_beds"]:
 		run_test(t)
-	for t: String in ["test_room_mystery_rules", "test_keeper_pages_persist", "test_conjuror_cards", "test_request_board_contrast"]:
+	for t: String in ["test_room_mystery_rules", "test_keeper_pages_persist", "test_conjuror_cards", "test_request_board_contrast",
+			"test_menu_rules"]:
 		run_test(t)
 	print("Results: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
@@ -224,6 +225,21 @@ func test_save_files() -> bool:
 	var h := GameState.new()
 	eq(h.from_dict(SaveManager.read()), true, "read")
 	eq(h.cash, 322, "latest save")
+	SaveManager.delete_all()
+	return true
+
+func test_save_write_failure() -> bool:
+	SaveManager.delete_all()
+	var g := fresh()
+	g.cash = 77
+	# A directory where the temp file belongs blocks FileAccess.open, simulating a full/read-only profile.
+	SaveManager._ensure_dir()
+	if FileAccess.file_exists(SaveManager.TMP):
+		DirAccess.remove_absolute(SaveManager.TMP)
+	DirAccess.make_dir_recursive_absolute(SaveManager.TMP)
+	eq(SaveManager.write(g.to_dict()), false, "blocked save write reports failure")
+	eq(SaveManager.read().is_empty(), true, "failed save write leaves no save")
+	DirAccess.remove_absolute(SaveManager.TMP)
 	SaveManager.delete_all()
 	return true
 
@@ -3248,4 +3264,31 @@ func test_guest_art_and_keepsake_furniture() -> bool:
 func test_request_board_contrast() -> bool:
 	for ink: Color in [Contrast.BOARD_TITLE, Contrast.BOARD_BODY, Contrast.BOARD_MUTED, Contrast.BOARD_DEADLINE]:
 		eq(Contrast.ratio(ink, Contrast.BOARD_BG) >= 7.0, true, "request board text meets AAA contrast")
+	return true
+
+func test_menu_rules() -> bool:
+	var opts := MenuRules.pause_options("normal", false, true)
+	eq(opts.size(), 10, "pause menu has ten items")
+	eq(opts[0], "Save game", "save keeps its slot")
+	eq(opts[3], "Reduce flashes: off", "reduce flashes label reflects prefs")
+	eq(opts[4], "Reduce screen shake: ON", "reduce shake label reflects prefs")
+	eq(opts[5], "Sound and settings", "settings stays at index 5")
+	eq(opts[6], "Clock speed: Normal", "clock speed label capitalized")
+	eq(opts[8], "Quit to title", "quit stays before resume")
+	eq(opts[9], "Resume", "resume is the last option")
+	eq(MenuRules.pause_default_index(opts), 9, "pause default focus is Resume")
+	eq(opts[MenuRules.pause_default_index(opts)], "Resume", "default focus lands on Resume")
+	var confirm := MenuRules.quit_confirm_options()
+	eq(confirm, ["Save and quit", "Cancel"] as Array[String], "quit confirmation options")
+	eq(confirm[MenuRules.quit_confirm_default_index(confirm)], "Cancel", "quit confirmation defaults to Cancel")
+	var fresh_labels := MenuRules.title_labels(false, false)
+	eq(fresh_labels, ["New Game", "Sound and settings", "Reduce sudden loud sounds: off", "Credits", "Import Save File"] as Array[String], "title order keeps primary actions first")
+	eq(fresh_labels[MenuRules.title_default_index(false)], "New Game", "fresh title focuses New Game")
+	eq(MenuRules.title_import_index(false), 4, "fresh title Import is demoted below Credits and the sound toggle")
+	eq(fresh_labels[MenuRules.title_import_index(false)], "Import Save File", "Import index lands on Import")
+	var save_labels := MenuRules.title_labels(true, true)
+	eq(save_labels[0], "Continue", "existing save puts Continue first")
+	eq(save_labels[MenuRules.title_default_index(true)], "Continue", "existing save focuses Continue")
+	eq(save_labels[MenuRules.title_import_index(true)], "Import Save File", "existing save Import index lands on Import")
+	eq(MenuRules.loud_label(true), "Reduce sudden loud sounds: ON", "loud toggle label reflects prefs")
 	return true

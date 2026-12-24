@@ -42,19 +42,80 @@ static func export_text(filename: String, text: String) -> void:
 			f.store_string(text)
 		OS.shell_open(OS.get_user_data_dir())
 
-static var _import_cb: JavaScriptObject
-static var _import_ref: Callable
+static var _import_keepalive: Array = []
 
-static func request_import(on_text: Callable) -> void:
-	## Calls on_text(String) with the chosen file's contents (web file picker, native file dialog).
+static func request_import(on_text: Callable, on_cancel: Callable = Callable()) -> void:
+	## Calls on_text(String) with the chosen file's contents, or on_cancel() when the picker is dismissed.
 	if is_web():
-		_import_ref = on_text
-		_import_cb = JavaScriptBridge.create_callback(func(args: Array) -> void: _import_ref.call(str(args[0])))
+		# Bind each picker's callbacks to its own request: an older picker's late result
+		# must never reach a newer picker's handler.
+		var text_cb := JavaScriptBridge.create_callback(func(args: Array) -> void: on_text.call(str(args[0])))
+		var cancel_cb := JavaScriptBridge.create_callback(func(_args: Array) -> void:
+			if on_cancel.is_valid():
+				on_cancel.call())
+		_import_keepalive.append([text_cb, cancel_cb])
+		if _import_keepalive.size() > 16:
+			_import_keepalive.pop_front()
 		var win := JavaScriptBridge.get_interface("window")
-		win.__hh_import = _import_cb
-		JavaScriptBridge.eval("(()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{const r=new FileReader();r.onload=()=>window.__hh_import(String(r.result));r.readAsText(i.files[0]);};i.click();})()", true)
+		win.__hh_import = text_cb
+		win.__hh_import_cancel = cancel_cb
+		JavaScriptBridge.eval("""(()=>{
+const onText=window.__hh_import;
+const onCancel=window.__hh_import_cancel;
+document.querySelectorAll('input[data-hh-import]').forEach(el=>el.remove());
+const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.style.display='none';
+i.dataset.hhImport='1';
+document.body.appendChild(i);
+let finished=false;
+let cancelNotified=false;
+let focusTimer=0;
+const cleanup=()=>{
+  if(focusTimer){clearTimeout(focusTimer);focusTimer=0;}
+  window.removeEventListener('focus',onFocus);
+};
+const notifyCancel=()=>{
+  if(cancelNotified)return;
+  cancelNotified=true;
+  onCancel();
+};
+const cancel=()=>{
+  if(finished)return;
+  finished=true;
+  cleanup();
+  i.remove();
+  notifyCancel();
+};
+const onFocus=()=>{
+  focusTimer=setTimeout(()=>{
+    focusTimer=0;
+    if(finished)return;
+    if(!i.files||i.files.length===0){
+      // Focus regained without files: report cancel, but keep listening for a late change.
+      notifyCancel();
+    }
+  },400);
+};
+i.addEventListener('cancel',cancel);
+i.onchange=()=>{
+  if(finished)return;
+  const f=i.files&&i.files[0];
+  if(!f){cancel();return;}
+  finished=true;
+  cleanup();
+  i.remove();
+  const r=new FileReader();
+  r.onload=()=>onText(String(r.result));
+  r.onerror=()=>notifyCancel();
+  r.onabort=()=>notifyCancel();
+  r.readAsText(f);
+};
+window.addEventListener('focus',onFocus,{once:true});
+i.click();
+})()""", true)
 	else:
 		DisplayServer.file_dialog_show("Import save", "", "", false, DisplayServer.FILE_DIALOG_MODE_OPEN_FILE,
 			PackedStringArray(["*.json"]), func(ok: bool, paths: PackedStringArray, _f: int) -> void:
 				if ok and paths.size() > 0:
-					on_text.call(FileAccess.get_file_as_string(paths[0])))
+					on_text.call(FileAccess.get_file_as_string(paths[0]))
+				elif on_cancel.is_valid():
+					on_cancel.call())

@@ -14,10 +14,12 @@ var _portrait_tex := ""
 const PORTRAIT_MIN_HEIGHT := 400   # window pixels; below this the portrait hides (844x390 phones)
 var _text: Label
 var _scroll: ScrollContainer
+var _hint: Label
 var _speaker_base := ""
 const MAX_TEXT_H := 210.0
 var _opts: VBoxContainer
 var _buttons: Array[Button] = []
+var _published_focus := 0
 var _active := false
 
 func _ready() -> void:
@@ -65,13 +67,20 @@ func _ready() -> void:
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.custom_minimum_size = Vector2(490, 0)
 	_scroll.add_child(_text)
+	_hint = Label.new()
+	_hint.text = "(W/S or mouse wheel to scroll)"
+	_hint.add_theme_color_override("font_color", Color("#E6D6B6"))
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hint.visible = false
+	v.add_child(_hint)
 	_opts = VBoxContainer.new()
 	_opts.add_theme_constant_override("separation", 2)
 	v.add_child(_opts)
 	_panel.visible = false
+	_panel.resized.connect(_publish_panel_rect)
 	get_window().size_changed.connect(_refresh_portrait)
 
-func ask(speaker: String, text: String, options: Array = ["Continue"]) -> int:
+func ask(speaker: String, text: String, options: Array = ["Continue"], default_focus: int = 0) -> int:
 	if _active:
 		return -1
 	_active = true
@@ -85,6 +94,7 @@ func ask(speaker: String, text: String, options: Array = ["Continue"]) -> int:
 	_scroll.visible = text != ""
 	_scroll.custom_minimum_size.y = 0.0
 	_scroll.scroll_vertical = 0
+	_hint.visible = false
 	for b in _buttons:
 		b.queue_free()
 	_buttons.clear()
@@ -97,9 +107,14 @@ func ask(speaker: String, text: String, options: Array = ["Continue"]) -> int:
 		_opts.add_child(b)
 		_buttons.append(b)
 	_panel.visible = true
-	_buttons[0].grab_focus.call_deferred()
-	Game.debug_world["dialog"] = {"speaker": speaker, "text": text, "options": options, "focus": 0,
-		"portrait": _portrait.visible, "portrait_tex": _portrait_tex}
+	var focus := 0
+	if not options.is_empty():
+		focus = clampi(default_focus, 0, options.size() - 1)
+		_published_focus = focus
+		_buttons[focus].grab_focus.call_deferred()
+	Game.debug_world["dialog"] = {"speaker": speaker, "text": text, "options": options, "focus": focus,
+		"portrait": _portrait.visible, "portrait_tex": _portrait_tex,
+		"scrollable": false, "scroll_hint": false}
 	_fit_text()
 	var idx: int = await _done
 	return idx
@@ -123,15 +138,31 @@ func _fit_text() -> void:
 		return
 	var h := _text.get_combined_minimum_size().y
 	_scroll.custom_minimum_size.y = minf(h, MAX_TEXT_H)
-	if h > MAX_TEXT_H and _speaker_base != "":
-		_speaker.text = _speaker_base + "   (W/S or mouse wheel to scroll)"
+	var scrollable := h > MAX_TEXT_H
+	_speaker.text = _speaker_base
+	_hint.visible = scrollable
 	if Game.debug_world.has("dialog"):
-		Game.debug_world["dialog"]["scrollable"] = h > MAX_TEXT_H
+		Game.debug_world["dialog"]["scrollable"] = scrollable
+		Game.debug_world["dialog"]["scroll_hint"] = _hint.visible
+	# Containers sort children deferred; wait for the panel to take its settled size
+	# before publishing the rect the audit checks.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not _active:
+		return
+	_publish_panel_rect()
+
+func _publish_panel_rect() -> void:
+	if not _active or not Game.debug_world.has("dialog"):
+		return
+	var pr := _panel.get_global_rect()
+	Game.debug_world["dialog"]["panel_rect"] = [pr.position.x, pr.position.y, pr.size.x, pr.size.y]
 
 func _scrollable() -> bool:
 	return _scroll.visible and _scroll.get_v_scroll_bar().max_value > _scroll.get_v_scroll_bar().page + 1.0
 
 func _publish(i: int) -> void:
+	_published_focus = i
 	if Game.debug_world.has("dialog"):
 		Game.debug_world["dialog"]["focus"] = i
 
@@ -151,7 +182,11 @@ func _focus_index() -> int:
 	for i in _buttons.size():
 		if _buttons[i].has_focus():
 			return i
-	return 0
+	# Focus lost (e.g. to a HUD control while a menu is open): fall back to the last
+	# published option rather than option 0, which would silently pick the first entry.
+	if _buttons.is_empty():
+		return 0
+	return clampi(_published_focus, 0, _buttons.size() - 1)
 
 func _input(event: InputEvent) -> void:
 	if not _active or _buttons.is_empty():

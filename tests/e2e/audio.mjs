@@ -73,7 +73,9 @@ const row = async id => {                                   // move to a row of 
 // ---- A. title: silent until the player does something, and the settings page is there
 await boot();
 assert.equal(await peak(1500), -Infinity, 'silent before the first key press');
-await press('ArrowDown', 2); await press('Enter');          // New Game, Import, Sound and settings
+const title = await until(x => x.world?.title?.focus >= 0 && (x.world.title.options || []).includes('Sound and settings'), 'title options');
+const soundSteps = (title.world.title.options.indexOf('Sound and settings') - title.world.title.focus + title.world.title.options.length) % title.world.title.options.length;
+await press('ArrowDown', soundSteps); await press('Enter');
 await until(s => s.world.sound_page, 'the page opens from the title');
 await row('music'); await press('KeyA', 4);
 await row('reduce_loud'); await press('KeyE');
@@ -108,7 +110,8 @@ console.log(`C: ${captioned.length} captions and two at once OK`);
 const openPage = async () => {
   await until(x => x.ui_open === 0, 'free to open the menu'); await press('Escape');
   const m = await until(x => x.world.dialog?.options?.some(o => /Sound and settings/.test(o)), 'pause menu lists the page');
-  await press('KeyS', m.world.dialog.options.findIndex(o => /Sound and settings/.test(o)) - m.world.dialog.focus); await press('KeyE');
+  const steps = (m.world.dialog.options.findIndex(o => /Sound and settings/.test(o)) - m.world.dialog.focus + m.world.dialog.options.length) % m.world.dialog.options.length;
+  await press('KeyS', steps); await press('KeyE');
   await until(x => x.world.sound_page, 'the page opens from the pause menu');
 };
 const closePage = async () => {

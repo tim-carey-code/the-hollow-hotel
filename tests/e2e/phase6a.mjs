@@ -171,12 +171,14 @@ try {
   await key('Escape');
   const menu = await until(s => s.world.dialog?.options?.includes('Clock speed: Normal'), 'clock-speed setting in pause menu');
   await expectPaused('pause menu holds the clock');
+  const saveBeforeClock = (await state()).save_count;
   await choose('Clock speed: Normal');
-  await until(s => s.settings.clock_speed === 'relaxed' && s.world.dialog?.options?.includes('Clock speed: Relaxed'), 'Relaxed selected');
-  await choose('Save game');
-  await until(s => free(s) && s.world.toast === 'Game saved.', 'saved and unpaused');
+  await until(s => s.settings.clock_speed === 'relaxed' && s.world.dialog?.options?.includes('Clock speed: Relaxed') &&
+    s.save_count === saveBeforeClock + 1, 'Relaxed selected and saved immediately');
+  await choose('Resume');
+  await until(s => free(s) && s.save_count === saveBeforeClock + 1, 'resume after clock change adds no second write');
   // Leave time for Godot's browser storage to sync before destroying the page.
-  await until(s => s.minute >= menu.minute + 2, 'live clock keeps running after saving');
+  await until(s => s.minute >= menu.minute + 2, 'live clock keeps running after changing clock speed');
   await page.reload();
   await until(s => s.minute === 420 && !s.world?.map, 'title reloaded', 60000);
   await page.locator('canvas').focus();

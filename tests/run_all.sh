@@ -18,4 +18,7 @@ python3 tools/validate_art.py
 python3 tools/validate_audio.py
 python3 tools/validate_midi.py
 python3 tools/story_sheet.py --check
-echo "ALL FAST CHECKS PASSED"
+# Native (non-headless) check: real display, GPU renderer and audio driver.
+# Skips itself when no display or audio server is reachable, or with HH_HEADLESS=1.
+./tests/run_native.sh
+echo "ALL CHECKS PASSED"

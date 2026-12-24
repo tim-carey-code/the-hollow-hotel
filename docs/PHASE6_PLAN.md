@@ -2,7 +2,7 @@
 Status: APPROVED by Tim (2026-12-20). Every recommended default in section 9 stands unless Tim amends it. Build starts with slice 6a. All new characters, names, stories and numbers are working proposals, to be tuned by play and rewritten by Tim where they are dialogue.
 
 **Already decided by Tim:**
-- (a) **One Phase 6.** It does the playtest work first and ends with the desktop browser release (the original Phase 6 in `docs/GAME_PLAN.md`). Native desktop and mobile stay Phases 7 and 8.
+- (a) **One Phase 6.** It does the playtest work first and ends with the desktop browser release (the original Phase 6 in `docs/GAME_PLAN.md`). Native desktop and mobile stay Phases 8 and 9.
 - (b) **Art.** Claude draws in **Aseprite** through an MCP server (diivi/aseprite-mcp), and Tim can open the same files and touch them up by hand.
 - (c) **Setting.** **Hollowwick is an island**, and the town is on it with the hotel. Guests cross from the mainland by boat.
 - (d) **Meeting the boat is optional.**
@@ -677,7 +677,7 @@ Build order, code map, save changes, tests, art, sounds and the `/goal` text are
 - Random weather.
 - Grid furniture.
 - More than one save slot.
-- Controller, touch, native builds (Phases 7-8).
+- Controller, touch, native builds (Phases 8-9).
 
 **Optional, small:** a project skill `.claude/skills/cozy-sim/SKILL.md`, written with `skill-creator`, plus a router routing-table row. No installed or upstream skill covers cozy life-sim or management games. It would hold this game's genre rules:
 - the running clock and its pauses,

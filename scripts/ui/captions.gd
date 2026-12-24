@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Up to three sound captions at once, each with its own timer, above every flash and fade.
 
 const MAX := 3
+const WIDTH := 320.0
 var _box: VBoxContainer
 var _lines: Array[Dictionary] = []   # {"text", "left", "node"}
 
@@ -16,7 +17,7 @@ func _ready() -> void:
 	add_child(root)
 	_box = VBoxContainer.new()
 	_box.position = Vector2(8, 56)
-	_box.custom_minimum_size.x = 400
+	_box.custom_minimum_size.x = WIDTH
 	_box.add_theme_constant_override("separation", 2)
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_box)
@@ -44,6 +45,8 @@ func show_caption(text: String) -> void:
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var label := Label.new()
 	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = WIDTH - 12.0
 	label.add_theme_font_size_override("font_size", 16 if Prefs.on("large_captions") else 11)
 	panel.add_child(label)
 	_box.add_child(panel)
@@ -59,6 +62,10 @@ func _publish() -> void:
 	Game.debug_world["captions"] = _lines.map(func(l: Dictionary) -> String: return l["text"])
 	if _lines.is_empty():
 		Game.debug_world["caption"] = ""
+
+func rect_debug() -> Array:
+	var r := _box.get_global_rect()
+	return [r.position.x, r.position.y, r.size.x, r.size.y]
 
 func _process(delta: float) -> void:
 	var changed := false

@@ -232,7 +232,7 @@ Master
   UI                         clicks, pages
 ```
 
-- **Browsers skip bus effects** in Godot's default web playback, so a limiter can't protect the web build. Levels must stay safe without one. Native builds can add a limiter in Phase 7.
+- **Browsers skip bus effects** in Godot's default web playback, so a limiter can't protect the web build. Levels must stay safe without one. Native builds can add a limiter in Phase 8.
 - **Ducking is a volume tween** on `MusicDuck`, for the same reason.
 - **Any echo or muffling is baked** into the file.
 - Keep Godot's default web playback. The build has no threads, and the alternative risks crackling.
@@ -454,7 +454,7 @@ Stable Audio 3 uses the [Stability AI Community License](https://huggingface.co/
 3. Credits and `assets/ASSETS.md` name the source of every sound.
 4. The playtester has played with sound on and her notes are recorded.
 
-Later phases: Phase 7 adds a native limiter. Phase 8 needs a smaller memory budget, a phone mix and recovery after calls.
+Later phases: Phase 8 adds a native limiter. Phase 9 needs a smaller memory budget, a phone mix and recovery after calls.
 
 **Suggested `/goal` text for S1:**
 > Build slice S1 per `docs/AUDIO_PLAN.md` sections 6, 7 and 9. First exclude `third_party/` from the export, then prove in a browser that music can be unloaded and resumed. Done when the six S1 "Done when" points hold and every earlier test still passes. Add no new sounds. Update FEATURES.md and commit per feature.
