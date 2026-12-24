@@ -31,6 +31,8 @@ static func bg_for(map_id: String, s: GameState) -> String:
 static func bg_name(map_id: String) -> String:
 	if Maps5.BGS.has(map_id):
 		return Maps5.BGS[map_id]
+	if map_id in ["room_101", "room_103", "room_105", "room_107", "room_109", "room_111", "memory_103"]:
+		return "bg_" + map_id
 	return {"lobby": "bg_lobby", "owner": "bg_owner", "town": "bg_town", "cafe": "bg_cafe", "antique": "bg_antique", "repair": "bg_repair", "corridor": "bg_corridor"}.get(map_id, "bg_room")
 
 ## Light sources for a map: [{pos, color, scale, energy(day), energy(night)}]

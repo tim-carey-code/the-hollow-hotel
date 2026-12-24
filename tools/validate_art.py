@@ -83,6 +83,15 @@ if os.path.exists(MANIFEST):
         elif hashlib.sha256(open(out, 'rb').read()).hexdigest() != v.get('export_hash'):
             print('FAIL manifest', k, 'PNG differs from its export (hand-edited?), run tools/export_art.py'); bad += 1
 
+# ---- checked-in indexed atlas and downstream compositions ----
+with open(os.path.join(ROOT, 'assets', 'interior_manifest.json')) as f:
+    interior = json.load(f)
+for entry in ('inputs', 'outputs'):
+    for name, expected in interior[entry].items():
+        path = os.path.join(ROOT, name)
+        if not os.path.isfile(path) or hashlib.sha256(open(path, 'rb').read()).hexdigest() != expected:
+            print('FAIL interior manifest:', name, 'missing or changed; re-export or regenerate the kit and refresh its hashes'); bad += 1
+
 # ---- every named speaker has a portrait (section 2.6); the speaker -> portrait map is content.json "portraits" ----
 if os.path.exists(CONTENT):
     c = json.load(open(CONTENT))

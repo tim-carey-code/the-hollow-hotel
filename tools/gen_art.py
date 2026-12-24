@@ -1,7 +1,8 @@
 """Generates all Hollow Hotel pixel art (draft source) into assets/art. Run: python3 tools/gen_art.py"""
-import json, os, sys
+import json, os, subprocess, sys
+from functools import lru_cache
 sys.path.insert(0, os.path.dirname(__file__))
-from pixel import Img, rng
+from pixel import Img, rgb, rng
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'art')
 MANIFEST = os.path.join(os.path.dirname(__file__), '..', 'assets', 'art_manifest.json')
@@ -18,17 +19,40 @@ def save(img, name):
     img.save(os.path.join(OUT, name + '.png'))
 
 # ---------------- backgrounds (640x360) ----------------
+@lru_cache(maxsize=None)
+def kit(x, y, w, h, recolor=(), flip=False):
+    """Crop the checked-in, indexed Aseprite atlas; recolor only named palette swatches."""
+    raw = kit_pixels()
+    table = {rgb(old): rgb(new) for old, new in recolor}
+    out = Img(w, h)
+    for yy in range(h):
+        for xx in range(w):
+            i = ((y + yy) * 64 + x + xx) * 4
+            color = tuple(raw[i:i + 4])
+            out.px(w - 1 - xx if flip else xx, yy, table.get(color, color))
+    return out
+
+
+@lru_cache(maxsize=1)
+def kit_pixels():
+    atlas = os.path.join(OUT, '../../art_src/interior_kit.png')
+    raw = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', atlas,
+                                   '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'])
+    if len(raw) != 64 * 64 * 4:
+        raise ValueError('Interior kit must be 64×64')
+    return raw
+
+
 def planks(im, y0, y1, seed, base='wood', dark='wood_dark', light='wood_light'):
     r = rng(seed)
+    tile = kit(32, 16, 16, 16, (('wood', base), ('wood_dark', dark), ('wood_light', light)))
     row = 0
     for y in range(y0, y1, 16):
         off = r.randrange(0, 64)
-        im.rect(0, y, 640, 16, base)
-        im.rect(0, y + 15, 640, 1, dark)
+        for x in range(-(off % 16), 640, 16):
+            im.blit(tile, x, y)
         for x in range(-off, 640, 64 + (row % 3) * 16):
             im.rect(x, y, 1, 16, dark)
-        for _ in range(60):
-            im.px(r.randrange(640), y + r.randrange(14), light if r.random() < .5 else dark)
         row += 1
 
 def window(im, x, y, w, h, sky='fog_dark'):
@@ -42,26 +66,29 @@ def window(im, x, y, w, h, sky='fog_dark'):
     im.rect(x + w // 2 - 1, y, 2, h, 'wood_dark')
     im.rect(x, y + h // 2 - 1, w, 2, 'wood_dark')
     im.rect(x - 4, y + h + 3, w + 8, 3, 'wood_light')
+    im.rect(x - 4, y - 4, w + 8, 2, 'candle_dark')
+    im.blit(kit(16, 32, 8, 16), x - 3, y - 2)
+    im.blit(kit(16, 32, 8, 16, flip=True), x + w - 5, y - 2)
 
-def wall(im, base, light, stripe_w=8):
-    im.rect(0, 0, 640, 96, base)
-    for x in range(0, 640, stripe_w * 2):
-        im.rect(x, 0, 2, 70, light)
-    for x in range(4, 640, 24):
-        for y in range(10, 66, 14):
-            im.px(x, y, light); im.px(x + 1, y + 1, light)
-    im.rect(0, 0, 640, 6, 'wood_dark'); im.rect(0, 6, 640, 2, 'wood')
-    im.rect(0, 66, 640, 30, 'wood'); im.rect(0, 66, 640, 2, 'wood_light')
-    for x in range(0, 640, 40):
-        im.frame(x + 3, 72, 34, 18, 'wood_dark')
+def wall(im, base, light, motif=0, timber=()):
+    paper = kit(16 * motif, 0, 16, 16, (('shadow', base), ('wood_dark', base),
+                                       ('wood_light', light), ('parchment', light)))
+    for x in range(0, 640, 16):
+        for y in range(0, 66, 16):
+            im.blit(paper, x, y)
+        im.blit(kit(0, 16, 16, 8, timber), x, 0)
+        im.blit(kit(0, 16, 16, 8, timber), x, 66)
+        im.blit(kit(16, 16, 16, 16, timber), x, 74)
+    im.rect(0, 90, 640, 6, 'wood_dark')
     im.rect(0, 92, 640, 4, 'wood_dark')
 
 def rug(im, x, y, w, h, base='burgundy', edge='candle_dark', dark='burg_dark'):
     im.rect(x, y, w, h, base)
     im.frame(x, y, w, h, edge); im.frame(x + 4, y + 4, w - 8, h - 8, edge)
-    for xx in range(x + 8, x + w - 8, 8):
-        for yy in range(y + 8, y + h - 8, 8):
-            im.px(xx, yy, dark); im.px(xx + 4, yy + 4, dark)
+    tile = kit(0, 32, 16, 16, (('wood_dark', dark), ('wood_light', dark), ('candle_dark', edge)))
+    for yy in range(y + 8, y + h - 23, 24):
+        for xx in range(x + 8 + (yy // 24 % 2) * 8, x + w - 23, 24):
+            im.blit(tile, xx, yy)
 
 def finish_floor(im):
     im.rect(0, 330, 640, 30, 'shadow')
@@ -71,17 +98,16 @@ def bg_lobby():
     im = Img(640, 360); wall(im, 'plum', 'plum_light'); planks(im, 96, 330, 1); finish_floor(im)
     rug(im, 200, 170, 240, 120)
     window(im, 284, 14, 72, 44)
-    window(im, 140, 14, 0 + 1, 1) if False else None
     return im
 
-def bg_room(seed=2):
-    im = Img(640, 360); wall(im, 'plum_dark', 'plum', 12); planks(im, 96, 330, seed); finish_floor(im)
-    rug(im, 170, 150, 220, 130, 'plum', 'candle_dark', 'plum_dark')
+def bg_room(seed=2, base='plum_dark', paper='plum', motif=0, carpet='plum', memory=False):
+    im = Img(640, 360); wall(im, base, paper, motif); planks(im, 96, 330, seed); finish_floor(im)
+    rug(im, 170, 150, 220, 130, carpet, 'spec_dark' if memory else 'candle_dark', base)
     window(im, 548, 14, 56, 44)
     return im
 
 def bg_owner():
-    im = Img(640, 360); wall(im, 'plum_dark', 'burg_dark', 10); planks(im, 96, 330, 3); finish_floor(im)
+    im = Img(640, 360); wall(im, 'plum_dark', 'burg_dark', 3); planks(im, 96, 330, 3); finish_floor(im)
     rug(im, 200, 150, 200, 140, 'burg_dark', 'candle', 'burgundy')
     for sx in range(150, 400, 62):               # bookshelf on wall
         im.rect(sx, 14, 58, 54, 'wood_dark'); im.frame(sx, 14, 58, 54, 'wood')
@@ -303,13 +329,13 @@ def harbour_sign():
     return im
 
 def bg_shop(wall_a, wall_b, floor_seed, rug_col):
-    im = Img(640, 360); wall(im, wall_a, wall_b, 10); planks(im, 96, 330, floor_seed); finish_floor(im)
+    im = Img(640, 360); wall(im, wall_a, wall_b, floor_seed % 4); planks(im, 96, 330, floor_seed); finish_floor(im)
     rug(im, 200, 160, 240, 110, rug_col, 'candle_dark', 'plum_dark')
     window(im, 90, 14, 56, 44)
     return im
 
 def bg_corridor():
-    im = Img(640, 360); wall(im, 'shadow', 'fog_dark', 14)
+    im = Img(640, 360); wall(im, 'shadow', 'fog_dark', 3)
     planks(im, 96, 330, 9, 'wood_dark', 'black', 'wood'); finish_floor(im)
     im.rect(0, 190, 640, 60, 'burg_dark'); im.rect(0, 190, 640, 2, 'candle_dark'); im.rect(0, 248, 640, 2, 'candle_dark')
     for x in range(0, 640, 16): im.px(x, 220, 'burgundy'); im.px(x + 8, 210, 'burgundy')
@@ -347,19 +373,19 @@ def anvil_bench():
 
 # ---------------- Phase 5: hall, ballroom, library, kitchen, courtyard, west wing, undercroft ----------------
 def bg_hall():
-    im = Img(640, 360); wall(im, 'plum', 'plum_light', 12); planks(im, 96, 330, 21); finish_floor(im)
+    im = Img(640, 360); wall(im, 'plum', 'plum_light'); planks(im, 96, 330, 21); finish_floor(im)
     rug(im, 170, 190, 300, 90, 'plum_dark', 'candle_dark', 'black')
     for x in (120, 480): window(im, x, 14, 40, 40)
     return im
 
 def bg_ballroom():
-    im = Img(640, 360); wall(im, 'plum_dark', 'burg_dark', 16); planks(im, 96, 330, 22, 'wood_light', 'wood', 'parchment'); finish_floor(im)
+    im = Img(640, 360); wall(im, 'plum_dark', 'burg_dark', 2); planks(im, 96, 330, 22, 'wood_light', 'wood', 'parchment'); finish_floor(im)
     for x in range(60, 600, 120): window(im, x, 14, 36, 44, 'fog')
     im.rect(120, 170, 400, 100, 'wood'); im.frame(120, 170, 400, 100, 'candle_dark'); im.frame(130, 180, 380, 80, 'candle_dark')
     return im
 
 def bg_library():
-    im = Img(640, 360); wall(im, 'wood_dark', 'wood', 10); planks(im, 96, 330, 23); finish_floor(im)
+    im = Img(640, 360); wall(im, 'wood_dark', 'wood', 1); planks(im, 96, 330, 23); finish_floor(im)
     for sx in range(30, 610, 64):
         im.rect(sx, 12, 58, 56, 'wood_dark'); im.frame(sx, 12, 58, 56, 'wood')
         r = rng(sx)
@@ -371,7 +397,7 @@ def bg_library():
     return im
 
 def bg_kitchen():
-    im = Img(640, 360); wall(im, 'fog', 'fog_light', 20)
+    im = Img(640, 360); wall(im, 'fog', 'fog_light', 2, (('wood', 'fog'), ('wood_dark', 'fog_dark'), ('wood_light', 'fog_light')))
     im.rect(0, 96, 640, 234, 'fog_dark')
     for y in range(96, 330, 16):
         for x in range(0, 640, 32): im.rect(x + ((y // 16) % 2) * 16, y, 31, 15, 'fog_dark' if (x + y) % 3 else 'fog')
@@ -391,7 +417,7 @@ def bg_courtyard():
     return im
 
 def bg_west():
-    im = Img(640, 360); wall(im, 'fog_dark', 'fog', 14); planks(im, 96, 330, 24, 'wood_dark', 'black', 'wood'); finish_floor(im)
+    im = Img(640, 360); wall(im, 'fog_dark', 'fog', 1); planks(im, 96, 330, 24, 'wood_dark', 'black', 'wood'); finish_floor(im)
     im.rect(0, 190, 640, 50, 'plum_dark'); im.rect(0, 190, 640, 2, 'candle_dark'); im.rect(0, 238, 640, 2, 'candle_dark')
     return im
 
@@ -400,6 +426,8 @@ def bg_undercroft():
     r = rng(51)
     for _ in range(1400):
         im.px(r.randrange(640), r.randrange(0, 330), r.choice(['shadow', 'fog_dark', 'shadow', 'fog']))
+    for x in range(0, 640, 16):
+        im.blit(kit(16, 16, 16, 16, (('wood', 'shadow'), ('wood_dark', 'black'), ('wood_light', 'fog_dark'))), x, 80)
     im.rect(0, 96, 640, 234, 'shadow')
     for _ in range(900):
         im.px(r.randrange(640), r.randrange(96, 330), r.choice(['fog_dark', 'black', 'fog']))
@@ -826,6 +854,13 @@ def crossing_art():
 
 def main():
     save(bg_lobby(), 'bg_lobby'); save(bg_room(), 'bg_room'); save(bg_owner(), 'bg_owner')
+    for n, base, motif, light, carpet in (
+        (101, 'plum_dark', 0, 'plum', 'plum'), (103, 'fog_dark', 1, 'fog', 'fog'),
+        (105, 'wood_dark', 2, 'wood', 'burg_dark'), (107, 'burg_dark', 1, 'burgundy', 'wood'),
+        (109, 'fog_dark', 2, 'spec_dark', 'fog'), (111, 'plum_dark', 3, 'plum_light', 'burg_dark'),
+    ):
+        save(bg_room(n, base, light, motif, carpet), f'bg_room_{n}')
+    save(bg_room(103, 'fog_dark', 'spec_dark', 1, 'shadow', memory=True), 'bg_memory_103')
     for v in ('normal', 'locked', 'stair'): save(door(v), 'door_' + v)
     save(shelf(), 'shelf'); save(kettle(), 'kettle')
     rest_seating(); clock_icons()
