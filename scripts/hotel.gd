@@ -469,7 +469,8 @@ func _physics_process(_delta: float) -> void:
 		"caption": Game.debug_world.get("caption", ""), "captions": Game.debug_world.get("captions", []), "sound_page": Game.debug_world.get("sound_page", ""), "clock_late": Game.debug_world.get("clock_late", false),
 		"spirit_pulse": Game.debug_world.get("spirit_pulse", -1.0), "spirits": spirits,
 		"spirit_motes": Game.debug_world.get("spirit_motes", false),
-		"board_open": Game.debug_world.get("board_open", false), "board_focus": hud.board.has_focus()}
+		"board_open": Game.debug_world.get("board_open", false), "board_focus": hud.board.has_focus(),
+		"requests_label": hud.requests_label()}
 	if Game.debug_world["dialog"].is_empty():
 		Game.debug_world.erase("dialog")
 
@@ -750,12 +751,9 @@ func _open_ledger() -> void:
 func _menu() -> void:
 	while true:
 		var st := Game.state.settings
-		var i: int = await box.ask("Paused", "", ["Save game", "Export save file", "Import save file",
-			"Reduce flashes: " + ("ON" if Prefs.on("reduce_flashes") else "off"),
-			"Reduce screen shake: " + ("ON" if Prefs.on("reduce_shake") else "off"),
-			"Sound and settings",
-			"Clock speed: " + String(st.get("clock_speed", "normal")).capitalize(),
-			"Look in your satchel", "Quit to title", "Resume"])
+		var opts: Array[String] = MenuRules.pause_options(String(st.get("clock_speed", "normal")),
+			Prefs.on("reduce_flashes"), Prefs.on("reduce_shake"))
+		var i: int = await box.ask("Paused", "", opts, MenuRules.pause_default_index(opts))
 		match i:
 			0:
 				_save()
@@ -780,9 +778,13 @@ func _menu() -> void:
 			7:
 				await f6.satchel()
 			8:
-				_save()
-				get_tree().change_scene_to_file("res://scenes/Title.tscn")
-				return
+				var confirm_opts: Array[String] = MenuRules.quit_confirm_options()
+				var c: int = await box.ask("Quit to title", "Your game will be saved before returning to the title screen.",
+					confirm_opts, MenuRules.quit_confirm_default_index(confirm_opts))
+				if c == 0:
+					_save()
+					get_tree().change_scene_to_file("res://scenes/Title.tscn")
+					return
 			_: return
 
 func _on_import_text(text: String) -> void:

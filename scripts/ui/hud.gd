@@ -47,7 +47,7 @@ func _ready() -> void:
 	_top.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	bar.add_child(_top)
 	_requests = Button.new()
-	_requests.text = "Requests (0)"
+	_requests.text = "Requests 0 (R)"
 	_requests.focus_mode = Control.FOCUS_NONE
 	_requests.pressed.connect(func() -> void: requests_pressed.emit())
 	bar.add_child(_requests)
@@ -99,7 +99,7 @@ func update_view(map_title: String, prompt: String) -> void:
 	_top.text = "Day %d   Coins: %d   [%s]" % [s.day, s.cash, map_title]
 	_bottom.text = "Next: " + s.objective()
 	_prompt.text = prompt
-	_requests.text = "Requests (%d)" % Requests.open_count(s)
+	_requests.text = "Requests %d (R)" % Requests.open_count(s)
 	board.visible = board_open and not Game.busy()
 	Game.debug_world["board_open"] = board.visible
 	if board.visible:
@@ -119,6 +119,9 @@ func close_board() -> void:
 	board.visible = false
 	if board.has_focus():
 		board.release_focus()
+
+func requests_label() -> String:
+	return _requests.text
 
 func _process(delta: float) -> void:
 	if _toast_time > 0.0:

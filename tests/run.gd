@@ -31,7 +31,8 @@ func _initialize() -> void:
 	for t: String in ["test_prefs_file", "test_prefs_repair", "test_prefs_seeded_from_save", "test_old_save_settings", "test_voices",
 			"test_sound_music_states", "test_sound_unease_rules", "test_sound_every_map_follows_section3", "test_sound_weather_beds"]:
 		run_test(t)
-	for t: String in ["test_room_mystery_rules", "test_keeper_pages_persist", "test_conjuror_cards", "test_request_board_contrast"]:
+	for t: String in ["test_room_mystery_rules", "test_keeper_pages_persist", "test_conjuror_cards", "test_request_board_contrast",
+			"test_menu_rules"]:
 		run_test(t)
 	print("Results: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
@@ -3248,4 +3249,21 @@ func test_guest_art_and_keepsake_furniture() -> bool:
 func test_request_board_contrast() -> bool:
 	for ink: Color in [Contrast.BOARD_TITLE, Contrast.BOARD_BODY, Contrast.BOARD_MUTED, Contrast.BOARD_DEADLINE]:
 		eq(Contrast.ratio(ink, Contrast.BOARD_BG) >= 7.0, true, "request board text meets AAA contrast")
+	return true
+
+func test_menu_rules() -> bool:
+	var opts := MenuRules.pause_options("normal", false, true)
+	eq(opts.size(), 10, "pause menu has ten items")
+	eq(opts[0], "Save game", "save keeps its slot")
+	eq(opts[3], "Reduce flashes: off", "reduce flashes label reflects prefs")
+	eq(opts[4], "Reduce screen shake: ON", "reduce shake label reflects prefs")
+	eq(opts[5], "Sound and settings", "settings stays at index 5")
+	eq(opts[6], "Clock speed: Normal", "clock speed label capitalized")
+	eq(opts[8], "Quit to title", "quit stays before resume")
+	eq(opts[9], "Resume", "resume is the last option")
+	eq(MenuRules.pause_default_index(opts), 9, "pause default focus is Resume")
+	eq(opts[MenuRules.pause_default_index(opts)], "Resume", "default focus lands on Resume")
+	var confirm := MenuRules.quit_confirm_options()
+	eq(confirm, ["Save and quit", "Cancel"] as Array[String], "quit confirmation options")
+	eq(confirm[MenuRules.quit_confirm_default_index(confirm)], "Cancel", "quit confirmation defaults to Cancel")
 	return true
