@@ -713,6 +713,45 @@
    "pitch_semitones": 0.0,
    "volume_jitter_db": 0.0,
    "nocaption": "the request board opens"
+  },
+  "lighthouse_turn": {
+   "files": [
+    "lighthouse_turn"
+   ],
+   "bus": "SFX",
+   "db": -12,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[The lighthouse lamp grinds through a slow turn]"
+  },
+  "dog_scratch": {
+   "files": [
+    "dog_scratch"
+   ],
+   "bus": "SFX",
+   "db": -8,
+   "class": "story",
+   "max_voices": 1,
+   "startle": true,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[Claws scratch at a door inside the room]"
+  },
+  "applause_faint": {
+   "files": [
+    "applause_faint"
+   ],
+   "bus": "SFX",
+   "db": -15,
+   "class": "story",
+   "max_voices": 1,
+   "startle": false,
+   "pitch_semitones": 0.0,
+   "volume_jitter_db": 0.0,
+   "caption": "[Faint applause drifts from below]"
   }
  },
  "music": {

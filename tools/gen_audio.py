@@ -624,6 +624,34 @@ def board_pin():
     add(out, 0, highpass(noise(int(0.02 * SR), 310), 0.5), 0.6)
     return out
 
+# -------- 6e: memory sounds --------
+def lighthouse_turn():
+    out = [0.0] * int(2.2 * SR)
+    for k in range(3):
+        t0 = k * 0.7
+        add(out, int(t0 * SR), lowpass(tone(92, 0.6, [(1, 0.9), (2.7, 0.25)], 18, attack=0.05), 0.12), 0.55)
+        add(out, int((t0 + 0.05) * SR), highpass(noise(int(0.18 * SR), 401 + k), 0.25), 0.18)
+    return out
+
+def dog_scratch():
+    out = [0.0] * int(0.75 * SR)
+    for k in range(4):
+        t0 = 0.05 + k * 0.15
+        add(out, int(t0 * SR), highpass(noise(int(0.07 * SR), 420 + k), 0.65), 0.5)
+        add(out, int(t0 * SR), tone(130 - k * 8, 0.05, [(1, 0.5), (2.2, 0.2)], 40, attack=0.002), 0.3)
+    return out
+
+def applause_faint():
+    out = [0.0] * int(2.0 * SR)
+    rng = 77
+    for k in range(22):
+        rng = (rng * 1103515245 + 12345) & 0x7fffffff
+        t0 = (rng / 0x7fffffff) * 1.55
+        f = 700 + (rng % 900)
+        add(out, int(t0 * SR), highpass(noise(int(0.035 * SR), 450 + k), 0.55), 0.16 + (k % 3) * 0.04)
+        add(out, int(t0 * SR), tone(f, 0.03, [(1, 0.6)], 60, attack=0.001), 0.10)
+    return out
+
 def jobs():
     j = {'rain': rain, 'click': click, 'pickup': pickup, 'coin': coin, 'door': door, 'sting': sting, 'fire': fire,
          'ferry_horn': ferry_horn,
@@ -645,6 +673,7 @@ def jobs():
          'ledger_open': ledger_open, 'page_turn': page_turn,
          'memory_enter': lambda: memory_sweep(True), 'memory_exit': lambda: memory_sweep(False),
          'knock': knock, 'thank_you': thank_you, 'board_pin': board_pin,
+         'lighthouse_turn': lighthouse_turn, 'dog_scratch': dog_scratch, 'applause_faint': applause_faint,
          'long_breath': lambda: breath(2.2, 111, 0.0), 'cave_breath': lambda: breath(2.2, 112, 0.35)}
     for i, name in enumerate(STEPS):
         j[name] = lambda i=i: steps()[i]

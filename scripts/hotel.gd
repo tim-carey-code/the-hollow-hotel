@@ -24,6 +24,8 @@ var flow := false
 var _gen: Array[Node] = []
 var _fireplace: Sprite2D
 var _flicker := 0.0
+var _anim_t := 0.0
+var _anim_sprites: Array[Dictionary] = []
 var _last_cash := -1
 var _last_carry := ""
 var _last_clues := -1
@@ -80,7 +82,7 @@ func _ready() -> void:
 	lights_root = Node2D.new()
 	light_layer.add_child(lights_root)
 	hint = Label.new()
-	hint.add_theme_font_size_override("font_size", 9)
+	UiTheme.set_font(hint, 9)
 	hint.add_theme_color_override("font_outline_color", Color("#171820"))
 	hint.add_theme_constant_override("outline_size", 4)
 	hint.z_index = 50
@@ -138,8 +140,8 @@ func _ready() -> void:
 		Game.new_game()
 	var loc: Dictionary = Game.state.location
 	var m: String = loc.get("map", "lobby")
-	if not (Maps.TITLES.has(m) or Maps5.handles(m)) or (m == "memory_103" and Game.state.memory_stage != "active") or m == "corridor":
-		m = "lobby" if m not in ["memory_103"] else "room_103"
+	if not (Maps.TITLES.has(m) or Maps5.handles(m)) or (m.begins_with("memory_") and not _memory_map_valid(m)) or m == "corridor":
+		m = {"memory_103": "room_103", "memory_lighthouse": "lighthouse", "memory_107": "room_107", "memory_111": "room_111"}.get(m, "lobby")
 		loc = {"x": Maps.spawn_from(m, "").x, "y": Maps.spawn_from(m, "").y}
 	_build_map(m, Vector2(float(loc.get("x", 320.0)), float(loc.get("y", 210.0))))
 	Game.state.changed.connect(_on_state_changed)   # only after the initial load, or it would overwrite the saved position
@@ -224,6 +226,7 @@ func _rebuild_props() -> void:
 	_gen.clear()
 	_fireplace = null
 	_ferry = null
+	_anim_sprites.clear()
 	_last_tide = Shore.state(Game.state.day, Game.state.minute)
 	bg.texture = Art.tex(Maps.bg_for(map_id, Game.state))
 	var sb := StaticBody2D.new()
@@ -260,6 +263,11 @@ func _rebuild_props() -> void:
 				_fireplace = sp
 			elif String(p["tex"]).begins_with("ferry"):
 				_ferry = sp
+			elif String(p["tex"]).ends_with("_0"):
+				var base := String(p["tex"]).trim_suffix("_0")
+				var frames := {"rain_window": 3, "dust_motes": 4, "lighthouse_beam": 8}
+				if frames.has(base):
+					_anim_sprites.append({"sp": sp, "base": base, "n": int(frames[base]), "rate": 0.28 if base == "rain_window" else (0.55 if base == "dust_motes" else 0.22)})
 			node = sp
 			if p["solid"] and r.size.x >= 12.0:
 				sp.add_child(Art.make_shadow(minf(float(t.get_width()), r.size.x) * 0.9, 0.2))
@@ -303,7 +311,7 @@ func _rebuild_lights() -> void:
 		lights_root.add_child(sp)
 
 func _apply_tint() -> void:
-	if map_id == "memory_103":
+	if map_id.begins_with("memory_"):
 		tint.color = Color(0.45, 0.75, 0.72)
 	elif map_id == "corridor":
 		tint.color = Color(0.42, 0.45, 0.6) if not _cor_reveal else Color(0.7, 0.62, 0.55)
@@ -350,6 +358,10 @@ func _apply_audio() -> void:
 			Audio.cue("dumbwaiter_bell")
 		if map_id == "hall" and SoundRules.unease_on("hall", st):
 			Audio.cue("steps_other")
+		if map_id == "memory_lighthouse":
+			Audio.cue("lighthouse_turn")
+		if map_id == "memory_111":
+			Audio.cue("applause_faint")
 
 func _waltz_playing() -> bool:
 	## Only when someone is at the piano, or the piano haunting has begun.
@@ -358,11 +370,20 @@ func _waltz_playing() -> bool:
 		return true
 	return Wings.piano_ready(s) and s.phase >= Balance.EVENING and Rel.is_present(s, "adrian")
 
+func _memory_map_valid(m: String) -> bool:
+	var s := Game.state
+	match m:
+		"memory_103": return s.memory_stage == "active"
+		"memory_lighthouse": return Haunting.stage(s, "keeper") in ["active", "walked"]
+		"memory_107": return Haunting.stage(s, "dog") in ["active", "walked"]
+		"memory_111": return Haunting.stage(s, "conjuror") in ["active", "walked"]
+	return false
+
 func _go(target: String) -> void:
 	var from := map_id
 	# No door sound outdoors, into a memory, or on top of a story sound.
 	var outdoors := ["town", "harbour", "seafront", "courtyard"]
-	if not (target in outdoors and from in outdoors) and target != "memory_103" and from != "memory_103" and not Audio.story_just_played():
+	if not (target in outdoors and from in outdoors) and not target.begins_with("memory_") and not from.begins_with("memory_") and not Audio.story_just_played():
 		Audio.sfx(_door_sound(target))
 	_build_map(target, Maps.spawn_from(target, from))
 
@@ -441,15 +462,25 @@ func _physics_process(_delta: float) -> void:
 		"lane": Maps.LANE_Y, "flow": flow, "dialog": Game.debug_world.get("dialog", {}), "toast": Game.debug_world.get("toast", ""),
 		"caption": Game.debug_world.get("caption", ""), "captions": Game.debug_world.get("captions", []), "sound_page": Game.debug_world.get("sound_page", ""), "clock_late": Game.debug_world.get("clock_late", false),
 		"spirit_pulse": Game.debug_world.get("spirit_pulse", -1.0), "spirits": spirits,
-		"board_open": Game.debug_world.get("board_open", false)}
+		"spirit_motes": Game.debug_world.get("spirit_motes", false),
+		"board_open": Game.debug_world.get("board_open", false), "board_focus": hud.board.has_focus()}
 	if Game.debug_world["dialog"].is_empty():
 		Game.debug_world.erase("dialog")
 
 func _process(delta: float) -> void:
 	_flicker += delta
+	_anim_t += delta
+	var reduced := Prefs.on("reduce_flashes")
 	if _fireplace != null and _flicker > 0.22:
 		_flicker = 0.0
-		_fireplace.texture = Art.tex("fireplace_%d" % (randi() % 2))
+		_fireplace.texture = Art.tex("fireplace_%d" % (0 if reduced else (randi() % 4)))
+	for a: Dictionary in _anim_sprites:
+		var sp: Sprite2D = a.get("sp")
+		if is_instance_valid(sp):
+			if String(a["base"]) == "dust_motes" and reduced:
+				sp.visible = false
+				continue
+			sp.texture = Art.tex("%s_%d" % [a["base"], int(_anim_t / float(a["rate"])) % int(a["n"])])
 	if _ferry != null:
 		_ferry_t += delta
 		_ferry.texture = Art.tex("ferry_%d" % (int(_ferry_t / 0.5) % 2))
@@ -462,7 +493,7 @@ func _tick_clock() -> void:
 	var now := Time.get_ticks_usec()
 	var delta := float(now - _clock_sample_usec) / 1_000_000.0
 	_clock_sample_usec = now
-	var blocked := _controls_locked() or f5.walking or map_id in ["memory_103", "corridor", "undercroft"]
+	var blocked := _controls_locked() or f5.walking or map_id.begins_with("memory_") or map_id in ["corridor", "undercroft"]
 	var running := Clock.can_tick(blocked, Game.window_focused, Game.page_visible)
 	Audio.set_clock_running(running)
 	var resumed := not _clock_was_running or _clock_focus_revision != Game.clock_focus_revision
@@ -550,7 +581,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("requests"):
 		hud.toggle_board()
 	elif event.is_action_pressed("cancel"):
-		_run(_menu)
+		if hud.board_open:
+			hud.close_board()
+		else:
+			_run(_menu)
 
 func _run(f: Callable) -> void:
 	if _controls_locked() or f5.walking:
@@ -573,7 +607,7 @@ func _on_request_paid(_guest: String, amount: int) -> void:
 	var lbl := Label.new()
 	lbl.text = "+%d" % amount
 	lbl.position = start
-	lbl.add_theme_font_size_override("font_size", 10)
+	UiTheme.set_font(lbl, 10)
 	lbl.add_theme_color_override("font_color", Color("#F4C77D"))
 	lbl.add_theme_color_override("font_outline_color", Color("#171820"))
 	lbl.add_theme_constant_override("outline_size", 4)
@@ -713,7 +747,7 @@ func _menu() -> void:
 		var i: int = await box.ask("Paused", "", ["Save game", "Export save file", "Import save file",
 			"Reduce flashes: " + ("ON" if Prefs.on("reduce_flashes") else "off"),
 			"Reduce screen shake: " + ("ON" if Prefs.on("reduce_shake") else "off"),
-			"Sound and captions",
+			"Sound and settings",
 			"Clock speed: " + String(st.get("clock_speed", "normal")).capitalize(),
 			"Look in your satchel", "Quit to title", "Resume"])
 		match i:
@@ -778,6 +812,7 @@ func _interact(p: Dictionary) -> void:
 		"lucien": await _lucien()
 		"rowan": await _rowan()
 		"sketch": await _sketch()
+		"lucien_poster": await fm.conjuror_poster()
 		"panel": await _panel()
 		"ambrose": await _ambrose()
 		"door_101": _go("room_101")
@@ -803,18 +838,29 @@ func _interact(p: Dictionary) -> void:
 		"bottle": await f6.bottle()
 		"bench": await f6.bench()
 		"lighthouse": await f6.lighthouse()
+		"keeper_page_1": await fm.keeper_page(1)
+		"keeper_page_2": await fm.keeper_page(2)
 		"cave": await f6.cave()
-		"door_107": await f5.west_room("room_107")
+		"door_107": await fm.door_west("room_107")
 		"door_109": await f5.west_room("room_109")
-		"door_111": await f5.west_room("room_111")
+		"door_111": await fm.door_west("room_111")
 		"piano": await f5.piano()
-		"piano_bench": await f5.bench()
+		"piano_bench":
+			if await fm.conjuror_piano():
+				return
+			await f5.bench()
 		"host_stand": await f5.host_evening()
 		"winch": await f5.winch()
 		"register": await f5.register()
 		"portrait": await f5.portrait()
-		"tea_urn": await fd.tea_urn()
+		"tea_urn":
+			if await fm.conjuror_teacup():
+				return
+			await fd.tea_urn()
 		"lib_shelf":
+			if Haunting.unlocked(s, "dog") and not s.clues.has("dog_book"):
+				if await fm.dog_book():
+					return
 			if Requests.wants_fetch(s, "library_book") or s.carrying == "library_book":
 				await fd.item_source("library_book", "Shelves of damp-spined books. One slim volume has a paper slip in it.")
 			else:
@@ -852,6 +898,10 @@ func _interact(p: Dictionary) -> void:
 				_go("lobby")
 			elif map_id == "memory_103":
 				fm.retreat()
+			elif map_id.begins_with("memory_"):
+				fm.retreat_memory(map_id)
+			elif map_id == "lighthouse":
+				_go("seafront")
 			elif map_id in ["cafe", "antique", "repair"]:
 				_go("town")
 			else:
@@ -859,6 +909,8 @@ func _interact(p: Dictionary) -> void:
 		"desk": await fd.desk()
 		"request_board": await fd.request_board()
 		"ledger":
+			if await fm.conjuror_ledger():
+				return
 			if s.inspect_clue("clue_ledger")["first"]:
 				await _say("Among the old entries, one name repeats every evening in a careful hand: Eleanor Hale, Room 103. Every night, for years. The room is always recorded as empty.")
 			await _open_ledger()
@@ -881,6 +933,25 @@ func _interact(p: Dictionary) -> void:
 		"memory_letter": await fm.letter()
 		"memory_photo": await fm.photo()
 		"eleanor": await fm.eleanor()
+		"lead_hook": await fm.dog_hook()
+		"bed_foot":
+			if map_id == "room_107":
+				await fm.dog_foot()
+			else:
+				await _bed()
+		"stage_trunk": await fm.conjuror_trunk()
+		"dressing_table":
+			if map_id == "room_111":
+				await fm.conjuror_dressing_table()
+		"lamp_desk": await fm.lamp_desk()
+		"gallery_window": await _say("The storm gallery: a ring of salt-streaked glass above the sea. The whole hotel lies below it, every window a small square of light.")
+		"ned": await fm.keeper_ned()
+		"bramble": await fm.bramble()
+		"memory_quay": await fm.memory_quay()
+		"lazenby": await fm.conjuror_lazenby()
+		"silk", "lantern", "dove_cage":
+			if map_id == "memory_111":
+				await fm.conjuror_piece(String(p["id"]))
 	_apply_tint()
 
 func _request_prop(p: Dictionary) -> void:
@@ -962,8 +1033,8 @@ func _furniture_menu(slot: String) -> void:
 		var f: Dictionary = Content.data()["furniture"][id]
 		if f["slot"] != slot:
 			continue
-		if f.get("shop", false) and not s.owned_furniture.has(id):
-			continue   # sold only at the antique shop
+		if (f.get("shop", false) or f.get("keepsake", false)) and not s.owned_furniture.has(id):
+			continue   # sold at the antique shop or earned from a haunting
 		ids.append(id)
 		var mark := "" if s.owned_furniture.has(id) else " (%d coins)" % f["cost"]
 		var cur := " [placed]" if s.rooms[map_id]["furniture"][slot] == id else ""
@@ -1046,11 +1117,26 @@ func _lucien() -> void:
 		s.flags["lucien_met"] = true
 		await _play("lucien_intro")
 	var opts: Array = ["Browse his stock"]
+	var buys: Array[String] = []
+	if Haunting.unlocked(s, "keeper") and not bool(s.flags.get("keeper_lens", false)):
+		opts.append("Buy the lighthouse lens (40 coins)")
+		buys.append("keeper_lens")
+	if Haunting.unlocked(s, "dog") and not bool(s.flags.get("dog_letters_paid", false)):
+		opts.append("Buy the bundle of letters (15 coins)")
+		buys.append("dog_letters")
 	if s.relics.has("silver_key"):
 		opts.append("Show him the silver key")
 	opts.append("Leave")
 	var i: int = await box.ask("Lucien Blackwood", "\"Anything catch your eye?\"", opts)
-	if opts[i] == "Browse his stock":
+	if i > 0 and i <= buys.size():
+		var r := Haunting.buy_memory_part(s, buys[i - 1], "lucien")
+		if r["ok"]:
+			_refresh_state()
+			Audio.sfx("coin")
+			await _say("Lucien wraps it carefully. 'It has waited a long time to go back to the point.'" + ("\n\n" + String(r["msg"]) if String(r.get("msg", "")) != "" else ""), "Lucien Blackwood")
+		else:
+			await _say(String(r.get("msg", "Not now.")), "Lucien Blackwood")
+	elif opts[i] == "Browse his stock":
 		await _shop("antique", "Lucien Blackwood")
 	elif opts[i].begins_with("Show"):
 		await _play("lucien_key")
@@ -1064,7 +1150,10 @@ func _rowan() -> void:
 		if s.room_condition(rid) == "locked" and s.repair_cost(rid) > 0:
 			rooms.append(rid)
 			opts.append("Repair %s (%d coins)" % [rid.replace("_", " ").capitalize(), s.repair_cost(rid)])
-	if rooms.is_empty():
+	var mech := Haunting.unlocked(s, "keeper") and not bool(s.flags.get("keeper_mechanism", false))
+	if mech:
+		opts.append("Fit the lighthouse mechanism (120 coins)")
+	if opts.is_empty():
 		await _say("Nothing left for me to fix. Come back when the hotel breaks something new.", "Rowan")
 		return
 	opts.append("Not now")
@@ -1072,6 +1161,14 @@ func _rowan() -> void:
 	if i < rooms.size():
 		var r := s.repair_room(rooms[i])
 		Game.toast.emit(r["msg"])
+	elif mech and i == rooms.size():
+		var lr := Haunting.buy_memory_part(s, "keeper_mechanism", "rowan")
+		if lr["ok"]:
+			_refresh_state()
+			Audio.sfx("repair_done")
+			await _say("Rowan wipes his hands. 'It will turn again. It only needed someone to ask it to.'", "Rowan")
+		else:
+			await _say(String(lr.get("msg", "")), "Rowan")
 
 func _sketch() -> void:
 	var s := Game.state

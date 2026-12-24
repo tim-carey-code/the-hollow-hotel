@@ -3,7 +3,8 @@ class_name UiTheme
 
 static func make() -> Theme:
 	var t := Theme.new()
-	t.default_font_size = 11
+	t.set_meta("hh_ui_theme", true)
+	t.default_font_size = font_size(11)
 	t.set_color("font_color", "Label", Color("#E6D6B6"))
 	t.set_color("font_outline_color", "Label", Color("#171820"))
 	t.set_constant("outline_size", "Label", 3)
@@ -25,6 +26,25 @@ static func make() -> Theme:
 	panel.set_content_margin_all(8)
 	t.set_stylebox("panel", "PanelContainer", panel)
 	return t
+
+## Two readable text sizes. Every explicit font size goes through set_font so the
+## settings page can change them live and refresh_all picks them up.
+static func font_size(base: int) -> int:
+	return roundi(float(base) * (1.3 if Prefs.on("large_text") else 1.0))
+
+static func set_font(c: Control, base: int) -> void:
+	c.set_meta("font_base", base)
+	c.add_theme_font_size_override("font_size", font_size(base))
+
+static func refresh_all(n: Node) -> void:
+	for child in n.get_children():
+		if child is Control:
+			if child.has_meta("font_base"):
+				child.add_theme_font_size_override("font_size", font_size(int(child.get_meta("font_base"))))
+			var th: Theme = child.theme
+			if th != null and th.has_meta("hh_ui_theme"):
+				th.default_font_size = font_size(11)
+		refresh_all(child)
 
 ## The 24x24 dark-wood frame (art_src/ui/frame.aseprite), 9-sliced: 8 px corners, 8 px interior.
 static func frame_box() -> StyleBoxTexture:

@@ -7,7 +7,8 @@ const SOLIDS: Array[Rect2] = [Rect2(0, 0, 640, 96), Rect2(-20, 0, 20, 360), Rect
 const LANE_Y := 250.0
 
 const TITLES := {"lobby": "Lobby", "room_101": "Room 101", "room_103": "Room 103", "room_105": "Room 105", "owner": "Owner's quarters",
-	"memory_103": "Room 103, long ago", "town": "Town square", "cafe": "Cafe", "antique": "Antique shop", "repair": "Repair shop", "corridor": "The corridor"}
+	"memory_103": "Room 103, long ago", "town": "Town square", "cafe": "Cafe", "antique": "Antique shop", "repair": "Repair shop", "corridor": "The corridor",
+	"lighthouse": "The lighthouse", "memory_lighthouse": "The lamp room, long ago", "memory_107": "Room 107, long ago", "memory_111": "Room 111, long ago"}
 
 static func title(id: String) -> String:
 	return Maps5.TITLES.get(id, TITLES.get(id, id))
@@ -31,9 +32,9 @@ static func bg_for(map_id: String, s: GameState) -> String:
 static func bg_name(map_id: String) -> String:
 	if Maps5.BGS.has(map_id):
 		return Maps5.BGS[map_id]
-	if map_id in ["room_101", "room_103", "room_105", "room_107", "room_109", "room_111", "memory_103"]:
+	if map_id in ["room_101", "room_103", "room_105", "room_107", "room_109", "room_111", "memory_103", "memory_107", "memory_111"]:
 		return "bg_" + map_id
-	return {"lobby": "bg_lobby", "owner": "bg_owner", "town": "bg_town", "cafe": "bg_cafe", "antique": "bg_antique", "repair": "bg_repair", "corridor": "bg_corridor"}.get(map_id, "bg_room")
+	return {"lobby": "bg_lobby", "owner": "bg_owner", "town": "bg_town", "cafe": "bg_cafe", "antique": "bg_antique", "repair": "bg_repair", "corridor": "bg_corridor", "lighthouse": "bg_lighthouse", "memory_lighthouse": "bg_memory_lighthouse"}.get(map_id, "bg_room")
 
 ## Light sources for a map: [{pos, color, scale, energy(day), energy(night)}]
 static func lights(map_id: String, s: GameState) -> Array[Dictionary]:
@@ -64,6 +65,12 @@ static func lights(map_id: String, s: GameState) -> Array[Dictionary]:
 		"memory_103":
 			out.append({"pos": Vector2(438, 170), "color": Color("#83C0BA"), "scale": 5.0, "day": 1.0, "night": 1.0})
 			out.append({"pos": Vector2(314, 110), "color": Color("#E6D6B6"), "scale": 2.4, "day": 0.6, "night": 0.6})
+		"lighthouse":
+			out.append({"pos": Vector2(420, 80), "color": Color("#F4C77D"), "scale": 5.0, "day": 0.8, "night": 1.2})
+			out.append({"pos": Vector2(520, 70), "color": Color("#83C0BA"), "scale": 3.0, "day": 0.3, "night": 0.8})
+		"memory_lighthouse", "memory_107", "memory_111":
+			out.append({"pos": Vector2(438, 120), "color": Color("#83C0BA"), "scale": 5.0, "day": 1.0, "night": 1.0})
+			out.append({"pos": Vector2(300, 110), "color": Color("#E6D6B6"), "scale": 2.4, "day": 0.6, "night": 0.6})
 	return out
 
 static func spawn_from(map_id: String, from_map: String) -> Vector2:
@@ -155,6 +162,7 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 				out.append(_p("lucien", "Lucien Blackwood", Rect2(297, 94, 16, 26), "char_lucien", false, Vector2(305, 140), "actor"))
 			out.append(_p("sketch", "Framed sketch", Rect2(440, 60, 36, 30), "sketch", false, Vector2(458, 116)))
 			out.append(_p("display", "", Rect2(80, 64, 44, 32), "shelf", true))
+			out.append(_p("lucien_poster", "A yellowed playbill", Rect2(520, 60, 40, 34), "lucien_poster", false, Vector2(540, 118)))
 		"repair":
 			out.append(_p("door_out", "Back to the square", Rect2(24, 60, 36, 36), "door_normal"))
 			out.append(_p("workbench", "", Rect2(220, 100, 90, 26), "workbench", true))
@@ -181,6 +189,17 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 				out.append(_p("panel", "Wall panel", Rect2(520, 58, 50, 40), "wallpaper_hole", false, Vector2(545, 118)))
 			if id == "room_103":
 				out.append(_p("mirror", "Mirror", Rect2(470, 56, 30, 40), "mirror", false, Vector2(485, 118)))
+			if id == "room_107" and Haunting.unlocked(s, "dog"):
+				out.append(_p("lead_hook", "A hook on the wall", Rect2(520, 100, 24, 24), "lead_hook", false, Vector2(532, 146)))
+				if not bool(s.flags.get("memory_object_dog", false)):
+					out.append(_p("bed_foot", "Foot of the bed", Rect2(243, 154, 18, 8), "bedside", false, Vector2(252, 190)))
+			if id == "room_111" and Haunting.unlocked(s, "conjuror"):
+				out.append(_p("stage_trunk", "The conjuror's trunk", Rect2(430, 150, 44, 26), "stage_trunk", true, Vector2(452, 204)))
+				if not bool(s.flags.get("memory_object_conjuror", false)):
+					out.append(_p("dressing_table", "Dressing table", Rect2(520, 100, 44, 26), "dressing_table", true, Vector2(542, 154)))
+			if Calendar.season(s.day) == "autumn":
+				out.append(_p("rain_window", "", Rect2(544, 10, 64, 52), "rain_window_0"))
+			out.append(_p("dust_motes", "", Rect2(300, 62, 32, 32), "dust_motes_0"))
 			if occupied:
 				out.append(_p("guest_room", Content.guest(s.stay_in_room(id)["guest"])["name"], Rect2(420, 200, 16, 26), "char_" + String(s.stay_in_room(id)["guest"]), false, Vector2(428, 234), "actor"))
 		"memory_103":
@@ -189,4 +208,26 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			out.append(_p("memory_letter", "Letter on the desk", Rect2(300, 96, 28, 24), "letter_desk", true, Vector2(314, 142)))
 			out.append(_p("memory_photo", "Ballroom photograph", Rect2(400, 60, 50, 34), "picture_seascape", false, Vector2(425, 116)))
 			out.append(_p("eleanor", "Eleanor", Rect2(430, 170, 16, 28), "char_eleanor", false, Vector2(438, 210), "actor"))
+		"lighthouse":
+			out.append(_p("door_out", "Back to the shore", Rect2(24, 60, 36, 36), "door_stair"))
+			out.append(_p("lamp_desk", "The keeper's log desk", Rect2(330, 94, 64, 34), "lamp_desk", true, Vector2(362, 150)))
+			out.append(_p("gallery_window", "", Rect2(454, 46, 110, 80), "gallery_window"))
+			out.append(_p("dust_motes", "", Rect2(430, 90, 32, 32), "dust_motes_0"))
+		"memory_lighthouse":
+			out.append(_p("door_out", "Step back (retreat)", Rect2(24, 60, 36, 36), "door_normal"))
+			out.append(_p("gallery_window", "The storm gallery", Rect2(454, 46, 110, 80), "gallery_window", false, Vector2(509, 142)))
+			out.append(_p("storm_boat", "", Rect2(478, 84, 72, 34), "storm_boat"))
+			out.append(_p("ned", "Ned Reed, keeper", Rect2(330, 150, 16, 28), "char_ned", false, Vector2(338, 192), "actor"))
+			out.append(_p("lighthouse_beam", "", Rect2(0, 0, 640, 220), "lighthouse_beam_0"))
+		"memory_107":
+			out.append(_p("door_out", "Step back (retreat)", Rect2(24, 60, 36, 36), "door_normal"))
+			out.append(_p("bed", "Old bed", Rect2(200, 100, 90, 60), "bed_old", true, Vector2(245, 182)))
+			out.append(_p("memory_quay", "The quay", Rect2(500, 44, 90, 70), "memory_quay", false, Vector2(545, 130)))
+			out.append(_p("bramble", "Bramble", Rect2(330, 170, 24, 18), "char_bramble", false, Vector2(342, 204), "actor"))
+		"memory_111":
+			out.append(_p("door_out", "Step back (retreat)", Rect2(24, 60, 36, 36), "door_normal"))
+			out.append(_p("silk", "A length of silk", Rect2(170, 88, 40, 32), "silk", false, Vector2(190, 136)))
+			out.append(_p("lantern", "A stage lantern", Rect2(270, 84, 32, 36), "lantern", false, Vector2(286, 138)))
+			out.append(_p("dove_cage", "A dove cage", Rect2(370, 82, 44, 38), "dove_cage", false, Vector2(392, 138)))
+			out.append(_p("lazenby", "Lazenby", Rect2(480, 152, 16, 28), "char_lazenby", false, Vector2(488, 196), "actor"))
 	return out

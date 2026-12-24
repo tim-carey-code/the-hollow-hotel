@@ -1,27 +1,48 @@
 class_name RequestBoard
 extends PanelContainer
-## The HUD request board: a quiet, non-focusable panel on the right. The clock keeps
-## running while it is open; R or the Requests button toggles it.
+## The HUD request board: a panel on the right. The clock keeps running while it is
+## open; R or the Requests button toggles it, and keyboard focus can sit on it so
+## Escape closes it and its focus ring is visible.
 
-const WIDTH := 220.0
 const MAX_ROWS := 5
 
 var _list: VBoxContainer
+var _ring: Control
+
+class FocusRing extends Control:
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), Color("#F4C77D"), false, 2.0)
+
+static func board_width() -> float:
+	return 260.0 if Prefs.on("large_text") else 220.0
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	focus_mode = Control.FOCUS_ALL
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	offset_left = -WIDTH - 8.0
+	var width := board_width()
+	offset_left = -width - 8.0
 	offset_right = -8.0
 	offset_top = 56.0
 	offset_bottom = 56.0
-	custom_minimum_size = Vector2(WIDTH, 0.0)
+	custom_minimum_size = Vector2(width, 0.0)
 	grow_vertical = Control.GROW_DIRECTION_END
 	add_theme_stylebox_override("panel", UiTheme.frame_box())
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", 3)
 	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_list)
+	_ring = FocusRing.new()
+	_ring.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ring.visible = false
+	add_child(_ring)
+	focus_entered.connect(func() -> void:
+		_ring.visible = true
+		Game.debug_world["board_focus"] = true)
+	focus_exited.connect(func() -> void:
+		_ring.visible = false
+		Game.debug_world["board_focus"] = false)
 	visible = false
 
 func refresh(s: GameState) -> void:
@@ -29,41 +50,43 @@ func refresh(s: GameState) -> void:
 		c.queue_free()
 	var head := Label.new()
 	head.text = "REQUESTS"
-	head.add_theme_font_size_override("font_size", 8)
-	head.add_theme_color_override("font_color", Color("#F4C77D"))
+	UiTheme.set_font(head, 8)
+	head.add_theme_color_override("font_color", Contrast.BOARD_TITLE)
 	_list.add_child(head)
+	var width := board_width()
 	var rows := Requests.board_rows(s)
 	if rows.is_empty():
 		var empty := Label.new()
 		empty.text = "Nothing on the board. Guests ask when they check in, at 16:00 and at 19:00."
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		empty.custom_minimum_size.x = 196.0
-		empty.add_theme_font_size_override("font_size", 8)
+		empty.custom_minimum_size.x = width - 24.0
+		UiTheme.set_font(empty, 8)
 		empty.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_list.add_child(empty)
 		return
-	for i in mini(rows.size(), MAX_ROWS):
+	var cap := 3 if Prefs.on("large_text") else MAX_ROWS
+	for i in mini(rows.size(), cap):
 		_list.add_child(_row(rows[i]))
-		if i < mini(rows.size(), MAX_ROWS) - 1:
+		if i < mini(rows.size(), cap) - 1:
 			var rule := ColorRect.new()
 			rule.color = Color(0.42, 0.32, 0.24, 0.55)
 			rule.custom_minimum_size = Vector2(0, 1)
 			rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_list.add_child(rule)
-	if rows.size() > MAX_ROWS:
+	if rows.size() > cap:
 		var more := Label.new()
-		more.text = "+%d more in the ledger" % (rows.size() - MAX_ROWS)
-		more.add_theme_font_size_override("font_size", 8)
-		more.add_theme_color_override("font_color", Color("#83C0BA"))
+		more.text = "+%d more in the ledger" % (rows.size() - cap)
+		UiTheme.set_font(more, 8)
+		more.add_theme_color_override("font_color", Contrast.BOARD_DEADLINE)
 		_list.add_child(more)
 
-func _line(text: String, color: String, size: int = 8) -> Label:
+func _line(text: String, color: Color, size: int = 8) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.clip_text = true
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", Color(color))
+	UiTheme.set_font(l, size)
+	l.add_theme_color_override("font_color", color)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
@@ -88,8 +111,8 @@ func _row(r: Dictionary) -> HBoxContainer:
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(pic)
 	row.add_child(text)
-	text.add_child(_line("%s · %s" % [r["guest"], r["room"]], "#F4C77D"))
-	text.add_child(_line(String(r["what"]), "#E6D6B6"))
-	text.add_child(_line(String(r["where"]), "#A9B8B4"))
-	text.add_child(_line(String(r["deadline"]), "#83C0BA"))
+	text.add_child(_line("%s · %s" % [r["guest"], r["room"]], Contrast.BOARD_TITLE))
+	text.add_child(_line(String(r["what"]), Contrast.BOARD_BODY))
+	text.add_child(_line(String(r["where"]), Contrast.BOARD_MUTED))
+	text.add_child(_line(String(r["deadline"]), Contrast.BOARD_DEADLINE))
 	return row

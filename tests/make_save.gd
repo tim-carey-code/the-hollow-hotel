@@ -24,6 +24,10 @@ func _initialize() -> void:
 		_make_p6d(g, args[0])
 		_write_save(g, args[1])
 		return
+	if args[0].begins_with("p6e_"):
+		_make_p6e(g, args[0])
+		_write_save(g, args[1])
+		return
 	if args[0] in ["morning", "waiting"]:
 		if args[0] == "waiting":
 			Clock.jump(g, Balance.ARRIVAL_TIME)
@@ -289,6 +293,51 @@ func _make_p6d(g: GameState, scenario: String) -> void:
 			g.location = {"map": "lobby", "x": 430.0, "y": 210.0}
 		_:
 			push_error("Unknown p6d scenario: " + scenario)
+			quit(1)
+
+func _p6e_base(g: GameState) -> void:
+	g.day = 9
+	g.last_settled_day = 9
+	g.minute = 21 * 60 + 5
+	g.memory_stage = "resolved"
+	g.relics = ["silver_key"]
+	g.flags["seen_seafront"] = true
+	g.flags["seen_harbour"] = true
+	g.flags["seen_hall"] = true
+	g.stays.clear()
+	g.arrival = {"guest": "", "status": "none"}
+	g.arrival2 = {"guest": "", "status": "none"}
+
+func _make_p6e(g: GameState, scenario: String) -> void:
+	_p6e_base(g)
+	for room: String in ["room_101", "room_103", "room_105", "room_107", "room_109", "room_111"]:
+		g.rooms[room]["condition"] = "ready"
+	Wings.st(g, "west_wing")["state"] = "restored"
+	match scenario:
+		"p6e_keeper":
+			for clue: String in ["keeper_plaque", "keeper_nell", "keeper_log_1", "keeper_log_2"]:
+				g.clues.append(clue)
+			g.flags["keeper_mechanism"] = true
+			g.flags["keeper_lens"] = true
+			Haunting.place_memory_object(g, "keeper", "lamp_desk")
+			Haunting.on_night(g)
+			g.location = {"map": "seafront", "x": 90.0, "y": 165.0}
+		"p6e_dog":
+			for clue: String in ["dog_lead", "dog_book", "dog_letters"]:
+				g.clues.append(clue)
+			g.flags["dog_letters_paid"] = true
+			Haunting.place_memory_object(g, "dog", "bed_foot")
+			Haunting.on_night(g)
+			g.location = {"map": "room_107", "x": 300.0, "y": 230.0}
+		"p6e_conjuror":
+			for clue: String in ["trick_ledger", "trick_teacup", "trick_piano", "trick_poster"]:
+				g.clues.append(clue)
+			g.flags["conjuror_trunk"] = true
+			Haunting.place_memory_object(g, "conjuror", "dressing_table")
+			Haunting.on_night(g)
+			g.location = {"map": "room_111", "x": 300.0, "y": 230.0}
+		_:
+			push_error("Unknown p6e scenario: " + scenario)
 			quit(1)
 
 func _write_save(g: GameState, path: String) -> void:

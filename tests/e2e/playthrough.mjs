@@ -1,14 +1,20 @@
 // Full-game E2E: serves build/web, plays 3+ days through real keyboard input in Chromium.
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import assert from 'assert';
 
-const root = path.resolve('build/web');
+const root = path.resolve(process.env.HH_WEB_ROOT || 'build/web');
 const types = { '.html':'text/html','.js':'text/javascript','.wasm':'application/wasm','.png':'image/png' };
 const srv = http.createServer((q,r)=>{ const u=q.url.split('?')[0]; const f=path.join(root,u==='/'?'index.html':u);
   fs.readFile(f,(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); r.end(d);});});
 await new Promise((resolve, reject) => { srv.once('error', reject); srv.listen(0, '127.0.0.1', resolve); });
-const browser = await chromium.launch({ executablePath:'/usr/bin/chromium', args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--no-sandbox'] });
+const kind = process.env.HH_BROWSER || 'chromium';
+const engine = { chromium, firefox, webkit }[kind] || chromium;
+const launch = kind === 'chromium'
+  ? { executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--no-sandbox'] }
+  : {};
+console.log('browser:', kind);
+const browser = await engine.launch(launch);
 const ctx = await browser.newContext({ viewport:{width:1280,height:720} });
 const page = await ctx.newPage();
 const errs=[]; page.on('console',m=>{ if(m.type()==='error') errs.push(m.text()); }); page.on('pageerror',e=>errs.push(String(e)));

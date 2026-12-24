@@ -185,6 +185,10 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			if not Shore.bottle_today(s).is_empty():
 				out.append(_p("bottle", "A bottle in the shingle", Rect2(350, 208, 12, 14), "bottle", false, Vector2(356, 224)))
 			out.append(_p("lighthouse", "The lighthouse", Rect2(500, 20, 64, 108), "lighthouse", true, Vector2(532, 150)))
+			if Haunting.unlocked(s, "keeper"):
+				for pg: String in ["keeper_log_1", "keeper_log_2"]:
+					if Haunting.keeper_page_available(s, pg):
+						out.append(_p("keeper_page_" + pg.substr(pg.length() - 1), "A page washed up in a bottle", Rect2(530, 196, 16, 14), "tideline_find", false, Vector2(538, 216)))
 			if Shore.cave_open(s):
 				out.append(_p("cave", "The cave mouth", Rect2(586, 70, 40, 40), "cave_mouth", false, Vector2(606, 132)))
 		"undercroft":

@@ -161,10 +161,10 @@ func bottle() -> void:
 		h._refresh_state()
 
 func bench() -> void:
-	await h._say("A weathered bench facing the point. The plaque reads: 'Edwin Reed, keeper. He counted our lights.'")
+	await h.fm.keeper_bench()
 
 func lighthouse() -> void:
-	await h._say("The lighthouse door is rusted shut. Someone has tied a fresh ribbon to the handle anyway.")
+	await h.fm.lighthouse_door()
 
 func cave() -> void:
 	Audio.sfx("cave_breath")

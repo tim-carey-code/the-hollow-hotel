@@ -507,9 +507,11 @@ def stall():
     return im
 
 
-def character(skin, hair, coat, trim, dress=False):
+def character(skin, hair, coat, trim, dress=False, margin=False):
     sheet = Img(128, 192)
     dirs = ['down', 'left', 'right', 'up']
+    leg_y = 35 if margin else 36
+    shoe_y = 43 if margin else 44
     for di, d in enumerate(dirs):
         for f in range(4):
             fr = Img(32, 48)
@@ -527,19 +529,19 @@ def character(skin, hair, coat, trim, dress=False):
                         fr.rect(lx + 1, 44 - lift, 5, 3, 'shadow')           # shoe peeking under the hem
                         fr.rect(lx + 1, 46 - lift, 5, 1, 'black')
                     else:
-                        fr.rect(lx + 1, 36, 5, 8 - lift, 'fog_dark')          # leg
-                        fr.rect(lx, 44 - lift, 7, 4, 'black')                 # shoe, wider than the leg
-                        fr.rect(lx + 1, 44 - lift, 5, 1, 'fog')               # toe highlight
+                        fr.rect(lx + 1, leg_y, 5, 8 - lift, 'fog_dark')        # leg
+                        fr.rect(lx, shoe_y - lift, 7, 4, 'black')             # shoe, wider than the leg
+                        fr.rect(lx + 1, shoe_y - lift, 5, 1, 'fog')           # toe highlight
             else:
                 sgn = 1 if d == 'right' else -1
                 for lx, lift, col in ((10 - sw, lift_b, 'shadow'), (16 + sw, lift_a, 'fog_dark')):   # back leg first
                     if dress:
                         fr.rect(lx, 43 - lift, 6, 3, col)
                     else:
-                        fr.rect(lx, 36, 5, 8 - lift, col)
+                        fr.rect(lx, leg_y, 5, 8 - lift, col)
                     tx = lx if sgn > 0 else lx - 3
-                    fr.rect(tx, 44 - lift, 8, 4, 'black')                       # shoe points the way we face
-                    fr.rect(tx + (4 if sgn > 0 else 0), 44 - lift, 4, 1, 'fog')
+                    fr.rect(tx, shoe_y - lift, 8, 4, 'black')                   # shoe points the way we face
+                    fr.rect(tx + (4 if sgn > 0 else 0), shoe_y - lift, 4, 1, 'fog')
             # torso
             fr.rect(8, 18 - bob, 16, 18, coat); fr.rect(8, 18 - bob, 16, 2, trim); fr.rect(8, 34 - bob, 16, 2, trim)
             # arms
@@ -852,7 +854,206 @@ def crossing_art():
     save(harbour_sign(), 'harbour_sign'); save(bottle(), 'bottle'); save(rock_pools(), 'rock_pools'); save(cave_mouth(), 'cave_mouth'); save(gulls(), 'gulls')
     for item in FIND_ICONS: save(find_icon(item), 'find_' + item)
 
+
+
+# ---------------- Phase 6e: interiors, memories and keepsakes ----------------
+def bg_lighthouse():
+    im = Img(640, 360)
+    im.rect(0, 0, 640, 360, 'black')
+    wall(im, 'fog_dark', 'fog', 2)
+    planks(im, 250, 330, 9, 'wood_dark', 'black', 'wood')
+    finish_floor(im)
+    # gallery window, the light and the sea beyond it
+    im.rect(64, 38, 190, 158, 'black'); im.frame(64, 38, 190, 158, 'wood_dark')
+    im.rect(72, 46, 174, 142, 'fog_dark')
+    im.rect(72, 130, 174, 58, 'spec_dark')
+    for y in (118, 136, 154, 172):
+        im.rect(72, y, 174, 1, 'fog')
+    im.rect(156, 46, 6, 142, 'wood_dark'); im.rect(72, 112, 174, 4, 'wood_dark')
+    # the lamp mechanism in its glass case, and the keeper's desk
+    im.rect(340, 62, 128, 150, 'fog'); im.frame(340, 62, 128, 150, 'wood_dark')
+    im.rect(356, 78, 96, 118, 'black'); im.rect(374, 96, 60, 60, 'candle_dark'); im.rect(386, 108, 36, 36, 'candle')
+    im.rect(400, 138, 8, 58, 'fog_light'); im.rect(370, 190, 68, 6, 'wood')
+    for a in range(0, 360, 45):
+        import math
+        x = int(404 + math.cos(math.radians(a)) * 48); y = int(126 + math.sin(math.radians(a)) * 48)
+        im.rect(x - 2, y - 2, 4, 4, 'candle_dark')
+    im.rect(360, 208, 130, 34, 'wood'); im.rect(360, 208, 130, 4, 'wood_light'); im.frame(360, 208, 130, 34, 'wood_dark')
+    im.rect(380, 220, 50, 18, 'parchment'); im.rect(452, 222, 22, 14, 'parchment'); im.rect(486, 216, 4, 20, 'candle_dark')
+    return im
+
+def bg_memory_lighthouse():
+    im = Img(640, 360)
+    im.rect(0, 0, 640, 360, 'black')
+    wall(im, 'shadow', 'spec_dark', 0)
+    planks(im, 250, 330, 10, 'shadow', 'black', 'spec_dark')
+    finish_floor(im)
+    # the glass gallery opens on the hotel, one window for each room and wing
+    im.rect(70, 30, 250, 150, 'black'); im.frame(70, 30, 250, 150, 'fog_dark')
+    im.rect(80, 40, 230, 130, 'fog_dark')
+    for y in (74, 108, 142):
+        im.rect(80, y, 230, 1, 'spec_dark')
+    for i in range(6):
+        im.rect(96 + i * 34, 52, 14, 20, 'candle')
+        im.rect(103 + i * 34, 72, 2, 38, 'shadow')
+    im.rect(185, 10, 10, 200, 'fog_dark'); im.rect(0, 182, 640, 6, 'fog_dark')
+    # storm boat on the water below
+    im.rect(392, 250, 96, 8, 'fog_dark'); im.rect(410, 232, 62, 18, 'black'); im.rect(438, 198, 2, 34, 'black'); im.rect(440, 202, 22, 24, 'fog_dark')
+    return im
+
+def memory_room(seed, base, light, motif, carpet):
+    return bg_room(seed, base, light, motif, carpet, memory=True)
+
+def lamp_desk():
+    im = Img(70, 32); im.rect(2, 12, 66, 4, 'wood'); im.rect(2, 12, 66, 1, 'wood_light'); im.rect(6, 16, 4, 16, 'wood_dark'); im.rect(60, 16, 4, 16, 'wood_dark')
+    im.rect(18, 4, 30, 8, 'parchment'); im.rect(20, 6, 16, 1, 'parch_dark'); im.rect(50, 0, 4, 12, 'candle'); im.rect(48, 12, 8, 2, 'candle_dark')
+    return im
+
+def gallery_window():
+    im = Img(110, 86); im.rect(0, 0, 110, 86, 'wood_dark'); im.rect(6, 6, 98, 74, 'fog_dark'); im.rect(6, 56, 98, 24, 'spec_dark')
+    im.rect(52, 6, 4, 74, 'wood_dark'); im.rect(6, 42, 98, 4, 'wood_dark')
+    for i in range(5): im.rect(14 + i * 18, 22, 8, 12, 'candle')
+    return im
+
+def memory_quay():
+    im = Img(100, 76); im.rect(0, 0, 100, 76, 'fog_dark'); im.rect(0, 46, 100, 30, 'spec_dark'); im.rect(8, 38, 84, 6, 'fog')
+    im.rect(16, 20, 26, 18, 'shadow'); im.rect(20, 12, 18, 8, 'fog_dark'); im.rect(68, 28, 4, 18, 'fog_dark'); im.rect(64, 22, 12, 10, 'candle_dark')
+    return im
+
+def storm_boat():
+    im = Img(80, 46); im.rect(0, 30, 80, 6, 'fog_dark'); im.rect(14, 18, 56, 12, 'shadow'); im.rect(38, 0, 2, 20, 'fog_dark'); im.rect(40, 4, 18, 14, 'fog_dark')
+    return im
+
+def lead_hook():
+    im = Img(26, 34); im.rect(2, 2, 22, 3, 'wood'); im.rect(3, 5, 3, 26, 'wood_dark'); im.rect(6, 10, 3, 18, 'wood_dark')
+    im.rect(8, 14, 10, 12, 'burgundy'); im.rect(17, 16, 5, 5, 'candle_dark'); im.rect(19, 21, 2, 8, 'burgundy')
+    return im
+
+def beatrice_book():
+    im = Img(28, 34); im.rect(2, 4, 24, 28, 'burgundy'); im.rect(4, 6, 20, 24, 'burg_dark'); im.rect(7, 9, 12, 2, 'parchment'); im.rect(7, 14, 16, 1, 'parch_dark'); im.rect(7, 18, 12, 1, 'parch_dark'); im.rect(4, 4, 4, 28, 'wood_dark')
+    return im
+
+def lucien_poster():
+    im = Img(46, 58); im.rect(2, 2, 42, 54, 'parchment'); im.frame(2, 2, 42, 54, 'wood_dark'); im.rect(10, 10, 26, 26, 'burgundy'); im.rect(16, 16, 14, 12, 'black'); im.rect(18, 28, 10, 4, 'candle_dark')
+    im.rect(8, 42, 30, 2, 'parch_dark'); im.rect(12, 48, 22, 2, 'parch_dark')
+    return im
+
+def stage_trunk():
+    im = Img(72, 42); im.rect(2, 14, 68, 26, 'wood_dark'); im.rect(4, 16, 64, 22, 'burgundy'); im.rect(4, 16, 64, 4, 'burg_dark'); im.frame(4, 10, 64, 32, 'wood_dark')
+    im.rect(10, 22, 10, 6, 'candle_dark'); im.rect(52, 22, 10, 6, 'candle_dark'); im.rect(34, 20, 4, 8, 'candle_dark')
+    return im
+
+def dressing_table():
+    im = Img(100, 58); im.rect(4, 24, 92, 6, 'wood'); im.rect(4, 24, 92, 2, 'wood_light'); im.rect(10, 30, 6, 26, 'wood_dark'); im.rect(84, 30, 6, 26, 'wood_dark')
+    im.rect(28, 2, 44, 24, 'fog_dark'); im.frame(28, 2, 44, 24, 'candle_dark'); im.rect(34, 6, 32, 16, 'spec_dark'); im.rect(40, 10, 10, 8, 'parchment')
+    im.rect(76, 16, 10, 8, 'burgundy'); im.rect(80, 10, 2, 8, 'candle')
+    return im
+
+def stage_silk():
+    im = Img(44, 26); im.rect(2, 4, 40, 14, 'plum'); im.rect(6, 2, 30, 4, 'plum_light'); im.rect(10, 16, 26, 4, 'spec_dark'); im.rect(34, 18, 8, 4, 'plum_dark')
+    return im
+
+def stage_lantern():
+    im = Img(26, 36); im.rect(11, 0, 4, 8, 'candle_dark'); im.rect(5, 8, 16, 4, 'wood_dark'); im.rect(3, 12, 20, 20, 'candle_dark'); im.rect(7, 16, 12, 12, 'candle'); im.rect(5, 32, 16, 4, 'wood_dark')
+    return im
+
+def dove_cage():
+    im = Img(42, 54); im.rect(4, 8, 34, 4, 'wood_dark'); im.rect(4, 40, 34, 6, 'wood_dark'); im.rect(6, 12, 2, 28, 'candle_dark'); im.rect(34, 12, 2, 28, 'candle_dark')
+    for x in range(12, 34, 5): im.rect(x, 12, 2, 28, 'fog_light')
+    im.rect(10, 2, 22, 6, 'wood'); im.rect(20, 0, 2, 4, 'candle_dark'); im.rect(18, 26, 6, 10, 'parchment'); im.rect(20, 22, 4, 4, 'parchment'); im.px(23, 23, 'candle_dark')
+    return im
+
+def dog_sheet():
+    sheet = Img(128, 192)
+    for di in range(4):
+        for f in range(4):
+            fr = Img(32, 48); bob = 1 if f in (1, 3) else 0
+            fr.rect(6, 26 - bob, 20, 10, 'spectral'); fr.rect(8, 28 - bob, 16, 6, 'spec_dark')
+            fr.rect(7, 36 - bob, 4, 7, 'spectral'); fr.rect(21, 36 - bob, 4, 7, 'spectral')
+            if di == 0:
+                fr.rect(5, 20 - bob, 10, 10, 'parchment'); fr.rect(3, 23 - bob, 5, 7, 'parchment'); fr.px(8, 24 - bob, 'shadow'); fr.px(12, 24 - bob, 'shadow'); fr.rect(3, 27 - bob, 2, 2, 'black')
+                fr.rect(22, 24 - bob, 5, 4, 'spectral'); fr.rect(25, 21 - bob, 2, 5, 'spectral')
+            elif di == 1:
+                fr.rect(5, 21 - bob, 11, 9, 'parchment'); fr.rect(2, 25 - bob, 5, 6, 'parchment'); fr.px(8, 25 - bob, 'shadow'); fr.rect(2, 28 - bob, 2, 2, 'black'); fr.rect(22, 24 - bob, 5, 4, 'spectral')
+            elif di == 2:
+                fr.rect(16, 21 - bob, 11, 9, 'parchment'); fr.rect(25, 25 - bob, 5, 6, 'parchment'); fr.px(23, 25 - bob, 'shadow'); fr.rect(28, 28 - bob, 2, 2, 'black'); fr.rect(5, 24 - bob, 5, 4, 'spectral')
+            else:
+                fr.rect(6, 22 - bob, 20, 10, 'parchment'); fr.rect(7, 38 - bob, 4, 5, 'parchment'); fr.rect(21, 38 - bob, 4, 5, 'parchment')
+            sheet.blit(fr, f * 32, di * 48)
+    return sheet
+
+def portrait_draft(kind):
+    im = Img(64, 64)
+    im.rect(0, 0, 64, 64, 'fog_dark'); im.rect(4, 4, 56, 56, 'shadow')
+    if kind == 'ned':
+        im.rect(10, 36, 44, 26, 'wood'); im.rect(10, 36, 44, 4, 'wood_light')
+        im.rect(22, 12, 20, 26, 'skin_dark'); im.rect(18, 8, 28, 10, 'parchment'); im.rect(18, 28, 28, 10, 'parchment')
+        im.rect(26, 22, 4, 4, 'shadow'); im.rect(36, 22, 4, 4, 'shadow'); im.rect(30, 34, 8, 4, 'parchment')
+    elif kind == 'lazenby':
+        im.rect(8, 40, 48, 24, 'burgundy'); im.rect(8, 40, 48, 6, 'burg_dark'); im.rect(28, 44, 8, 8, 'parchment')
+        im.rect(22, 20, 20, 22, 'skin'); im.rect(26, 26, 4, 4, 'shadow'); im.rect(36, 26, 4, 4, 'shadow'); im.rect(30, 36, 10, 3, 'wood_dark')
+        im.rect(18, 6, 28, 16, 'black'); im.rect(22, 16, 20, 6, 'shadow'); im.rect(16, 16, 32, 4, 'plum')
+    else:
+        im.rect(12, 42, 40, 22, 'spectral'); im.rect(18, 12, 28, 28, 'spectral'); im.rect(8, 18, 12, 22, 'parchment'); im.rect(44, 18, 12, 22, 'parchment')
+        im.rect(14, 8, 36, 14, 'parchment'); im.rect(22, 28, 8, 6, 'shadow'); im.rect(34, 28, 8, 6, 'shadow'); im.rect(28, 36, 8, 8, 'black'); im.rect(30, 44, 4, 6, 'burgundy')
+    return im
+
+def keepsake_lamp():
+    im = Img(22, 34); im.rect(2, 28, 18, 6, 'wood_dark'); im.rect(8, 16, 6, 12, 'candle_dark'); im.rect(4, 8, 14, 10, 'spectral'); im.rect(6, 6, 10, 2, 'white'); im.rect(9, 4, 4, 2, 'candle_dark')
+    return im
+
+def keepsake_portrait():
+    im = Img(50, 36); im.rect(0, 0, 50, 36, 'wood_dark'); im.rect(4, 4, 42, 28, 'fog_dark'); im.rect(16, 12, 14, 12, 'parchment'); im.rect(12, 10, 8, 8, 'parchment'); im.rect(26, 10, 8, 8, 'parchment'); im.rect(20, 22, 8, 6, 'spectral'); im.px(20, 17, 'shadow'); im.px(26, 17, 'shadow')
+    return im
+
+def keepsake_hat():
+    im = Img(50, 36); im.rect(0, 0, 50, 36, 'wood_dark'); im.rect(4, 4, 42, 28, 'plum_dark'); im.rect(12, 12, 26, 16, 'black'); im.rect(8, 26, 34, 4, 'plum'); im.rect(12, 22, 26, 3, 'burgundy'); im.rect(22, 6, 8, 8, 'black')
+    return im
+
+def rain_window(frame):
+    im = Img(56, 44); r = rng(600 + frame)
+    for i in range(9):
+        x = r.randrange(2, 54); y = r.randrange(0, 34); l = r.randrange(4, 9)
+        for k in range(l):
+            if y + k < 44: im.px(x, y + k, 'fog_light' if k % 2 else 'spectral')
+    return im
+
+def dust_motes(frame):
+    im = Img(32, 32); r = rng(700 + frame)
+    for i in range(5):
+        x = (r.randrange(4, 28) + frame * 2) % 30 + 1; y = r.randrange(4, 28)
+        im.px(x, y, 'parchment'); im.px(x + 1, y, 'white')
+    return im
+
+def lighthouse_beam(frame):
+    import math
+    im = Img(240, 140); ang = -0.6 + frame * (1.57 / 8.0)
+    for r in range(8, 235):
+        w = int(r * 0.12)
+        cx = 20 + int(math.cos(ang) * r); cy = 70 + int(math.sin(ang) * r)
+        for dy in range(-w, w + 1):
+            col = 'candle' if (r + dy) % 3 else 'candle_dark'
+            im.px(cx, cy + dy, col)
+    return im
+
 def main():
+    save(bg_lighthouse(), 'bg_lighthouse')
+    save(bg_memory_lighthouse(), 'bg_memory_lighthouse')
+    save(memory_room(107, 'burg_dark', 'spec_dark', 1, 'shadow'), 'bg_memory_107')
+    save(memory_room(111, 'plum_dark', 'spec_dark', 3, 'shadow'), 'bg_memory_111')
+    save(lamp_desk(), 'lamp_desk'); save(gallery_window(), 'gallery_window'); save(memory_quay(), 'memory_quay')
+    save(storm_boat(), 'storm_boat'); save(lead_hook(), 'lead_hook'); save(beatrice_book(), 'beatrice_book')
+    save(lucien_poster(), 'lucien_poster'); save(stage_trunk(), 'stage_trunk'); save(dressing_table(), 'dressing_table')
+    save(stage_silk(), 'silk'); save(stage_lantern(), 'lantern'); save(dove_cage(), 'dove_cage')
+    save(character('parchment', 'fog_light', 'spectral', 'spec_dark', margin=True), 'char_ned')
+    save(character('parchment', 'black', 'burgundy', 'candle_dark', margin=True), 'char_lazenby')
+    save(dog_sheet(), 'char_bramble')
+    for k in ('ned', 'lazenby', 'bramble'): save(portrait_draft(k), 'portrait_' + k)
+    save(keepsake_lamp(), 'lamp_lens_lamp'); save(keepsake_portrait(), 'picture_spaniel_portrait'); save(keepsake_hat(), 'picture_lazenby_hat')
+    for f in range(3): save(rain_window(f), 'rain_window_%d' % f)
+    for f in range(4): save(dust_motes(f), 'dust_motes_%d' % f)
+    for f in range(8): save(lighthouse_beam(f), 'lighthouse_beam_%d' % f)
+    for f in (2, 3): save(fireplace(f), 'fireplace_%d' % f)
     save(bg_lobby(), 'bg_lobby'); save(bg_room(), 'bg_room'); save(bg_owner(), 'bg_owner')
     for n, base, motif, light, carpet in (
         (101, 'plum_dark', 0, 'plum', 'plum'), (103, 'fog_dark', 1, 'fog', 'fog'),

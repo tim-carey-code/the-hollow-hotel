@@ -119,6 +119,7 @@ func _process(delta: float) -> void:
 	d["boat_in"] = Ferry.boat_in(state)
 	d["requests"] = Requests.board_rows(state)
 	d["board_open"] = bool(debug_world.get("board_open", false))
+	d["text_size"] = UiTheme.font_size(11)
 	d["lost_property"] = state.lost_property.duplicate()
 	debug_world["prefs"] = Prefs.data
 	debug_world["music"] = Audio.music_name()

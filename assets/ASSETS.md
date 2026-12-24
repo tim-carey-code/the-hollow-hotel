@@ -141,3 +141,12 @@ Generated draft props: wooden lobby bench (`rest_bench`, 64×32) and upholstered
 - `art_src/icons/find_<item>.aseprite`: the 16x16 find icons.
 - **Provenance (AI disclosure).** The 6c exterior art was drawn on 2026-12-21 by an AI coding agent (Claude) scripting Aseprite through its MCP server, from Tim's written direction and `docs/PHASE6_PLAN.md` section 3.8; no image generator and no third-party art was used. Tim approved the harbour style board that day; he approved the Shore, town, props, icons and the cast's side-profile walk frames after playing them the same day.
 - The doors on the exterior maps are the shared generated door sprites.
+
+## Phase 6e additions: memories and the lighthouse
+Generated draft art in `assets/art` by `python3 tools/gen_art.py`: lighthouse interiors and memory backgrounds (`bg_lighthouse`, `bg_memory_lighthouse`, `bg_memory_107`, `bg_memory_111`), memory props (`lamp_desk`, `gallery_window`, `memory_quay`, `storm_boat`, `lead_hook`, `beatrice_book`, `lucien_poster`, `stage_trunk`, `dressing_table`, `silk`, `lantern`, `dove_cage`), the three memory cast sheets and drafts (`char_ned`, `char_lazenby`, `char_bramble`, `portrait_ned`, `portrait_lazenby`, `portrait_bramble`), keepsake pictures (`lamp_lens_lamp`, `picture_spaniel_portrait`, `picture_lazenby_hat`) and ambient animation frames (`rain_window_0..2`, `dust_motes_0..3`, `lighthouse_beam_0..7`, `fireplace_2..3`). All are project-owned, generated locally by the same stdlib-only pixel tool as the earlier draft art; no image generator or third-party source was used.
+
+| Sound | Use |
+|---|---|
+| `lighthouse_turn` | Night cue at the lighthouse; the lamp turns without a keeper (captioned) |
+| `dog_scratch` | Night cue at Room 107; claws scratch behind the door (captioned) |
+| `applause_faint` | Night cue at Room 111; faint applause from the conjuror's memory (captioned) |

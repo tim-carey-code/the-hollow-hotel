@@ -3,10 +3,11 @@
 // the worst-case peak, the hidden tab, music memory and console errors. Plan: docs/AUDIO_PLAN.md section 10.
 import { chromium } from 'playwright';
 import http from 'http'; import fs from 'fs'; import path from 'path'; import assert from 'assert';
-const root = path.resolve('build/web');
+const root = path.resolve(process.env.HH_WEB_ROOT || 'build/web');
 const types = { '.html':'text/html','.js':'text/javascript','.wasm':'application/wasm','.png':'image/png' };
 const srv = http.createServer((q,r)=>{ const u=q.url.split('?')[0]; const f=path.join(root,u==='/'?'index.html':u);
-  fs.readFile(f,(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); r.end(d);});}).listen(8097);
+  fs.readFile(f,(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); r.end(d);});});
+const port = await new Promise((resolve, reject) => { srv.once('error', reject); srv.listen(0, '127.0.0.1', () => resolve(srv.address().port)); });
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 const night = JSON.parse(fs.readFileSync('build/saves/night2.json','utf8'));
 const catalog = JSON.parse(fs.readFileSync('data/audio.json','utf8'));
@@ -60,7 +61,7 @@ const live = () => p.evaluate(async () => {
   return window.__buffers.filter(o => o.ref.deref()).map(o => ({ seconds: o.seconds, bytes: o.bytes }));
 });
 const boot = async () => {
-  await p.goto('http://localhost:8097/?e2e=1');
+  await p.goto(`http://127.0.0.1:${port}/?e2e=1`);
   await p.waitForFunction(() => window.__hh?.world?.prefs, null, { timeout: 60000 }); await sleep(800);
 };
 const load = async mods => { await cmd('load:' + JSON.stringify({ ...night, ...mods })); await sleep(300); await until(s => s.world.map, 'save loaded'); await sleep(1200); };
@@ -72,7 +73,7 @@ const row = async id => {                                   // move to a row of 
 // ---- A. title: silent until the player does something, and the settings page is there
 await boot();
 assert.equal(await peak(1500), -Infinity, 'silent before the first key press');
-await press('ArrowDown', 2); await press('Enter');          // New Game, Import, Sound and captions
+await press('ArrowDown', 2); await press('Enter');          // New Game, Import, Sound and settings
 await until(s => s.world.sound_page, 'the page opens from the title');
 await row('music'); await press('KeyA', 4);
 await row('reduce_loud'); await press('KeyE');
@@ -106,8 +107,8 @@ console.log(`C: ${captioned.length} captions and two at once OK`);
 // ---- D. scares: heard over a full pool, softer when reduced. The pause menu route sets the switches.
 const openPage = async () => {
   await until(x => x.ui_open === 0, 'free to open the menu'); await press('Escape');
-  const m = await until(x => x.world.dialog?.options?.some(o => /Sound and captions/.test(o)), 'pause menu lists the page');
-  await press('KeyS', m.world.dialog.options.findIndex(o => /Sound and captions/.test(o)) - m.world.dialog.focus); await press('KeyE');
+  const m = await until(x => x.world.dialog?.options?.some(o => /Sound and settings/.test(o)), 'pause menu lists the page');
+  await press('KeyS', m.world.dialog.options.findIndex(o => /Sound and settings/.test(o)) - m.world.dialog.focus); await press('KeyE');
   await until(x => x.world.sound_page, 'the page opens from the pause menu');
 };
 const closePage = async () => {

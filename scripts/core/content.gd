@@ -50,7 +50,8 @@ static func _merge_guests() -> void:
 		var k: Dictionary = gd["stories"][sid].get("keepsake", {})
 		if k.has("furniture"):
 			furniture[k["furniture"]] = {"slot": k.get("slot", "wall"),
-				"name": k.get("name", k["furniture"]), "trait": k.get("trait", ""), "cost": 0}
+				"name": k.get("name", k["furniture"]), "trait": k.get("trait", ""), "cost": 0,
+				"keepsake": true}
 	_data["furniture"] = furniture
 
 static func giftable(item: String) -> bool:

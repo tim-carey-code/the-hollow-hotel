@@ -2,7 +2,7 @@
   "inputs": {
     "art_src/interior_kit.aseprite": "07560fe099e4c2a188a40f2e8f11ad0286dc1a765f5950edd0c1d796502c90a3",
     "art_src/interior_kit.png": "726389b2d1c9976156b901a127b26a3ab0c9f24d4600b0c481b41156d9c8f3ed",
-    "tools/gen_art.py": "e1e4379adf359eaf2ec72a8164f384933836b15c9b5346862a21b23e06a5fb0b",
+    "tools/gen_art.py": "ebb72bd0697b666e120926bc8c153bfb07a228598a8e1b9c920ffc4535b277b9",
     "tools/pixel.py": "d73d6565946e00966ffe8ed98f135d3188724e2eba6e1dd49143190a3a613758"
   },
   "outputs": {

@@ -609,6 +609,8 @@ func set_furniture(room_id: String, item_id: String) -> Dictionary:
 	if item.is_empty():
 		return _fail("Unknown item.")
 	if not owned_furniture.has(item_id):
+		if item.get("keepsake", false):
+			return _fail("%s belongs to the haunting, not the furniture shop." % item["name"])
 		if item.get("shop", false):
 			return _fail("%s is only sold at the antique shop in town." % item["name"])
 		if cash < int(item["cost"]):

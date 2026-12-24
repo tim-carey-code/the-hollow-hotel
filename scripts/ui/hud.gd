@@ -110,10 +110,15 @@ func toggle_board() -> void:
 	board.visible = board_open and not Game.busy()
 	if board_open:
 		Audio.sfx("board_pin")
+		board.grab_focus()
+	elif board.has_focus():
+		board.release_focus()
 
 func close_board() -> void:
 	board_open = false
 	board.visible = false
+	if board.has_focus():
+		board.release_focus()
 
 func _process(delta: float) -> void:
 	if _toast_time > 0.0:

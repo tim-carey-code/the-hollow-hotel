@@ -1,13 +1,13 @@
 class_name SoundPage
 extends CanvasLayer
-## "Sound and captions", opened from the title and the pause menu: `await SoundPage.open(parent)`.
+## "Sound and settings", opened from the title and the pause menu: `await SoundPage.open(parent)`.
 ## Up/Down (or W/S) moves, Left/Right (or A/D) changes a volume, E/Enter/Space toggles, Esc closes.
 
 signal closed
 
 const SLIDERS := [["master", "Master volume"], ["music", "Music"], ["ambience", "Ambience"], ["sfx", "Effects"], ["ui", "Interface"]]
 const TOGGLES := [["sound", "Sound"], ["reduce_loud", "Reduce sudden loud sounds"], ["captions", "Sound captions"],
-	["large_captions", "Larger captions"], ["mute_hidden", "Mute when the tab is hidden"]]
+	["large_captions", "Larger captions"], ["large_text", "Larger text"], ["mute_hidden", "Mute when the tab is hidden"]]
 
 var _rows: Array[Control] = []
 var _ids: Array[String] = []
@@ -37,7 +37,7 @@ func _ready() -> void:
 	v.add_theme_constant_override("separation", 2)
 	panel.add_child(v)
 	var title := Label.new()
-	title.text = "Sound and captions"
+	title.text = "Sound and settings"
 	title.add_theme_color_override("font_color", Color("#F4C77D"))
 	v.add_child(title)
 	for pair: Array in SLIDERS:
@@ -98,6 +98,8 @@ func _add_toggle(v: Node, key: String, text: String) -> void:
 func _store(key: String, value: Variant) -> void:
 	Prefs.data[key] = value
 	Prefs.save_file()
+	if key == "large_text":
+		UiTheme.refresh_all(get_tree().root)
 	Audio.apply_prefs()
 	_publish()
 

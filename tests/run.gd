@@ -30,7 +30,7 @@ func _initialize() -> void:
 	for t: String in ["test_prefs_file", "test_prefs_repair", "test_prefs_seeded_from_save", "test_old_save_settings", "test_voices",
 			"test_sound_music_states", "test_sound_unease_rules", "test_sound_every_map_follows_section3", "test_sound_weather_beds"]:
 		run_test(t)
-	for t: String in ["test_room_mystery_rules", "test_keeper_pages_persist", "test_conjuror_cards"]:
+	for t: String in ["test_room_mystery_rules", "test_keeper_pages_persist", "test_conjuror_cards", "test_request_board_contrast"]:
 		run_test(t)
 	print("Results: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
@@ -3106,7 +3106,19 @@ func test_guest_art_and_keepsake_furniture() -> bool:
 	for id: String in ["ivy_photograph", "ferry_timetable"]:
 		eq(int(Content.furniture(id).get("cost", -1)), 0, id + " is a story keepsake, not a shop item")
 		eq(ResourceLoader.exists("res://assets/art/picture_%s.png" % id), true, id + " has wall art")
+	var g := fresh()
+	var cash_before := g.cash
+	eq(g.set_furniture("room_101", "ivy_photograph")["ok"], false, "keepsake cannot be bought or placed before it is found")
+	eq(g.cash, cash_before, "refused keepsake costs nothing")
+	eq(g.owned_furniture.has("ivy_photograph"), false, "refused keepsake is not owned")
+	g.owned_furniture.append("ivy_photograph")
+	eq(g.set_furniture("room_101", "ivy_photograph")["ok"], true, "found keepsake can be placed")
 	for item: String in ["birds_book", "spectacles", "thimble", "cufflink", "page_nine", "notebook",
 			"tuning_fork", "lace_glove"]:
 		eq(ResourceLoader.exists("res://assets/art/find_%s.png" % item), true, item + " has a find icon")
+	return true
+
+func test_request_board_contrast() -> bool:
+	for ink: Color in [Contrast.BOARD_TITLE, Contrast.BOARD_BODY, Contrast.BOARD_MUTED, Contrast.BOARD_DEADLINE]:
+		eq(Contrast.ratio(ink, Contrast.BOARD_BG) >= 7.0, true, "request board text meets AAA contrast")
 	return true
