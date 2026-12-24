@@ -1,6 +1,6 @@
 # Phase 7 plan: "Everything Reads" (UI/UX pass)
 
-Status: APPROVED (2026-12-24), decisions resolved below. Built on `docs/UI_AUDIT.md` (same date), reviewed against merged PR7 (`ae39714` / merge `09cd9b7`). Slices build in order 7a → 7d.
+Status: BUILT (2026-12-24), decisions resolved below; automated validation running, supervised playtest gate pending. Built on `docs/UI_AUDIT.md` (same date), reviewed against merged PR7 (`ae39714` / merge `09cd9b7`). Slices 7a–7c are committed; 7d validates the build and updates docs.
 
 **Already decided by Tim:**
 - (a) UI/UX is Phase 7 (renumbered 2026-12-24: native desktop moved to Phase 8, mobile stays Phase 9), so it lands before native controller work and the mobile phase builds on it.
@@ -54,6 +54,13 @@ Phase 6 shipped content-complete and playable, but the audit shows the UI is fun
 - Update `FEATURES.md` (Phase 7 section), `docs/UI_AUDIT.md` statuses (each finding fixed / accepted), `GAME_PLAN.md` milestone row status and its Phase 7 controller wording (controller moves to Phase 8), and this plan's status.
 
 **Done when:** every audit finding is marked fixed or explicitly accepted, the fast checks and all e2e scripts pass, and the playtester completes a session with no UI coaching.
+
+### Validation (2026-12-24)
+- Fast checks (`tests/run_all.sh`): 3666 rules assertions pass; texture, interior reachability, audio catalogue, art/audio/MIDI validation all pass.
+- `tests/e2e/ui_audit.mjs`: five viewports, 0 failed. `python3 tools/audit_pixels.py`: 40 screenshots, fractional fill and title-centre checks OK.
+- Browser e2e passed on the final export: `audio`, `compressed`, `fps` (60 FPS software GL), `haunt`, `ledger`, `looks`, `migrations` (22 fixtures), `phase4`, `phase5`, `phase5b`, `phase6a`, `phase6c`, `phase6d`, `phase6e`, `phase6f`, `playthrough`, `responsive`, `smoke`, `ui_audit`.
+- `fullgame.mjs`: passed (exit 0; every stage to 7e, all routes complete and persisted).
+- Supervised playtest (Tim + playtester, small and large windows): pending.
 
 ## Out of scope (recorded so it isn't lost)
 - Controller navigation — Phase 8a delivers it; this phase keeps keyboard/mouse correct so Phase 8 only adds the pad.

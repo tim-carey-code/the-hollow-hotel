@@ -1,6 +1,6 @@
 # UI/UX audit — desktop browser build (Phase 6 / PR7)
 
-Status: COMPLETE (2026-12-24). Method, findings and decision items below. This audit is the input for the Phase 7 (UI/UX) plan: `docs/PHASE7_PLAN.md`.
+Status: COMPLETE (2026-12-24); every finding resolved or explicitly accepted in Phase 7 (see Resolution). Method, findings and decision items below. This audit is the input for the Phase 7 (UI/UX) plan: `docs/PHASE7_PLAN.md`.
 
 ## Method
 
@@ -43,7 +43,23 @@ The title's button column centers "Import Save File" at the window center (verif
 ### F7 — Watch item: HUD prompt vs carry-text overlap
 `scripts/ui/hud.gd` draws `_prompt` at (8,320) auto-width and `_carry` right-aligned from x=456. A long interact prompt (≥ ~448 px at 1× font) can collide with the carry readout. Not reproduced in this audit (prompt zone empty at capture); keep as a static check when prompts are reworded.
 
-## Decision items for Tim (needed before Phase 7 sign-off)
+## Resolution (Phase 7, 2026-12-24)
+
+All seven findings are fixed; no finding was left accepted.
+
+| Finding | Status | Where |
+|---|---|---|
+| F1 menu default focus on Save game | fixed | 7a: pause opens on Resume; Quit to title asks Save and quit / Cancel; `tests/run.gd` and `ui_audit.mjs` assert the default, and Esc-Enter-Enter never saves or quits |
+| F2 integer letterboxing wastes small windows | fixed | 7b: `scale_mode="fractional"`; `tools/audit_pixels.py` asserts the content rect fills the window per the fractional fit at all five viewports |
+| F3 scroll hint missing on speakerless text | fixed | 7a: dedicated hint label in `dialogue_box.gd` shown for every scrollable text; audited with speaker and speakerless captures |
+| F4 Requests button lacks key hint | fixed | 7a: label is `Requests N (R)`, preserving the open count; asserted in `ui_audit.mjs` |
+| F5 web import cancel is a silent no-op | fixed | 7c: `Platform.request_import` reports cancel on web (`cancel` event plus focus-regain fallback) and native; title shows `Save import cancelled.` and pause shows the toast; `phase6f.mjs` covers cancel and invalid-file feedback |
+| F6 Import Save File at title centre | fixed | 7c: Import sits below Continue/New Game with Sound and settings, the sound toggle and Credits, styled smaller/muted and away from the centre (the viewport centre lands on no button); responsive test keeps the corner click; title has its own message line |
+| F7 prompt vs carry overlap risk | fixed | 7b: prompt is bounded to 440 design px with ellipsis before carry at x=456; captions are 320 px wide and wrap clear of the request board; layout rects asserted at five viewports |
+
+**Decisions resolved by Tim:** fractional scaling everywhere; Import stays on the title but demoted to a secondary action; import cancel gives visible feedback on web and native; Quit to title asks for confirmation.
+
+## Decision items for Tim (resolved in Phase 7, see Resolution)
 
 1. **Letterbox policy** (F2): keep integer scale everywhere (crisp, big bars on small windows) vs fractional scale under 2× (fills the window, slightly soft pixels). Recommendation: fractional scale below 2× with `canvas_items`; pixel-art damage at 1.33× is minimal at this art density.
 2. **Import Save File placement** (F6): keep in the title stack (below New Game) but demote visually, or move into the pause menu only.
