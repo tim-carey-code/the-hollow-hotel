@@ -197,7 +197,7 @@ try {
   await choose('Rest until night (21:00)');
   const night = await until(s => free(s) && s.phase === 3, 'rest reaches night');
   assert(night.minute >= 1260 && night.minute <= 1261);
-  assert.deepEqual(night.fired_today, ['shop_open', 'arrivals', 'evening', 'shop_close', 'night']);
+  assert.deepEqual(night.fired_today, ['shop_open', 'arrivals', 'asks_afternoon', 'evening', 'shop_close', 'asks_evening', 'night']);
   await shot('03_after_rest');
 
   // Phase 6a follow-up: with nothing pending, 23:00 is silent. 23:00 to 01:00 is 120 game minutes of real clock.
@@ -253,7 +253,7 @@ try {
   await choose('Rest until evening (17:00)');
   const evening = await until(s => free(s) && s.phase === 2, 'armchair rest reaches evening');
   assert(evening.minute >= 1020 && evening.minute <= 1021);
-  assert.deepEqual(evening.fired_today, ['shop_open', 'boat', 'arrivals', 'evening'], 'resting fires each skipped event once, including the 6c boat');
+  assert.deepEqual(evening.fired_today, ['shop_open', 'boat', 'arrivals', 'asks_afternoon', 'evening'], 'resting fires each skipped event once, including the 6c boat and 6d requests');
   await interact('rest_chair');
   const laterRest = await until(s => s.world.dialog?.options?.includes('Rest until night (21:00)'), 'armchair offers remaining rest time');
   assert(!laterRest.world.dialog.options.includes('Rest until evening (17:00)'));

@@ -187,7 +187,7 @@ let satchelAfterB = null;
   const d = JSON.parse(fs.readFileSync('tests/fixtures/save_v4_long_night.json', 'utf8'));
   d.minute = 775; d.location = { map: 'harbour', x: 60, y: 200 }; d.flags = { ...d.flags, seen_harbour: true };
   const g = await newPage(JSON.stringify(d));
-  let s = await g.S(); assert.equal(s.day, 48); assert.equal(s.version, 5, 'the v4 Long Night save migrates to v5');
+  let s = await g.S(); assert.equal(s.day, 48); assert.equal(s.version, 6, 'the v4 Long Night save migrates to v6');
   await sleep(9000);   // past 13:00 on a real clock
   s = await g.S();
   assert(s.minute > 780, 'the clock passed 13:00: ' + s.minute);

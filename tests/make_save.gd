@@ -97,6 +97,8 @@ func _initialize() -> void:
 				r["affinity"] = 80
 				r["quest"] = 2
 				r["quest_done"] = true
+				if args[0] == "viv_accept":
+					Clock.jump(g, Balance.EVENING_START)
 				g.location = {"map": "room_101", "x": 428.0, "y": 234.0}
 		"p5_rich", "p5_endgame":   # late game: rooms open, Ambrose resolved, plenty of coins, evening, Vivienne dating at 100
 			g.memory_stage = "resolved"
@@ -112,6 +114,7 @@ func _initialize() -> void:
 			g.assign_guest("room_101")
 			var rv := Rel.v(g, "vivienne")
 			rv.merge({"affinity": 100, "quest": 3, "quest_done": true, "route": "dating", "ending": "dating", "hint_given": true, "date_day": 5, "dates": ["autumn_y1"]}, true)
+			Clock.jump(g, Balance.EVENING_START)
 			g.location = {"map": "lobby", "x": 400.0, "y": 130.0}
 			if args[0] == "p5_endgame":
 				for w: String in ["ballroom", "library", "kitchen", "courtyard", "west_wing"]:
@@ -139,6 +142,7 @@ func _initialize() -> void:
 					g.arrival = {"guest": pair[0], "status": "waiting"}
 					g.assign_guest(pair[1])
 					Rel.v(g, pair[0]).merge({"affinity": 80, "quest": 2, "quest_done": true, "steps": Rel.quest_steps(pair[0]).map(func(x: Dictionary) -> String: return x["id"])}, true)
+				Clock.jump(g, Balance.EVENING_START)
 				g.location = {"map": "lobby", "x": 400.0, "y": 130.0}
 			elif args[0] in ["p5_vow", "p5_vow2"]:
 				g.day = 62   # spring 6, and (62 + 1) % 3 == 0: Isolde's night
@@ -147,13 +151,13 @@ func _initialize() -> void:
 				Rel.v(g, "isolde").merge({"affinity": 100, "quest": 2, "quest_done": true, "route": "dating", "ending": "dating", "date_day": 1, "steps": ["sketch", "winch", "well", "ring", "landing"]}, true)
 				if args[0] == "p5_vow2":
 					Rel.v(g, "isolde").merge({"commit": "engaged", "commit_kind": "vow", "commit_day": 61, "ceremony_day": 62, "dates": ["spring_y1"]}, true)
-				g.phase = Balance.NIGHT
+				Clock.jump(g, Balance.NIGHT_START)
 				g.location = {"map": "courtyard", "x": 300.0, "y": 130.0}
 			else:
 				g.day = 2
 				Rel.introduce(g, "isolde", 1)
 				Rel.v(g, "isolde").merge({"affinity": 60, "quest": 2, "quest_done": true, "steps": ["sketch", "winch", "well", "ring", "landing"]}, true)
-				g.phase = Balance.NIGHT
+				Clock.jump(g, Balance.NIGHT_START)
 				g.location = {"map": "courtyard", "x": 300.0, "y": 130.0}
 		_:
 			Clock.jump(g, Balance.NIGHT_START)
