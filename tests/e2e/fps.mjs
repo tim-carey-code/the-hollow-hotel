@@ -1,7 +1,7 @@
 // Measures first-load time and FPS in headless Chromium (software GL: a floor, not a real-GPU number).
 import { chromium } from 'playwright';
 import http from 'http'; import fs from 'fs'; import path from 'path';
-const root = path.resolve(process.env.HH_WEB_ROOT || 'build/web');
+const root = path.resolve(process.env.HH_WEB_ROOT || 'build/web-test');
 const types = { '.html':'text/html','.js':'text/javascript','.wasm':'application/wasm','.png':'image/png' };
 const srv = http.createServer((q,r)=>{ const u=q.url.split('?')[0]; const f=path.join(root,u==='/'?'index.html':u);
   fs.readFile(f,(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); r.end(d);});});

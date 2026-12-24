@@ -8,7 +8,7 @@ import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { chromium } from 'playwright';
 
-const root = path.resolve('build/web');
+const root = path.resolve('build/web-test');
 const shots = 'build/shots/phase6a';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png' };
 const server = http.createServer(async (request, response) => {

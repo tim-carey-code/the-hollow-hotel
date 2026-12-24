@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>The Hollow Hotel — Cloud Saves</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #171820; color: #ede4d3; font: 18px/1.5 system-ui, sans-serif; }
+    main { width: min(32rem, calc(100vw - 3rem)); padding: 2rem; border: 1px solid #465052; border-radius: .5rem; background: #20232b; }
+    h1 { color: #f4c77d; font-size: 1.55rem; margin-top: 0; }
+    label { display: block; margin: 1.25rem 0 .4rem; }
+    input, button { font: inherit; width: 100%; box-sizing: border-box; padding: .7rem; border-radius: .25rem; }
+    input { color: #171820; }
+    button { margin-top: 1rem; background: #83c0ba; border: 0; color: #171820; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: default; }
+    #message { min-height: 3em; margin-bottom: 0; color: #f4c77d; }
+    a { color: #83c0ba; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Confirm your cloud save sign-in</h1>
+    <p>Enter the email address that received the sign-in link. This confirms it belongs to you.</p>
+    <form id="form">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="email" required autofocus>
+      <button id="submit" type="submit">Finish sign-in</button>
+    </form>
+    <p id="message" role="status"></p>
+    <p><a href="/play/">Return to the game</a></p>
+  </main>
+  <script src="cloud/runtime-config.js"></script>
+  <script src="cloud/callback.js"></script>
+</body>
+</html>

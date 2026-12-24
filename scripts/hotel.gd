@@ -58,6 +58,7 @@ var captions: Captions
 var _last_tide := ""
 
 func _ready() -> void:
+	Game.debug_world["scene"] = "hotel"
 	f5 = Flows5.new(self)
 	f6 = Flows6.new(self)
 	fd = FlowDesk.new(self)
@@ -136,8 +137,10 @@ func _ready() -> void:
 	Game.request_paid.connect(_on_request_paid)
 	captions = Captions.new()
 	add_child(captions)
-	if Game.start_mode == "continue":
-		Game.load_game()
+	if Game.start_mode in ["continue", "cloud_continue"]:
+		if not Game.load_game() and Game.start_mode == "cloud_continue":
+			get_tree().change_scene_to_file.call_deferred("res://scenes/Title.tscn")
+			return
 	else:
 		Game.new_game()
 	var loc: Dictionary = Game.state.location
@@ -158,9 +161,17 @@ func _ready() -> void:
 		await _play_owed_scenes()
 		flow = false
 
-func _save() -> bool:
+func _save(manual: bool = false) -> bool:
 	Game.state.location = {"map": map_id, "x": snappedf(player.position.x, 0.1), "y": snappedf(player.position.y, 0.1)}
-	return Game.save()
+	return Game.save(manual)
+
+func _save_toast(ok: bool) -> void:
+	if not ok:
+		Game.toast.emit("Could not save the game.")
+	elif CloudSaves.active_for_current_user():
+		Game.toast.emit("Saving to cloud…" if not CloudSaves.model.in_flight else "Cloud save already in progress.")
+	else:
+		Game.toast.emit("Game saved.")
 
 func _on_state_changed() -> void:
 	# A clock step may run several events (and sleep). Refresh once with the final
@@ -466,7 +477,8 @@ func _physics_process(_delta: float) -> void:
 	var cor := {}
 	if map_id == "corridor":
 		cor = {"sil": [_sil_pos.x, _sil_pos.y] if _sil != null else [], "out": _lamp_out.count(true), "reveal": _cor_reveal}
-	Game.debug_world = {"cor": cor, "map": map_id, "player": [player.position.x, player.position.y], "props": plist,
+	var cloud_page: Variant = Game.debug_world.get("cloud_page", null)
+	Game.debug_world = {"scene": "hotel", "cor": cor, "map": map_id, "player": [player.position.x, player.position.y], "props": plist,
 		"lane": Maps.LANE_Y, "flow": flow, "dialog": Game.debug_world.get("dialog", {}), "toast": Game.debug_world.get("toast", ""),
 		"caption": Game.debug_world.get("caption", ""), "captions": Game.debug_world.get("captions", []), "sound_page": Game.debug_world.get("sound_page", ""), "sound_page_rect": Game.debug_world.get("sound_page_rect", []), "clock_late": Game.debug_world.get("clock_late", false),
 		"spirit_pulse": Game.debug_world.get("spirit_pulse", -1.0), "spirits": spirits,
@@ -474,6 +486,8 @@ func _physics_process(_delta: float) -> void:
 		"board_open": Game.debug_world.get("board_open", false), "board_focus": hud.board.has_focus(),
 		"requests_label": hud.requests_label(), "hud_layout": hud.layout_debug(), "captions_rect": captions.rect_debug(),
 		"ui_size": [get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y]}
+	if cloud_page != null:
+		Game.debug_world["cloud_page"] = cloud_page
 	if Game.debug_world["dialog"].is_empty():
 		Game.debug_world.erase("dialog")
 
@@ -756,57 +770,112 @@ func _open_ledger() -> void:
 
 func _menu() -> void:
 	while true:
+		if not is_inside_tree():
+			return
 		var st := Game.state.settings
 		var opts: Array[String] = MenuRules.pause_options(String(st.get("clock_speed", "normal")),
-			Prefs.on("reduce_flashes"), Prefs.on("reduce_shake"))
+			Prefs.on("reduce_flashes"), Prefs.on("reduce_shake"), CloudSaves.enabled)
 		var i: int = await box.ask("Paused", "", opts, MenuRules.pause_default_index(opts))
-		match i:
-			0:
-				if _save():
-					Game.toast.emit("Game saved.")
-				else:
-					Game.toast.emit("Could not save the game.")
+		if i < 0 or i >= opts.size():
+			return
+		match opts[i]:
+			"Save game":
+				_save_toast(_save(true))
 				return
-			1:
-				if _save():
+			"Export save file":
+				var saved := _save(true)
+				if saved or Game.run_cloud_uid != "":
 					Platform.export_text("hollow-hotel-save.json", JSON.stringify(Game.state.to_dict(), "  "))
 					Game.toast.emit("Save exported.")
 				else:
 					Game.toast.emit("Could not save the game.")
 				return
-			2:
+			"Import save file":
 				Platform.request_import(_on_import_text, _on_import_cancel)
 				return
-			3, 4:
-				var key := "reduce_flashes" if i == 3 else "reduce_shake"
-				Prefs.data[key] = not Prefs.on(key)
+			"Reduce flashes: ON", "Reduce flashes: off":
+				Prefs.data["reduce_flashes"] = not Prefs.on("reduce_flashes")
 				Prefs.save_file()
-			5: await SoundPage.open(self)
-			6:
+			"Reduce screen shake: ON", "Reduce screen shake: off":
+				Prefs.data["reduce_shake"] = not Prefs.on("reduce_shake")
+				Prefs.save_file()
+			"Sound and settings":
+				await SoundPage.open(self)
+			"Cloud Saves":
+				if not CloudSaves.active_for_current_user():
+					_save()
+				await CloudSavesPanel.open(self)
+				if not is_inside_tree():
+					return
+			"Clock speed: Normal", "Clock speed: Relaxed":
 				st["clock_speed"] = "normal" if st.get("clock_speed", "normal") == "relaxed" else "relaxed"
 				_clock_elapsed = 0.0
 				# Persist the setting change itself; an unchanged Resume must not write.
 				if not _save():
 					Game.toast.emit("Could not save the clock speed.")
-			7:
+			"Look in your satchel":
 				await f6.satchel()
-			8:
+			"Quit to title":
+				if Game.run_cloud_uid != "" and Game.run_cloud_uid != CloudSaves.model.uid:
+					var choice: int = await box.ask("Cloud account changed", "This run can no longer sync. Export a JSON backup before leaving if you want to keep this copy.", ["Return to title", "Stay here"], 1)
+					if choice == 0:
+						get_tree().change_scene_to_file("res://scenes/Title.tscn")
+						return
+					continue
 				var confirm_opts: Array[String] = MenuRules.quit_confirm_options()
 				var c: int = await box.ask("Quit to title", "Your game will be saved before returning to the title screen.",
 					confirm_opts, MenuRules.quit_confirm_default_index(confirm_opts))
 				if c == 0:
-					if _save():
+					var ok := _save(true)
+					if ok and CloudSaves.active_for_current_user() and CloudSaves.has_unsynced() and not CloudSaves.pending_durable():
+						var warn_opts := ["Quit without syncing", "Stay here"]
+						var w: int = await box.ask("Not synced yet", "This progress is not yet stored on this device or in the cloud. If you leave now it may be lost.", warn_opts, 1)
+						ok = w == 0
+					if ok:
+						if CloudSaves.active_for_current_user() and CloudSaves.has_unsynced():
+							CloudSaves.flush(true)
+							await get_tree().create_timer(1.5).timeout
 						get_tree().change_scene_to_file("res://scenes/Title.tscn")
 						return
 					Game.toast.emit("Could not save the game. Staying put.")
-			_: return
+			"Resume":
+				return
 
 func _on_import_text(text: String) -> void:
-	if Game.import_text(text):
-		get_tree().reload_current_scene.call_deferred()
-		Game.start_mode = "continue"
-	else:
+	var parsed := Game.validate_import(text)
+	if parsed.is_empty():
 		Game.toast.emit("That file is not a valid Hollow Hotel save.")
+		return
+	if CloudSaves.enabled and CloudSaves.is_signed_in():
+		if not CloudSaves.is_cloud_scope() or not CloudSaves.lock_ok:
+			Game.toast.emit(CloudSaves.status_text())
+			return
+		var target := CloudSaves.replacement_target()
+		var cloud_day := CloudSaves.cloud_day()
+		var desc := "Imported save: Day %d." % int(parsed.get("day", 1))
+		if CloudSaves.model.revision > 0:
+			desc += " This replaces your cloud save (Day %d)." % cloud_day
+		else:
+			desc += " Upload it to your cloud save?"
+		var opts := ["Replace cloud save" if CloudSaves.model.revision > 0 else "Upload imported save", "Cancel"]
+		var choice: int = await box.ask("Use imported save?", desc, opts, 1)
+		if choice != 0:
+			return
+		if target != CloudSaves.replacement_target():
+			Game.toast.emit("The save changed while you were choosing. Try again.")
+			return
+		var uploaded := CloudSaves.import_into_cloud(text, true)
+		if uploaded.is_empty():
+			Game.toast.emit("The save could not be imported. Your cloud save was not changed.")
+			return
+		Game.start_mode = "cloud_continue"
+		get_tree().reload_current_scene.call_deferred()
+		return
+	if Game.import_text(text):
+		Game.start_mode = "continue"
+		get_tree().reload_current_scene.call_deferred()
+	else:
+		Game.toast.emit("Could not write the imported save. Your progress was not changed.")
 
 func _on_import_cancel() -> void:
 	Game.toast.emit("Save import cancelled.")

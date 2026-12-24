@@ -34,6 +34,8 @@ func _initialize() -> void:
 	for t: String in ["test_room_mystery_rules", "test_keeper_pages_persist", "test_conjuror_cards", "test_request_board_contrast",
 			"test_menu_rules"]:
 		run_test(t)
+	for t: String in ["test_cloud_sync_empty_offline_and_invalid", "test_cloud_sync_coalesce_retry_and_idempotency", "test_cloud_sync_conflict_requires_choice", "test_cloud_sync_generation_and_new_game_confirmation", "test_cloud_sync_reauth_preserves_pending", "test_cloud_sync_cache_and_migration_and_recovery"]:
+		run_test(t)
 	print("Results: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -3291,4 +3293,213 @@ func test_menu_rules() -> bool:
 	eq(save_labels[MenuRules.title_default_index(true)], "Continue", "existing save focuses Continue")
 	eq(save_labels[MenuRules.title_import_index(true)], "Import Save File", "existing save Import index lands on Import")
 	eq(MenuRules.loud_label(true), "Reduce sudden loud sounds: ON", "loud toggle label reflects prefs")
+	return true
+
+func cloud_payload(day: int = 2, cash: int = 100) -> String:
+	var g := fresh()
+	g.day = day
+	g.cash = cash
+	return JSON.stringify(g.to_dict())
+
+func cloud_sync_ready(day: int = 2) -> Array:
+	var cs := CloudSync.new()
+	var reads: Array = []
+	cs.slot_read_requested.connect(func(r: Dictionary) -> void: reads.append(r))
+	cs.accept_auth({"signedIn": true, "verified": true, "uid": "alice", "email": "alice@example.test"})
+	if reads.is_empty():
+		return [cs, reads, {}]
+	var raw := cloud_payload(day)
+	cs.on_slot_read(int(reads[0]["id"]), {"ok": true, "slot": {"exists": true, "revision": 1, "payload": raw, "updatedAt": 1000, "previous": null}})
+	return [cs, reads, {"payload": raw}]
+
+func test_cloud_sync_empty_offline_and_invalid() -> bool:
+	var cs := CloudSync.new()
+	var reads: Array = []
+	cs.slot_read_requested.connect(func(r: Dictionary) -> void: reads.append(r))
+	cs.accept_auth({"signedIn": true, "verified": true, "uid": "alice", "email": "alice@example.test"})
+	eq(reads.size(), 1, "verified sign-in requests slot")
+	eq(cs.phase, "loading", "not empty until authenticated read answers")
+	cs.on_slot_read(int(reads[0]["id"]), {"ok": true, "slot": {"exists": false, "revision": 0}})
+	eq(cs.phase, "empty", "confirmed empty slot")
+	cs.accept_auth({"signedIn": false})
+	eq(cs.phase, "guest", "sign-out clears account state")
+	eq(cs.cloud_payload, "", "no cached progress leaks across guest")
+
+	cs = CloudSync.new()
+	reads = []
+	cs.slot_read_requested.connect(func(r: Dictionary) -> void: reads.append(r))
+	cs.accept_auth({"signedIn": true, "verified": true, "uid": "alice", "email": "alice@example.test"})
+	cs.on_slot_read(int(reads[0]["id"]), {"ok": false, "error": {"code": "unavailable", "message": "offline"}})
+	eq(cs.phase, "offline", "network failure is not an empty save")
+	eq(cs.start_cloud_continue().is_empty(), true, "cannot start cloud continue offline")
+	cs.accept_auth({"signedIn": true, "verified": true, "uid": "alice", "email": "alice@example.test"})
+	eq(reads.size(), 2, "retrying the same signed-in account rereads the slot")
+	eq(cs.phase, "loading", "offline retry cannot show stale progress while loading")
+	cs.on_slot_read(int(reads[1]["id"]), {"ok": true, "slot": {"exists": false, "revision": 0}})
+	eq(cs.phase, "empty", "offline retry recovers once the server answers")
+
+	cs = CloudSync.new()
+	reads = []
+	cs.slot_read_requested.connect(func(r: Dictionary) -> void: reads.append(r))
+	cs.accept_auth({"signedIn": true, "verified": true, "uid": "bob", "email": "bob@example.test"})
+	var previous := {"revision": 1, "payload": cloud_payload(3), "updatedAt": 900}
+	cs.on_slot_read(int(reads[0]["id"]), {"ok": true, "slot": {"exists": true, "revision": 2, "payload": "{bad", "updatedAt": 1000, "previous": previous}})
+	eq(cs.phase, "blocked", "invalid remote save blocks rather than becoming empty")
+	eq(cs.start_cloud_continue().is_empty(), true, "invalid cloud progress is not loaded")
+	eq(cs.recovery_payload, cloud_payload(3), "valid previous is offered for recovery")
+	return true
+
+func test_cloud_sync_coalesce_retry_and_idempotency() -> bool:
+	var ready := cloud_sync_ready(2)
+	var cs: CloudSync = ready[0]
+	var reqs: Array = []
+	cs.write_requested.connect(func(r: Dictionary) -> void: reqs.append(r))
+	eq(cs.start_cloud_continue().get("day", 0), 2, "cloud progress is validated before continue")
+	var a := cloud_payload(3)
+	var b := cloud_payload(4)
+	eq(cs.checkpoint(a, 0), true, "checkpoint queues")
+	eq(cs.begin_write(1999, false), {}, "coalesces short burst")
+	eq(cs.begin_write(2000, false).is_empty(), false, "flush after debounce")
+	eq(reqs.size(), 1, "one request in flight")
+	var first: Dictionary = reqs[0]
+	eq(first["base_revision"], 1, "first write uses observed revision")
+	eq(cs.begin_write(5000, true), {}, "only one request may be in flight")
+	eq(cs.checkpoint(b, 2100), true, "newer checkpoint while in flight")
+	cs.on_write_result(int(first["id"]), "alice", {"ok": true, "revision": 2}, 2200)
+	eq(cs.revision, 2, "ack advances revision")
+	eq(cs.status_key(), "pending_memory", "newer checkpoint remains unsynced")
+	eq(cs.pending_base, 2, "next write rebases on ack")
+	eq(cs.begin_write(2500, false).is_empty(), true, "newer checkpoint waits its own debounce")
+	var second: Dictionary = cs.begin_write(4100, false)
+	eq(second.is_empty(), false, "newer checkpoint sends")
+	eq(second["base_revision"], 2, "rebased revision")
+	cs.on_write_result(int(second["id"]), "alice", {"ok": false, "error": {"code": "unavailable"}}, 4200)
+	eq(cs.pending_payload, b, "uncertain write keeps payload")
+	eq(cs.pending_write_id, second["write_id"], "retry preserves write ID")
+	eq(cs.begin_write(4201, false).is_empty(), true, "temporary failure backs off")
+	var third: Dictionary = cs.begin_write(60000, true)
+	eq(third["write_id"], second["write_id"], "retry reuses exact ID")
+	eq(third["payload"], b, "retry reuses exact payload")
+	cs.on_write_result(int(third["id"]), "alice", {"ok": true, "revision": 3}, 60100)
+	eq(cs.pending_payload, "", "acknowledged newest clears queue")
+	eq(cs.status_key(), "synced", "only ack marks synced")
+	cs.on_write_result(int(third["id"]), "alice", {"ok": true, "revision": 99}, 60200)
+	eq(cs.revision, 3, "late duplicate result ignored")
+	return true
+
+func test_cloud_sync_conflict_requires_choice() -> bool:
+	var ready := cloud_sync_ready(2)
+	var cs: CloudSync = ready[0]
+	var reqs: Array = []
+	cs.write_requested.connect(func(r: Dictionary) -> void: reqs.append(r))
+	cs.start_cloud_continue()
+	var local := cloud_payload(6)
+	cs.checkpoint(local, 0)
+	var req: Dictionary = cs.begin_write(2000, true)
+	cs.on_write_result(int(req["id"]), "alice", {"ok": false, "error": {"code": "revision-conflict", "current": {"revision": 2, "payload": cloud_payload(5), "updatedAt": 2000}}}, 2100)
+	eq(cs.phase, "conflict", "conflict pauses writes")
+	eq(cs.begin_write(3000, true), {}, "no automatic overwrite during conflict")
+	eq(cs.resolve_conflict_keep_device(3000), true, "explicit keep-device rebases")
+	eq(cs.pending_base, 2, "base is revision shown to player")
+	var retry: Dictionary = cs.begin_write(3000, true)
+	eq(retry["base_revision"], 2, "next request uses chosen base")
+	cs.on_write_result(int(retry["id"]), "alice", {"ok": false, "error": {"code": "revision-conflict", "current": {"revision": 3, "payload": cloud_payload(7), "updatedAt": 3000}}}, 3100)
+	eq(cs.phase, "conflict", "competing update conflicts again")
+	var applied: Array = []
+	cs.apply_remote_requested.connect(func(raw: String) -> void: applied.append(raw))
+	eq(cs.resolve_conflict_use_cloud().get("day", 0), 7, "explicit keep-cloud applies newest snapshot")
+	eq(cs.pending_payload, "", "choosing cloud clears this account's pending device update")
+	eq(applied.size(), 1, "apply event emitted for title/game to reload")
+	eq(cs.phase, "ready", "conflict resolved")
+	return true
+
+func test_cloud_sync_generation_and_new_game_confirmation() -> bool:
+	var cs := CloudSync.new()
+	var reads: Array = []
+	cs.slot_read_requested.connect(func(r: Dictionary) -> void: reads.append(r))
+	cs.accept_auth({"signedIn": true, "verified": true, "uid": "alice", "email": "alice@example.test"})
+	var alice_req: Dictionary = reads[0]
+	cs.accept_auth({"signedIn": true, "verified": true, "uid": "bob", "email": "bob@example.test"})
+	cs.on_slot_read(int(alice_req["id"]), {"ok": true, "slot": {"exists": true, "revision": 1, "payload": cloud_payload(9), "previous": null}})
+	eq(cs.uid, "bob", "stale answer cannot switch account")
+	eq(cs.phase, "loading", "stale alice answer ignored")
+	cs.on_slot_read(int(reads[1]["id"]), {"ok": true, "slot": {"exists": true, "revision": 1, "payload": cloud_payload(4), "previous": null}})
+	eq(cs.revision, 1, "bob slot loaded")
+	eq(cs.start_new_run(false), false, "signed-in new game cannot replace cloud silently")
+	eq(cs.start_new_run(true), true, "confirmed replacement allowed")
+	var reqs: Array = []
+	cs.write_requested.connect(func(r: Dictionary) -> void: reqs.append(r))
+	cs.checkpoint(cloud_payload(1), 0)
+	var req: Dictionary = cs.begin_write(2000, true)
+	eq(req["base_revision"], 1, "new run replacement compares against observed revision")
+	cs.accept_auth({"signedIn": false})
+	cs.on_write_result(int(req["id"]), "bob", {"ok": true, "revision": 2}, 2100)
+	eq(cs.revision, 0, "late write result after signout ignored")
+	eq(cs.pending_payload, "", "sign-out clears active account's memory")
+
+	var empty := CloudSync.new()
+	reads = []
+	empty.slot_read_requested.connect(func(r: Dictionary) -> void: reads.append(r))
+	empty.accept_auth({"signedIn": true, "verified": true, "uid": "carol", "email": "carol@example.test"})
+	empty.on_slot_read(int(reads[0]["id"]), {"ok": true, "slot": {"exists": false, "revision": 0}})
+	eq(empty.start_new_run(false), true, "new run on confirmed empty slot needs no overwrite warning")
+	return true
+
+func test_cloud_sync_reauth_preserves_pending() -> bool:
+	var ready := cloud_sync_ready(2)
+	var cs: CloudSync = ready[0]
+	var reqs: Array = []
+	cs.write_requested.connect(func(r: Dictionary) -> void: reqs.append(r))
+	cs.start_cloud_continue()
+	var local := cloud_payload(3)
+	cs.checkpoint(local, 0)
+	var first: Dictionary = cs.begin_write(2000, true)
+	cs.on_write_result(int(first["id"]), "alice", {"ok": false, "error": {"code": "not-signed-in"}}, 2100)
+	eq(cs.phase, "needs_signin", "expired session pauses sync")
+	eq(cs.pending_payload, local, "unsynced progress stays in memory while paused")
+	var reads: Array = []
+	cs.slot_read_requested.connect(func(r: Dictionary) -> void: reads.append(r))
+	cs.accept_auth({"signedIn": true, "verified": true, "uid": "alice", "email": "alice@example.test"})
+	eq(reads.size(), 1, "same-account reauth rereads slot")
+	cs.on_slot_read(int(reads[0]["id"]), {"ok": true, "slot": {"exists": true, "revision": 1, "payload": cloud_payload(2), "previous": null}})
+	eq(cs.pending_payload, local, "same-account reauth keeps pending snapshot")
+	eq(cs.active_for_current_user(), true, "run stays bound to the same account")
+	var retried: Dictionary = cs.begin_write(2200, true)
+	eq(retried["payload"], local, "pending is uploaded after reauth")
+	eq(retried["write_id"], first["write_id"], "reauth retry keeps original write ID")
+	return true
+
+func test_cloud_sync_cache_and_migration_and_recovery() -> bool:
+	var ready := cloud_sync_ready(2)
+	var cs: CloudSync = ready[0]
+	var local := cloud_payload(8)
+	cs.on_cache_read({"available": true, "record": {"revision": 1, "pending_payload": local, "pending_base": 1, "pending_write_id": "id-cached", "pending_durable": true}}, 0)
+	eq(cs.pending_payload, local, "unsent account cache restored after verified slot load")
+	eq(cs.pending_durable, true, "device copy labelled durable")
+	eq(cs.status_key(), "pending_durable", "distinguishes device-only pending")
+	eq(cs.start_cloud_continue().get("day", 8), 8, "Continue uses account's pending device snapshot")
+	cs.on_cache_read({"available": false, "record": null}, 0)
+	var v5 := FileAccess.get_file_as_string("res://tests/fixtures/save_v5_morning.json")
+	var old := CloudSync.new()
+	var reads: Array = []
+	old.slot_read_requested.connect(func(r: Dictionary) -> void: reads.append(r))
+	old.accept_auth({"signedIn": true, "verified": true, "uid": "dana", "email": "dana@example.test"})
+	old.on_slot_read(int(reads[0]["id"]), {"ok": true, "slot": {"exists": true, "revision": 1, "payload": v5, "previous": null}})
+	eq(old.start_cloud_continue().get("version", 0), Balance.SAVE_VERSION, "v5 cloud payload migrates in memory")
+
+	var rec := CloudSync.new()
+	reads = []
+	rec.slot_read_requested.connect(func(r: Dictionary) -> void: reads.append(r))
+	rec.accept_auth({"signedIn": true, "verified": true, "uid": "erin", "email": "erin@example.test"})
+	var prev := {"revision": 1, "payload": cloud_payload(3), "updatedAt": 900}
+	rec.on_slot_read(int(reads[0]["id"]), {"ok": true, "slot": {"exists": true, "revision": 2, "payload": "{bad", "updatedAt": 1000, "previous": prev}})
+	eq(rec.recover_previous(1000), true, "explicit recovery starts")
+	var rreq: Array = []
+	rec.write_requested.connect(func(r: Dictionary) -> void: rreq.append(r))
+	var write_req: Dictionary = rec.begin_write(1000, true)
+	eq(write_req["base_revision"], 2, "recovery replaces current as next revision")
+	eq(write_req["payload"], cloud_payload(3), "recovery uploads validated previous copy")
+	rec.on_write_result(int(write_req["id"]), "erin", {"ok": true, "revision": 3}, 1100)
+	eq(rec.revision, 3, "recovery advances rather than rewinding")
+	eq(rec.phase, "ready", "recovery unblocks cloud continue")
 	return true
