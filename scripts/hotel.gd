@@ -2,7 +2,6 @@ extends Node2D
 ## World orchestration: builds the current map from Maps + GameState, handles interaction flows.
 
 const REACH := 30.0
-const LETTER := "Dear Thomas, the storm has stopped the boats, and they say the hotel will close with it. I will play the ballroom piano tonight whatever happens. If you come, ask for me at the desk. Yours, Eleanor."
 
 var player: Player
 var world: Node2D
@@ -50,6 +49,7 @@ var _cor_reveal := false
 var f5: Flows5
 var f6: Flows6
 var fd: FlowDesk
+var fm: FlowMemory
 var _ferry: Sprite2D
 var _ferry_t := 0.0
 var _last_tide := ""
@@ -58,6 +58,7 @@ func _ready() -> void:
 	f5 = Flows5.new(self)
 	f6 = Flows6.new(self)
 	fd = FlowDesk.new(self)
+	fm = FlowMemory.new(self)
 	box = DialogueBox.new()
 	add_child(box)
 	hud = Hud.new()
@@ -780,7 +781,7 @@ func _interact(p: Dictionary) -> void:
 		"panel": await _panel()
 		"ambrose": await _ambrose()
 		"door_101": _go("room_101")
-		"door_103": await _door_103()
+		"door_103": await fm.door_103()
 		"door_stair": await f5.stair_door()
 		"door_hall": _go("hall")
 		"door_ballroom": await f5.wing_door("ballroom", "ballroom")
@@ -850,8 +851,7 @@ func _interact(p: Dictionary) -> void:
 			elif map_id == "undercroft":
 				_go("lobby")
 			elif map_id == "memory_103":
-				s.leave_memory()
-				_go("room_103")
+				fm.retreat()
 			elif map_id in ["cafe", "antique", "repair"]:
 				_go("town")
 			else:
@@ -863,7 +863,7 @@ func _interact(p: Dictionary) -> void:
 				await _say("Among the old entries, one name repeats every evening in a careful hand: Eleanor Hale, Room 103. Every night, for years. The room is always recorded as empty.")
 			await _open_ledger()
 		"owner_ledger": await _open_ledger()
-		"wallpaper": await _wallpaper()
+		"wallpaper": await fm.wallpaper()
 		"shelf": await fd.item_source("candle", "A shelf of beeswax candles, slightly dusty.")
 		"kettle": await fd.item_source("tea", "A battered kettle, still faintly warm. It should not be.")
 		"guest_waiting": await fd.check_in()
@@ -873,16 +873,14 @@ func _interact(p: Dictionary) -> void:
 		"tray": await _tray()
 		"lamp": await _furniture_menu("lamp")
 		"picture": await _furniture_menu("wall")
-		"bedside": await _bedside()
-		"mirror": await _mirror()
+		"bedside": await fm.bedside()
+		"mirror": await fm.mirror()
 		"owner_bed": await _sleep()
 		"rest_chair", "rest_bench": await _rest(p["label"])
 		"fireplace": await _say("A small fire, always lit by the time you come back. You have stopped asking who lights it.")
-		"memory_letter":
-			s.inspect_clue("clue_letter")
-			await _say(LETTER, "The letter")
-		"memory_photo": await _say("The same photograph, only new. Eleanor is laughing at someone out of frame.")
-		"eleanor": await _eleanor()
+		"memory_letter": await fm.letter()
+		"memory_photo": await fm.photo()
+		"eleanor": await fm.eleanor()
 	_apply_tint()
 
 func _request_prop(p: Dictionary) -> void:
@@ -936,28 +934,6 @@ func _request_prop(p: Dictionary) -> void:
 			await _say("\"%s\"" % String(r.get("thanks", "Thank you.")), guest["name"])
 	_refresh_state()
 
-func _door_103() -> void:
-	var s := Game.state
-	if s.room_condition("room_103") == "locked":
-		var i: int = await box.ask("Room 103", "The door is warped and the lock has rusted solid. The room needs real repairs.", ["Repair it (%d coins)" % Balance.ROOM_103_REPAIR, "Not yet"])
-		if i == 0:
-			s.repair_room("room_103")
-		return
-	if s.can_enter_memory() and int(s.flags.get("door_beat_day", 0)) != s.day:
-		s.flags["door_beat_day"] = s.day
-		Audio.sfx("door_opens_itself")
-		_shake(1.5, 0.4)
-		await _scene("haunt_door")
-	_go("room_103")
-
-func _wallpaper() -> void:
-	var s := Game.state
-	if s.inspect_clue("clue_photo")["first"]:
-		await _say("A strip of wallpaper has peeled away. Behind it, wedged in the plaster, is a photograph: a woman at a piano in a grand ballroom. On the back, in faded ink: Eleanor, Room 103.")
-		Game.toast.emit("Photograph found. Bring it to Room 103 once it is repaired.")
-	else:
-		await _say("Peeling wallpaper, and the empty hollow where the photograph used to be.")
-
 func _bed() -> void:
 	var s := Game.state
 	if s.room_condition(map_id) == "dirty":
@@ -997,60 +973,6 @@ func _furniture_menu(slot: String) -> void:
 	var i: int = await box.ask("Decor", "Guests like rooms that match their taste.", opts)
 	if i < ids.size():
 		s.set_furniture(map_id, ids[i])
-
-func _bedside() -> void:
-	var s := Game.state
-	if map_id == "room_103" and await f5.drawer():
-		return
-	if map_id == "room_103" and bool(s.flags.get("photo_taken", false)) and not bool(s.flags.get("photo_placed", false)):
-		var i: int = await box.ask("Bedside table", "Set Eleanor's photograph here?", ["Place the photograph", "Not yet"])
-		if i == 0:
-			s.place_photo()
-	elif map_id == "room_103" and bool(s.flags.get("photo_placed", false)):
-		await _say("Eleanor at the piano. The photograph seems warmer than the room around it.")
-	else:
-		await _say("A bedside table with a faint ring where a glass once stood.")
-
-func _mirror() -> void:
-	var s := Game.state
-	if s.can_enter_memory():
-		Audio.scene_start()          # half a second of quiet on both sides of the scare
-		Audio.silence_ambience()
-		await get_tree().create_timer(0.5).timeout
-		Audio.sfx("mirror_sting")
-		Audio.cue("ghost_appear", 1.5)
-		_flash()
-		_shake(3.0, 0.5)
-		var refl := CharacterSprite.new()       # Eleanor's reflection in the mirror; y-sort puts her behind the player
-		refl.setup("char_eleanor")
-		refl.position = Vector2(485, 98)
-		refl.scale = Vector2(0.75, 0.75)
-		actors.add_child(refl)
-		_gen.append(refl)   # a rebuild (e.g. the choice that opens memory_103) clears her with the other props
-		await _play("haunt_mirror")
-		await get_tree().create_timer(0.5).timeout
-		if is_instance_valid(refl):
-			Audio.sfx("ghost_dissolve")
-			refl.dissolve_out()
-		Audio.scene_end()
-		_apply_audio()
-	else:
-		await _say("Your own reflection, tired but pleased. Nothing else.")
-
-func _eleanor() -> void:
-	var s := Game.state
-	if not s.clues.has("clue_letter"):
-		if not bool(s.flags.get("eleanor_met", false)):
-			s.flags["eleanor_met"] = true
-			await _play("eleanor_1")
-		else:
-			await _play("eleanor_need_letter")
-		return
-	await _play("eleanor_decide")
-	if s.memory_stage == "resolved":
-		Audio.sfx("ghost_dissolve")
-		await _play("eleanor_gone")
-		_go("room_103")
 
 func _sleep() -> void:
 	var s := Game.state
