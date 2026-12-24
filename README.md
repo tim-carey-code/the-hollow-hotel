@@ -38,9 +38,13 @@ godot -e
 
 Mouse/trackpad works for menus. The clock runs from 07:00 to 01:00; rest on the
 lobby bench or in the owner's armchair, or doze off at 01:00 with no penalty.
-Settings at the title screen include volume sliders, captions, larger text,
-Reduce flashes, Reduce loud, text speed and a Relaxed clock. Save
-export/import is there too.
+The title screen offers Continue (when a save exists), New Game, Import Save
+File, Sound and settings, Credits and a Reduce sudden loud sounds toggle.
+Sound and settings has the volume sliders, sound and caption toggles, Larger
+captions, Larger text and Mute when the tab is hidden. In game, Escape opens
+Pause: Save game, Export save file, Import save file, Reduce flashes, Reduce
+screen shake, Sound and settings, Clock speed (normal or relaxed), Look in
+your satchel, Quit to title and Resume. There is no text-speed control.
 
 For a full run you can play in the browser, or build a release:
 
@@ -50,9 +54,9 @@ python3 tools/serve_web.py --root build/web --port 8000
 # open http://127.0.0.1:8000/
 ```
 
-`serve_web.py` serves gzip-compressed files with the COOP/COEP headers Godot
-web exports need. Any static host must set equivalent headers; itch.io HTML5
-uploads do this automatically.
+`serve_web.py` serves gzip-compressed files and sets the COOP/COEP headers
+that threaded Web exports need. This single-threaded export also runs on a
+static host without those headers; itch.io HTML5 uploads work directly.
 
 ## Project layout
 
@@ -87,7 +91,7 @@ godot --headless --export-release Web build/web/index.html
 node tests/e2e/smoke.mjs          # boot smoke test
 node tests/e2e/playthrough.mjs    # full 3-day keyboard playthrough
 node tests/e2e/phase6f.mjs        # settings, accessibility and save file pickers
-node tests/e2e/migrations.mjs     # every shipped save version loads
+node tests/e2e/migrations.mjs     # 22 v1–v5 fixtures migrate to v6
 node tests/e2e/compressed.mjs     # gzip/COOP/COEP serving
 node tests/e2e/fullgame.mjs       # total game loop (~40 min software GL)
 ```

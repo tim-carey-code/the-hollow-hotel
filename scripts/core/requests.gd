@@ -721,14 +721,14 @@ static func deliver(s: GameState, stay: Dictionary, item: String) -> Dictionary:
 		return _pay(s, e, d)
 	return {"ok": false, "msg": "That isn't what they asked for."}
 
-## Hand over a found item from the satchel (find requests only). The caller
-## refreshes the hotel after this.
+## Hand over a fetched or found item from the satchel. The caller refreshes
+## the hotel after this.
 static func deliver_from_satchel(s: GameState, stay: Dictionary) -> Dictionary:
 	for e: Dictionary in stay.get("requests", []):
 		if e.get("state", "") not in ["open", "taken"]:
 			continue
 		var d := def(e["id"])
-		if d.get("kind", "") != "find" or bool(d.get("look", false)):
+		if d.get("kind", "") not in ["fetch", "find"] or bool(d.get("look", false)):
 			continue
 		var item: String = d.get("item", "")
 		if item == "" or int(s.satchel.get(item, 0)) <= 0:

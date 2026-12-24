@@ -151,6 +151,10 @@ func _ready() -> void:
 		await _play("intro_1")
 		flow = false
 		_save()
+	if not Game.state.guest_stories.is_empty():
+		flow = true
+		await _play_owed_scenes()
+		flow = false
 
 func _save() -> void:
 	Game.state.location = {"map": map_id, "x": snappedf(player.position.x, 0.1), "y": snappedf(player.position.y, 0.1)}
@@ -1060,15 +1064,26 @@ func _sleep() -> void:
 
 func _morning_epilogue() -> void:
 	var s := Game.state
-	var owed := GuestStory.owed_scenes(s)
-	if not owed.is_empty():
-		for scene: String in owed:
-			await _play(scene)
-		GuestStory.clear_owed(s)
-		_save()
+	await _play_owed_scenes()
 	if s.day >= 4 and not s.epilogue_shown:
 		s.epilogue_shown = true
 		await _play("epilogue")
+
+## One path for checkout farewells: play every owed scene in story order and
+## clear and save each guest's entry as soon as its dialogue finishes.
+func _play_owed_scenes() -> void:
+	var s := Game.state
+	for id: String in Content.data().get("stories", {}):
+		var st: Dictionary = s.guest_stories.get(id, {})
+		if st.is_empty():
+			continue
+		var scene := String(st.get("scene", ""))
+		if scene == "":
+			continue
+		await _play(scene)
+		if s.guest_stories.has(id):
+			s.guest_stories[id]["scene"] = ""
+		_save()
 
 # ---------- Phase 4: town, Vivienne, the corridor ----------
 

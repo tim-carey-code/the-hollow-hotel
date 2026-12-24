@@ -16,16 +16,19 @@ class FocusRing extends Control:
 static func board_width() -> float:
 	return 260.0 if Prefs.on("large_text") else 220.0
 
+func _apply_layout(width: float) -> void:
+	offset_left = -width - 8.0
+	offset_right = -8.0
+	custom_minimum_size.x = width
+
 func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	var width := board_width()
-	offset_left = -width - 8.0
-	offset_right = -8.0
+	_apply_layout(width)
 	offset_top = 56.0
 	offset_bottom = 56.0
-	custom_minimum_size = Vector2(width, 0.0)
 	grow_vertical = Control.GROW_DIRECTION_END
 	add_theme_stylebox_override("panel", UiTheme.frame_box())
 	_list = VBoxContainer.new()
@@ -46,6 +49,8 @@ func _ready() -> void:
 	visible = false
 
 func refresh(s: GameState) -> void:
+	var width := board_width()
+	_apply_layout(width)
 	for c in _list.get_children():
 		c.queue_free()
 	var head := Label.new()
@@ -53,7 +58,6 @@ func refresh(s: GameState) -> void:
 	UiTheme.set_font(head, 8)
 	head.add_theme_color_override("font_color", Contrast.BOARD_TITLE)
 	_list.add_child(head)
-	var width := board_width()
 	var rows := Requests.board_rows(s)
 	if rows.is_empty():
 		var empty := Label.new()
@@ -79,6 +83,13 @@ func refresh(s: GameState) -> void:
 		UiTheme.set_font(more, 8)
 		more.add_theme_color_override("font_color", Contrast.BOARD_DEADLINE)
 		_list.add_child(more)
+
+## Reapply the panel size and offsets after the Larger text setting changes.
+func refresh_layout() -> void:
+	var width := board_width()
+	_apply_layout(width)
+	if _list != null and is_instance_valid(_list):
+		refresh(Game.state)
 
 func _line(text: String, color: Color, size: int = 8) -> Label:
 	var l := Label.new()

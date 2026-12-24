@@ -196,9 +196,7 @@ func check_out() -> void:
 		var r := s.checkout(sid)
 		if r.get("ok", false):
 			Game.toast.emit(String(r.get("msg", "")))
-			var scene := String(r.get("scene", ""))
-			if scene != "":
-				await h._play(scene)
+			await h._play_owed_scenes()
 
 func room_guest() -> void:
 	var s := Game.state
@@ -216,7 +214,7 @@ func room_guest() -> void:
 		if e.get("state", "") in ["open", "taken"] and d.get("kind", "") in ["fetch", "find"] \
 				and not bool(d.get("look", false)) and d.get("item", "") == s.carrying:
 			deliverable = true
-		if e.get("state", "") in ["open", "taken"] and d.get("kind", "") == "find" \
+		if e.get("state", "") in ["open", "taken"] and d.get("kind", "") in ["fetch", "find"] \
 				and not bool(d.get("look", false)) and int(s.satchel.get(d.get("item", ""), 0)) > 0:
 			satchel_deliverable = true
 		if e.get("state", "") == "ready" and ready_entry.is_empty():

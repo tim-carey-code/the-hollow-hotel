@@ -97,6 +97,8 @@ func nell() -> void:
 	if not Shore.nell_open(st):
 		await h._say("Nell's stall is shut. She sells from 07:00 to 15:00.")
 		return
+	if await h.fm.keeper_nell():
+		return
 	var gossip := Shore.nell_gossip(st)
 	if gossip != "":
 		await h._say(gossip, "Nell Gannet")

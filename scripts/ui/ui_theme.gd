@@ -44,6 +44,8 @@ static func refresh_all(n: Node) -> void:
 			var th: Theme = child.theme
 			if th != null and th.has_meta("hh_ui_theme"):
 				th.default_font_size = font_size(11)
+			if child.has_method("refresh_layout"):
+				child.call("refresh_layout")
 		refresh_all(child)
 
 ## The 24x24 dark-wood frame (art_src/ui/frame.aseprite), 9-sliced: 8 px corners, 8 px interior.

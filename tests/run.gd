@@ -20,12 +20,12 @@ func _initialize() -> void:
 			"test_tide_deterministic", "test_finds_once_per_day", "test_satchel_cap", "test_bottles_read_once", "test_nell_trade",
 			"test_tip_never_affinity", "test_older_saves_reach_v5", "test_migration_v5_v6", "test_lost_property",
 			"test_gift_only_giftable", "test_request_pay_once", "test_checkout_hands_over",
-			"test_request_kinds_pay_once", "test_request_open_cap", "test_request_hours",
+			"test_request_kinds_pay_once", "test_satchel_fetch_delivery", "test_request_open_cap", "test_request_hours",
 			"test_request_unavailable", "test_wake_missed_no_penalty", "test_objective_order",
 			"test_word_unlocks", "test_no_guest_before_rumour", "test_nell_tells_once", "test_guest_pool_deterministic",
-			"test_story_beat_once", "test_story_missed_reschedule", "test_story_priority_after_candidates",
+			"test_story_beat_once", "test_story_missed_reschedule", "test_story_first_missed_waits_both_slots", "test_story_priority_after_candidates",
 			"test_story_scene_survives_sleep", "test_ivy_room_101", "test_theo_stall_hours",
-			"test_guest_art_and_keepsake_furniture"]:
+			"test_guest_art_and_keepsake_furniture", "test_rejected_import_atomic"]:
 		run_test(t)
 	for t: String in ["test_prefs_file", "test_prefs_repair", "test_prefs_seeded_from_save", "test_old_save_settings", "test_voices",
 			"test_sound_music_states", "test_sound_unease_rules", "test_sound_every_map_follows_section3", "test_sound_weather_beds"]:
@@ -241,6 +241,26 @@ func test_corrupt_fallback() -> bool:
 	eq(int(d["cash"]), 111, "previous save content")
 	eq(SaveManager.parse("[1,2]").is_empty(), true, "reject non-object")
 	eq(SaveManager.parse(JSON.stringify({"version": 99})).is_empty(), true, "reject incomplete/newer")
+	SaveManager.delete_all()
+	return true
+
+func test_rejected_import_atomic() -> bool:
+	SaveManager.delete_all()
+	var g := fresh()
+	g.cash = 150
+	SaveManager.write(g.to_dict())
+	var slot := FileAccess.get_file_as_string(SaveManager.CURRENT)
+	var bad: Dictionary = g.to_dict()
+	bad["cash"] = 999
+	bad["guest_log"] = []
+	eq(g.from_dict(bad), false, "from_dict rejects a malformed v6 save before adopting it")
+	eq(g.cash, 150, "direct rejected load leaves live coins")
+	var parsed := SaveManager.parse(JSON.stringify(bad))
+	eq(parsed.is_empty() or not g.from_dict(parsed), true, "malformed v6 import is rejected")
+	eq(g.cash, 150, "rejected import leaves live coins")
+	eq(g.guest_log is Dictionary, true, "rejected import leaves live guest log")
+	eq(g.day, 1, "rejected import leaves live clock")
+	eq(FileAccess.get_file_as_string(SaveManager.CURRENT), slot, "rejected import leaves save slot")
 	SaveManager.delete_all()
 	return true
 
@@ -2669,6 +2689,25 @@ func test_request_kinds_pay_once() -> bool:
 	eq(lg.cash, lc + Requests.reward_for("ivy_initials"), "look-at paid once")
 	return true
 
+func test_satchel_fetch_delivery() -> bool:
+	var g := fresh()
+	var stay := req_stay(g, ["har_feather"], "harold_pike")
+	g.satchel["gull_feather"] = 1
+	var before := g.cash
+	var r := Requests.deliver_from_satchel(g, stay)
+	eq(r.get("ok", false), true, "satchel fetch accepted")
+	eq(int(r.get("paid", 0)), Requests.reward_for("har_feather"), "satchel fetch pays its reward")
+	eq(g.satchel.get("gull_feather", 0), 0, "satchel fetch consumes the feather")
+	eq(g.cash, before + Requests.reward_for("har_feather"), "satchel fetch paid once")
+	eq(Requests.entry(stay, "har_feather").get("state", ""), "done", "satchel fetch closes the request")
+	eq(Requests.deliver_from_satchel(g, stay).get("ok", false), false, "satchel fetch cannot pay twice")
+	var find := req_stay(g, ["mar_thimble"], "margaret_soames")
+	g.satchel["thimble"] = 1
+	var fr := Requests.deliver_from_satchel(g, find)
+	eq(fr.get("ok", false), true, "satchel find accepted")
+	eq(g.satchel.get("thimble", 0), 0, "satchel find consumes the thimble")
+	return true
+
 
 func test_request_open_cap() -> bool:
 	var g := fresh()
@@ -2970,6 +3009,22 @@ func test_story_missed_reschedule() -> bool:
 	var hs: Dictionary = h.guest_stories.get("ivy_penhallow", {})
 	eq(int(hs.get("next_visit", 0)), 4 + 3, "an unseated story guest tries again three days later")
 	eq(int(hs.get("visit", 0)), 0, "no-room retry does not count a visit")
+	return true
+
+func test_story_first_missed_waits_both_slots() -> bool:
+	var g := fresh()
+	g.day = 4
+	g.minute = 16 * 60
+	g._start_day()
+	g.arrival = {"guest": "ivy_penhallow", "status": "waiting"}
+	g.arrival2 = {"guest": "", "status": "none"}
+	g.sleep()
+	eq(int(GuestStory.st(g, "ivy_penhallow").get("visit", 0)), 0, "first missed visit does not count")
+	eq(int(GuestStory.st(g, "ivy_penhallow").get("next_visit", 0)), 7, "first missed visit retries after three days")
+	eq(Guests.for_day(g, 6, 1) != "ivy_penhallow", true, "slot 1 skips Ivy until her retry date")
+	eq(Guests.for_day(g, 6, 2) != "ivy_penhallow", true, "slot 2 skips Ivy until her retry date")
+	eq(Guests.for_day(g, 7, 2), "ivy_penhallow", "slot 2 brings Ivy back on the retry date")
+	eq(Guests.for_day(g, 7, 1, "vivienne"), "ivy_penhallow", "slot 1 brings Ivy back on the retry date")
 	return true
 
 func test_story_priority_after_candidates() -> bool:

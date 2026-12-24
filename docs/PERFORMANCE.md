@@ -29,7 +29,7 @@ release build) in headless Chromium 1280×720 with SwiftShader software GL.
 
 `node tests/e2e/compressed.mjs` verifies gzip on `index.js`, `index.pck` and
 `index.wasm` with COOP/COEP headers through `tools/serve_web.py`. Firefox and
-WebKit smoke/playthrough and `tests/e2e/migrations.mjs` (22 fixtures, v1–v6) also
+WebKit smoke/playthrough and `tests/e2e/migrations.mjs` (22 v1–v5 saves migrating to v6) also
 pass. The renderer reported by `fps.mjs` is `ANGLE (Google, Vulkan 1.3.0, SwiftShader Device (Subzero))`;
 **no real-GPU measurement has been recorded.** Tim still needs to run
 `node tests/e2e/fps.mjs --gpu` on the target machine and enter the numbers here.

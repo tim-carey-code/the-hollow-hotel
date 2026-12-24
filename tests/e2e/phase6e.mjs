@@ -90,12 +90,34 @@ async function leaveBy(g, id, map) {
   const g = await newPage(save('p6e_keeper'));
   let s = await g.S();
   assert.equal(s.day, 9, 'keeper fixture day');
-  assert.equal(s.world.map, 'seafront', 'keeper starts at the shore');
+  assert.equal(s.world.map, 'harbour', 'keeper starts at the harbour');
   assert.equal(s.hauntings.keeper.tonight, true, 'keeper cue is armed');
   assert.equal(s.hauntings.keeper.stage, 'none', 'keeper starts fresh');
+  assert.equal(s.clues.includes('keeper_nell'), false, 'Nell clue is not seeded');
   const lit = Object.values(s.rooms).filter(r => r.condition !== 'locked').length;
   assert.equal(lit, 6, 'six rooms are lit in the fixture');
   assert.equal(s.wings.west_wing.state, 'restored', 'the west wing is restored');
+
+  const seen = await use(g, 'nell');
+  assert.equal(seen.some(t => t.includes('Old Ned')), true, 'Nell tells the keeper clue');
+  s = await g.S();
+  assert.equal(s.clues.includes('keeper_nell'), true, 'talking to Nell grants keeper_nell');
+  assert.equal(s.flags.keeper_log_1_at > 9 * 1440 + 14 * 60, true, 'first log page is scheduled for the next low tide');
+  assert.equal(s.world.props.some(p => p.id === 'keeper_page_1'), false, 'the page has not washed up yet');
+
+  for (let i = 0; i < 40 && (await g.S()).phase !== 3; i++) {
+    await press(g.p, 'Tab'); await sleep(300);
+    const x = await g.S(); if (x.world.dialog) await talk(g);
+  }
+  s = await g.S(); assert.equal(s.phase, 3, 'Tab reaches night');
+  await enterBy(g, 'door_shore', 'seafront');
+  s = await g.S();
+  assert.equal(s.world.props.some(p => p.id === 'keeper_page_1'), true, 'the first log page washes up at low tide');
+  await use(g, 'keeper_page_1');
+  s = await g.S();
+  assert.equal(s.clues.includes('keeper_log_1'), true, 'the first page is recovered');
+  assert.equal(s.world.props.some(p => p.id === 'keeper_page_2'), false, 'the second page waits for its own low tide');
+  assert.equal(s.flags.keeper_log_2_at > 9 * 1440 + 21 * 60, true, 'second log page is scheduled after the next low tide');
 
   await enterBy(g, 'lighthouse', 'memory_lighthouse');
   s = await g.S(); assert.equal(s.hauntings.keeper.stage, 'active', 'entering the memory starts it');

@@ -315,13 +315,12 @@ func _make_p6e(g: GameState, scenario: String) -> void:
 	Wings.st(g, "west_wing")["state"] = "restored"
 	match scenario:
 		"p6e_keeper":
-			for clue: String in ["keeper_plaque", "keeper_nell", "keeper_log_1", "keeper_log_2"]:
-				g.clues.append(clue)
+			g.minute = 14 * 60
+			g.clues.append("keeper_plaque")
 			g.flags["keeper_mechanism"] = true
 			g.flags["keeper_lens"] = true
-			Haunting.place_memory_object(g, "keeper", "lamp_desk")
-			Haunting.on_night(g)
-			g.location = {"map": "seafront", "x": 90.0, "y": 165.0}
+			g.hauntings["keeper"] = {"stage": "none", "choice": "", "tonight": true}
+			g.location = {"map": "harbour", "x": 230.0, "y": 200.0}
 		"p6e_dog":
 			for clue: String in ["dog_lead", "dog_book", "dog_letters"]:
 				g.clues.append(clue)

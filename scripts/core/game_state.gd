@@ -776,16 +776,104 @@ static func validate(d: Variant) -> String:
 		return "bad rooms"
 	if not dd["stays"] is Dictionary or not dd["arrival"] is Dictionary or not dd.get("settings", {}) is Dictionary:
 		return "bad save data"
+	var shape := _shape_error(dd)
+	if shape != "":
+		return shape
 	return ""
 
 static func _whole_number(value: Variant) -> bool:
 	return value is int or (value is float and is_finite(value) and floorf(value) == value)
+
+## Full type check for the optional fields. Legacy saves may omit fields; anything
+## present must have the right shape before from_dict touches state.
+static func _shape_error(dd: Dictionary) -> String:
+	for k: String in ["arrival2", "flags", "relationships", "hauntings", "wings", "staff", "endgame", "location", "shore", "satchel", "guest_stories", "guest_log"]:
+		if dd.has(k) and not dd[k] is Dictionary:
+			return "bad " + k
+	for k: String in ["paid_stays", "clues", "relics", "owned_furniture", "met", "festivals_seen", "lost_property"]:
+		if dd.has(k) and not dd[k] is Array:
+			return "bad " + k
+	for k: String in ["clues", "relics", "owned_furniture", "met", "paid_stays", "festivals_seen", "lost_property"]:
+		if dd.has(k):
+			for item: Variant in dd[k]:
+				if not item is String:
+					return "bad " + k
+	if dd.has("fired_today") and not dd["fired_today"] is Array:
+		return "bad clock"
+	for k: String in ["carrying", "memory_stage", "partner"]:
+		if dd.has(k) and not dd[k] is String:
+			return "bad " + k
+	for k: String in ["haunt_tonight", "epilogue_shown", "intro_seen"]:
+		if dd.has(k) and not dd[k] is bool:
+			return "bad " + k
+	for k: String in ["stay_counter", "errand_day", "last_settled_day", "stars_best"]:
+		if dd.has(k) and not _whole_number(dd[k]):
+			return "bad " + k
+	if dd.has("rooms"):
+		for rid: Variant in dd["rooms"]:
+			if not dd["rooms"][rid] is Dictionary:
+				return "bad rooms"
+			var room: Dictionary = dd["rooms"][rid]
+			if not room.get("condition", "") is String or not room.get("stay_id", "") is String \
+					or not room.get("furniture", {}) is Dictionary:
+				return "bad rooms"
+	if dd.has("stays"):
+		for sid: Variant in dd["stays"]:
+			if not dd["stays"][sid] is Dictionary:
+				return "bad stays"
+			var st: Dictionary = dd["stays"][sid]
+			if st.has("requests") and not st["requests"] is Array:
+				return "bad requests"
+	if dd.has("satchel"):
+		for item: Variant in dd["satchel"]:
+			if not item is String or not _whole_number(dd["satchel"][item]):
+				return "bad satchel"
+	if dd.has("shore"):
+		var shore_d: Dictionary = dd["shore"]
+		if shore_d.has("day") and not _whole_number(shore_d["day"]):
+			return "bad shore"
+		if shore_d.has("taken") and not shore_d["taken"] is Array:
+			return "bad shore"
+		if shore_d.has("bottles_read") and not shore_d["bottles_read"] is Array:
+			return "bad shore"
+	if dd.has("guest_stories"):
+		for gid: Variant in dd["guest_stories"]:
+			if not dd["guest_stories"][gid] is Dictionary:
+				return "bad guest_stories"
+	if dd.has("guest_log"):
+		for gid: Variant in dd["guest_log"]:
+			if not dd["guest_log"][gid] is int and not dd["guest_log"][gid] is float:
+				return "bad guest_log"
+			if not _whole_number(dd["guest_log"][gid]):
+				return "bad guest_log"
+	if dd.has("relationships"):
+		for cid: Variant in dd["relationships"]:
+			if not dd["relationships"][cid] is Dictionary:
+				return "bad relationships"
+	if dd.has("hauntings"):
+		for hid: Variant in dd["hauntings"]:
+			if not dd["hauntings"][hid] is Dictionary:
+				return "bad hauntings"
+	return ""
 
 func from_dict(d: Dictionary) -> bool:
 	if validate(d) != "":
 		return false
 	if int(d["version"]) < Balance.SAVE_VERSION:
 		d = SaveManager.migrate(d)
+		if validate(d) != "":
+			return false
+	# Decode into a temporary state so a failed load can never mutate the live run.
+	var candidate := GameState.new()
+	if not candidate._load_dict(d):
+		return false
+	_adopt(candidate)
+	changed.emit()
+	return true
+
+func _load_dict(d: Dictionary) -> bool:
+	if validate(d) != "":
+		return false
 	day = int(d["day"])
 	minute = int(d["minute"])
 	fired_today.assign(d["fired_today"])
@@ -858,5 +946,43 @@ func from_dict(d: Dictionary) -> bool:
 				if not Requests.def(id).is_empty() and state in Requests.STATES:
 					clean.append({"id": id, "state": state})
 		st["requests"] = clean
-	changed.emit()
 	return true
+
+func _adopt(other: GameState) -> void:
+	day = other.day
+	minute = other.minute
+	fired_today.assign(other.fired_today)
+	cash = other.cash
+	rooms = other.rooms
+	stays = other.stays
+	paid_stays = other.paid_stays
+	stay_counter = other.stay_counter
+	arrival = other.arrival
+	arrival2 = other.arrival2
+	errand_day = other.errand_day
+	last_settled_day = other.last_settled_day
+	carrying = other.carrying
+	clues = other.clues
+	flags = other.flags
+	relics = other.relics
+	owned_furniture = other.owned_furniture
+	met = other.met
+	relationships = other.relationships
+	memory_stage = other.memory_stage
+	hauntings = other.hauntings
+	partner = other.partner
+	wings = other.wings
+	staff = other.staff
+	festivals_seen = other.festivals_seen
+	endgame = other.endgame
+	stars_best = other.stars_best
+	haunt_tonight = other.haunt_tonight
+	location = other.location
+	settings = other.settings
+	epilogue_shown = other.epilogue_shown
+	intro_seen = other.intro_seen
+	satchel = other.satchel
+	shore = other.shore
+	guest_stories = other.guest_stories
+	guest_log = other.guest_log
+	lost_property = other.lost_property

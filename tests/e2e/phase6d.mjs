@@ -209,7 +209,7 @@ const props = s => s.world.props.map(q => q.id);
   const ivy = s.guest_stories.ivy_penhallow;
   assert.equal(ivy.visit, 1, 'visit 1 is recorded');
   assert.equal(ivy.next_visit, 14, 'the next visit is booked: ' + ivy.next_visit);
-  assert.equal(ivy.scene, 'ivy_1_leave', 'the goodbye scene is recorded as played');
+  assert.equal(ivy.scene, '', 'the goodbye scene is cleared once played');
   assert(lines.some(t => /Ivy|spectacles|husband|fifty years/i.test(t)), 'the leave scene plays: ' + lines.join(' | ').slice(0, 200));
   await g.p.screenshot({ path: 'build/shots/p6d_checkout.png' });
   console.log('F: Ivy visit 1 -> 2 OK');

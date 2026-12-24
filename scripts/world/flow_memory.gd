@@ -150,11 +150,10 @@ func keeper_bench() -> void:
 		return
 	await h._say("A weathered bench facing the point. The plaque reads: 'Edwin Reed, keeper. He counted our lights.'")
 
-func keeper_nell() -> void:
+func keeper_nell() -> bool:
 	if not Haunting.unlocked(Game.state, "keeper"):
-		return
-	if await _first_clue("keeper", "keeper_nell", "Nell leans on her stall. 'Old Ned? Kept the light forty years. When the hotel went dark he still walked the shore every low tide, counting the windows. Said a light went out for every room nobody kept.'"):
-		return
+		return false
+	return await _first_clue("keeper", "keeper_nell", "Nell leans on her stall. 'Old Ned? Kept the light forty years. When the hotel went dark he still walked the shore every low tide, counting the windows. Said a light went out for every room nobody kept.'")
 
 func keeper_page(idx: int) -> void:
 	var s := Game.state

@@ -12,8 +12,10 @@ export XDG_CONFIG_HOME="$TEST_PROFILE/config"
 godot --headless --path . --script res://tests/run.gd 2>&1 | grep -E "Results|FAIL" ; test ${PIPESTATUS[0]} -eq 0
 godot --headless --path . --script res://tests/check_textures.gd 2>&1 | grep -E "texture check|missing" ; test ${PIPESTATUS[0]} -eq 0
 godot --headless --path . --script res://tests/check_maps_reachable.gd
+godot --headless --path . --script res://tests/check_spots.gd
 godot --headless --path . --script res://tests/check_audio.gd 2>&1 | grep -E "audio check|ERROR" ; test ${PIPESTATUS[0]} -eq 0
 python3 tools/validate_art.py
 python3 tools/validate_audio.py
 python3 tools/validate_midi.py
+python3 tools/story_sheet.py --check
 echo "ALL FAST CHECKS PASSED"
