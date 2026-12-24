@@ -111,9 +111,12 @@ await titleChoose('Import Save File');
 chooser = await chooserPromise;
 await chooser.setFiles(invalidPath);
 await until(x => x.world?.title?.message === 'That file is not a valid Hollow Hotel save.', 'invalid import feedback');
+// A selection delivered after the 400 ms focus fallback must still import, not be discarded.
 chooserPromise = p.waitForEvent('filechooser', { timeout:15000 });
 await titleChoose('Import Save File');
 chooser = await chooserPromise;
+await p.evaluate(() => window.dispatchEvent(new Event('focus')));
+await until(x => x.world?.title?.message === 'Save import cancelled.', 'late selection cancels after focus timeout');
 await chooser.setFiles(exportedPath);
 await until(x => x.world.map && x.ui_open === 0, 'imported save loads into the game', 60000);
 s = await S();

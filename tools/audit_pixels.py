@@ -195,6 +195,43 @@ def analyze(path):
         r['hud'] = hud_overlap(img, rect)
     return r
 
+def check_report(failures):
+    """The pixel pass is only evidence for the current audit if its run report is complete and clean."""
+    report_path = Path('build/shots/audit_report.json')
+    if not report_path.exists():
+        failures.append('missing build/shots/audit_report.json: no current-run ui_audit evidence')
+        return
+    try:
+        report = json.loads(report_path.read_text())
+    except Exception as e:
+        failures.append(f'unreadable audit_report.json: {str(e)[:120]}')
+        return
+    if not isinstance(report, dict):
+        failures.append('audit_report.json is not an object')
+        return
+    if report.get('errors'):
+        failures.append('audit report recorded errors: ' + str(report['errors'])[:160])
+    entries = report.get('sizes')
+    by_size = {}
+    if isinstance(entries, list):
+        for e in entries:
+            if isinstance(e, dict) and isinstance(e.get('size'), str):
+                by_size[e['size']] = e
+    for size in ('800x600', '1024x600', '1280x720', '1920x1080', '844x390'):
+        e = by_size.get(size)
+        if e is None:
+            failures.append(f'audit report is missing viewport {size}')
+            continue
+        if e.get('error'):
+            failures.append(f'audit report failed {size}: {str(e["error"])[:160]}')
+        if e.get('console_errors'):
+            failures.append(f'audit report recorded console errors for {size}: ' + '; '.join(map(str, e['console_errors']))[:160])
+        states = e.get('states') if isinstance(e.get('states'), dict) else {}
+        wanted = ('title', 'dialog', 'hud', 'scroll', 'ledger', 'board', 'menu', 'settings')
+        absent = [s for s in wanted if s not in states]
+        if absent:
+            failures.append(f'audit report {size} is incomplete: missing states ' + ', '.join(absent))
+
 def main():
     shots = sorted(Path('build/shots').glob('audit_*_*.png'))
     out = {}
@@ -202,6 +239,7 @@ def main():
     expected = {f'audit_{size}_{state}.png'
                 for size in ('800x600', '1024x600', '1280x720', '1920x1080', '844x390')
                 for state in ('title', 'dialog', 'hud', 'scroll', 'ledger', 'board', 'menu', 'settings')}
+    check_report(failures)
     present = {p.name for p in shots}
     missing = sorted(expected - present)
     if missing:

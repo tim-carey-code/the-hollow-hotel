@@ -155,9 +155,12 @@ func _check_maps() -> void:
 		current_scene.call("_go", id)
 		# _build_map fades in from full black over 0.25 s; wait for it before clearing
 		# dialogs and capturing, or maps without intro text are sampled mid-fade.
-		await _until(func() -> bool:
+		var faded := await _until(func() -> bool:
 			var f: ColorRect = current_scene.get("fade") as ColorRect
 			return f == null or f.color.a <= 0.001, 1.0)
+		if not faded:
+			bad.append("%s (fade did not settle)" % id)
+			continue
 		await _frames(2)
 		# A first-visit scene can open on entering a map: clear it so the map itself is captured.
 		for i in 16:

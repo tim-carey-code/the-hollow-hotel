@@ -26,7 +26,7 @@ func _initialize() -> void:
 			"test_story_beat_once", "test_story_missed_reschedule", "test_story_first_missed_waits_both_slots", "test_story_fixed_reservation_no_retry", "test_story_priority_after_candidates",
 			"test_away_pool_skips_unfinished_story", "test_visit_index_skips_story_stays",
 			"test_story_scene_survives_sleep", "test_ivy_room_101", "test_theo_stall_hours",
-			"test_guest_art_and_keepsake_furniture", "test_rejected_import_atomic"]:
+			"test_guest_art_and_keepsake_furniture", "test_rejected_import_atomic", "test_save_write_failure"]:
 		run_test(t)
 	for t: String in ["test_prefs_file", "test_prefs_repair", "test_prefs_seeded_from_save", "test_old_save_settings", "test_voices",
 			"test_sound_music_states", "test_sound_unease_rules", "test_sound_every_map_follows_section3", "test_sound_weather_beds"]:
@@ -225,6 +225,21 @@ func test_save_files() -> bool:
 	var h := GameState.new()
 	eq(h.from_dict(SaveManager.read()), true, "read")
 	eq(h.cash, 322, "latest save")
+	SaveManager.delete_all()
+	return true
+
+func test_save_write_failure() -> bool:
+	SaveManager.delete_all()
+	var g := fresh()
+	g.cash = 77
+	# A directory where the temp file belongs blocks FileAccess.open, simulating a full/read-only profile.
+	SaveManager._ensure_dir()
+	if FileAccess.file_exists(SaveManager.TMP):
+		DirAccess.remove_absolute(SaveManager.TMP)
+	DirAccess.make_dir_recursive_absolute(SaveManager.TMP)
+	eq(SaveManager.write(g.to_dict()), false, "blocked save write reports failure")
+	eq(SaveManager.read().is_empty(), true, "failed save write leaves no save")
+	DirAccess.remove_absolute(SaveManager.TMP)
 	SaveManager.delete_all()
 	return true
 

@@ -77,6 +77,7 @@ func _ready() -> void:
 	_opts.add_theme_constant_override("separation", 2)
 	v.add_child(_opts)
 	_panel.visible = false
+	_panel.resized.connect(_publish_panel_rect)
 	get_window().size_changed.connect(_refresh_portrait)
 
 func ask(speaker: String, text: String, options: Array = ["Continue"], default_focus: int = 0) -> int:
@@ -141,10 +142,21 @@ func _fit_text() -> void:
 	_speaker.text = _speaker_base
 	_hint.visible = scrollable
 	if Game.debug_world.has("dialog"):
-		var pr := _panel.get_global_rect()
 		Game.debug_world["dialog"]["scrollable"] = scrollable
 		Game.debug_world["dialog"]["scroll_hint"] = _hint.visible
-		Game.debug_world["dialog"]["panel_rect"] = [pr.position.x, pr.position.y, pr.size.x, pr.size.y]
+	# Containers sort children deferred; wait for the panel to take its settled size
+	# before publishing the rect the audit checks.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not _active:
+		return
+	_publish_panel_rect()
+
+func _publish_panel_rect() -> void:
+	if not _active or not Game.debug_world.has("dialog"):
+		return
+	var pr := _panel.get_global_rect()
+	Game.debug_world["dialog"]["panel_rect"] = [pr.position.x, pr.position.y, pr.size.x, pr.size.y]
 
 func _scrollable() -> bool:
 	return _scroll.visible and _scroll.get_v_scroll_bar().max_value > _scroll.get_v_scroll_bar().page + 1.0

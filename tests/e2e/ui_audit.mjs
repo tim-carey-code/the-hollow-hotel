@@ -11,7 +11,10 @@ const root = path.resolve(process.env.HH_WEB_ROOT || 'build/web');
 const sizes = [[800, 600], [1024, 600], [1280, 720], [1920, 1080], [844, 390]];
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => {
-  const u = q.url.split('?')[0]; const f = path.join(root, u === '/' ? 'index.html' : u);
+  let pathname;
+  try { pathname = new URL(q.url, 'http://127.0.0.1').pathname; } catch { r.writeHead(400); r.end(); return; }
+  const f = path.resolve(root, pathname === '/' ? 'index.html' : '.' + pathname);
+  if (f !== root && !f.startsWith(root + path.sep)) { r.writeHead(404); r.end(); return; }
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
 });
 await new Promise((res, rej) => { srv.once('error', rej); srv.listen(0, '127.0.0.1', res); });
@@ -19,6 +22,10 @@ const PORT = srv.address().port;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const b = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
 fs.mkdirSync('build/shots', { recursive: true });
+// Start from an empty evidence set so a failed run can never be padded by previous captures.
+for (const name of fs.readdirSync('build/shots')) {
+  if (/^audit_.*\.png$/.test(name) || name === 'audit_report.json') fs.rmSync(path.join('build/shots', name), { force: true });
+}
 const report = { port: PORT, sizes: [], errors: [] };
 const stateOf = p => p.evaluate(() => {
   const w = window.__hh?.world ?? {};
@@ -147,6 +154,25 @@ for (const [w, h] of sizes) {
     assert(after.save_count === saveBase, `${size}: closing the pause menu leaves the save untouched (${saveBase} -> ${after.save_count})`);
     assert(after.board_open === false, `${size}: no request board pops open after the pause menu`);
 
+    // Changing clock speed persists immediately; resuming without a change does not write again.
+    await p.keyboard.press('Escape'); await sleep(800);
+    await waitDialog(p, "d.options?.includes('Clock speed: Normal')", 'pause menu for clock speed');
+    const saveBeforeClock = (await stateOf(p)).save_count;
+    for (let i = 0; i < 3; i++) { await p.keyboard.press('ArrowUp'); await sleep(160); }  // Resume -> Clock speed
+    let clockState = await stateOf(p);
+    assert(clockState.dialog.options[clockState.dialog.focus] === 'Clock speed: Normal', `${size}: clock speed reached by keyboard`);
+    await p.keyboard.press('KeyE'); await sleep(500);
+    await waitDialog(p, "d.options?.includes('Clock speed: Relaxed')", 'clock speed toggled');
+    clockState = await stateOf(p);
+    assert(clockState.save_count === saveBeforeClock + 1, `${size}: clock speed change writes the save immediately (${saveBeforeClock} -> ${clockState.save_count})`);
+    assert(clockState.dialog.options[clockState.dialog.focus] === 'Resume', `${size}: pause menu reopens on Resume after clock change`);
+    await p.keyboard.press('KeyE'); await sleep(600);
+    await p.waitForFunction(() => window.__hh?.ui_open === 0 && !window.__hh?.world?.dialog, null, { timeout: 10000 });
+    await sleep(400);
+    const afterClock = await stateOf(p);
+    assert(afterClock.map === 'lobby' && !afterClock.dialog, `${size}: resuming after clock change stays in the game`);
+    assert(afterClock.save_count === saveBeforeClock + 1, `${size}: unchanged Resume adds no write (${saveBeforeClock} -> ${afterClock.save_count})`);
+
     await p.keyboard.press('Escape'); await sleep(800);   // pause again; Resume is focused
     await waitDialog(p, "d.options?.includes('Sound and settings')", 'pause menu reopened');
     // (panel rect already asserted on the first pause capture)
@@ -184,6 +210,26 @@ for (const [w, h] of sizes) {
     q = await stateOf(p);
     assert(q.dialog.options[q.dialog.focus] === 'Resume', `${size}: cancelling quit returns to the pause menu`);
     assert(q.map === 'lobby' && q.save_count === saveBeforeQuit, `${size}: cancelling quit stays in the game without saving`);
+
+    // A failed save keeps the player in-game and reports the failure instead of leaving.
+    await p.evaluate(() => { window.__hh_cmd = 'block_saves:1'; });
+    await p.waitForFunction(() => window.__hh?.saves_blocked === true, null, { timeout: 5000 });
+    await p.keyboard.press('ArrowUp'); await sleep(300);
+    q = await stateOf(p);
+    assert(q.dialog.options[q.dialog.focus] === 'Quit to title', `${size}: Quit to title reached for blocked save (${q.dialog.options[q.dialog.focus]})`);
+    await p.keyboard.press('KeyE'); await sleep(500);
+    await waitDialog(p, "d.options?.includes('Save and quit')", 'quit confirmation for blocked save');
+    await p.keyboard.press('ArrowUp'); await sleep(300);
+    q = await stateOf(p);
+    assert(q.dialog.options[q.dialog.focus] === 'Save and quit', `${size}: blocked save quit selected`);
+    await p.keyboard.press('KeyE'); await sleep(600);
+    await waitDialog(p, "d.options?.includes('Resume')", 'pause menu after blocked save quit');
+    q = await stateOf(p);
+    assert(q.map === 'lobby' && !q.title, `${size}: failed save quit stays in the game`);
+    assert(q.save_count === saveBeforeQuit, `${size}: failed save quit counts no write (${saveBeforeQuit} -> ${q.save_count})`);
+    assert(/Could not save/.test(q.toast || ''), `${size}: failed save quit reports the failure (${q.toast})`);
+    await p.evaluate(() => { window.__hh_cmd = 'block_saves:0'; });
+    await p.waitForFunction(() => window.__hh?.saves_blocked === false, null, { timeout: 5000 });
 
     // Save and quit: writes the save and lands on the title with Continue present.
     await p.keyboard.press('ArrowUp'); await sleep(300);

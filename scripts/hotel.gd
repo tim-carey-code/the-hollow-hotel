@@ -158,9 +158,9 @@ func _ready() -> void:
 		await _play_owed_scenes()
 		flow = false
 
-func _save() -> void:
+func _save() -> bool:
 	Game.state.location = {"map": map_id, "x": snappedf(player.position.x, 0.1), "y": snappedf(player.position.y, 0.1)}
-	Game.save()
+	return Game.save()
 
 func _on_state_changed() -> void:
 	# A clock step may run several events (and sleep). Refresh once with the final
@@ -762,13 +762,17 @@ func _menu() -> void:
 		var i: int = await box.ask("Paused", "", opts, MenuRules.pause_default_index(opts))
 		match i:
 			0:
-				_save()
-				Game.toast.emit("Game saved.")
+				if _save():
+					Game.toast.emit("Game saved.")
+				else:
+					Game.toast.emit("Could not save the game.")
 				return
 			1:
-				_save()
-				Platform.export_text("hollow-hotel-save.json", JSON.stringify(Game.state.to_dict(), "  "))
-				Game.toast.emit("Save exported.")
+				if _save():
+					Platform.export_text("hollow-hotel-save.json", JSON.stringify(Game.state.to_dict(), "  "))
+					Game.toast.emit("Save exported.")
+				else:
+					Game.toast.emit("Could not save the game.")
 				return
 			2:
 				Platform.request_import(_on_import_text, _on_import_cancel)
@@ -781,6 +785,9 @@ func _menu() -> void:
 			6:
 				st["clock_speed"] = "normal" if st.get("clock_speed", "normal") == "relaxed" else "relaxed"
 				_clock_elapsed = 0.0
+				# Persist the setting change itself; an unchanged Resume must not write.
+				if not _save():
+					Game.toast.emit("Could not save the clock speed.")
 			7:
 				await f6.satchel()
 			8:
@@ -788,9 +795,10 @@ func _menu() -> void:
 				var c: int = await box.ask("Quit to title", "Your game will be saved before returning to the title screen.",
 					confirm_opts, MenuRules.quit_confirm_default_index(confirm_opts))
 				if c == 0:
-					_save()
-					get_tree().change_scene_to_file("res://scenes/Title.tscn")
-					return
+					if _save():
+						get_tree().change_scene_to_file("res://scenes/Title.tscn")
+						return
+					Game.toast.emit("Could not save the game. Staying put.")
 			_: return
 
 func _on_import_text(text: String) -> void:
