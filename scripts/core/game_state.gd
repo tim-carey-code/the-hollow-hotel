@@ -690,7 +690,11 @@ func ledger_lines() -> Array[String]:
 	if not any:
 		out.append("  (none yet)")
 	for r: Dictionary in open_requests():
-		out.append("  Request: %s in %s wants %s" % [r["guest"], r["room_name"], Content.item_name(r["item"])])
+		var item := String(r.get("item", ""))
+		if item == "":
+			out.append("  Request: %s in %s (%s)" % [r["guest"], r["room_name"], r.get("kind", "")])
+		else:
+			out.append("  Request: %s in %s wants %s" % [r["guest"], r["room_name"], Content.item_name(item)])
 	var tomorrow := Guests.for_day(self, day + 1, 1)
 	if tomorrow != "":
 		out.append("  Expected tomorrow: %s (prefers %s)" % [Content.guest(tomorrow)["name"], Content.guest(tomorrow)["pref"]])

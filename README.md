@@ -103,6 +103,14 @@ need `libicu74` and the GStreamer PulseAudio plugin from the system packages.
 `HH_WEB_ROOT=build/web-next` runs a test against a separate export without
 touching `build/web`.
 
+The phase 6d/6e/6f and responsive tests read prepared saves from
+`build/saves/` (ignored by git). Generate them after exporting:
+
+```sh
+godot --headless --path . --script res://tests/make_save.gd -- p6d_ivy_visit1 build/saves/p6d_ivy_visit1.json
+godot --headless --path . --script res://tests/make_save.gd -- p6e_keeper build/saves/p6e_keeper.json
+```
+
 E2E pages need `?e2e=1`, which exposes state at `window.__hh` and accepts
 `window.__hh_cmd = 'load:<save json>'`.
 

@@ -30,7 +30,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Vary", "Accept-Encoding")
             self.end_headers()
-            self.wfile.write(body)
+            if self.command != "HEAD":   # HEAD responses carry headers only
+                self.wfile.write(body)
             return None
         return super().send_head()
 

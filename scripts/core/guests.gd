@@ -92,6 +92,8 @@ static func _away(s: GameState, day: int, avoid: String) -> String:
 		var g: Dictionary = Content.data()["guests"][id]
 		var from := String(g.get("from", ""))
 		if from == "start":
+			if GuestStory.active(s, id):
+				continue         # Harold waits for his story day; not the ordinary away pool
 			ids.append(id)
 		elif from == "story":
 			var d: Dictionary = Content.data().get("stories", {}).get(id, {})

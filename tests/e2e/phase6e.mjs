@@ -5,10 +5,12 @@
 //   C. conjuror: wrong order, retreat, return and set silk, lantern, dove-cage.
 import { chromium } from 'playwright';
 import http from 'http'; import fs from 'fs'; import path from 'path'; import assert from 'assert';
-const root = path.resolve('build/web');
+const root = path.resolve(process.env.HH_WEB_ROOT || 'build/web');
 const types = { '.html':'text/html','.js':'text/javascript','.wasm':'application/wasm','.png':'image/png' };
 const srv = http.createServer((q,r)=>{ const u=q.url.split('?')[0]; const f=path.join(root,u==='/'?'index.html':u);
-  fs.readFile(f,(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); r.end(d);});}).listen(8099);
+  fs.readFile(f,(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); r.end(d);});});
+await new Promise((resolve, reject) => { srv.once('error', reject); srv.listen(0, '127.0.0.1', resolve); });
+const URL=`http://127.0.0.1:${srv.address().port}/?e2e=1`;
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 fs.mkdirSync('build/shots', { recursive: true });
 const b = await chromium.launch({ executablePath:'/usr/bin/chromium', args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--no-sandbox'] });
@@ -17,7 +19,7 @@ const save = name => fs.readFileSync(`build/saves/${name}.json`, 'utf8');
 async function newPage(saveJson) {
   const p = await b.newPage({ viewport:{width:1280,height:720} });
   const errors = []; p.on('console', m => { if (m.type()==='error') errors.push(m.text()); }); p.on('pageerror', e => errors.push(String(e)));
-  await p.goto('http://localhost:8099/?e2e=1'); await sleep(4000); await p.mouse.click(5,5);
+  await p.goto(URL); await sleep(4000); await p.mouse.click(5,5);
   await p.evaluate(s => { window.__hh_cmd = 'load:' + s; }, saveJson);
   await p.waitForFunction(() => window.__hh && window.__hh.world && window.__hh.world.map, null, {timeout:60000});
   await sleep(400);

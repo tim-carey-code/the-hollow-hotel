@@ -119,6 +119,7 @@ static func on_checkout(s: GameState, stay: Dictionary) -> Dictionary:
 		return {"scene": "", "keepsake": ""}
 	var state := st(s, id)
 	var v := visit(s, id)
+	stay["story"] = true      # ordinary rotation must not count this stay (Requests._visit_index)
 	var key := String(v.get("key", ""))
 	var key_done := false
 	for e: Dictionary in stay.get("requests", []):

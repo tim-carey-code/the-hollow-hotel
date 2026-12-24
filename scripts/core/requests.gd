@@ -155,8 +155,13 @@ static func _visit_index(s: GameState, gid: String) -> int:
 	var n := 0
 	for sid: String in s.stays:
 		var stay: Dictionary = s.stays[sid]
-		if stay.get("guest", "") == gid and stay.get("status", "") == "settled":
-			n += 1
+		if stay.get("guest", "") != gid or stay.get("status", "") != "settled":
+			continue
+		if bool(stay.get("story", false)):
+			continue         # marked at checkout; story visits never advance the rotation
+		if GuestStory.story_stay(s, gid, int(stay.get("checkin_day", 0))):
+			continue         # legacy saves: a story stay with no marker, while its story is unfinished
+		n += 1
 	return n
 
 static func plan_for(s: GameState, gid: String, room_id: String = "") -> Array[String]:

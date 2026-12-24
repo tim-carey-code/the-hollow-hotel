@@ -24,6 +24,7 @@ func _initialize() -> void:
 			"test_request_unavailable", "test_wake_missed_no_penalty", "test_objective_order",
 			"test_word_unlocks", "test_no_guest_before_rumour", "test_nell_tells_once", "test_guest_pool_deterministic",
 			"test_story_beat_once", "test_story_missed_reschedule", "test_story_first_missed_waits_both_slots", "test_story_fixed_reservation_no_retry", "test_story_priority_after_candidates",
+			"test_away_pool_skips_unfinished_story", "test_visit_index_skips_story_stays",
 			"test_story_scene_survives_sleep", "test_ivy_room_101", "test_theo_stall_hours",
 			"test_guest_art_and_keepsake_furniture", "test_rejected_import_atomic"]:
 		run_test(t)
@@ -3087,6 +3088,35 @@ func test_story_priority_after_candidates() -> bool:
 	var s2 := Guests.for_day(h, 4, 2, s1)
 	eq(s1 == "vivienne", true, "the candidate is still first")
 	eq(s2 == "theo_lark", true, "only one story guest is picked a day")
+	return true
+
+func test_away_pool_skips_unfinished_story() -> bool:
+	# A "start" guest with an unfinished story waits for the story step, not the away pool.
+	var g := fresh()
+	g.guest_log = {"harold_pike": 1, "margaret_soames": 1, "oswin_tate": 1, "clara_dunn": 1}
+	eq(Guests._away(g, 5, ""), "margaret_soames", "day 5 away pool skips Harold while his story is unfinished")
+	eq(Guests.for_day(g, 5, 1) != "harold_pike", true, "for_day never sends an unfinished story guest as away-longest")
+	# Once the story is finished he rejoins the ordinary pool.
+	var visits: int = (Content.data().get("stories", {}).get("harold_pike", {}).get("visits", []) as Array).size()
+	GuestStory.st(g, "harold_pike")["visit"] = visits
+	eq(Guests._away(g, 5, ""), "harold_pike", "a finished story rejoins the away pool")
+	return true
+
+func test_visit_index_skips_story_stays() -> bool:
+	# Story visits must not advance the ordinary request-set rotation (PHASE6D_PLAN 67).
+	var g := fresh()
+	g.stays["s1"] = {"guest": "harold_pike", "room": "room_101", "checkin_day": 1, "checkout_day": 2, "status": "settled"}
+	eq(Requests._visit_index(g, "harold_pike"), 1, "the day-1 fixed booking is an ordinary visit")
+	g.stays["s2"] = {"guest": "harold_pike", "room": "room_105", "checkin_day": 10, "checkout_day": 11, "status": "settled", "story": true}
+	eq(Requests._visit_index(g, "harold_pike"), 1, "a story stay marked at checkout does not count")
+	g.stays["s2"].erase("story")
+	eq(Requests._visit_index(g, "harold_pike"), 1, "a legacy unmarked story stay is skipped while its story is unfinished")
+	g.stays["s3"] = {"guest": "harold_pike", "room": "room_101", "checkin_day": 14, "checkout_day": 15, "status": "settled"}
+	eq(Requests._visit_index(g, "harold_pike"), 1, "a later ordinary stay of an unfinished story is still a story visit")
+	GuestStory.st(g, "harold_pike")["visit"] = 99    # finished story
+	# Residual legacy case: an unmarked story stay counts once its story is finished;
+	# saves made after this fix carry the "story" marker and stay exact.
+	eq(Requests._visit_index(g, "harold_pike"), 3, "after the story ends, ordinary stays count again")
 	return true
 
 func test_story_scene_survives_sleep() -> bool:

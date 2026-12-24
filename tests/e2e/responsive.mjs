@@ -28,13 +28,15 @@ await b.close(); srv.close();
 // The request board at every size, from a prepared save with two open requests.
 import http2 from 'http';
 const srv2 = http2.createServer((q,r)=>{ const u=q.url.split('?')[0]; const f=path.join(root,u==='/'?'index.html':u);
-  fs.readFile(f,(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); r.end(d);});}).listen(8097);
+  fs.readFile(f,(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); r.end(d);});});
+await new Promise((resolve, reject) => { srv2.once('error', reject); srv2.listen(0, '127.0.0.1', resolve); });
+const URL2=`http://127.0.0.1:${srv2.address().port}/?e2e=1`;
 const b2 = await chromium.launch({ executablePath:'/usr/bin/chromium', args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--no-sandbox'] });
 const boardSave = fs.readFileSync('build/saves/p6d_ivy_visit1.json', 'utf8');
 for (const [w,h] of [[800,600],[1920,1080],[844,390],[1280,720]]) {
   const p = await b2.newPage({ viewport:{width:w,height:h} });
   p.on('pageerror', e => { throw new Error(`page error at ${w}x${h}: ${e}`); });
-  await p.goto('http://localhost:8097/?e2e=1'); await sleep(4000);
+  await p.goto(URL2); await sleep(4000);
   await p.mouse.click(5,5);
   await p.evaluate(s => { window.__hh_cmd = 'load:' + s; }, boardSave);
   await p.waitForFunction(()=>window.__hh && window.__hh.world && window.__hh.world.map==='lobby', null, {timeout:60000});
