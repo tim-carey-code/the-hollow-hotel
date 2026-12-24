@@ -30,6 +30,8 @@ func _initialize() -> void:
 	for t: String in ["test_prefs_file", "test_prefs_repair", "test_prefs_seeded_from_save", "test_old_save_settings", "test_voices",
 			"test_sound_music_states", "test_sound_unease_rules", "test_sound_every_map_follows_section3", "test_sound_weather_beds"]:
 		run_test(t)
+	for t: String in ["test_room_mystery_rules", "test_keeper_pages_persist"]:
+		run_test(t)
 	print("Results: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -50,6 +52,50 @@ func fresh() -> GameState:
 	var g := GameState.new()
 	g.new_game()
 	return g
+
+func test_room_mystery_rules() -> bool:
+	var g := fresh()
+	eq(Haunting.unlocked(g, "dog"), false, "dog waits for west wing")
+	Wings.st(g, "west_wing")["state"] = "restored"
+	eq(Haunting.unlocked(g, "dog"), true, "west wing opens dog mystery")
+	eq(Haunting.ready_for_night(g, "dog"), false, "no cue before placing lead")
+	eq(Haunting.place_memory_object(g, "dog", "bed_foot")["ok"], false, "lead needs clues")
+	for clue: String in Haunting.def("dog")["clues"]:
+		eq(Haunting.record_memory_clue(g, "dog", clue)["first"], true, clue)
+		eq(Haunting.record_memory_clue(g, "dog", clue)["first"], false, clue + " only once")
+	eq(Haunting.place_memory_object(g, "dog", "bed_foot")["ok"], true, "place lead")
+	Clock.jump(g, Balance.NIGHT_START)
+	eq(Haunting.pending_tonight(g).has("dog"), true, "dog appears in tonight list")
+	eq(Haunting.enter(g, "dog")["ok"], true, "enter dog mystery")
+	eq(Haunting.reach_end(g, "dog")["ok"], true, "reach Bramble")
+	var wrong := Haunting.choose(g, "dog", "sit")
+	eq(wrong["ok"], false, "wrong answer rejected")
+	eq(String(wrong["msg"]).is_empty(), false, "wrong answer hints")
+	eq(Haunting.resume_point(g, "dog"), "choice", "wrong answer preserves progress")
+	eq(Haunting.choose(g, "dog", "lead")["ok"], true, "lead resolves dog mystery")
+	eq(Haunting.choose(g, "dog", "lead")["ok"], false, "no repeated reward")
+	eq(g.relics.count("bramble_tag"), 1, "one collar tag")
+	eq(g.owned_furniture.count("spaniel_portrait"), 1, "one keepsake")
+	eq(g.memory_stage, "none", "Eleanor unaffected")
+	return true
+
+func test_keeper_pages_persist() -> bool:
+	var g := fresh()
+	g.memory_stage = "resolved"
+	g.flags["seen_seafront"] = true
+	var initial := Haunting.keeper_windows(g).size()
+	g.rooms["room_103"]["condition"] = "ready"
+	Wings.st(g, "library")["state"] = "restored"
+	eq(Haunting.keeper_windows(g).size(), initial + 2, "count follows room and wing restoration")
+	Haunting.record_memory_clue(g, "keeper", "keeper_nell")
+	eq(Haunting.keeper_page_available(g, "keeper_log_1"), false, "page waits for low tide")
+	g.day += 3
+	eq(Haunting.keeper_page_available(g, "keeper_log_1"), true, "missed low tide does not lose page")
+	eq(Haunting.record_memory_clue(g, "keeper", "keeper_log_1")["ok"], true, "collect washed-up page")
+	eq(Haunting.keeper_page_available(g, "keeper_log_2"), false, "second page waits for its own tide")
+	g.day += 3
+	eq(Haunting.keeper_page_available(g, "keeper_log_2"), true, "second page persists")
+	return true
 
 ## Day 1: check in Harold, deliver candle, advance to day 2 and pay out.
 func day1_to_day2(g: GameState, deliver := true) -> void:

@@ -24,13 +24,84 @@ static func at_least(s: GameState, id: String, wanted: String) -> bool:
 static func unlocked(s: GameState, id: String) -> bool:
 	return Cond.check(s, def(id).get("unlock", {})) and stage(s, id) != "resolved"
 
+static func ready_for_night(s: GameState, id: String) -> bool:
+	var d := def(id)
+	return unlocked(s, id) and (d.get("kind") != "memory" or bool(s.flags.get("memory_object_" + id, false)))
+
+static func record_memory_clue(s: GameState, id: String, clue: String) -> Dictionary:
+	var d := def(id)
+	var clues: Dictionary = d.get("clues", {}) if d.get("kind") == "memory" else {}
+	if not clues.has(clue) or not unlocked(s, id):
+		return s._fail("")
+	if id == "keeper" and clue in ["keeper_log_1", "keeper_log_2"] and not s.clues.has(clue) and not keeper_page_available(s, clue):
+		return s._fail("")
+	if id == "keeper" and not s.clues.has(clue):
+		var following: String = {"keeper_nell": "keeper_log_1", "keeper_log_1": "keeper_log_2"}.get(clue, "")
+		if following != "":
+			s.flags[following + "_at"] = _next_low(s.day, s.minute)
+	return s.inspect_clue(clue)
+
+static func keeper_page_available(s: GameState, clue: String) -> bool:
+	var when: int = int(s.flags.get(clue + "_at", -1))
+	return when >= 0 and not s.clues.has(clue) and _business_minute(s.day, s.minute) >= when
+
+static func _business_minute(day: int, minute: int) -> int:
+	return day * 1440 + minute
+
+## Once washed up, a page persists even if the player skipped the low tide.
+static func _next_low(day: int, minute: int) -> int:
+	for d: int in range(day, day + 3):
+		var first := minute + 1 if d == day else Balance.DAY_START
+		for m: int in range(first, Balance.DAY_END):
+			if Shore.is_low(d, m) and (m == Balance.DAY_START or not Shore.is_low(d, m - 1)):
+				return _business_minute(d, m)
+	return -1
+
+static func keeper_windows(s: GameState) -> Array[String]:
+	var windows: Array[String] = []
+	for room: String in s.rooms:
+		if s.room_condition(room) != "locked":
+			windows.append(room)
+	for wing: String in Content.data().get("wings", {}):
+		if Wings.restored(s, wing):
+			windows.append(wing)
+	return windows
+
+static func answer_keeper(s: GameState, count: int) -> Dictionary:
+	if resume_point(s, "keeper") != "choice":
+		return s._fail("")
+	if count != keeper_windows(s).size():
+		return s._fail("Count again. The west wing has its own row.")
+	return _resolve(s, "keeper", "counted")
+
+static func answer_conjuror(s: GameState, sequence: Array) -> Dictionary:
+	if resume_point(s, "conjuror") != "choice":
+		return s._fail("")
+	if sequence != ["silk", "lantern", "dove_cage"]:
+		return s._fail("The silk always goes first.")
+	return _resolve(s, "conjuror", "sequence")
+
+static func place_memory_object(s: GameState, id: String, prop: String) -> Dictionary:
+	var d := def(id)
+	var key := "memory_object_" + id
+	if d.get("kind") != "memory" or not unlocked(s, id) or bool(s.flags.get(key, false)):
+		return s._fail("")
+	var object: Dictionary = d.get("object", {})
+	if String(object.get("prop", "")) != prop or prop.is_empty() or not Cond.check(s, object.get("requires", {})):
+		return s._fail("")
+	for clue: String in d.get("clues", {}):
+		if not s.clues.has(clue):
+			return s._fail("")
+	s.flags[key] = true
+	return s._ok("")
+
 ## Called when night falls: sets tonight cues for every unlocked haunting.
 static func on_night(s: GameState) -> Array:
 	var cues: Array = []
 	for id: String in Content.data().get("hauntings", {}):
 		if id in SPECIAL:
 			continue   # Eleanor and the Porter keep their own cue logic (haunt_ready, Porter.unlocked)
-		if not st(s, id)["tonight"] and unlocked(s, id) and String(def(id).get("night_cue", "")) != "":
+		if not st(s, id)["tonight"] and ready_for_night(s, id) and String(def(id).get("night_cue", "")) != "":
 			st(s, id)["tonight"] = true
 			cues.append(def(id).get("night_cue", ""))
 	return cues
@@ -64,6 +135,8 @@ static func reach_end(s: GameState, id: String) -> Dictionary:
 	if stage(s, id) != "active":
 		return s._fail("")
 	st(s, id)["stage"] = "walked"
+	if def(id).get("kind") == "memory":
+		return s._ok("")  # authored memory clues come from their own sources
 	for c: String in def(id).get("clues", []):
 		if not s.clues.has(c):
 			s.clues.append(c)
@@ -71,12 +144,23 @@ static func reach_end(s: GameState, id: String) -> Dictionary:
 
 ## Resolve with a named choice from the definition: rewards are clues, relics, flags (once each).
 static func choose(s: GameState, id: String, choice: String) -> Dictionary:
+	if id in ["keeper", "conjuror"]:
+		return s._fail("")  # these puzzles validate their actual answer, not a choice ID
+	return _resolve(s, id, choice)
+
+static func _resolve(s: GameState, id: String, choice: String) -> Dictionary:
 	if stage(s, id) != "walked":
 		return s._fail("Not ready to answer.")
 	var d := def(id)
 	var ch: Dictionary = d.get("choices", {}).get(choice, {})
 	if ch.is_empty():
 		return s._fail("Unknown choice.")
+	if d.get("kind") == "memory":
+		if not tonight(s, id):
+			return s._fail("")
+		if not bool(ch.get("correct", false)):
+			return s._fail(String(ch.get("hint", "")))
+		ch = d.get("rewards", {})
 	st(s, id)["stage"] = "resolved"
 	st(s, id)["choice"] = choice
 	st(s, id)["tonight"] = false
@@ -88,6 +172,10 @@ static func choose(s: GameState, id: String, choice: String) -> Dictionary:
 			s.relics.append(r)
 	for f: String in ch.get("flags", []):
 		s.flags[f] = true
+	if d.get("kind") == "memory":
+		for item: String in ch.get("furniture", []):
+			if not s.owned_furniture.has(item):
+				s.owned_furniture.append(item)
 	return s._ok(String(d.get("done_msg", "")))
 
 # ---------- the soft deadline: what is waiting tonight, and how the player is told ----------
@@ -118,7 +206,7 @@ static func upcoming(s: GameState) -> Array[String]:
 	if Porter.unlocked(s):
 		out.append("porter")
 	for id: String in Content.data().get("hauntings", {}):
-		if not id in SPECIAL and unlocked(s, id) and String(def(id).get("night_cue", "")) != "":
+		if not id in SPECIAL and ready_for_night(s, id) and String(def(id).get("night_cue", "")) != "":
 			out.append(id)
 	return out
 

@@ -810,8 +810,38 @@
    }
   }
  },
- "hauntings": {
-  "eleanor": {
+  "hauntings": {
+   "keeper": {
+    "kind": "memory", "place": "the lighthouse", "room": "lighthouse", "ghost": "ned", "memory_map": "memory_lighthouse",
+    "unlock": {"all": [{"memory": "resolved"}, {"flag": "seen_seafront"}]},
+    "clues": {"keeper_plaque": "shore_plaque", "keeper_nell": "nell", "keeper_log_1": "shore_log_1", "keeper_log_2": "shore_log_2"},
+    "object": {"item": "keeper_log", "prop": "lamp_desk", "requires": {"all": [{"flag": "keeper_mechanism"}, {"flag": "keeper_lens"}]}},
+    "night_cue": "Out on the point, the lighthouse lamp is turning. Nobody lit it.",
+    "memory_props": ["gallery_window", "ned"],
+    "choices": {"counted": {"correct": true}},
+    "rewards": {"relics": ["keepers_tally"], "furniture": ["lens_lamp"], "flags": ["lighthouse_lit"]}
+   },
+   "dog": {
+    "kind": "memory", "place": "Room 107", "room": "room_107", "ghost": "bramble", "memory_map": "memory_107",
+    "unlock": {"wing": "west_wing"},
+    "clues": {"dog_lead": "lead_hook", "dog_book": "beatrice_book", "dog_letters": "lucien_letters"},
+    "object": {"item": "dog_lead", "prop": "bed_foot"},
+    "night_cue": "Something scratches at Room 107's door.",
+    "memory_props": ["bramble", "memory_quay"],
+    "choices": {"call": {"hint": "Bramble whimpers and goes back to the door."}, "sit": {"hint": "Bramble whimpers and goes back to the door."}, "lead": {"correct": true}},
+    "rewards": {"relics": ["bramble_tag"], "furniture": ["spaniel_portrait"], "flags": ["rumour_dog"]}
+   },
+   "conjuror": {
+    "kind": "memory", "place": "Room 111", "room": "room_111", "ghost": "lazenby", "memory_map": "memory_111",
+    "unlock": {"room_open": "room_111"},
+    "clues": {"trick_ledger": "ledger", "trick_teacup": "guest_teacup", "trick_piano": "piano_bench", "trick_poster": "lucien_poster"},
+    "object": {"item": "trick_deck", "prop": "dressing_table", "requires": {"flag": "conjuror_trunk"}},
+    "night_cue": "Candlelight and faint applause come from Room 111.",
+    "memory_props": ["silk", "lantern", "dove_cage", "lazenby"],
+    "choices": {"sequence": {"correct": true}},
+    "rewards": {"relics": ["trick_card"], "furniture": ["lazenby_hat"], "flags": ["rumour_conjuror"]}
+   },
+   "eleanor": {
    "place": "Room 103",
    "objective": "Something is wrong in Room 103. Check the mirror before 01:00.",
    "missed": "Room 103's mirror clouded and cleared, unseen. Eleanor will return tonight."
