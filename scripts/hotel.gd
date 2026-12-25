@@ -354,6 +354,7 @@ func _step_sound() -> String:
 	return "step"
 
 func _apply_audio() -> void:
+	Audio.enter_game()
 	if map_id == "corridor" and Game.state.porter_stage == "active" and not _cor_reveal:
 		Audio.play_music("", map_id)
 		Audio.silence_ambience("rain_silent")

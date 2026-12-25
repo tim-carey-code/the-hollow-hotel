@@ -92,6 +92,7 @@ Plan: `docs/PHASE7_PLAN.md` (approved 2026-12-24). Desktop browser UI/UX polish;
 | 7b Responsive and letterbox: fractional scaling (`scale_mode="fractional"`); HUD prompt bounded/ellipsized before carry text; captions 320 px wide, wrapped and clear of the request board; five-viewport `responsive.mjs` and `ui_audit.mjs` layout assertions; `tools/audit_pixels.py` checks fill and title centre | built |
 | 7c Title and save flow: Import Save File demoted below primary actions, smaller/muted and clear of the visual centre; title message line; import cancel feedback on web (cancel event + focus fallback) and native plus invalid-file feedback on title; copy/order review | built |
 | 7d Final validation and docs: fast checks (3666 rules) and full browser e2e green (ui_audit, pixel checker, responsive, audio, phase4–6f, looks, migrations, compressed, playthrough, fullgame); UI audit findings all fixed; `docs/GAME_PLAN.md` Phase 7 row; supervised playtest passed 2026-12-24; native non-headless check added (`tests/run_native.sh`: real GPU renderer, keyboard-started new game, every map rendered, real-GPU FPS, device-level audio; 26/26) | done |
+| Title audio fix: quitting to the title keeps the current music cue but fades out room ambience (owner's fire and rain, etc.) and the night unease layer; `Audio.enter_title()`/`enter_game()`, measured and state-asserted in `tests/e2e/audio.mjs` section G | built |
 
 ## Cloud saves (standalone web pilot)
 | Feature | Status |

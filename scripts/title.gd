@@ -6,6 +6,7 @@ var _message: Label
 var _cloud_sig := ""
 
 func _ready() -> void:
+	Audio.enter_title()
 	Game.debug_world["scene"] = "title"
 	theme = UiTheme.make()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
