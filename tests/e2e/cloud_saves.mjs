@@ -26,7 +26,15 @@ const kind = process.env.HH_BROWSER || 'chromium';
 const engine = { chromium, firefox, webkit }[kind] || chromium;
 const launch = kind === 'chromium'
   ? { executablePath: process.env.CHROMIUM_PATH || chromium.executablePath(), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] }
-  : {};
+  : kind === 'firefox'
+    ? { firefoxUserPrefs: {
+      'webgl.force-enabled': true,
+      'webgl.disabled': false,
+      'gfx.webrender.software': true,
+      'gfx.webrender.all': true,
+      'layers.acceleration.force-enabled': true,
+    } }
+    : {};
 const browser = await engine.launch(launch);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const usedCodes = new Set();
