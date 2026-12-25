@@ -827,14 +827,13 @@ func _menu() -> void:
 					confirm_opts, MenuRules.quit_confirm_default_index(confirm_opts))
 				if c == 0:
 					var ok := _save(true)
-					if ok and CloudSaves.active_for_current_user() and CloudSaves.has_unsynced() and not CloudSaves.pending_durable():
-						var warn_opts := ["Quit without syncing", "Stay here"]
-						var w: int = await box.ask("Not synced yet", "This progress is not yet stored on this device or in the cloud. If you leave now it may be lost.", warn_opts, 1)
-						ok = w == 0
+					if ok and CloudSaves.active_for_current_user() and CloudSaves.has_unsynced():
+						CloudSaves.flush(true)
+						if not await CloudSaves.wait_for_save_safety(2000):
+							var warn_opts := ["Quit without syncing", "Stay here"]
+							var w: int = await box.ask("Not synced yet", "This progress is not yet stored on this device or in the cloud. If you leave now it may be lost.", warn_opts, 1)
+							ok = w == 0
 					if ok:
-						if CloudSaves.active_for_current_user() and CloudSaves.has_unsynced():
-							CloudSaves.flush(true)
-							await get_tree().create_timer(1.5).timeout
 						get_tree().change_scene_to_file("res://scenes/Title.tscn")
 						return
 					Game.toast.emit("Could not save the game. Staying put.")

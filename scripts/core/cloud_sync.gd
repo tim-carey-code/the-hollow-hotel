@@ -30,6 +30,7 @@ var pending_write_id := ""
 var pending_since_ms := -1
 var pending_changed_ms := -1
 var pending_durable := false
+var pending_cache_status := "none"  # none | writing | durable | failed
 var in_flight := false
 var attempt: Dictionary = {}
 var last_error := ""
@@ -63,6 +64,7 @@ func _clear_run() -> void:
 	pending_since_ms = -1
 	pending_changed_ms = -1
 	pending_durable = false
+	pending_cache_status = "none"
 	in_flight = false
 	attempt = {}
 	_uncertain = {}
@@ -271,6 +273,8 @@ func checkpoint(payload: String, now_ms: int, _manual: bool = false) -> bool:
 		pending_base = revision
 		pending_write_id = _uuid()
 		pending_durable = false
+		pending_cache_status = "none"
+		last_error = ""
 		_retry_at_ms = 0
 		state_changed.emit()
 		return true
@@ -282,6 +286,9 @@ func checkpoint(payload: String, now_ms: int, _manual: bool = false) -> bool:
 	pending_changed_ms = now_ms
 	pending_write_id = _uuid()
 	pending_durable = false
+	pending_cache_status = "none"
+	last_error = ""
+	_retry_at_ms = 0
 	state_changed.emit()
 	return true
 
@@ -393,6 +400,7 @@ func on_write_result(request_id: int, result_uid: String, result: Dictionary, no
 		pending_since_ms = -1
 		pending_changed_ms = -1
 		pending_durable = false
+		pending_cache_status = "none"
 		pending_base = revision
 	else:
 		pending_base = revision
@@ -438,6 +446,7 @@ func resolve_conflict_use_cloud() -> Dictionary:
 	pending_since_ms = -1
 	pending_changed_ms = -1
 	pending_durable = false
+	pending_cache_status = "none"
 	pending_base = revision
 	_uncertain = {}
 	conflict_current = {}
@@ -473,6 +482,7 @@ func on_cache_read(result: Dictionary, now_ms: int) -> bool:
 	# Reading from account-scoped IndexedDB after verified slot load means this
 	# pending snapshot survived a reload; the bridge would have returned unavailable otherwise.
 	pending_durable = true
+	pending_cache_status = "durable"
 	var uncertain_raw: Variant = rec.get("uncertain", {})
 	if uncertain_raw is Dictionary:
 		var saved_attempt: Dictionary = uncertain_raw
@@ -495,11 +505,34 @@ func cache_record() -> Dictionary:
 		"uncertain": attempt.duplicate() if in_flight else _uncertain.duplicate(),
 	}
 
+func mark_cache_writing() -> void:
+	if pending_payload == "" or pending_durable:
+		return
+	if pending_cache_status != "writing":
+		pending_cache_status = "writing"
+
+func on_cache_ack(write_id: String, available: bool) -> bool:
+	## Apply an asynchronous account-cache result only to the still-current write ID.
+	if pending_payload == "" or write_id == "" or write_id != pending_write_id:
+		return false
+	if available:
+		if pending_durable and pending_cache_status == "durable":
+			return true
+		pending_durable = true
+		pending_cache_status = "durable"
+		state_changed.emit()
+	elif not pending_durable and pending_cache_status != "failed":
+		pending_cache_status = "failed"
+		state_changed.emit()
+	return true
+
 func set_pending_durable(ok: bool) -> void:
 	var next := ok and pending_payload != ""
-	if pending_durable == next:
+	var next_status := "durable" if next else ("failed" if pending_payload != "" and not next else "none")
+	if pending_durable == next and pending_cache_status == next_status:
 		return
 	pending_durable = next
+	pending_cache_status = next_status
 	state_changed.emit()
 
 func recover_previous(now_ms: int) -> bool:
@@ -512,6 +545,7 @@ func recover_previous(now_ms: int) -> bool:
 	pending_since_ms = now_ms
 	pending_changed_ms = now_ms
 	pending_durable = false
+	pending_cache_status = "none"
 	_uncertain = {}
 	_retry_at_ms = 0
 	retry_count = 0

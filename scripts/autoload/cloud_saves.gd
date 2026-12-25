@@ -127,8 +127,8 @@ func _handle_response(rid: int, ev: Dictionary) -> void:
 			lock_ok = true
 			changed.emit()
 		"cache_put":
-			if bool(result.get("available", false)) and model.uid == str(meta.get("uid", "")) and model.pending_write_id == str(meta.get("write_id", "")) and model.pending_payload != "":
-				model.set_pending_durable(true)
+			if model.uid == str(meta.get("uid", "")):
+				model.on_cache_ack(str(meta.get("write_id", "")), bool(result.get("available", false)))
 		"lock_acquire":
 			var lock_uid := str(meta.get("uid", ""))
 			if lock_uid != model.uid or _setup_uid != lock_uid:
@@ -217,16 +217,26 @@ func _handle_status(ev: Dictionary) -> void:
 	model.accept_auth(result)
 
 func _cache_current(override_uid: String = "", override_record: Dictionary = {}) -> void:
-	if not enabled or not lock_ok or memory_only:
+	if not enabled:
 		return
 	var uid_to_store := override_uid if override_uid != "" else model.uid
 	if uid_to_store == "":
 		return
 	var record: Dictionary = override_record if not override_record.is_empty() else model.cache_record()
 	record["uid"] = uid_to_store
-	_dispatch("cache_put", {"uid": uid_to_store, "owner": _owner, "record": record}, {
-		"kind": "cache_put", "uid": uid_to_store, "write_id": str(record.get("pending_write_id", "")),
+	var write_id := str(record.get("pending_write_id", ""))
+	var is_current := uid_to_store == model.uid and model.pending_payload != "" and write_id == model.pending_write_id
+	if not lock_ok or memory_only:
+		if is_current:
+			model.on_cache_ack(write_id, false)
+		return
+	if is_current:
+		model.mark_cache_writing()
+	var sent := _dispatch("cache_put", {"uid": uid_to_store, "owner": _owner, "record": record}, {
+		"kind": "cache_put", "uid": uid_to_store, "write_id": write_id,
 	})
+	if not sent and is_current:
+		model.on_cache_ack(write_id, false)
 
 func _after_verified_load() -> void:
 	if model.uid == "" or _setup_uid == model.uid:
@@ -289,6 +299,25 @@ func checkpoint_for_game(payload: String, manual: bool = false) -> bool:
 	if manual:
 		_manual_flush = true
 	return true
+
+func save_is_safe() -> bool:
+	if not active_for_current_user() or not model.has_unsynced():
+		return true
+	return model.pending_durable
+
+func wait_for_save_safety(timeout_ms: int = 2000) -> bool:
+	## Let the asynchronous device cache (or a fast cloud write) confirm the
+	## checkpoint before the quit flow decides whether to warn the player.
+	var deadline := Time.get_ticks_msec() + maxi(0, timeout_ms)
+	while true:
+		if save_is_safe():
+			return true
+		if model.pending_cache_status == "failed" and not model.in_flight and model.last_error != "":
+			return false
+		if Time.get_ticks_msec() >= deadline:
+			return save_is_safe()
+		await get_tree().process_frame
+	return save_is_safe()
 
 func status_key() -> String:
 	if lock_denied:
@@ -557,6 +586,7 @@ func debug_state() -> Dictionary:
 		"revision": model.revision,
 		"pending": model.pending_payload != "",
 		"pending_durable": model.pending_durable,
+		"pending_cache_status": model.pending_cache_status,
 		"in_flight": model.in_flight,
 		"run_active": model.active_for_current_user(),
 		"last_checkpoint": last_checkpoint_result,

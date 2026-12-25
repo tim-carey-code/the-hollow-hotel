@@ -34,7 +34,7 @@ func _initialize() -> void:
 	for t: String in ["test_room_mystery_rules", "test_keeper_pages_persist", "test_conjuror_cards", "test_request_board_contrast",
 			"test_menu_rules"]:
 		run_test(t)
-	for t: String in ["test_cloud_sync_empty_offline_and_invalid", "test_cloud_sync_coalesce_retry_and_idempotency", "test_cloud_sync_conflict_requires_choice", "test_cloud_sync_generation_and_new_game_confirmation", "test_cloud_sync_reauth_preserves_pending", "test_cloud_sync_cache_and_migration_and_recovery"]:
+	for t: String in ["test_cloud_sync_empty_offline_and_invalid", "test_cloud_sync_coalesce_retry_and_idempotency", "test_cloud_sync_conflict_requires_choice", "test_cloud_sync_generation_and_new_game_confirmation", "test_cloud_sync_reauth_preserves_pending", "test_cloud_sync_cache_and_migration_and_recovery", "test_cloud_sync_cache_ack_status"]:
 		run_test(t)
 	print("Results: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
@@ -3502,4 +3502,39 @@ func test_cloud_sync_cache_and_migration_and_recovery() -> bool:
 	rec.on_write_result(int(write_req["id"]), "erin", {"ok": true, "revision": 3}, 1100)
 	eq(rec.revision, 3, "recovery advances rather than rewinding")
 	eq(rec.phase, "ready", "recovery unblocks cloud continue")
+	return true
+
+
+func test_cloud_sync_cache_ack_status() -> bool:
+	var ready := cloud_sync_ready(2)
+	var cs: CloudSync = ready[0]
+	var reqs: Array = []
+	cs.write_requested.connect(func(r: Dictionary) -> void: reqs.append(r))
+	cs.start_cloud_continue()
+	var first := cloud_payload(3)
+	cs.checkpoint(first, 0)
+	eq(cs.pending_cache_status, "none", "new pending starts without a cache result")
+	cs.mark_cache_writing()
+	eq(cs.pending_cache_status, "writing", "cache dispatch is marked in progress")
+	eq(cs.on_cache_ack("stale-write-id", true), false, "stale cache response is ignored")
+	eq(cs.pending_durable, false, "stale response does not mark durable")
+	eq(cs.on_cache_ack(cs.pending_write_id, true), true, "matching cache response applies")
+	eq(cs.pending_cache_status, "durable", "cache acknowledgement marks durable")
+	eq(cs.pending_durable, true, "durable flag follows cache acknowledgement")
+	var second := cloud_payload(4)
+	cs.checkpoint(second, 100)
+	eq(cs.pending_cache_status, "none", "new snapshot clears old cache status")
+	eq(cs.pending_durable, false, "new snapshot is not durable yet")
+	cs.mark_cache_writing()
+	eq(cs.on_cache_ack(cs.pending_write_id, false), true, "cache failure applies to current id")
+	eq(cs.pending_cache_status, "failed", "cache failure is recorded")
+	eq(cs.pending_durable, false, "cache failure is not durable")
+	cs.mark_cache_writing()
+	eq(cs.on_cache_ack(cs.pending_write_id, true), true, "retry cache success applies")
+	var req: Dictionary = cs.begin_write(2100, true)
+	eq(req.is_empty(), false, "cloud write can proceed")
+	cs.on_write_result(int(req["id"]), "alice", {"ok": true, "revision": 2}, 2200)
+	eq(cs.pending_payload, "", "cloud acknowledgement clears pending")
+	eq(cs.pending_cache_status, "none", "cloud acknowledgement clears cache status")
+	eq(cs.pending_durable, false, "cloud acknowledgement clears durable flag")
 	return true

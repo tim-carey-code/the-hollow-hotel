@@ -315,6 +315,28 @@ try {
   await closePause(a);
   console.log('D: offline device copy and retry');
 
+  // Q. A changed snapshot followed by Save and quit must not falsely claim that
+  // nothing is stored on the device while the async cache acknowledgement is pending.
+  const beforeQuitDoc = JSON.parse((await adminCloudDoc(user.uid)).payload);
+  const beforeQuitRev = (await adminCloudDoc(user.uid)).revision;
+  const posBefore = (await S(a)).world.player[0];
+  await a.keyboard.down('KeyD');
+  await sleep(350);
+  await a.keyboard.up('KeyD');
+  await until(a, (x) => x.world.scene === 'hotel' && x.world.player[0] > posBefore + 5, 'player moved before quit');
+  await press(a, 'Escape');
+  await dialogChoose(a, 'Quit to title');
+  await until(a, (x) => x.world.dialog?.options?.includes('Save and quit'), 'quit confirmation');
+  await dialogChoose(a, 'Save and quit');
+  const quitOutcome = await until(a, (x) => x.world.scene === 'title' || x.world.dialog?.speaker === 'Not synced yet', 'Save and quit reaches title', 20000);
+  if (quitOutcome.world.dialog?.speaker === 'Not synced yet') {
+    throw new Error('BUG REPRODUCED: Save and quit showed the false "Not synced yet" warning');
+  }
+  s = await until(a, (x) => x.world.scene === 'title' && x.cloud.status === 'synced' && x.cloud.pending === false && x.cloud.revision > beforeQuitRev, 'quit snapshot syncs from title', 30000);
+  const afterQuitDoc = JSON.parse((await adminCloudDoc(user.uid)).payload);
+  assert.notEqual(afterQuitDoc.location.x, beforeQuitDoc.location.x, 'Save and quit persisted the changed player location');
+  console.log('Q: Save and quit persists changed progress without a false warning');
+
   // E. Fresh browser context with empty site storage: sign in there and resume.
   ctxC = await context();
   await ctxC.addInitScript(() => {
