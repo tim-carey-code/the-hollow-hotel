@@ -58,6 +58,29 @@ python3 tools/serve_web.py --root build/web --port 8000
 that threaded Web exports need. This single-threaded export also runs on a
 static host without those headers; itch.io HTML5 uploads work directly.
 
+### Cloud saves (standalone web pilot)
+
+The standalone build can sync one save per verified email through Firebase
+Spark: Hosting serves the game, Authentication sends passwordless email links,
+and Firestore stores the account's snapshot. It is optional: guest play,
+Import Save File and Export save file stay available. Native builds and the
+ordinary static/itch.io build remain local-only.
+
+To move an existing save: **Import Save File → Cloud Saves → sign in with email
+→ Upload this device's save**. On another browser, sign in with the same email
+and press **Continue**. Signing in alone does not upload or replace anything;
+conflicting progress asks which save to keep. Progress awaiting sync is
+labelled as waiting or not stored on the device, and uses a separate
+account-scoped browser cache after identity is verified.
+
+The pilot runs within the free quotas (Hosting 10 GB transfer/month; Auth
+5 sign-in emails/day for the whole project; Firestore 1 GiB and daily
+read/write allowances). The Auth email limit is the practical one for two
+players. Firebase's default sender works without a custom domain;
+see [docs/CLOUD_SAVES_RUNBOOK.md](docs/CLOUD_SAVES_RUNBOOK.md) for setup,
+rules, enrollment, deletion and backups. Nothing is deployed by the local
+commands.
+
 ## Project layout
 
 | Path | What it is |
@@ -98,7 +121,7 @@ Full browser tests (export first, then run; the playthrough is ~5–10 minutes
 under software GL):
 
 ```sh
-godot --headless --export-release Web build/web/index.html
+godot --headless --export-release "Web Test" build/web-test/index.html
 node tests/e2e/smoke.mjs          # boot smoke test
 node tests/e2e/playthrough.mjs    # full 3-day keyboard playthrough
 node tests/e2e/phase6f.mjs        # settings, accessibility and save file pickers
@@ -111,8 +134,23 @@ Set `HH_BROWSER=firefox` or `HH_BROWSER=webkit` for the same smoke/playthrough
 scripts with Playwright's other engines. Install the Playwright browsers with
 `npx playwright install chromium firefox webkit`. WebKit on headless Linux may
 need `libicu74` and the GStreamer PulseAudio plugin from the system packages.
+`Web Test` carries the `hh_test` feature. The ordinary `Web` preset
+(`build/web/index.html`) is the guest/production build: it never exposes
+`window.__hh`, even with `?e2e=1`; `node tests/e2e/no_debug.mjs` checks that.
 `HH_WEB_ROOT=build/web-next` runs a test against a separate export without
 touching `build/web`.
+
+Cloud-save tests use local emulators and never send real email:
+
+```sh
+npm ci
+npm run test:firebase       # rules, save revisions, auth bridge, build config
+npm run export:cloud:test   # Web Standalone Test -> build/web-cloud-test
+npm run test:e2e:cloud      # import/upload/continue, conflicts, offline, imports
+```
+
+`HH_BROWSER=firefox` and `HH_BROWSER=webkit` select other engines for the
+cloud flow. WebKit needs the system dependencies listed above.
 
 The phase 6d/6e/6f and responsive tests read prepared saves from
 `build/saves/` (ignored by git). Generate them after exporting:

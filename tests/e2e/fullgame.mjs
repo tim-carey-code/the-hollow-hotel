@@ -1,9 +1,9 @@
-// TOTAL GAME LOOP: title screen -> Phase 5 endgame in one browser session. Serves build/web, plays through real keyboard input in Chromium.
+// TOTAL GAME LOOP: title screen -> Phase 5 endgame in one browser session. Serves build/web-test, plays through real keyboard input in Chromium.
 import { chromium } from 'playwright';
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import assert from 'assert';
 
-const root = path.resolve('build/web');
+const root = path.resolve('build/web-test');
 const types = { '.html':'text/html','.js':'text/javascript','.wasm':'application/wasm','.png':'image/png' };
 const srv = http.createServer((q,r)=>{ const u=q.url.split('?')[0]; const f=path.join(root,u==='/'?'index.html':u);
   fs.readFile(f,(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); r.end(d);});}).listen(8099);

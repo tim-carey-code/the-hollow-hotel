@@ -5,6 +5,7 @@ var state := GameState.new()
 var ui_open := 0
 var save_count := 0          # successful save writes (E2E can assert a flow did not save)
 var start_mode := "new"      # new | continue
+var run_cloud_uid := ""     # Set at scene entry; a session change never turns it into a guest run.
 var debug_world: Dictionary = {}
 var e2e := false
 var window_focused := true
@@ -39,11 +40,15 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		window_focused = what == NOTIFICATION_APPLICATION_FOCUS_IN
 		clock_focus_revision += 1
+		if window_focused and is_node_ready():
+			CloudSaves.refresh_status()
 
 func _on_visibility_changed(visible: bool) -> void:
 	page_visible = visible
 	if is_node_ready():   # the first call comes before Audio exists; Audio reads page_visible itself
 		Audio.set_hidden(not visible)
+		if visible:
+			CloudSaves.refresh_status()
 	clock_focus_revision += 1
 
 func _ensure_actions() -> void:
@@ -61,9 +66,15 @@ func busy() -> bool:
 	return ui_open > 0
 
 func new_game() -> void:
+	run_cloud_uid = CloudSaves.model.run_uid if start_mode == "cloud_new" else ""
 	state.new_game()
 
 func load_game() -> bool:
+	run_cloud_uid = ""
+	if start_mode == "cloud_continue":
+		run_cloud_uid = CloudSaves.model.run_uid
+		var cloud_prepared := CloudSaves.take_prepared_load()
+		return not cloud_prepared.is_empty() and state.from_dict(cloud_prepared)
 	var d := SaveManager.read()
 	if d.is_empty():
 		return false
@@ -72,21 +83,33 @@ func load_game() -> bool:
 var importing_save := false
 var _e2e_block_saves := false   # E2E-only: exercise save-failure feedback without touching real storage
 
+func validate_import(text: String) -> Dictionary:
+	## Parse, migrate and validate without touching either guest or cloud saves.
+	return SaveManager.parse(text)
+
 func import_text(text: String) -> bool:
+	## Guest/device import only. Signed-in cloud imports use CloudSaves.import_into_cloud.
 	var d := SaveManager.parse(text)
 	if d.is_empty():
+		return false
+	var imported := GameState.new()
+	if not imported.from_dict(d) or _e2e_block_saves or not SaveManager.write(imported.to_dict()):
 		return false
 	importing_save = true
 	var loaded := state.from_dict(d)
 	importing_save = false
-	if not loaded:
-		return false
-	save()
-	return true
+	if loaded:
+		save_count += 1
+	return loaded
 
-func save() -> bool:
+func save(manual: bool = false) -> bool:
 	if _e2e_block_saves:
 		return false
+	if run_cloud_uid != "":
+		if not CloudSaves.active_for_current_user() or CloudSaves.model.uid != run_cloud_uid:
+			return false
+		var payload := JSON.stringify(state.to_dict())
+		return CloudSaves.checkpoint_for_game(payload, manual)
 	if SaveManager.write(state.to_dict()):
 		save_count += 1
 		return true
@@ -132,6 +155,7 @@ func _process(delta: float) -> void:
 	d["lost_property"] = state.lost_property.duplicate()
 	d["save_count"] = save_count
 	d["saves_blocked"] = _e2e_block_saves
+	d["cloud"] = CloudSaves.debug_state() if CloudSaves.enabled else {"enabled": false}
 	debug_world["prefs"] = Prefs.data
 	debug_world["music"] = Audio.music_name()
 	debug_world["unease"] = Audio.unease_active()

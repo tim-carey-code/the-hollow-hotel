@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null && request.auth.uid is string;
+    }
+    function isPilot() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/pilotAccess/$(request.auth.uid))
+        && get(/databases/$(database)/documents/pilotAccess/$(request.auth.uid)).data.enabled == true;
+    }
+    function validPayload(value) {
+      return value is string && value.size() > 0 && value.toUtf8().size() <= 393216;
+    }
+    function validUuid(value) {
+      return value is string
+        && value.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
+    }
+    function validPrevious(value, expectedRevision) {
+      return (expectedRevision == 0 && value == null)
+        || (expectedRevision > 0
+          && value is map
+          && value.keys().hasOnly(['revision', 'payload', 'updatedAt'])
+          && value.keys().hasAll(['revision', 'payload', 'updatedAt'])
+          && value.revision is int
+          && value.revision == expectedRevision
+          && validPayload(value.payload)
+          && value.updatedAt is timestamp);
+    }
+    function validEnvelope(data, expectedRevision) {
+      return data.keys().hasOnly(['format', 'revision', 'writeId', 'payload', 'updatedAt', 'previous'])
+        && data.keys().hasAll(['format', 'revision', 'writeId', 'payload', 'updatedAt', 'previous'])
+        && data.format is int && data.format == 1
+        && data.revision is int
+        && data.revision == expectedRevision
+        && data.revision > 0
+        && data.revision <= 9007199254740991
+        && validUuid(data.writeId)
+        && validPayload(data.payload)
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time
+        && validPrevious(data.previous, expectedRevision - 1);
+    }
+
+    // Only trusted operators with Admin SDK credentials can enroll or revoke a pilot.
+    match /pilotAccess/{uid} {
+      allow read, write: if false;
+    }
+
+    match /cloudSaves/{uid} {
+      allow get: if isPilot() && request.auth.uid == uid;
+      allow list: if false;
+      allow create: if isPilot() && request.auth.uid == uid
+        && validEnvelope(request.resource.data, 1);
+      allow update: if isPilot() && request.auth.uid == uid
+        && request.resource.data.writeId != resource.data.writeId
+        && validEnvelope(request.resource.data, resource.data.revision + 1)
+        && request.resource.data.previous.revision == resource.data.revision
+        && request.resource.data.previous.payload == resource.data.payload
+        && request.resource.data.previous.updatedAt == resource.data.updatedAt;
+      allow delete: if false;
+    }
+  }
+}
