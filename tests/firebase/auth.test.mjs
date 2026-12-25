@@ -127,6 +127,12 @@ test('email link opened in a fresh context verifies identity, then protected slo
     event = await call(page, 'read_slot', { uid: user.uid });
     assert.equal(event.ok, false);
     assert.equal(event.error.code, 'not-pilot');
+    event = await call(page, 'write_slot', {
+      uid: user.uid, baseRevision: 1, writeId: '22222222-2222-4222-8222-222222222222',
+      payload: JSON.stringify({ version: 6, day: 3 }),
+    });
+    assert.equal(event.ok, false);
+    assert.equal(event.error.code, 'not-pilot');
     event = await call(page, 'sign_out');
     assert.equal(event.result.signedIn, false);
     event = await call(page, 'read_slot', { uid: user.uid });

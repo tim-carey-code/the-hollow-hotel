@@ -34,7 +34,7 @@ func _initialize() -> void:
 	for t: String in ["test_room_mystery_rules", "test_keeper_pages_persist", "test_conjuror_cards", "test_request_board_contrast",
 			"test_menu_rules"]:
 		run_test(t)
-	for t: String in ["test_cloud_sync_empty_offline_and_invalid", "test_cloud_sync_coalesce_retry_and_idempotency", "test_cloud_sync_conflict_requires_choice", "test_cloud_sync_generation_and_new_game_confirmation", "test_cloud_sync_reauth_preserves_pending", "test_cloud_sync_cache_and_migration_and_recovery", "test_cloud_sync_cache_ack_status"]:
+	for t: String in ["test_cloud_sync_empty_offline_and_invalid", "test_cloud_sync_coalesce_retry_and_idempotency", "test_cloud_sync_conflict_requires_choice", "test_cloud_sync_generation_and_new_game_confirmation", "test_cloud_sync_reauth_preserves_pending", "test_cloud_sync_cache_and_migration_and_recovery", "test_cloud_sync_cache_ack_status", "test_cloud_sync_rebind_reload_and_recovery_clear"]:
 		run_test(t)
 	print("Results: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
@@ -3537,4 +3537,56 @@ func test_cloud_sync_cache_ack_status() -> bool:
 	eq(cs.pending_payload, "", "cloud acknowledgement clears pending")
 	eq(cs.pending_cache_status, "none", "cloud acknowledgement clears cache status")
 	eq(cs.pending_durable, false, "cloud acknowledgement clears durable flag")
+	return true
+
+
+func test_cloud_sync_rebind_reload_and_recovery_clear() -> bool:
+	var ready := cloud_sync_ready(2)
+	var cs: CloudSync = ready[0]
+	eq(cs.active_for_current_user(), false, "no active scene run before entry")
+	eq(cs.resume_run_for_account(), true, "same-account sign-in can reattach a run")
+	eq(cs.active_for_current_user(), true, "reattached run is cloud active")
+	cs.reset_guest()
+	eq(cs.resume_run_for_account(), false, "signed-out account cannot reattach a run")
+
+	var blocked := CloudSync.new()
+	var reads: Array = []
+	blocked.slot_read_requested.connect(func(r: Dictionary) -> void: reads.append(r))
+	blocked.accept_auth({"signedIn": true, "verified": true, "uid": "alice", "email": "alice@example.test"})
+	var prev := {"revision": 1, "payload": cloud_payload(3), "updatedAt": 900}
+	blocked.on_slot_read(int(reads[0]["id"]), {"ok": true, "slot": {"exists": true, "revision": 2, "payload": "{bad", "updatedAt": 1000, "previous": prev}})
+	eq(blocked.phase, "blocked", "slot starts blocked")
+	reads.clear()
+	blocked.reload_account()
+	eq(reads.size(), 1, "retry reload requests a fresh slot read")
+	blocked.on_slot_read(int(reads[0]["id"]), {"ok": true, "slot": {"exists": true, "revision": 2, "payload": cloud_payload(4), "updatedAt": 1000, "previous": null}})
+	eq(blocked.phase, "ready", "reloaded slot resolves blocked state")
+	eq(blocked.recovery_payload, "", "reload clears previous blocked recovery data")
+
+	var rec := CloudSync.new()
+	reads = []
+	rec.slot_read_requested.connect(func(r: Dictionary) -> void: reads.append(r))
+	rec.accept_auth({"signedIn": true, "verified": true, "uid": "erin", "email": "erin@example.test"})
+	rec.on_slot_read(int(reads[0]["id"]), {"ok": true, "slot": {"exists": true, "revision": 2, "payload": "{bad", "updatedAt": 1000, "previous": prev}})
+	eq(rec.recover_previous(1000), true, "explicit recovery queues previous snapshot")
+	var applied: Array = []
+	rec.apply_remote_requested.connect(func(raw: String) -> void: applied.append(raw))
+	eq(rec.start_cloud_continue().get("day", 0), 3, "player can continue the recovery snapshot")
+	var req: Dictionary = rec.begin_write(1000, true)
+	rec.on_write_result(int(req["id"]), "erin", {"ok": true, "revision": 3}, 1100)
+	eq(applied.size(), 0, "continuing the recovery snapshot clears the deferred apply flag")
+
+	var rec_new := CloudSync.new()
+	reads = []
+	rec_new.slot_read_requested.connect(func(r: Dictionary) -> void: reads.append(r))
+	rec_new.accept_auth({"signedIn": true, "verified": true, "uid": "frank", "email": "frank@example.test"})
+	rec_new.on_slot_read(int(reads[0]["id"]), {"ok": true, "slot": {"exists": true, "revision": 2, "payload": "{bad", "updatedAt": 1000, "previous": prev}})
+	rec_new.recover_previous(1000)
+	applied = []
+	rec_new.apply_remote_requested.connect(func(raw: String) -> void: applied.append(raw))
+	eq(rec_new.start_new_run(true), true, "confirmed new game can replace a pending recovery")
+	eq(rec_new.checkpoint(cloud_payload(5), 1000), true, "new run queues its first checkpoint")
+	var req2: Dictionary = rec_new.begin_write(1000, true)
+	rec_new.on_write_result(int(req2["id"]), "frank", {"ok": true, "revision": 3}, 1100)
+	eq(applied.size(), 0, "starting a new run clears the deferred apply flag")
 	return true

@@ -816,7 +816,7 @@ func _menu() -> void:
 			"Look in your satchel":
 				await f6.satchel()
 			"Quit to title":
-				if Game.run_cloud_uid != "" and Game.run_cloud_uid != CloudSaves.model.uid:
+				if Game.run_cloud_uid != "" and (CloudSaves.model.uid != Game.run_cloud_uid or not CloudSaves.active_for_current_user()):
 					var choice: int = await box.ask("Cloud account changed", "This run can no longer sync. Export a JSON backup before leaving if you want to keep this copy.", ["Return to title", "Stay here"], 1)
 					if choice == 0:
 						get_tree().change_scene_to_file("res://scenes/Title.tscn")

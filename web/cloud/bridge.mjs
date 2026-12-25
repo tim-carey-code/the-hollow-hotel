@@ -192,7 +192,14 @@ if (config && window.top === window) {
       case 'write_slot': {
         await requireVerified();
         requireUid(args.uid);
-        return writeSlot(db, args.uid, args.baseRevision, args.writeId, args.payload);
+        try {
+          return await writeSlot(db, args.uid, args.baseRevision, args.writeId, args.payload);
+        } catch (error) {
+          if (error instanceof CloudError && error.code === 'permission-denied') {
+            throw new CloudError('not-pilot', 'This account is not enrolled for cloud saves.');
+          }
+          throw error;
+        }
       }
       case 'cache_read':
         await requireVerified();

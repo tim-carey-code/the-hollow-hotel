@@ -125,6 +125,7 @@ func _handle_response(rid: int, ev: Dictionary) -> void:
 			if not memory_only:
 				model.on_cache_read({"available": true, "record": result.get("record", null)}, Time.get_ticks_msec())
 			lock_ok = true
+			_reattach_active_run_if_same_account()
 			changed.emit()
 		"cache_put":
 			if model.uid == str(meta.get("uid", "")):
@@ -139,10 +140,13 @@ func _handle_response(rid: int, ev: Dictionary) -> void:
 			lock_denied = not acquired
 			memory_only = not bool(result.get("persistent", false))
 			lock_ok = acquired and memory_only
+			if lock_ok:
+				_reattach_active_run_if_same_account()
 			if acquired and not memory_only:
 				if not _dispatch("cache_read", {"uid": lock_uid, "owner": _owner}, {"uid": lock_uid}):
 					memory_only = true
 					lock_ok = true
+					_reattach_active_run_if_same_account()
 			changed.emit()
 		"send_link":
 			sending_link = false
@@ -392,11 +396,21 @@ func guest_save_snapshot() -> Dictionary:
 func has_guest_save() -> bool:
 	return not guest_save_snapshot().is_empty()
 
-func _in_active_hotel_run() -> bool:
-	if not model.active_for_current_user():
-		return false
+func _in_hotel_scene() -> bool:
 	var scene := get_tree().current_scene
 	return scene != null and scene.scene_file_path.ends_with("Hotel.tscn")
+
+func _reattach_active_run_if_same_account() -> void:
+	## After signing out and back into the same account, the Hotel scene still
+	## holds the run UID. Rebind it only after the lock/slot handshake succeeds.
+	if not enabled or not _in_hotel_scene() or model.uid == "" or Game.run_cloud_uid != model.uid:
+		return
+	if not model.active_for_current_user():
+		model.resume_run_for_account()
+		changed.emit()
+
+func _in_active_hotel_run() -> bool:
+	return model.active_for_current_user() and _in_hotel_scene()
 
 func has_guest_save_for_upload() -> bool:
 	return is_cloud_scope() and lock_ok and model.phase in ["empty", "ready"] and not _in_active_hotel_run() and not model.has_unsynced() and has_guest_save()
@@ -459,6 +473,8 @@ func upload_guest_save() -> bool:
 		return false
 	if not model.checkpoint(canonical, Time.get_ticks_msec(), true):
 		return false
+	if _in_hotel_scene() and Game.run_cloud_uid == "":
+		Game.run_cloud_uid = model.uid
 	_cache_current()
 	_manual_flush = true
 	notice = "Uploading this device's save…"
@@ -529,7 +545,9 @@ func retry() -> void:
 	notice = ""
 	if lock_denied:
 		_setup_uid = ""
-		_after_verified_load()
+		model.reload_account()
+	elif model.phase == "blocked":
+		model.reload_account()
 	elif model.phase in ["needs_signin", "offline", "not_pilot", "error"]:
 		_request_status()
 	elif model.phase == "ready" and model.pending_payload != "":

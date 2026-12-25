@@ -70,6 +70,7 @@ func _clear_run() -> void:
 	_uncertain = {}
 	_retry_at_ms = 0
 	retry_count = 0
+	_apply_after_recovery = false
 
 func reset_guest() -> void:
 	_generation += 1
@@ -236,13 +237,22 @@ func start_cloud_continue() -> Dictionary:
 		var pending_parsed := SaveManager.parse(pending_payload)
 		if not pending_parsed.is_empty():
 			run_uid = uid
+			_apply_after_recovery = false
 			return pending_parsed
 	if phase == "ready" and cloud_payload != "":
 		var parsed := SaveManager.parse(cloud_payload)
 		if not parsed.is_empty():
 			run_uid = uid
+			_apply_after_recovery = false
 			return parsed
 	return {}
+
+func resume_run_for_account() -> bool:
+	## Reattach an in-memory Hotel run after signing back into the same account.
+	if not signed_in or not verified or uid == "" or phase not in ["ready", "empty"]:
+		return false
+	run_uid = uid
+	return true
 
 func start_new_run(confirmed: bool = false) -> bool:
 	if not signed_in or not verified or uid == "" or phase not in ["empty", "ready"]:
@@ -425,6 +435,7 @@ func resolve_conflict_keep_device(now_ms: int) -> bool:
 	last_error = ""
 	_retry_at_ms = 0
 	retry_count = 0
+	_apply_after_recovery = false
 	pending_changed_ms = now_ms - DEBOUNCE_MS
 	state_changed.emit()
 	return true
@@ -451,6 +462,7 @@ func resolve_conflict_use_cloud() -> Dictionary:
 	_uncertain = {}
 	conflict_current = {}
 	last_error = ""
+	_apply_after_recovery = false
 	phase = "ready"
 	apply_remote_requested.emit(raw)
 	state_changed.emit()

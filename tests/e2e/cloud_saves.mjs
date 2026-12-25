@@ -31,6 +31,38 @@ const browser = await engine.launch(launch);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const usedCodes = new Set();
 
+async function waitGodotUserFile(page, key, timeout = 15000) {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) {
+    const present = await page.evaluate(async (wanted) => {
+      try {
+        const db = await new Promise((resolve, reject) => {
+          const req = indexedDB.open('/userfs');
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        try {
+          const tx = db.transaction(['FILE_DATA'], 'readonly');
+          const store = tx.objectStore('FILE_DATA');
+          const value = await new Promise((resolve, reject) => {
+            const req = store.get(wanted);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+          return value !== undefined;
+        } finally {
+          db.close();
+        }
+      } catch (_) {
+        return false;
+      }
+    }, key);
+    if (present) return;
+    await sleep(50);
+  }
+  throw new Error(`timeout waiting for persisted Godot user file ${key}`);
+}
+
 async function context(options = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, acceptDownloads: true, ...options });
   return ctx;
@@ -90,8 +122,8 @@ async function panelChoose(page, matcher) {
   const state = await until(page, (s) => s.world.cloud_page && s.world.cloud_page.focus >= 0 && s.world.cloud_page.buttons.some(matches), 'panel choice', 30000);
   const pageState = state.world.cloud_page;
   const target = pageState.buttons.findIndex(matches);
-  const steps = (target - pageState.focus + pageState.buttons.length) % pageState.buttons.length;
-  await press(page, 'ArrowDown', steps);
+  if (target > pageState.focus) await press(page, 'ArrowDown', target - pageState.focus);
+  else if (target < pageState.focus) await press(page, 'ArrowUp', pageState.focus - target);
   await press(page, 'Enter');
 }
 
@@ -134,6 +166,16 @@ async function latestOob(email) {
 
 function callbackLink(oob) {
   return `${ORIGIN}/play/callback.html?mode=signIn&oobCode=${encodeURIComponent(oob.oobCode)}&apiKey=demo-api-key&lang=en`;
+}
+
+async function sendAuthLinkViaEmulator(email) {
+  const r = await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=demo-api-key', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ requestType: 'EMAIL_SIGNIN', email, continueUrl: `${ORIGIN}/play/callback.html` }),
+  });
+  if (!r.ok) throw new Error('emulator sendOobCode failed: ' + r.status);
+  return latestOob(email);
 }
 
 async function sendLinkFromPanel(page, email) {
@@ -213,6 +255,7 @@ try {
   assert.equal(s.flags.seen_seafront, true);
   assert.equal(s.satchel.sea_glass, 3);
   assert.equal(s.cloud.signed_in, false, 'import does not sign in');
+  await waitGodotUserFile(a, '/userfs/godot/app_userdata/The Hollow Hotel/saves/slot1.json');
 
   // Reload back to title: guest progress lives in the normal device store.
   await a.reload();
@@ -274,6 +317,8 @@ try {
   await adminSetDay(user.uid, 5, 333);
   await panelChoose(a, (b) => b.startsWith('Use cloud save'));
   panel = await until(a, (x) => x.world.cloud_page?.status?.includes('changed again') && x.world.cloud_page.buttons.some((b) => b.startsWith('Use cloud save (Day 5)')), 're-read detects competing update');
+  const focusedAfterRefresh = panel.world.cloud_page.buttons[panel.world.cloud_page.focus];
+  assert.ok(focusedAfterRefresh && focusedAfterRefresh.startsWith('Use cloud save (Day 5)'), 'conflict refresh preserves focus on Use cloud save');
   await panelChoose(a, (b) => b.startsWith('Use cloud save (Day 5)'));
   s = await until(a, (x) => x.world.scene === 'title' && x.ui_open === 0 && x.cloud.phase === 'ready' && x.cloud.revision === 3, 'choosing cloud returns to title', 30000);
   await press(a, 'Enter');
@@ -406,6 +451,76 @@ try {
   await closePanel(c);
   await closePause(c);
   console.log('F/G: signed-in import confirmation and clean sign-out');
+
+  // H. Signing out and back into the same account must reattach the active Hotel run.
+  const beforeReattachDoc = await adminCloudDoc(user.uid);
+  const beforeReattachPayload = JSON.parse(beforeReattachDoc.payload);
+  const reattachRev = beforeReattachDoc.revision;
+  await press(c, 'Escape');
+  await openCloudFromPause(c);
+  await until(c, (x) => x.world.cloud_page?.state === 'guest', 'signed-out panel inside an active cloud run');
+  const oobR = await sendAuthLinkViaEmulator(email);
+  const callbackR = await ctxC.newPage();
+  await finishCallback(callbackR, oobR, email);
+  await callbackR.close();
+  await c.bringToFront();
+  s = await until(c, (x) => x.cloud.signed_in === true && x.cloud.lock_ok === true && x.cloud.phase === 'ready' && x.cloud.run_active === true, 'same-account sign-in reattaches active run', 60000);
+  await closePanel(c);
+  await closePause(c);
+  const posH = (await S(c)).world.player[0];
+  await c.keyboard.down('KeyD');
+  await sleep(350);
+  await c.keyboard.up('KeyD');
+  await until(c, (x) => x.world.scene === 'hotel' && x.world.player[0] > posH + 5, 'player moved after same-account reattach');
+  await press(c, 'Escape');
+  await dialogChoose(c, 'Quit to title');
+  const hOutcome = await until(c, (x) => x.world.dialog?.options?.includes('Save and quit') || x.world.dialog?.speaker === 'Cloud account changed', 'reattached cloud run can quit to title');
+  assert.notEqual(hOutcome.world.dialog?.speaker, 'Cloud account changed', 'reattached run must not open the account-changed escape dialog');
+  await dialogChoose(c, 'Save and quit');
+  s = await until(c, (x) => x.world.scene === 'title' && x.cloud.status === 'synced' && x.cloud.pending === false && x.cloud.revision > reattachRev, 'reattached run saves and quits', 30000);
+  const afterReattachDoc = JSON.parse((await adminCloudDoc(user.uid)).payload);
+  assert.notEqual(afterReattachDoc.location.x, beforeReattachPayload.location.x, 'same-account reattach persisted post-sign-in progress');
+  console.log('H: same-account sign-out/sign-in reattaches the active cloud run');
+
+  // I. Signing in during an active guest Hotel run and uploading must bind future saves to cloud.
+  await openCloudPanel(c);
+  await until(c, (x) => x.world.cloud_page?.buttons?.includes('Sign out'), 'title panel offers sign out');
+  await panelChoose(c, 'Sign out');
+  await until(c, (x) => x.cloud.signed_in === false && x.world.cloud_page?.state === 'guest', 'title sign-out returns to guest');
+  await closePanel(c);
+  await until(c, (x) => x.world.scene === 'title' && x.cloud.enabled && x.cloud.signed_in === false, 'signed-out title ready for guest import');
+  const guestChooser2 = c.waitForEvent('filechooser', { timeout: 15000 });
+  await titleChoose(c, 'Import Save File');
+  await (await guestChooser2).setFiles(FIXTURE);
+  s = await until(c, (x) => x.world.scene === 'hotel' && x.world.map === 'lobby' && x.day === 1 && x.cash === 100 && x.ui_open === 0 && x.world.dialog === undefined, 'guest Hotel run before upload', 60000);
+  await sleep(900);
+  await press(c, 'Escape');
+  await openCloudFromPause(c);
+  const oobI = await sendAuthLinkViaEmulator(email);
+  const callbackI = await ctxC.newPage();
+  await finishCallback(callbackI, oobI, email);
+  await callbackI.close();
+  await c.bringToFront();
+  await until(c, (x) => x.cloud.signed_in === true && x.cloud.lock_ok === true && x.cloud.phase === 'ready', 'guest run signed in for upload', 60000);
+  const beforeUploadRev = (await adminCloudDoc(user.uid)).revision;
+  await panelChoose(c, (b) => b.startsWith('Replace cloud save with this device') || b.startsWith("Upload this device's save"));
+  s = await until(c, (x) => x.cloud.status === 'synced' && x.cloud.pending === false && x.cloud.revision > beforeUploadRev, 'guest run upload acknowledged', 30000);
+  const uploadedDoc = JSON.parse((await adminCloudDoc(user.uid)).payload);
+  await closePanel(c);
+  await closePause(c);
+  const posI = (await S(c)).world.player[0];
+  await c.keyboard.down('KeyD');
+  await sleep(350);
+  await c.keyboard.up('KeyD');
+  await until(c, (x) => x.world.scene === 'hotel' && x.world.player[0] > posI + 5, 'player moved after guest upload');
+  await press(c, 'Escape');
+  await dialogChoose(c, 'Quit to title');
+  await until(c, (x) => x.world.dialog?.options?.includes('Save and quit'), 'guest upload run quit confirmation');
+  await dialogChoose(c, 'Save and quit');
+  s = await until(c, (x) => x.world.scene === 'title' && x.cloud.status === 'synced' && x.cloud.pending === false && x.cloud.revision > beforeUploadRev + 1, 'guest upload run saves later progress to cloud', 30000);
+  const afterUploadDoc = JSON.parse((await adminCloudDoc(user.uid)).payload);
+  assert.notEqual(afterUploadDoc.location.x, uploadedDoc.location.x, 'post-upload progress went to cloud after guest-run upload');
+  console.log('I: guest-run upload binds later cloud saves to the account');
 
   const benign = (e) => e.includes('WebGL') || e.includes('ERR_INTERNET_DISCONNECTED')
     || e.includes('Cross-Origin Request Blocked'); // Firefox reports aborted fetches this way during the deliberate offline step.

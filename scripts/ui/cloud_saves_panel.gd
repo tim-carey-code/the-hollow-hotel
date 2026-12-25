@@ -13,6 +13,8 @@ var _email_edit: LineEdit
 var _buttons_box: VBoxContainer
 var _buttons: Array[Button] = []
 var _labels: Array[String] = []
+var _keys: Array[String] = []
+var _refresh_count := 0
 var _confirm_signout := false
 var _released := false
 var _ui_released := false
@@ -82,24 +84,13 @@ func _ready() -> void:
 	v.add_child(hint)
 	CloudSaves.changed.connect(_refresh)
 	_refresh()
-	_focus_initial.call_deferred()
 
 func _focus_after_frame(control: Control) -> void:
 	await get_tree().process_frame
 	if is_inside_tree() and is_instance_valid(control) and control.is_inside_tree():
 		control.grab_focus()
 
-func _focus_initial() -> void:
-	await get_tree().process_frame
-	await get_tree().process_frame
-	if not is_inside_tree():
-		return
-	if not CloudSaves.is_signed_in() and _email_edit.visible and _email_edit.is_inside_tree():
-		_email_edit.grab_focus()
-	elif not _buttons.is_empty() and is_instance_valid(_buttons[0]) and _buttons[0].is_inside_tree():
-		_buttons[0].grab_focus()
-
-func _add_button(text: String, cb: Callable) -> void:
+func _add_button(text: String, cb: Callable, key: String = "") -> void:
 	var b := Button.new()
 	b.text = text
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -107,6 +98,7 @@ func _add_button(text: String, cb: Callable) -> void:
 	_buttons_box.add_child(b)
 	_buttons.append(b)
 	_labels.append(text)
+	_keys.append(key)
 	b.focus_entered.connect(_publish)
 
 func _refresh() -> void:
@@ -114,6 +106,12 @@ func _refresh() -> void:
 		return
 	var signed_in := CloudSaves.is_signed_in()
 	var was_email_focus := _email_edit.has_focus()
+	var prior_key := ""
+	var focused_owner := get_viewport().gui_get_focus_owner()
+	for i in _buttons.size():
+		if _buttons[i] == focused_owner and i < _keys.size():
+			prior_key = _keys[i]
+			break
 	_account_label.text = ("Signed in as " + CloudSaves.model.email) if signed_in else "Guest account"
 	_email_row.visible = not signed_in
 	_status_label.text = CloudSaves.status_text()
@@ -158,45 +156,89 @@ func _refresh() -> void:
 		old.queue_free()
 	_buttons.clear()
 	_labels.clear()
+	_keys.clear()
 	if not signed_in:
-		_add_button("Sending sign-in link…" if CloudSaves.sending_link else "Send sign-in link", _send_link)
+		_add_button("Sending sign-in link…" if CloudSaves.sending_link else "Send sign-in link", _send_link, "send_link")
 	else:
 		var phase := CloudSaves.model.phase
 		if CloudSaves.lock_denied:
-			_add_button("Try again", func() -> void: CloudSaves.retry())
+			_add_button("Try again", _retry_pressed, "retry")
 		elif phase == "conflict":
-			_add_button("Keep this device's save (Day %d)" % CloudSaves.local_day(), func() -> void: CloudSaves.resolve_keep_device())
+			_add_button("Keep this device's save (Day %d)" % CloudSaves.local_day(), _keep_device_pressed, "keep_device")
 			var remote_day := CloudSaves.conflict_cloud_day()
-			_add_button("Use cloud save (Day %d)" % remote_day if remote_day > 0 else "Use cloud save", func() -> void: CloudSaves.resolve_use_cloud())
+			_add_button("Use cloud save (Day %d)" % remote_day if remote_day > 0 else "Use cloud save", _use_cloud_pressed, "use_cloud")
 		elif phase == "blocked":
 			if CloudSaves.model.recovery_payload != "":
-				_add_button("Restore previous cloud save", func() -> void: CloudSaves.recover_previous())
+				_add_button("Restore previous cloud save", _recover_pressed, "recover")
 			if CloudSaves.model.cloud_payload != "":
-				_add_button("Export cloud data", _export_cloud)
-			_add_button("Try again", func() -> void: CloudSaves.retry())
+				_add_button("Export cloud data", _export_cloud, "export_cloud")
+			_add_button("Try again", _retry_pressed, "retry")
 		elif phase in ["empty", "ready"]:
 			if CloudSaves.model.pending_payload != "" and CloudSaves.model.phase == "ready":
-				_add_button("Sync now", func() -> void: CloudSaves.flush(true))
+				_add_button("Sync now", _sync_now_pressed, "sync_now")
 			if CloudSaves.has_guest_save_for_upload():
 				var verb := "Replace cloud save with this device's save" if CloudSaves.model.revision > 0 else "Upload this device's save"
-				_add_button("%s (Day %d)" % [verb, CloudSaves.guest_day()], func() -> void: CloudSaves.upload_guest_save())
+				_add_button("%s (Day %d)" % [verb, CloudSaves.guest_day()], _upload_pressed, "upload")
 		elif phase in ["offline", "needs_signin", "not_pilot", "error"]:
-			_add_button("Try again", func() -> void: CloudSaves.retry())
+			_add_button("Try again", _retry_pressed, "retry")
 		if CloudSaves.has_unsynced() and _confirm_signout:
-			_add_button("Sign out without syncing", func() -> void:
-				_confirm_signout = false
-				CloudSaves.sign_out(true))
-			_add_button("Cancel sign-out", func() -> void:
-				_confirm_signout = false
-				_refresh())
+			_add_button("Sign out without syncing", _discard_signout, "discard_signout")
+			_add_button("Cancel sign-out", _cancel_signout, "cancel_signout")
 		elif CloudSaves.is_signed_in():
-			_add_button("Sign out", _sign_out_pressed)
-	_add_button("Back", _close)
-	if was_email_focus and _email_row.visible:
-		_focus_after_frame(_email_edit)
+			_add_button("Sign out", _sign_out_pressed, "sign_out")
+	_add_button("Back", _close, "back")
+	_refresh_count += 1
+	var focus_control: Control = null
+	if _confirm_signout and _keys.has("cancel_signout"):
+		focus_control = _buttons[_keys.find("cancel_signout")]
+	elif was_email_focus and _email_row.visible:
+		focus_control = _email_edit
+	elif was_email_focus:
+		# Sign-in completed while the email field owned focus: move to the first action.
+		if not _buttons.is_empty():
+			focus_control = _buttons[0]
+	elif _refresh_count == 1:
+		if not signed_in and _email_row.visible:
+			focus_control = _email_edit
+		elif not _buttons.is_empty():
+			focus_control = _buttons[0]
+	elif prior_key == "sign_out" and _keys.has("upload"):
+		focus_control = _buttons[_keys.find("upload")]
+	elif prior_key != "" and _keys.has(prior_key):
+		focus_control = _buttons[_keys.find(prior_key)]
+	elif _keys.has("back"):
+		focus_control = _buttons[_keys.find("back")]
 	elif not _buttons.is_empty():
-		_focus_after_frame(_buttons[0])
+		focus_control = _buttons[0]
+	if focus_control != null:
+		_focus_after_frame(focus_control)
 	_publish()
+
+func _retry_pressed() -> void:
+	CloudSaves.retry()
+
+func _keep_device_pressed() -> void:
+	CloudSaves.resolve_keep_device()
+
+func _use_cloud_pressed() -> void:
+	CloudSaves.resolve_use_cloud()
+
+func _recover_pressed() -> void:
+	CloudSaves.recover_previous()
+
+func _sync_now_pressed() -> void:
+	CloudSaves.flush(true)
+
+func _upload_pressed() -> void:
+	CloudSaves.upload_guest_save()
+
+func _discard_signout() -> void:
+	_confirm_signout = false
+	CloudSaves.sign_out(true)
+
+func _cancel_signout() -> void:
+	_confirm_signout = false
+	_refresh()
 
 func _send_link() -> void:
 	CloudSaves.send_link(_email_edit.text)
