@@ -83,6 +83,8 @@ jobs:
       - run: npm ci
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium firefox webkit
+      - name: Ensure Mesa software WebGL for headless Firefox
+        run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dri libegl-mesa0
       - name: Resolve Playwright Chromium executable
         run: |
           echo "CHROMIUM_PATH=$(node -e "import('playwright').then(m => console.log(m.chromium.executablePath()))")" >> "$GITHUB_ENV"

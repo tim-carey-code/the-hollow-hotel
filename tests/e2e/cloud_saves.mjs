@@ -29,6 +29,7 @@ const launch = kind === 'chromium'
   : kind === 'firefox'
     ? { firefoxUserPrefs: {
       'webgl.force-enabled': true,
+      'webgl.enable-webgl2': true,
       'webgl.disabled': false,
       'gfx.webrender.software': true,
       'gfx.webrender.all': true,
