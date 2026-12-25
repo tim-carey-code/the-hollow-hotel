@@ -1,6 +1,6 @@
 // Sound in the real web build: measures the signal that reaches the speakers, not what the game thinks it plays.
 // Covers silence before input, the settings page from the title and the pause menu, reload, captions, scares,
-// the worst-case peak, the hidden tab, music memory and console errors. Plan: docs/AUDIO_PLAN.md section 10.
+// the worst-case peak, the hidden tab, quit-to-title ambience, music memory and console errors. Plan: docs/AUDIO_PLAN.md section 10.
 import { chromium } from 'playwright';
 import http from 'http'; import fs from 'fs'; import path from 'path'; import assert from 'assert';
 const root = path.resolve(process.env.HH_WEB_ROOT || 'build/web-test');
@@ -153,9 +153,59 @@ assert.equal(await peak(1500, () => cmd('sfx:mirror_sting')), -Infinity, 'Sound 
 await set('sound', 'KeyE');
 console.log(`F: night plays at ${playing.toFixed(1)} dBFS peak; hidden tab and mute are silent`);
 
-// ---- G. music memory: only the requested cue(s) are retained after the crossfade.
 const pending = { haunt_tonight: false, hauntings: { piano: { stage: 'none', tonight: true, choice: '' } } };
 const quiet = { haunt_tonight: false, hauntings: {} };
+
+// ---- G. the title keeps the music cue but drops map ambience and the unease layer.
+const quitToTitle = async () => {
+  await until(x => x.ui_open === 0, 'free to quit');
+  await press('Escape');
+  await until(x => x.world.dialog?.options?.includes('Resume'), 'pause menu');
+  await press('ArrowUp');
+  await until(x => x.world.dialog?.options?.[x.world.dialog.focus] === 'Quit to title', 'Quit to title focused');
+  await press('KeyE');
+  await until(x => x.world.dialog?.options?.includes('Save and quit'), 'quit confirmation');
+  await press('ArrowUp');
+  await until(x => x.world.dialog?.options?.[x.world.dialog.focus] === 'Save and quit', 'Save and quit focused');
+  await press('KeyE');
+  await until(x => x.world?.title?.focus >= 0 && x.world.title.options?.[x.world.title.focus] === 'Continue', 'title after quit', 20000);
+};
+await set('music', 'KeyA', 20);
+assert.equal((await S()).world.prefs.music, 0, 'music muted to hear only room ambience');
+await load({ minute: 1300, ...quiet, location: { map: 'owner', x: 320, y: 280 } });
+const room = await S();
+assert.equal(room.world.music, 'night_base', 'owner at night has night_base');
+assert.equal(room.world.unease, false, 'owner is a safe room');
+const roomPeak = await peak(2000);
+assert(roomPeak > -60, 'owner fire is audible: ' + roomPeak);
+assert(room.world.beds && room.world.beds.fire > 0 && room.world.beds.rain > 0,
+  'owner reports its fire and rain beds: ' + JSON.stringify(room.world.beds));
+await quitToTitle();
+await sleep(1500);
+assert.equal(await peak(1500), -Infinity, 'fire and rain do not follow to the title');
+let t = await S();
+assert.deepEqual(t.world.beds, {}, 'the title clears every room bed');
+assert.equal(t.world.music, 'night_base', 'music persists on the title');
+assert.equal(t.world.unease, false, 'unease does not persist on the title');
+await press('KeyE');
+await until(x => !x.world?.title && x.world.map === 'owner' && x.world.beds?.fire > 0,
+  'Continue returns to the owner quarters with its beds', 20000);
+await sleep(1200);
+assert(await peak(1500) > -60, 'the owner fire returns after Continue');
+const back = await S();
+assert(back.world.beds.fire > 0 && back.world.beds.rain > 0,
+  'Continue restores the fire and rain beds: ' + JSON.stringify(back.world.beds));
+await load({ minute: 1300, ...pending, flags: { ...night.flags, seen_hall: true }, location: { map: 'hall', x: 320, y: 280 } });
+await until(x => x.world.map === 'hall' && x.world.music === 'night_base' && x.world.unease === true,
+  'the hall with a pending haunting plays the unease layer', 10000);
+await quitToTitle();
+await sleep(300);
+t = await S();
+assert.equal(t.world.unease, false, 'unease stops when the hall quits to the title');
+assert.equal(t.world.music, 'night_base', 'night music keeps playing after leaving the hall');
+console.log('G: the title fades room ambience, stops unease and keeps the music');
+
+// ---- H. music memory: only the requested cue(s) are retained after the crossfade.
 for (const [map, minute, haunt, music, unease] of [
   ['hall', 600, pending, 'hotel_day', false],
   ['hall', 1300, pending, 'night_base', true],
@@ -173,7 +223,7 @@ for (const [map, minute, haunt, music, unease] of [
   const long = held.filter(x => x.seconds > 20);
   assert.equal(long.length, unease ? 2 : 1, `${map}: only playing cues stay in memory: ${JSON.stringify(long)}`);
   assert(total < 96e6, `${map}: under the 96 MB decoded budget`);
-  console.log(`G: ${map} at ${minute}, ${long.length} music track(s) held, ${(total / 1e6).toFixed(0)} MB decoded`);
+  console.log(`H: ${map} at ${minute}, ${long.length} music track(s) held, ${(total / 1e6).toFixed(0)} MB decoded`);
 }
 
 assert.deepEqual(errors, [], 'no browser errors');
