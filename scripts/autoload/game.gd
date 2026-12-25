@@ -47,15 +47,14 @@ func _on_visibility_changed(visible: bool) -> void:
 	clock_focus_revision += 1
 
 func _ensure_actions() -> void:
-	var actions := [["ledger", KEY_J], ["requests", KEY_R]]
-	if e2e:
-		actions.append(["advance", KEY_TAB])
-	for pair: Array in actions:
-		if not InputMap.has_action(pair[0]):
-			InputMap.add_action(pair[0])
-			var ev := InputEventKey.new()
-			ev.physical_keycode = pair[1]
-			InputMap.action_add_event(pair[0], ev)
+	# "ledger" and "requests" are defined in project.godot [input] so they ship with
+	# gamepad bindings too (the Steam Deck build). Only the E2E-only action is
+	# registered here; --script test runs never load autoloads.
+	if e2e and not InputMap.has_action("advance"):
+		InputMap.add_action("advance")
+		var ev := InputEventKey.new()
+		ev.physical_keycode = KEY_TAB
+		InputMap.action_add_event("advance", ev)
 
 func busy() -> bool:
 	return ui_open > 0
