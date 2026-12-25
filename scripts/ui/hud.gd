@@ -14,7 +14,10 @@ var _prompt: Label
 var _toast: Label
 var _toast_time := 0.0
 var _requests: Button
+var _ledger_btn: Button
+var _menu_btn: Button
 var _carry: Label
+var _label_device := Glyphs.KEYBOARD   # relabel the shortcut buttons when the input device changes
 var board: RequestBoard
 var board_open := false
 
@@ -47,16 +50,20 @@ func _ready() -> void:
 	_top.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	bar.add_child(_top)
 	_requests = Button.new()
-	_requests.text = "Requests 0 (R)"
+	_requests.text = "Requests 0 (%s)" % Glyphs.label(&"requests")
 	_requests.focus_mode = Control.FOCUS_NONE
 	_requests.pressed.connect(func() -> void: requests_pressed.emit())
 	bar.add_child(_requests)
-	for pair: Array in [["Ledger (J)", ledger_pressed], ["Menu (Esc)", menu_pressed]]:
-		var b := Button.new()
-		b.text = pair[0]
-		b.focus_mode = Control.FOCUS_NONE
-		b.pressed.connect(func() -> void: (pair[1] as Signal).emit())
-		bar.add_child(b)
+	_ledger_btn = Button.new()
+	_ledger_btn.text = "Ledger (%s)" % Glyphs.label(&"ledger")
+	_ledger_btn.focus_mode = Control.FOCUS_NONE
+	_ledger_btn.pressed.connect(func() -> void: ledger_pressed.emit())
+	bar.add_child(_ledger_btn)
+	_menu_btn = Button.new()
+	_menu_btn.text = "Menu (%s)" % Glyphs.label(&"cancel")
+	_menu_btn.focus_mode = Control.FOCUS_NONE
+	_menu_btn.pressed.connect(func() -> void: menu_pressed.emit())
+	bar.add_child(_menu_btn)
 	_bottom = Label.new()
 	_bottom.position = Vector2(8, 338)
 	_bottom.size = Vector2(624, 18)
@@ -102,7 +109,7 @@ func update_view(map_title: String, prompt: String) -> void:
 	_top.text = "Day %d   Coins: %d   [%s]" % [s.day, s.cash, map_title]
 	_bottom.text = "Next: " + s.objective()
 	_prompt.text = prompt
-	_requests.text = "Requests %d (R)" % Requests.open_count(s)
+	_requests.text = "Requests %d (%s)" % [Requests.open_count(s), Glyphs.label(&"requests")]
 	board.visible = board_open and not Game.busy()
 	if not board.visible and board.has_focus():
 		board.release_focus()
@@ -141,6 +148,12 @@ func layout_debug() -> Dictionary:
 		"requests": [r.position.x, r.position.y, r.size.x, r.size.y]}
 
 func _process(delta: float) -> void:
+	if _label_device != Glyphs.last_device:
+		# The player switched keyboard <-> gamepad: swap the shortcut labels live.
+		_label_device = Glyphs.last_device
+		_ledger_btn.text = "Ledger (%s)" % Glyphs.label(&"ledger")
+		_menu_btn.text = "Menu (%s)" % Glyphs.label(&"cancel")
+		_requests.text = "Requests %d (%s)" % [Requests.open_count(Game.state), Glyphs.label(&"requests")]
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		if _toast_time <= 0.0:

@@ -451,7 +451,7 @@ func _physics_process(_delta: float) -> void:
 	var title := Maps.title(map_id)
 	if map_id in ["harbour", "seafront"]:
 		title += " | Tide: " + Shore.hud_label(Game.state.day, Game.state.minute)
-	hud.update_view(title, "" if not showing else "[E] " + String(nearest["label"]))
+	hud.update_view(title, "" if not showing else "[%s] %s" % [Glyphs.label(&"interact"), String(nearest["label"])])
 	hint.visible = showing
 	if showing:
 		hint.text = String(nearest["label"])

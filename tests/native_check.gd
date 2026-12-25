@@ -30,6 +30,7 @@ func _initialize() -> void:
 	if started:
 		await _check_maps()
 		await _check_fps_and_walk()
+		await _check_gamepad()
 	await _check_audio()
 	print("Results: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
@@ -211,6 +212,57 @@ func _check_fps_and_walk() -> void:
 	check(p_mid.distance_to(p0) >= 4.0, "holding move_right moves the player %.1f px" % p_mid.distance_to(p0))
 	check(fps >= 20.0, "real GPU renders %.1f fps (%.2f ms/frame, %d frames in %.2f s)" % [fps, 1000.0 / fps, frames, elapsed])
 	await create_timer(0.3).timeout
+
+# ---------- gamepad (Steam Deck bindings) ----------
+
+func _pad_motion(axis: int, value: float) -> void:
+	var ev := InputEventJoypadMotion.new()
+	ev.axis = axis
+	ev.axis_value = value
+	Input.parse_input_event(ev)
+
+func _pad_button(index: int) -> void:
+	for pressed: bool in [true, false]:
+		var ev := InputEventJoypadButton.new()
+		ev.button_index = index
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+		await process_frame
+		await process_frame
+
+func _check_gamepad() -> void:
+	print("-- gamepad (Steam Deck bindings)")
+	var hud: CanvasLayer = current_scene.get("hud")
+	# Left stick through the real input path: InputEventJoypadMotion -> InputMap -> get_vector.
+	var start: Array = game.get("debug_world").get("player", [0.0, 0.0])
+	var p0 := Vector2(float(start[0]), float(start[1]))
+	_pad_motion(0, 1.0)
+	var t0 := Time.get_ticks_usec()
+	var p_mid := p0
+	var sampled := false
+	while Time.get_ticks_usec() - t0 < 800_000:
+		await process_frame
+		if not sampled and Time.get_ticks_usec() - t0 >= 400_000:
+			sampled = true
+			var mid: Array = game.get("debug_world").get("player", [0.0, 0.0])
+			p_mid = Vector2(float(mid[0]), float(mid[1]))
+	_pad_motion(0, 0.0)
+	check(p_mid.distance_to(p0) >= 4.0, "left stick right moves the player %.1f px" % p_mid.distance_to(p0))
+	# Pad input flips the prompt glyphs and relabels the HUD without a restart.
+	check(Glyphs.using_pad(), "a pad event switches prompt glyphs to gamepad")
+	var relabeled := await _until(func() -> bool: return str(hud.call("requests_label")).ends_with("(L1)"), 2.0)
+	check(relabeled, "requests label shows the pad binding (%s)" % str(hud.call("requests_label")))
+	# L1 opens the request board, B closes it — a full pad-only loop through _unhandled_input.
+	_pad_button(9)   # JOY_BUTTON_LEFT_SHOULDER -> requests
+	await _frames(3)
+	check(bool(game.get("debug_world").get("board_open", false)), "L1 opens the request board")
+	_pad_button(1)   # JOY_BUTTON_B -> cancel
+	await _frames(3)
+	check(not bool(game.get("debug_world").get("board_open", true)), "B closes the request board")
+	# A key event returns the labels to keyboard.
+	await _tap(KEY_F1)
+	var back := await _until(func() -> bool: return str(hud.call("requests_label")).ends_with("(R)"), 2.0)
+	check(back, "a key event returns labels to keyboard (%s)" % str(hud.call("requests_label")))
 
 # ---------- audio ----------
 

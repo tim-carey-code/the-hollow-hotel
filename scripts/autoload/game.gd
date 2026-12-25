@@ -46,6 +46,10 @@ func _on_visibility_changed(visible: bool) -> void:
 		Audio.set_hidden(not visible)
 	clock_focus_revision += 1
 
+func _input(event: InputEvent) -> void:
+	# Prompt glyphs follow the last device used (Steam Deck: pad vs keyboard labels).
+	Glyphs.note_device(event)
+
 func _ensure_actions() -> void:
 	# "ledger" and "requests" are defined in project.godot [input] so they ship with
 	# gamepad bindings too (the Steam Deck build). Only the E2E-only action is

@@ -8,7 +8,7 @@ func _initialize() -> void:
 	var clock_tests: Array[String] = ["test_clock_phase_from_minute", "test_clock_event_once",
 		"test_clock_jump_in_order", "test_clock_reload_no_refire", "test_clock_paused", "test_doze_off_no_loss",
 		"test_rest_same_as_wait", "test_daily_limits_hold", "test_migration_v3_v4", "test_economy_soak"]
-	for t: String in ["test_economy", "test_pay_once", "test_clues_once", "test_haunting_flow", "test_reload_no_duplicates",
+	for t: String in ["test_input_glyphs", "test_economy", "test_pay_once", "test_clues_once", "test_haunting_flow", "test_reload_no_duplicates",
 			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops", "test_dialogue_graph", "test_vivienne_cadence", "test_calendar_seasons", "test_festival_days", "test_candidate_defs_valid", "test_porter_after_refactor", "test_migration_v2_v3", "test_visit_collision", "test_season_end_pull", "test_seasonal_date_once", "test_wing_restore_once", "test_piano_parts", "test_piano_memory_once", "test_ballroom_event_once_per_day", "test_adrian_intro_and_cadence", "test_adrian_routes", "test_letter_delivery_once", "test_commit_gate", "test_commit_not_yet_and_as_we_are", "test_commit_flow_marriage", "test_commit_exclusive", "test_commit_reload", "test_commit_gate_friend_never", "test_ceremony_reschedule", "test_review_not_romance_adrian", "test_stars_never_affinity", "test_staff_rules", "test_concierge_holds_candidates", "test_second_arrival", "test_spirit_choice", "test_endgame_gate", "test_endgame_flow", "test_actions_vocabulary", "test_content_contract", "test_maps_build", "test_spirits_have_art", "test_portraits_have_art", "test_full_game_loop"]:
 		run_test(t)
 	for t: String in ["test_haunt_miss_keeps_progress", "test_haunt_resume_walked", "test_haunt_late_warning", "test_haunt_objective_tonight",
@@ -326,6 +326,30 @@ func test_full_arc() -> bool:
 	g.sleep()
 	eq(g.day, 4, "three days played, continues")
 	eq(g.memory_stage, "resolved", "story state persists")
+	return true
+
+func test_input_glyphs() -> bool:
+	## Glyphs (Steam Deck work): device-aware prompt labels. Keyboard labels must stay
+	## byte-identical to the pre-gamepad strings (e2e ui_audit asserts "Requests 0 (R)").
+	Glyphs.last_device = Glyphs.KEYBOARD
+	eq(Glyphs.label(&"interact"), "E", "keyboard interact glyph is E")
+	eq(Glyphs.label(&"cancel"), "Esc", "keyboard cancel glyph is Esc")
+	eq(Glyphs.label(&"ledger"), "J", "keyboard ledger glyph is J")
+	eq(Glyphs.label(&"requests"), "R", "keyboard requests glyph is R")
+	eq(Glyphs.label(&"scroll"), "W/S or mouse wheel", "keyboard scroll hint text")
+	Glyphs.last_device = Glyphs.GAMEPAD
+	eq(Glyphs.label(&"interact"), "A", "pad interact glyph is A")
+	eq(Glyphs.label(&"cancel"), "B", "pad cancel glyph is B")
+	eq(Glyphs.label(&"ledger"), "R1", "pad ledger glyph is R1")
+	eq(Glyphs.label(&"requests"), "L1", "pad requests glyph is L1")
+	eq(Glyphs.label(&"scroll"), "stick or D-pad", "pad scroll hint text")
+	var pad := InputEventJoypadMotion.new()
+	Glyphs.note_device(pad)
+	eq(Glyphs.last_device, Glyphs.GAMEPAD, "joypad motion switches labels to pad")
+	var key := InputEventKey.new()
+	Glyphs.note_device(key)
+	eq(Glyphs.last_device, Glyphs.KEYBOARD, "key event switches labels back to keyboard")
+	Glyphs.last_device = Glyphs.KEYBOARD
 	return true
 
 func test_settings_and_ledger() -> bool:
