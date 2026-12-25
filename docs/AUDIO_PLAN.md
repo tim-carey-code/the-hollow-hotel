@@ -127,6 +127,7 @@ Weather follows the season: rain in autumn, wind and snow hush in winter, birds 
 ### Silence on purpose
 
 - The Porter's corridor stays silent. Lamps gutter and pop one by one, with no musical chord.
+- The title screen keeps the current music cue but fades out room ambience and the night unease layer; starting a game restores its map's beds.
 - Half a second of quiet before and after the mirror scare.
 - The waltz stops mid-bar at midnight, then one low note answers from the floor.
 - Hotel sound fades out on the Undercroft stair, so the tide arrives alone.
@@ -465,7 +466,7 @@ Later phases: Phase 8 adds a native limiter. Phase 9 needs a smaller memory budg
 |---|---|
 | `tests/check_audio.gd`, in `tests/run_all.sh` | Every referenced sound exists. Every sound has a caption or a reason. Every haunting with a `night_cue` has `cue_sound` and `cue_caption`. Buses exist, scares are never dropped, bad settings are repaired |
 | `tools/validate_audio.py`, in `tests/run_all.sh` | Format, loudness, true peak, clean endings, loop seams, share of midrange, budgets, a row in `assets/ASSETS.md` |
-| `tests/e2e/audio.mjs` | Silence before the first key press, mute, sliders, captions for each cue, worst-case peak, hidden tab, memory, console errors |
+| `tests/e2e/audio.mjs` | Silence before the first key press, mute, sliders, captions for each cue, worst-case peak, hidden tab, quit-to-title ambience, memory, console errors |
 | Existing e2e scripts | Update any that expect a single caption |
 
 QA's working prototypes are in `build/audio_lab/qa/`.

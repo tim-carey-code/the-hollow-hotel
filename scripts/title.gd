@@ -5,6 +5,7 @@ var _loud: Button
 var _message: Label
 
 func _ready() -> void:
+	Audio.enter_title()
 	theme = UiTheme.make()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()

@@ -43,6 +43,7 @@ var _quiet_until := -100.0
 var _cue_next := -100.0
 var _last_story := -100.0
 var _clock_running := true
+var _at_title := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -159,7 +160,7 @@ func _unease_file() -> String:
 
 func _sync_unease() -> void:
 	## Layer only over the night base, not a waltz or a scene's silence.
-	var on := _music_name == "night_base" and _fading_music == null and not _scene and SoundRules.unease_on(_music_map, Game.state) and _music_ready("night_unease")
+	var on := _music_name == "night_base" and _fading_music == null and not _scene and not _at_title and SoundRules.unease_on(_music_map, Game.state) and _music_ready("night_unease")
 	if not on:
 		if _unease != null:
 			# Safe rooms must never play the layer, not even during a fade-out.
@@ -288,6 +289,23 @@ func _duck(secs: float) -> void:
 	_duck_tween.tween_method(set_v, 0.4, 1.0, 1.0)
 
 # ---------- ambience ----------
+
+func enter_title() -> void:
+	## The title keeps the current music cue, but the hotel's rooms and night unease stay in the game.
+	_at_title = true
+	_set_beds({})
+	_sync_unease()
+
+func enter_game() -> void:
+	_at_title = false
+
+func bed_targets() -> Dictionary:
+	var out := {}
+	for id: String in _beds:
+		var target := float(_beds[id].get_meta("target", 0.0))
+		if target > 0.0:
+			out[id] = target
+	return out
 
 func ambience_for(map: String) -> void:
 	_set_beds(SoundRules.map_beds(map, Game.state, catalog))

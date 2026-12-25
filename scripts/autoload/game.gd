@@ -135,5 +135,6 @@ func _process(delta: float) -> void:
 	debug_world["prefs"] = Prefs.data
 	debug_world["music"] = Audio.music_name()
 	debug_world["unease"] = Audio.unease_active()
+	debug_world["beds"] = Audio.bed_targets()
 	d["world"] = debug_world
 	Platform.publish_debug(d)
