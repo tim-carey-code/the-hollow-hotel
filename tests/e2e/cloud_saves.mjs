@@ -532,7 +532,8 @@ try {
   console.log('I: guest-run upload binds later cloud saves to the account');
 
   const benign = (e) => e.includes('WebGL') || e.includes('ERR_INTERNET_DISCONNECTED')
-    || e.includes('Cross-Origin Request Blocked'); // Firefox reports aborted fetches this way during the deliberate offline step.
+    || e.includes('Cross-Origin Request Blocked') // Firefox reports aborted fetches this way during the deliberate offline step.
+    || e.includes('InvalidStateError: Navigated away from page'); // Firefox aborts an in-flight IndexedDB/Firebase operation during intentional page navigation.
   assert.deepEqual(errorsA.filter((e) => !benign(e)), [], 'no browser errors in original device');
   assert.deepEqual(errorsC.filter((e) => !benign(e)), [], 'no browser errors in fresh device');
   console.log(`cloud_saves: all OK (${kind})`);
