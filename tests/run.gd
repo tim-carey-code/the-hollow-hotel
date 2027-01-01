@@ -9,7 +9,7 @@ func _initialize() -> void:
 		"test_clock_jump_in_order", "test_clock_reload_no_refire", "test_clock_paused", "test_doze_off_no_loss",
 		"test_rest_same_as_wait", "test_daily_limits_hold", "test_migration_v3_v4", "test_economy_soak"]
 	for t: String in ["test_input_glyphs", "test_economy", "test_pay_once", "test_clues_once", "test_haunting_flow", "test_reload_no_duplicates",
-			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops", "test_dialogue_graph", "test_vivienne_cadence", "test_calendar_seasons", "test_festival_days", "test_candidate_defs_valid", "test_porter_after_refactor", "test_migration_v2_v3", "test_visit_collision", "test_season_end_pull", "test_seasonal_date_once", "test_wing_restore_once", "test_piano_parts", "test_piano_memory_once", "test_ballroom_event_once_per_day", "test_adrian_intro_and_cadence", "test_adrian_routes", "test_letter_delivery_once", "test_commit_gate", "test_commit_not_yet_and_as_we_are", "test_commit_flow_marriage", "test_commit_exclusive", "test_commit_reload", "test_commit_gate_friend_never", "test_ceremony_reschedule", "test_review_not_romance_adrian", "test_stars_never_affinity", "test_staff_rules", "test_concierge_holds_candidates", "test_second_arrival", "test_second_arrival_regulars", "test_spirit_choice", "test_endgame_gate", "test_endgame_flow", "test_actions_vocabulary", "test_content_contract", "test_maps_build", "test_spawn_from", "test_spirits_have_art", "test_portraits_have_art", "test_full_game_loop"]:
+			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops", "test_dialogue_graph", "test_vivienne_cadence", "test_calendar_seasons", "test_festival_days", "test_market_days", "test_market_trade", "test_candidate_defs_valid", "test_porter_after_refactor", "test_migration_v2_v3", "test_visit_collision", "test_season_end_pull", "test_seasonal_date_once", "test_wing_restore_once", "test_piano_parts", "test_piano_memory_once", "test_ballroom_event_once_per_day", "test_adrian_intro_and_cadence", "test_adrian_routes", "test_letter_delivery_once", "test_commit_gate", "test_commit_not_yet_and_as_we_are", "test_commit_flow_marriage", "test_commit_exclusive", "test_commit_reload", "test_commit_gate_friend_never", "test_ceremony_reschedule", "test_review_not_romance_adrian", "test_stars_never_affinity", "test_staff_rules", "test_concierge_holds_candidates", "test_second_arrival", "test_second_arrival_regulars", "test_spirit_choice", "test_endgame_gate", "test_endgame_flow", "test_actions_vocabulary", "test_content_contract", "test_maps_build", "test_spawn_from", "test_spirits_have_art", "test_portraits_have_art", "test_full_game_loop"]:
 		run_test(t)
 	for t: String in ["test_haunt_miss_keeps_progress", "test_haunt_resume_walked", "test_haunt_late_warning", "test_haunt_objective_tonight",
 			"test_room_103_occupied_waits", "test_concierge_skips_103", "test_sleep_reports_missed"]:
@@ -686,6 +686,124 @@ func test_festival_days() -> bool:
 	eq(Calendar.festival(56 + 7), "reopening", "spring reopening")
 	eq(Calendar.festival(84 + 15), "summer_visitors", "summer visitors")
 	return true
+
+## Market Day: every seventh day of a season (days 5, 12, 19, 26), chosen so it never
+## lands on the Lantern Festival, the Long Night or the Spring Reopening.
+func test_market_days() -> bool:
+	eq(Calendar.is_market_day(5), true, "autumn 5 is a market day")
+	eq(Calendar.is_market_day(4), false, "autumn 4 is not")
+	eq(Calendar.is_market_day(12), true, "autumn 12")
+	eq(Calendar.is_market_day(19), true, "autumn 19")
+	eq(Calendar.is_market_day(26), true, "autumn 26")
+	eq(Calendar.is_market_day(27), false, "autumn 27 is not")
+	eq(Calendar.is_market_day(28 + 5), true, "winter 5 is the next market day")
+	eq(Calendar.is_market_day(56 + 5), true, "spring 5 (day 61) is a market day")
+	eq(Calendar.is_market_day(56 + 7), false, "the spring reopening flea market (spring 7) is its own day")
+	var clash: Array = []
+	for d in range(1, 113):
+		if Calendar.is_market_day(d) and not (Calendar.festival(d) in ["", "summer_visitors"]):
+			clash.append(d)
+	eq(clash, [], "market days never land on the lantern, long night or reopening festivals")
+	var count := 0
+	for d in range(1, 29):
+		if Calendar.is_market_day(d):
+			count += 1
+	eq(count, 4, "four market days in a season")
+	return true
+
+## The market's trade rules: better find prices than Nell, a rotating half-price deal,
+## one line of gossip and one shift at the hotel's stall a market day (once-guards in flags).
+func test_market_trade() -> bool:
+	var g := fresh()
+	g.day = 5
+	g.minute = Balance.SHOP_OPEN + 30
+	eq(Market.is_open(g), true, "the market opens at 09:00 on a market day")
+	g.minute = Balance.SHOP_OPEN - 30
+	eq(Market.is_open(g), false, "closed before 09:00")
+	g.minute = Balance.SHOP_CLOSE
+	eq(Market.is_open(g), false, "closed at shop close")
+	g.day = 6
+	g.minute = Balance.SHOP_OPEN + 30
+	eq(Market.is_open(g), false, "no market on an ordinary day")
+	# Finds fetch twice Nell's price.
+	g.day = 5
+	g.minute = Balance.SHOP_OPEN + 30
+	g.satchel = {"sea_glass": 1, "driftwood": 1}
+	eq(Market.find_price("sea_glass") > Shore.find_value("sea_glass"), true, "the market pays more than Nell")
+	var c := g.cash
+	var r := Market.sell_find(g, "sea_glass")
+	eq(r.get("ok", false), true, "selling a find at the market works")
+	eq(g.cash, c + Market.find_price("sea_glass"), "the market price is paid")
+	eq(int(g.satchel.get("sea_glass", 0)), 0, "the find leaves the satchel")
+	eq(Market.sell_find(g, "sea_glass").get("ok", false), false, "cannot sell what you don't have")
+	g.day = 6
+	eq(Market.sell_find(g, "driftwood").get("ok", false), false, "no sales when the market is shut")
+	# Deal of the day: deterministic, from the antique shop stock, about half price.
+	g.day = 5
+	var deal := Market.deal_item(g)
+	eq(deal != "", true, "there is a deal of the day")
+	eq(Content.data()["shop"]["antique"].has(deal), true, "the deal comes from the antique shop stock: " + deal)
+	eq(Market.deal_item(g), deal, "the deal is stable through the day")
+	var cost: int = int(Content.data()["shop"]["antique"][deal])
+	eq(Market.deal_price(deal) * 2 <= cost + 1, true, "the deal is about half price")
+	eq(Market.deal_price(deal) > 0, true, "the deal costs something")
+	var other := fresh()
+	other.day = 6
+	eq(Market.deal_item(other) != deal, true, "the deal rotates from day to day")
+	var is_furniture: bool = Content.data()["furniture"].has(deal)
+	g.cash = 200
+	var before_owned := g.owned_furniture.duplicate()
+	var br := Market.buy_deal(g)
+	eq(br.get("ok", false), true, "buying the deal works: " + String(br.get("msg", "")))
+	eq(g.cash, 200 - Market.deal_price(deal), "the deal costs its discounted price")
+	if is_furniture:
+		eq(g.owned_furniture.has(deal), true, "the furniture deal joins the owned list")
+	else:
+		eq(g.carrying, deal, "the item deal goes into your hands")
+	eq(g.owned_furniture.size() >= before_owned.size(), true, "owned list is sane")
+	eq(Market.buy_deal(g).get("ok", false), false, "the deal can be bought once")
+	# Gossip once per market day; the hotel's stall pays a wage once a market day.
+	var gl := Market.gossip(g)
+	eq(gl != "", true, "a market day has a line of gossip")
+	eq(Market.gossip(g), "", "the gossip is told once a day")
+	g.cash = 100
+	var mr := Market.man_stall(g)
+	eq(mr.get("ok", false), true, "manning the hotel stall works")
+	eq(g.cash, 100 + Balance.MARKET_STALL_PAY, "the stall pays its wage")
+	eq(Market.man_stall(g).get("ok", false), false, "the stall is manned once a day")
+	var n := fresh()
+	n.day = 12
+	n.minute = Balance.SHOP_OPEN + 30
+	eq(Market.man_stall(n).get("ok", false), true, "a new market day can be manned again")
+	eq(Market.gossip(n) != gl, true, "the gossip moves on the next market day")
+	# The square has stalls and vendors only while the market is open.
+	var t := fresh()
+	t.day = 6
+	t.minute = Balance.SHOP_OPEN + 30
+	eq(_market_props(t) == 0, true, "no stalls on an ordinary day")
+	t.day = 5
+	eq(_market_props(t) >= 3, true, "stalls stand on a market day")
+	t.minute = Balance.SHOP_OPEN - 30
+	eq(_market_props(t) == 0, true, "stalls are gone before opening")
+	# Waking on a market day says so.
+	var w := fresh()
+	w.day = 4
+	var sr := w.sleep()
+	eq(sr.get("ok", false), true, "sleep advances the day")
+	eq(w.day, 5, "day 5 begins")
+	eq(String(sr.get("msg", "")).contains("market in the square"), true, "the day-start notes the market: " + String(sr.get("msg", "")))
+	var w2 := fresh()
+	w2.day = 5
+	w2.sleep()
+	eq(w2.day, 6, "day 6 begins")
+	return true
+
+func _market_props(s: GameState) -> int:
+	var n := 0
+	for p: Dictionary in Maps.props("town", s):
+		if String(p["id"]).begins_with("market_"):
+			n += 1
+	return n
 
 func test_candidate_defs_valid() -> bool:
 	for id: String in Rel.ids():

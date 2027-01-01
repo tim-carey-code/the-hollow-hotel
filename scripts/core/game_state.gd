@@ -390,7 +390,10 @@ func sleep(wake_message: String = "") -> Dictionary:
 	cash += Endgame.nightly_perk(self)
 	day += 1
 	_start_day()
-	return _ok("Day %d begins." % day if wake_message.is_empty() else wake_message, {"settled": settled, "wages": wages, "missed": missed, "scenes": GuestStory.owed_scenes(self)})
+	var msg := "Day %d begins." % day if wake_message.is_empty() else wake_message
+	if Calendar.is_market_day(day):
+		msg += " Today: market in the square."
+	return _ok(msg, {"settled": settled, "wages": wages, "missed": missed, "scenes": GuestStory.owed_scenes(self)})
 
 # ---------- guests and rooms ----------
 

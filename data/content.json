@@ -1357,5 +1357,15 @@
    "Sea glass sells on the mainland. Green's common, blue's nice, and if you ever find red, you bring it straight to me.",
    "Somebody's been leaving a lamp lit in the cave under the cliff. Nobody owns up to it, and nobody goes to look."
   ]
+ },
+ "market": {
+  "gossip": [
+   "Maud Teller has brought her jams up from the valley. She says the ferry has been busier than she has ever seen it.",
+   "Otis Fen sells mismatched china and swears every piece came out of the Hollow. Nobody has asked which room.",
+   "The stall keepers say the square used to fill on market day, right up until the hotel shut its doors.",
+   "A woman at the cheese stall says she saw a light in the Hollow's attic last night. Her husband says it was the lighthouse.",
+   "Otis Fen says the best bargains go before the boat comes in, when only the early risers are about.",
+   "Maud Teller is selling honey from the valley. She says it tastes different every year, and nobody knows why."
+  ]
  }
 }

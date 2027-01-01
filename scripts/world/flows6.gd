@@ -178,3 +178,73 @@ func satchel() -> void:
 
 static func _sentence(text: String) -> String:
 	return text.left(1).to_upper() + text.substr(1)
+
+# ---------- Market Day (town square) ----------
+
+## Maud Teller's stall buys beachcombing finds at the market price.
+func market_sell() -> void:
+	if not Market.is_open(s()):
+		await h._say("The stall is shuttered. The market stands from 09:00 on market days only.")
+		return
+	await _market_sell_shop()
+
+func _market_sell_shop() -> void:
+	while true:
+		var opts: Array[String] = []
+		var items: Array[String] = []
+		var st := s()
+		for item: String in st.satchel:
+			if int(st.satchel[item]) > 0:
+				opts.append("Sell %s (%d coins, you have %d)" % [_sentence(Shore.find_name(item)), Market.find_price(item), int(st.satchel[item])])
+				items.append(item)
+		if opts.is_empty():
+			await h._say("Maud Teller looks in your empty satchel and shrugs. \"The market buys whatever the tide leaves you.\"", "Maud Teller")
+			return
+		opts.append("That's all")
+		var i: int = await h.box.ask("Maud Teller", "Coins: %d. \"The market pays better than Nell, mind.\"" % st.cash, opts)
+		if i >= items.size():
+			return
+		var r := Market.sell_find(st, items[i])
+		_toast(r)
+		h._refresh_state()
+
+## Otis Fen's stall: today's deal at half price.
+func market_deal() -> void:
+	var st := s()
+	if not Market.is_open(st):
+		await h._say("The stall is shuttered. The market stands from 09:00 on market days only.")
+		return
+	var item := Market.deal_item(st)
+	if item == "":
+		return
+	var is_f: bool = Content.data()["furniture"].has(item)
+	var nm: String = Content.furniture(item)["name"] if is_f else String(Content.data()["items"][item])
+	if is_f and st.owned_furniture.has(item):
+		await h._say("Otis Fen shakes his head. \"That's the last one of those gone — you've already got it.\"", "Otis Fen")
+		return
+	var price := Market.deal_price(item)
+	var i: int = await h.box.ask("Otis Fen", "Today's deal: %s, half price — %d coins.\nCoins: %d." % [nm.to_lower(), price, st.cash], ["Buy it", "Not today"])
+	if i != 0:
+		return
+	var r := Market.buy_deal(st)
+	_toast(r)
+	h._refresh_state()
+
+## The Hollow's own stall: a small wage, once a market day.
+func market_stall() -> void:
+	var r := Market.man_stall(s())
+	_toast(r)
+	h._refresh_state()
+
+## Market vendors: one line of market gossip a day, then they are busy.
+func market_vendor(who: String) -> void:
+	var st := s()
+	if not Market.is_open(st):
+		await h._say("The market is packing up. It stands from 09:00 on market days.")
+		return
+	var line := Market.gossip(st)
+	if line == "":
+		await h._say("\"Busy morning. Come back on the next market day, mind.\"", who)
+	else:
+		await h._say(line, who)
+	h._refresh_state()

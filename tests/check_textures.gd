@@ -54,6 +54,16 @@ func _initialize() -> void:
 		if not ResourceLoader.exists("res://assets/art/%s.png" % Maps.bg_name(m)):
 			bad += 1
 			push_error("missing background: " + Maps.bg_name(m))
+	# Market Day: the square's stalls and vendors need textures too.
+	var gm := GameState.new()
+	gm.new_game()
+	gm.day = 5
+	gm.minute = 600
+	gm.phase = Clock.phase_at(gm.minute)
+	for p in Maps.props("town", gm):
+		if not ResourceLoader.exists("res://assets/art/%s.png" % p["tex"]):
+			bad += 1
+			push_error("missing market texture: %s (%s)" % [p["tex"], p["id"]])
 	for item: String in Content.data().get("finds", {}):
 		var icon := String(Content.data()["finds"][item].get("icon", "find_" + item))
 		if not ResourceLoader.exists("res://assets/art/%s.png" % icon):

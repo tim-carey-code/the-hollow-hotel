@@ -152,6 +152,13 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			out.append(_p("door_harbour", "The Harbour", Rect2(180, 60, 34, 36), "harbour_sign"))
 			out.append(_p("door_hotel", "Back to the Hollow Hotel", Rect2(560, 60, 34, 36), "door_normal"))
 			out.append(_p("lamp_post", "", Rect2(120, 118, 26, 10), "lamp_post", true))
+			if Market.is_open(s):
+				# Market Day: stalls and vendors stand in the gaps between the shop doors 09:00 to close.
+				out.append(_p("market_stall_deal", "Market stall — today's deal", Rect2(116, 146, 48, 30), "market_stall_deal", true))
+				out.append(_p("market_stall", "Market stall — buys finds", Rect2(360, 146, 48, 30), "market_stall", true))
+				out.append(_p("market_stall_hotel", "The Hollow's stall", Rect2(494, 146, 48, 30), "market_stall_hotel", true))
+				out.append(_p("market_vendor_a", "Maud Teller (market)", Rect2(240, 150, 16, 26), "char_vendor_maud", false, Vector2(248, 198), "actor"))
+				out.append(_p("market_vendor_b", "Otis Fen (market)", Rect2(424, 150, 16, 26), "char_vendor_otis", false, Vector2(432, 198), "actor"))
 		"cafe":
 			out.append(_p("door_out", "Back to the square", Rect2(24, 60, 36, 36), "door_normal"))
 			out.append(_p("counter", "", Rect2(250, 100, 110, 26), "counter", true))

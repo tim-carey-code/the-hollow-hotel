@@ -507,6 +507,30 @@ def stall():
     return im
 
 
+def market_stall(variant='finds'):
+    """Market Day stalls in the square: striped awning, trestle table, goods on top."""
+    im = Img(48, 30)
+    cloth, trim = {'finds': ('spec_dark', 'white'), 'deal': ('burgundy', 'parchment'), 'hotel': ('plum_dark', 'candle')}[variant]
+    im.rect(0, 0, 48, 8, cloth)
+    for x in range(0, 48, 8): im.rect(x, 0, 4, 8, trim)                       # awning stripes
+    im.rect(0, 8, 48, 2, 'wood_dark')                                          # awning bar
+    im.rect(2, 10, 2, 8, 'wood_dark'); im.rect(44, 10, 2, 8, 'wood_dark')      # posts
+    im.rect(2, 12, 44, 14, 'wood'); im.rect(2, 12, 44, 2, 'wood_light'); im.rect(2, 24, 44, 2, 'wood_dark')
+    im.rect(4, 26, 3, 4, 'wood_dark'); im.rect(41, 26, 3, 4, 'wood_dark')      # legs
+    for x in range(8, 44, 10): im.rect(x, 20, 1, 4, 'wood_dark')               # table slats
+    if variant == 'finds':
+        im.rect(6, 8, 12, 4, 'spec_dark'); im.rect(8, 7, 4, 1, 'spectral'); im.px(14, 9, 'candle'); im.px(10, 10, 'white')
+        im.rect(28, 8, 12, 4, 'fog_dark'); im.rect(30, 7, 3, 1, 'fog_light'); im.px(36, 9, 'candle'); im.px(32, 10, 'white')
+    elif variant == 'deal':
+        im.rect(11, 15, 26, 8, 'parchment'); im.frame(11, 15, 26, 8, 'wood_dark')
+        for x in range(14, 32, 5): im.rect(x, 17, 3, 4, 'burgundy')             # a bold price notice
+        im.rect(34, 17, 2, 4, 'candle_dark')
+    else:
+        im.rect(13, 15, 22, 8, 'burgundy'); im.frame(13, 15, 22, 8, 'candle')
+        im.rect(18, 16, 2, 6, 'candle'); im.rect(28, 16, 2, 6, 'candle'); im.rect(18, 18, 12, 2, 'candle')   # H
+    return im
+
+
 def character(skin, hair, coat, trim, dress=False, margin=False):
     sheet = Img(128, 192)
     dirs = ['down', 'left', 'right', 'up']
@@ -1101,6 +1125,9 @@ def main():
     save(character('skin_dark', 'fog_light', 'wood_dark', 'parchment', dress=True), 'char_hettie')
     save(character('skin', 'fog_light', 'plum_dark', 'candle_dark', dress=True), 'char_beatrice')
     save(cat(), 'char_pip')
+    save(market_stall('finds'), 'market_stall'); save(market_stall('deal'), 'market_stall_deal'); save(market_stall('hotel'), 'market_stall_hotel')
+    save(character('skin', 'wood_light', 'spec_dark', 'candle', dress=True), 'char_vendor_maud')
+    save(character('skin_dark', 'fog', 'wood', 'candle_dark'), 'char_vendor_otis')
     print('art written to', os.path.abspath(OUT))
 
 if __name__ == '__main__':
