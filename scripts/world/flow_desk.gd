@@ -185,10 +185,13 @@ func check_in(slot: int = 1) -> void:
 
 func check_out() -> void:
 	var s := Game.state
-	var pend := s.pending_checkouts()
-	if pend.is_empty():
+	var sid := ""
+	for cid: String in s.pending_checkouts():
+		if not Requests.wake_pending(s, s.stays[cid]):
+			sid = cid
+			break
+	if sid == "":
 		return
-	var sid: String = pend[0]
 	var g := Content.guest(s.stays[sid]["guest"])
 	var net := s.stay_net(sid)
 	var i: int = await h.box.ask(g["name"], "\"Thank you for the stay.\"\nBill settled: +%d coins." % net, ["Settle the bill", "Not yet"])
@@ -209,6 +212,7 @@ func room_guest() -> void:
 	var open_entry := {}
 	var ready_entry := {}
 	var knock_entry := {}
+	var missed_wake := {}
 	for e: Dictionary in st.get("requests", []):
 		var d := Requests.def(e["id"])
 		if e.get("state", "") in ["open", "taken"] and d.get("kind", "") in ["fetch", "find"] \
@@ -223,6 +227,8 @@ func room_guest() -> void:
 			knock_entry = e
 		if e.get("state", "") == "open" and open_entry.is_empty():
 			open_entry = e
+		if e.get("state", "") == "missed" and d.get("kind", "") == "wake" and missed_wake.is_empty():
+			missed_wake = e
 	if Rel.ids().has(st["guest"]) and not deliverable and not satchel_deliverable:
 		if ready_entry.is_empty():
 			await h.f5.candidate(st["guest"])
@@ -285,6 +291,8 @@ func room_guest() -> void:
 			return
 		var where_line := "\n\n" + Requests.where_for(s, st, d2)
 		await h._say("\"%s\"%s" % [d2.get("ask", d2.get("what", "")), where_line], g["name"])
+	elif not missed_wake.is_empty():
+		await h._say("\"%s\"" % Requests.missed_wake_line(st), g["name"])
 	elif Requests.has_done(st):
 		await h._say("\"This room is perfect.\"", g["name"])
 	else:

@@ -21,7 +21,8 @@ func _initialize() -> void:
 			"test_tip_never_affinity", "test_older_saves_reach_v5", "test_migration_v5_v6", "test_lost_property",
 			"test_gift_only_giftable", "test_request_pay_once", "test_checkout_hands_over",
 			"test_request_kinds_pay_once", "test_satchel_fetch_delivery", "test_request_open_cap", "test_request_hours",
-			"test_request_unavailable", "test_wake_missed_no_penalty", "test_objective_order",
+			"test_request_unavailable", "test_wake_missed_no_penalty", "test_wake_blocks_checkout",
+			"test_lobby_leaving_actor_waits_for_the_knock", "test_wake_missed_line_played", "test_objective_order",
 			"test_word_unlocks", "test_no_guest_before_rumour", "test_nell_tells_once", "test_guest_pool_deterministic",
 			"test_story_beat_once", "test_story_missed_reschedule", "test_story_first_missed_waits_both_slots", "test_story_fixed_reservation_no_retry", "test_story_priority_after_candidates",
 			"test_away_pool_skips_unfinished_story", "test_visit_index_skips_story_stays",
@@ -2856,6 +2857,89 @@ func test_wake_missed_no_penalty() -> bool:
 	Requests.refresh(g, "asks_morning")
 	eq(Requests.entry(st, "har_wake").get("state", ""), "missed", "no knock by 09:00 is missed")
 	eq(g.cash, c, "a missed wake-up call costs no coins")
+	return true
+
+## The bill is settled after the knock, not at 07:00 while the guest is still asleep
+## waiting for it (playtest 2026-12-31: Theo checked out at 7, wanted knocking at 9).
+func test_wake_blocks_checkout() -> bool:
+	var g := fresh()
+	var st := req_stay(g, ["theo_wake"], "theo_lark")
+	st["status"] = "pending_checkout"
+	g.rooms["room_101"]["stay_id"] = "req_1"
+	g.day = st["checkout_day"]
+	g.minute = Balance.DAY_START
+	Requests.refresh(g, "asks_morning")
+	eq(Requests.entry(st, "theo_wake").get("state", ""), "open", "the wake opens at 07:00")
+	var r := g.checkout("req_1")
+	eq(r.get("ok", false), false, "the bill cannot be settled while the knock is still due")
+	eq(String(r.get("msg", "")).contains("knock"), true, "the refusal names the knock: " + String(r.get("msg", "")))
+	eq(st["paid"], false, "no money changes hands at 07:00")
+	eq(Requests.entry(st, "theo_wake").get("state", ""), "open", "the wake stays open after the refused checkout")
+	# Knocking first is allowed and then the desk can settle at once.
+	var kr := Requests.knock(g, st, "theo_wake")
+	eq(kr.get("ok", false), true, "the knock works at 07:00")
+	eq(g.checkout("req_1").get("ok", false), true, "after the knock the bill settles")
+	# Missing the knock: from 09:00 the wake is missed and the desk may settle.
+	var h := fresh()
+	var hs := req_stay(h, ["theo_wake"], "theo_lark")
+	hs["status"] = "pending_checkout"
+	h.rooms["room_101"]["stay_id"] = "req_1"
+	h.day = hs["checkout_day"]
+	h.minute = Balance.WAKE_END
+	Requests.refresh(h, "asks_morning")
+	eq(Requests.entry(hs, "theo_wake").get("state", ""), "missed", "the wake is missed at 09:00")
+	eq(h.checkout("req_1").get("ok", false), true, "the bill settles once the wake window has closed")
+	# End-of-day auto-settle is never blocked: by sleep the wake window is long closed.
+	var k := fresh()
+	var ks := req_stay(k, ["theo_wake"], "theo_lark")
+	ks["status"] = "pending_checkout"
+	k.rooms["room_101"]["stay_id"] = "req_1"
+	k.day = ks["checkout_day"]
+	k.minute = Balance.DAY_END
+	eq(k.sleep().get("ok", false), true, "sleep closes the day")
+	eq(ks["paid"], true, "sleep auto-settles the stay")
+	return true
+
+## The guest waiting for a morning knock is asleep in their room, not standing in the lobby.
+func test_lobby_leaving_actor_waits_for_the_knock() -> bool:
+	var g := fresh()
+	var st := req_stay(g, ["theo_wake"], "theo_lark")
+	st["status"] = "pending_checkout"
+	g.day = st["checkout_day"]
+	g.minute = Balance.DAY_START
+	Requests.refresh(g, "asks_morning")
+	var ids: Array = []
+	for p: Dictionary in Maps.props("lobby", g):
+		ids.append(p["id"])
+	eq(ids.has("guest_checkout"), false, "no (leaving) actor in the lobby while the knock is still due")
+	g.minute = Balance.WAKE_END
+	Requests.refresh(g)
+	ids.clear()
+	for p: Dictionary in Maps.props("lobby", g):
+		ids.append(p["id"])
+	eq(ids.has("guest_checkout"), true, "the guest appears in the lobby once the wake window closes")
+	return true
+
+## The guest's authored "missed" line (data/guests.json theo_wake.missed) is shown when
+## the knock goes unanswered, instead of the request flipping to missed in silence.
+func test_wake_missed_line_played() -> bool:
+	var g := fresh()
+	var st := req_stay(g, ["theo_wake"], "theo_lark")
+	g.day = 2
+	g.minute = Balance.WAKE_END
+	var notes := Requests.refresh(g, "asks_morning")
+	eq(Requests.entry(st, "theo_wake").get("state", ""), "missed", "missed at 09:00")
+	eq(" ".join(notes).contains("holding the boat"), true, "the missed line is announced: " + " ".join(notes))
+	eq(Requests.missed_wake_line(st).contains("holding the boat"), true, "the guest's missed line can be spoken in the room")
+	# Asked but never knocked: the same line at settle time.
+	var h := fresh()
+	var hs := req_stay(h, ["theo_wake"], "theo_lark")
+	hs["status"] = "pending_checkout"
+	h.rooms["room_101"]["stay_id"] = "req_1"
+	h.day = hs["checkout_day"]
+	h.minute = Balance.DAY_START + 10
+	var r := h.checkout("req_1")
+	eq(r.get("ok", true), false, "checkout still refused before nine")
 	return true
 
 

@@ -133,9 +133,11 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 				out.append(_p("guest_waiting", Content.guest(s.arrival["guest"])["name"], Rect2(430, 180, 16, 26), "char_" + String(s.arrival["guest"]), false, Vector2(438, 214), "actor"))
 			if s.arrival2["status"] == "waiting":
 				out.append(_p("guest_waiting2", Content.guest(s.arrival2["guest"])["name"], Rect2(380, 190, 16, 26), "char_" + String(s.arrival2["guest"]), false, Vector2(388, 224), "actor"))
-			var pend := s.pending_checkouts()
-			if not pend.is_empty():
-				out.append(_p("guest_checkout", Content.guest(s.stays[pend[0]]["guest"])["name"] + " (leaving)", Rect2(480, 180, 16, 26), "char_" + String(s.stays[pend[0]]["guest"]), false, Vector2(488, 214), "actor"))
+			for sid: String in s.pending_checkouts():
+				if Requests.wake_pending(s, s.stays[sid]):
+					continue   # still asleep waiting for the morning knock
+				out.append(_p("guest_checkout", Content.guest(s.stays[sid]["guest"])["name"] + " (leaving)", Rect2(480, 180, 16, 26), "char_" + String(s.stays[sid]["guest"]), false, Vector2(488, 214), "actor"))
+				break
 		"owner":
 			out.append(_p("door_out", "Back to lobby", Rect2(24, 60, 36, 36), "door_normal"))
 			out.append(_p("owner_bed", "Your bed", Rect2(240, 100, 100, 60), "bed_owner", true, Vector2(290, 184)))

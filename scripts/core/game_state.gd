@@ -492,6 +492,8 @@ func checkout(stay_id: String) -> Dictionary:
 		return _fail("That stay is already settled.")
 	if s["status"] != "pending_checkout":
 		return _fail("That guest isn't leaving yet.")
+	if Requests.wake_pending(self, s):
+		return _fail("%s asked for a knock before nine — they're not down yet." % Content.guest(s["guest"])["name"])
 	var net := stay_net(stay_id)
 	var handover := Requests.on_checkout(self, s)
 	var story := GuestStory.on_checkout(self, s)
