@@ -867,6 +867,7 @@ func _interact(p: Dictionary) -> void:
 		"market_stall_hotel": await f6.market_stall()
 		"market_vendor_a": await f6.market_vendor("Maud Teller")
 		"market_vendor_b": await f6.market_vendor("Otis Fen")
+		"hettie": await _hettie()
 		"mira_todd": await f6.villager_talk("mira_todd")
 		"bram_cotter": await f6.villager_talk("bram_cotter")
 		"june_hale": await f6.villager_talk("june_hale")
@@ -1132,6 +1133,9 @@ func _door_105() -> void:
 		await _say("The door to Room 105 is sealed with old plaster and paint. Rowan at the repair shop in town could open it up (%d coins)." % Balance.ROOM_105_REPAIR)
 		return
 	_go("room_105")
+
+func _hettie() -> void:
+	await _say("Hettie Moss has the window open and the bed half made. \"Morning! Give me till ten and this room will be fit for a duke.\"", "Hettie Moss")
 
 func _shop_talk(shop: String, who: String, node: String) -> void:
 	await _play(Townsfolk.shop_talk_node(Game.state, node))

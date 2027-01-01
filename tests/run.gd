@@ -9,7 +9,7 @@ func _initialize() -> void:
 		"test_clock_jump_in_order", "test_clock_reload_no_refire", "test_clock_paused", "test_doze_off_no_loss",
 		"test_rest_same_as_wait", "test_daily_limits_hold", "test_migration_v3_v4", "test_economy_soak"]
 	for t: String in ["test_input_glyphs", "test_economy", "test_pay_once", "test_clues_once", "test_haunting_flow", "test_reload_no_duplicates",
-			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops", "test_dialogue_graph", "test_vivienne_cadence", "test_calendar_seasons", "test_festival_days", "test_market_days", "test_market_trade", "test_townsfolk_mornings", "test_shop_talk_rotation", "test_candidate_defs_valid", "test_porter_after_refactor", "test_migration_v2_v3", "test_visit_collision", "test_season_end_pull", "test_seasonal_date_once", "test_wing_restore_once", "test_piano_parts", "test_piano_memory_once", "test_ballroom_event_once_per_day", "test_adrian_intro_and_cadence", "test_adrian_routes", "test_letter_delivery_once", "test_commit_gate", "test_commit_not_yet_and_as_we_are", "test_commit_flow_marriage", "test_commit_exclusive", "test_commit_reload", "test_commit_gate_friend_never", "test_ceremony_reschedule", "test_review_not_romance_adrian", "test_stars_never_affinity", "test_staff_rules", "test_concierge_holds_candidates", "test_second_arrival", "test_second_arrival_regulars", "test_spirit_choice", "test_endgame_gate", "test_endgame_flow", "test_actions_vocabulary", "test_content_contract", "test_maps_build", "test_spawn_from", "test_spirits_have_art", "test_portraits_have_art", "test_full_game_loop"]:
+			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops", "test_dialogue_graph", "test_vivienne_cadence", "test_calendar_seasons", "test_festival_days", "test_market_days", "test_market_trade", "test_townsfolk_mornings", "test_shop_talk_rotation", "test_candidate_defs_valid", "test_porter_after_refactor", "test_migration_v2_v3", "test_visit_collision", "test_season_end_pull", "test_seasonal_date_once", "test_wing_restore_once", "test_piano_parts", "test_piano_memory_once", "test_ballroom_event_once_per_day", "test_adrian_intro_and_cadence", "test_adrian_routes", "test_letter_delivery_once", "test_commit_gate", "test_commit_not_yet_and_as_we_are", "test_commit_flow_marriage", "test_commit_exclusive", "test_commit_reload", "test_commit_gate_friend_never", "test_ceremony_reschedule", "test_review_not_romance_adrian", "test_stars_never_affinity", "test_staff_rules", "test_concierge_holds_candidates", "test_second_arrival", "test_second_arrival_regulars", "test_second_guest_income", "test_housekeeper_tidy_actor", "test_spirit_choice", "test_endgame_gate", "test_endgame_flow", "test_actions_vocabulary", "test_content_contract", "test_maps_build", "test_spawn_from", "test_spirits_have_art", "test_portraits_have_art", "test_full_game_loop"]:
 		run_test(t)
 	for t: String in ["test_haunt_miss_keeps_progress", "test_haunt_resume_walked", "test_haunt_late_warning", "test_haunt_objective_tonight",
 			"test_room_103_occupied_waits", "test_concierge_skips_103", "test_sleep_reports_missed"]:
@@ -1362,6 +1362,85 @@ func test_second_arrival_regulars() -> bool:
 	var opened := "\n".join(l.ledger_lines())
 	eq(opened.contains("second guest a day needs the west wing"), false, "goal line goes once Room 107 is open")
 	eq(opened.contains("(second room)"), true, "ledger names the second expected guest")
+	return true
+
+## Slot 2's economy after the west wing: a week of ordinary two-guest days past day 35 fills
+## both rooms, and each second stay nets between 50 and the 65 coins PHASE5_PLAN budgets
+## for a second arrival (playtest follow-up balance check; no runaway late-game income).
+func test_second_guest_income() -> bool:
+	var g := fresh()
+	g.day = 36
+	for rid: String in ["room_101", "room_103", "room_105", "room_107"]:
+		g.rooms[rid]["condition"] = "ready"
+	g.guest_log = {"margaret_soames": 20, "oswin_tate": 21, "clara_dunn": 22,
+		"dorothea_pembrook": 30, "silas_wren": 31, "agnes_thrale": 32, "basil_crump": 33, "rosalind_kemp": 34}
+	g._start_day()
+	var low := Balance.STAY_REVENUE - Balance.PREP_COST
+	var high := low + Balance.TIP
+	eq(high, 65, "a matched stay nets the 65 coins PHASE5_PLAN budgets for the second arrival")
+	var two_days := 0
+	var week_second := 0
+	for _d in 7:
+		# Let the morning knock window pass (09:00) before settling yesterday's guests.
+		Clock.jump(g, Balance.WAKE_END)
+		for sid: String in g.pending_checkouts():
+			g.checkout(sid)
+		var second_guest := String(g.arrival2["guest"])
+		var first_guest := String(g.arrival["guest"])
+		eq(first_guest != "", true, "slot 1 filled on day %d" % g.day)
+		eq(second_guest != first_guest, true, "slot 2 differs from slot 1 when filled")
+		sim_tidy(g)
+		Clock.jump(g, Balance.ARRIVAL_TIME)
+		sim_arrivals(g)
+		var day_net := 0
+		var second_net := 0
+		var guests := 0
+		for sid: String in g.stays:
+			var st: Dictionary = g.stays[sid]
+			if int(st["checkin_day"]) != g.day:
+				continue
+			guests += 1
+			day_net += g.stay_net(sid)
+			if String(st["guest"]) == second_guest:
+				second_net += g.stay_net(sid)
+		if second_guest != "":
+			two_days += 1
+			eq(second_net >= low and second_net <= high, true, "second stay on day %d nets %d (budget %d-%d)" % [g.day, second_net, low, high])
+			week_second += second_net
+			eq(guests, 2, "two guests stay on day %d" % g.day)
+			eq(day_net >= low * 2 and day_net <= high * 2, true, "two-guest day %d nets %d" % [g.day, day_net])
+		else:
+			eq(guests, 1, "one guest stays on day %d" % g.day)
+		eq(g.cash >= 0, true, "cash stays out of debt on day %d" % g.day)
+		g.sleep()
+	eq(two_days >= 6, true, "ordinary days past day 35 carry two guests (%d of 7)" % two_days)
+	eq(week_second >= low * two_days, true, "the second arrival adds at least %d coins a day" % low)
+	return true
+
+## With Hettie hired, the rooms she tidied at day start show her tidying them 07:00-10:00,
+## so the hired-staff perk is something you watch.
+func test_housekeeper_tidy_actor() -> bool:
+	var g := fresh()
+	g.rooms["room_103"]["condition"] = "dirty"
+	g.rooms["room_105"]["condition"] = "dirty"
+	eq(Staff.hire(g, "housekeeper")["ok"], true, "Hettie is on the staff")
+	g.day = 2
+	g._start_day()
+	eq(g.room_condition("room_105"), "ready", "she cleans the dirty room at day start")
+	g.minute = Balance.DAY_START + 30
+	eq(_prop_ids("room_103", g).has("hettie"), true, "room 103 shows Hettie tidying it in the morning")
+	eq(_prop_ids("room_105", g).has("hettie"), true, "room 105 shows Hettie tidying it in the morning")
+	eq(_prop_ids("room_101", g).has("hettie"), false, "a room she did not tidy shows no Hettie")
+	g.minute = Balance.TIDY_END
+	eq(Staff.tidying(g, "room_105"), false, "Hettie is done by 10:00")
+	eq(_prop_ids("room_105", g).has("hettie"), false, "no Hettie actor from 10:00")
+	# Not hired: nothing to see.
+	var h := fresh()
+	h.rooms["room_105"]["condition"] = "dirty"
+	h.day = 2
+	h._start_day()
+	h.minute = Balance.DAY_START + 30
+	eq(_prop_ids("room_105", h).has("hettie"), false, "no Hettie when she is not hired")
 	return true
 
 func test_spirit_choice() -> bool:

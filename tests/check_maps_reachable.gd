@@ -30,6 +30,24 @@ func _initialize() -> void:
 	bad += _check("town", market, ["cafe", "antique", "repair", "harbour", "seafront"])
 	market.day = 6   # an ordinary morning: tables, patrons and Mira without the market
 	bad += _check("town", market, ["cafe", "antique", "repair", "harbour", "seafront"])
+	# Morning exterior: the villagers at the harbour and on the shore (07:00-13:00) must be reachable
+	# with every other prompt and both entrance threads.
+	var morning := GameState.new()
+	morning.new_game()
+	morning.minute = 480
+	bad += _check("harbour", morning, ["town", "seafront"])
+	bad += _check("seafront", morning, ["harbour", "lighthouse"])
+	# Hettie tidying a room in the morning (07:00-10:00) must be reachable with the room's prompts.
+	var tidy := GameState.new()
+	tidy.new_game()
+	tidy.rooms["room_103"]["condition"] = "dirty"
+	tidy.rooms["room_105"]["condition"] = "dirty"
+	Staff.st(tidy, "housekeeper")["hired"] = true
+	tidy.day = 2
+	tidy._start_day()
+	tidy.minute = 480
+	bad += _check("room_103", tidy)
+	bad += _check("room_105", tidy)
 	print("interior reachability: %s" % ("OK" if bad == 0 else "%d problems" % bad))
 	quit(int(bad > 0))
 

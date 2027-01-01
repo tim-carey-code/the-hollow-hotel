@@ -235,6 +235,8 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			if Calendar.season(s.day) == "autumn":
 				out.append(_p("rain_window", "", Rect2(544, 10, 64, 52), "rain_window_0"))
 			out.append(_p("dust_motes", "", Rect2(300, 62, 32, 32), "dust_motes_0"))
+			if Staff.tidying(s, id):
+				out.append(_p("hettie", "Hettie Moss (housekeeping)", Rect2(420, 200, 16, 26), "char_hettie", false, Vector2(428, 234), "actor"))
 			if occupied:
 				out.append(_p("guest_room", Content.guest(s.stay_in_room(id)["guest"])["name"], Rect2(420, 200, 16, 26), "char_" + String(s.stay_in_room(id)["guest"]), false, Vector2(428, 234), "actor"))
 		"memory_103":
