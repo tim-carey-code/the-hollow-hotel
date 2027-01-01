@@ -53,6 +53,10 @@ static func spawn_from(map_id: String, from_map: String) -> Vector2:
 			return Vector2(60, 130)
 		"harbour":
 			return Vector2(597, 130) if from_map == "seafront" else Vector2(42, 130)
+		"seafront":
+			# The shore has two ways off it: the harbour stairs (far left) and the lighthouse (far right).
+			# Leave by the door you came in.
+			return Vector2(532, 150) if from_map == "lighthouse" else Vector2(42, 130)
 	return Vector2(42, 130)
 
 static func lights(map_id: String, s: GameState) -> Array[Dictionary]:
