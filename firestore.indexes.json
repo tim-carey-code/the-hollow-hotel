@@ -1,0 +1,15 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "cloudSaves",
+      "fieldPath": "payload",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "cloudSaves",
+      "fieldPath": "previous.payload",
+      "indexes": []
+    }
+  ]
+}

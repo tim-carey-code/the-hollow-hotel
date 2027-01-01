@@ -3,7 +3,7 @@
 // Screenshots only, no assertions beyond "the scene is there". Run after a web export.
 import { chromium } from 'playwright';
 import http from 'http'; import fs from 'fs'; import path from 'path'; import assert from 'assert';
-const root = path.resolve('build/web');
+const root = path.resolve('build/web-test');
 const types = { '.html':'text/html','.js':'text/javascript','.wasm':'application/wasm','.png':'image/png' };
 const srv = http.createServer((q,r)=>{ const u=q.url.split('?')[0]; const f=path.join(root,u==='/'?'index.html':u);
   fs.readFile(f,(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); r.end(d);});}).listen(8097);

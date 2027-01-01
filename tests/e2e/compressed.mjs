@@ -4,7 +4,7 @@ import { spawn } from 'child_process';
 import assert from 'assert';
 
 const port = 8104;
-const root = process.env.HH_WEB_ROOT || 'build/web';
+const root = process.env.HH_WEB_ROOT || 'build/web-test';
 const srv = spawn('python3', ['tools/serve_web.py', '--port', String(port), '--root', root], { stdio: 'ignore' });
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 await sleep(500);

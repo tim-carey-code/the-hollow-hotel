@@ -1,5 +1,5 @@
 // Phase 6c "The Crossing": the Harbour, the Shore, the 13:00 boat, luggage, tides, finds, Nell and the Long Night.
-// Real keyboard and real clock throughout. Run after: godot --headless --export-release Web build/web/index.html
+// Real keyboard and real clock throughout. Run after: godot --headless --export-release Web build/web-test/index.html
 //   A. square -> Harbour -> Shore and back; the boat docks at 13:00; the guest's suitcase rides the trolley at 13:30;
 //      carried to the right room after check-in it tips +5 once, never touches affinity, and a reload never pays it again.
 //   B. Beachcombing at low tide (tideline and rock pools) and at high tide (no pools); each spot once a day.
@@ -10,7 +10,7 @@
 //      (needs build/saves/full_stage6.json).
 import { chromium } from 'playwright';
 import http from 'http'; import fs from 'fs'; import path from 'path'; import assert from 'assert';
-const root = path.resolve('build/web');
+const root = path.resolve('build/web-test');
 const types = { '.html':'text/html','.js':'text/javascript','.wasm':'application/wasm','.png':'image/png' };
 const srv = http.createServer((q,r)=>{ const u=q.url.split('?')[0]; const f=path.join(root,u==='/'?'index.html':u);
   fs.readFile(f,(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); r.end(d);});}).listen(8096);

@@ -1,1 +1,23 @@
-{ "name": "the-hollow-hotel", "private": true, "devDependencies": { "playwright": "^1.66.1" } }
+{
+  "name": "the-hollow-hotel",
+  "private": true,
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "firebase": "^13.5.1",
+    "firebase-admin": "^14.7.0",
+    "firebase-tools": "^14.27.0",
+    "playwright": "^1.66.1"
+  },
+  "type": "module",
+  "scripts": {
+    "test:firebase": "HH_FIREBASE_EMULATOR=1 node tools/build_firebase.mjs --web-root tests/firebase/fixture-web --out build/firebase-emulator && firebase emulators:exec --config .firebase-emulator.json --project demo-hollow-hotel --only firestore,auth,hosting \"node --test --test-concurrency=1 tests/firebase/*.test.mjs\"",
+    "export:web": "mkdir -p build/web && touch build/.gdignore && godot --headless --export-release Web build/web/index.html",
+    "export:web:test": "mkdir -p build/web-test && touch build/.gdignore && godot --headless --export-release \"Web Test\" build/web-test/index.html",
+    "export:cloud:test": "mkdir -p build/web-cloud-test && touch build/.gdignore && godot --headless --export-release \"Web Standalone Test\" build/web-cloud-test/index.html",
+    "build:cloud:site": "node tools/build_firebase.mjs --web-root build/web-cloud --out build/firebase-public",
+    "test:e2e:cloud": "HH_FIREBASE_EMULATOR=1 node tools/build_firebase.mjs --web-root build/web-cloud-test --out build/firebase-emulator && firebase emulators:exec --config .firebase-emulator.json --project demo-hollow-hotel --only auth,firestore,hosting \"node tests/e2e/cloud_saves.mjs\"",
+    "test:no-debug": "node tests/e2e/no_debug.mjs",
+    "export:cloud": "mkdir -p build/web-cloud && touch build/.gdignore && godot --headless --export-release \"Web Standalone\" build/web-cloud/index.html"
+  }
+}

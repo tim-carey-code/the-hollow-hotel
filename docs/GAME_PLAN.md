@@ -276,7 +276,7 @@ Audio: original piano, cello, soft rain, fireplaces, wood creaks and a distincti
 
 Godot web builds require WebAssembly/WebGL 2 and the Compatibility renderer. Use GDScript, since the current official web-export documentation excludes Godot 4 C# projects. Use a single-thread web preset initially; a threaded export requires additional hosting configuration. Verify desktop Chrome, Firefox, Edge and Safari where available. Mobile browser compatibility is optional for the initial release; native Android and iOS builds are the mobile goal. Audio should start after the user interacts with the browser game. Browser-local storage can be unavailable or cleared; offer manual JSON backup and restore. See official references below.
 
-Pin a verified stable Godot version and matching export templates at kickoff; commit project configuration and export presets. Do not add a backend for the first single-player release. A static HTTPS host can serve the exported files; consider itch.io for public playtests and a standalone hosted build.
+Pin a verified stable Godot version and matching export templates at kickoff; commit project configuration and export presets. Keep native and ordinary static/itch.io builds backend-free. For the standalone web pilot, Firebase Spark (Hosting, passwordless email-link Authentication and Firestore) is an approved optional backend for cloud saves; cloud state remains separate from the v6 save payload and is authorized per verified, enrolled account. A static HTTPS host can still serve the local-only build; see `docs/CLOUD_SAVES_RUNBOOK.md`.
 
 ### Release strategy and shared code
 

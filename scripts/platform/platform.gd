@@ -5,7 +5,23 @@ static func is_web() -> bool:
 	return OS.has_feature("web")
 
 static func e2e_enabled() -> bool:
-	return is_web() and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('e2e') === '1'", true))
+	return is_web() and OS.has_feature("hh_test") and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('e2e') === '1'", true))
+
+static func cloud_enabled() -> bool:
+	return is_web() and OS.has_feature("hh_standalone_cloud") and bool(JavaScriptBridge.eval("Boolean(window.HHCloud)", true))
+
+static func cloud_dispatch(request_id: int, action: String, args: Dictionary) -> bool:
+	if not cloud_enabled():
+		return false
+	var envelope := JSON.stringify({"id": request_id, "action": action, "args": args})
+	return bool(JavaScriptBridge.eval("window.HHCloud.dispatchPayload(%s)" % JSON.stringify(envelope), true))
+
+static func cloud_poll() -> Array:
+	if not cloud_enabled():
+		return []
+	var raw := str(JavaScriptBridge.eval("window.HHCloud.poll()", true))
+	var parsed: Variant = JSON.parse_string(raw)
+	return parsed if parsed is Array else []
 
 static var _visibility_cb: JavaScriptObject
 

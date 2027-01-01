@@ -150,10 +150,13 @@ static func write(state: Dictionary) -> bool:
 	var f := FileAccess.open(TMP, FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify(state))
+	var stored := f.store_string(JSON.stringify(state))
 	f.close()
-	if FileAccess.file_exists(CURRENT):
-		DirAccess.copy_absolute(CURRENT, PREV)
+	if not stored:
+		return false
+	if not _read_file(CURRENT).is_empty():
+		if DirAccess.copy_absolute(CURRENT, PREV) != OK:
+			return false
 	return DirAccess.rename_absolute(TMP, CURRENT) == OK
 
 static func parse(text: String) -> Dictionary:

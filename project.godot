@@ -9,6 +9,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 
 Game="*res://scripts/autoload/game.gd"
 Audio="*res://scripts/autoload/audio.gd"
+CloudSaves="*res://scripts/autoload/cloud_saves.gd"
 
 [display]
 window/size/viewport_width=640

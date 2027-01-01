@@ -2,12 +2,12 @@
 // title → intro dialog → HUD → speakerless scroll text → ledger → request board → pause menu → settings,
 // screenshotting each state and asserting focus, hints, feedback and console health.
 // Output: build/shots/audit_<w>x<h>_<state>.png + build/shots/audit_report.json
-// Run after: godot --headless --export-release Web build/web/index.html
+// Run after: godot --headless --export-release Web build/web-test/index.html
 import { chromium } from 'playwright';
 import assert from 'assert';
 import http from 'http'; import fs from 'fs'; import path from 'path';
 
-const root = path.resolve(process.env.HH_WEB_ROOT || 'build/web');
+const root = path.resolve(process.env.HH_WEB_ROOT || 'build/web-test');
 const sizes = [[800, 600], [1024, 600], [1280, 720], [1920, 1080], [844, 390]];
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => {

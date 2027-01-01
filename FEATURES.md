@@ -94,6 +94,14 @@ Plan: `docs/PHASE7_PLAN.md` (approved 2026-12-24). Desktop browser UI/UX polish;
 | 7d Final validation and docs: fast checks (3666 rules) and full browser e2e green (ui_audit, pixel checker, responsive, audio, phase4–6f, looks, migrations, compressed, playthrough, fullgame); UI audit findings all fixed; `docs/GAME_PLAN.md` Phase 7 row; supervised playtest passed 2026-12-24; native non-headless check added (`tests/run_native.sh`: real GPU renderer, keyboard-started new game, every map rendered, real-GPU FPS, device-level audio; 26/26) | done |
 | Title audio fix: quitting to the title keeps the current music cue but fades out room ambience (owner's fire and rain, etc.) and the night unease layer; `Audio.enter_title()`/`enter_game()`, measured and state-asserted in `tests/e2e/audio.mjs` section G | built |
 
+## Cloud saves (standalone web pilot)
+| Feature | Status |
+|---|---|
+| Firebase Spark backend: Hosting, passwordless email-link Auth, Firestore one slot per verified pilot account; previous snapshot preserved; revision-checked transactions with idempotent retry | built and emulator-tested (`tests/firebase/*.test.mjs`); not yet provisioned/deployed |
+| Existing-save flow: signed-out JSON import stays guest; after sign-in explicit Upload this device's save; fresh-browser sign-in and Continue; conflict choice shows both days; signed-in import asks before replacing; invalid/cancel leaves saves unchanged | built; Chromium and Firefox browser flows pass (`tests/e2e/cloud_saves.mjs`); WebKit flow awaits system `libicu74` or CI |
+| Sync safety: account-scoped IndexedDB cache after verified identity, Web Lock one-writer guard, coalesced checkpoints, manual flush, backoff retry, offline durable/memory labels, conflict re-read, sign-out warning, JSON export | built; deterministic rules tests and browser offline/competing-update steps pass |
+| Pilot operations: rules/default-deny, `pilotAccess` enrollment/revoke, `tools/firebase_pilot.mjs` enroll/revoke/delete/status, `docs/CLOUD_SAVES_RUNBOOK.md` | built; provider project, rules and hosted synthetic smoke pending explicit provisioning authorization |
+
 ## Phase 8: native desktop (first slice: Steam Deck)
 Goal: a native Linux build one player runs on a Steam Deck with its own controls. Ruling: status lives here (AGENTS.md names this file the status index); `docs/GAME_PLAN.md` Phase 8 keeps the full forward plan.
 | Feature | Status |
