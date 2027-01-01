@@ -700,6 +700,12 @@ func ledger_lines() -> Array[String]:
 	var tomorrow := Guests.for_day(self, day + 1, 1)
 	if tomorrow != "":
 		out.append("  Expected tomorrow: %s (prefers %s)" % [Content.guest(tomorrow)["name"], Content.guest(tomorrow)["pref"]])
+	if not (rooms.has("room_107") and rooms["room_107"]["condition"] != "locked"):
+		out.append("  The west wing has a second guest room: a second guest a day needs the west wing open (Room 107).")
+	elif tomorrow != "" and Ferry.boat_runs(day + 1):
+		var second := Guests.for_day(self, day + 1, 2, tomorrow)
+		if second != "":
+			out.append("  Expected tomorrow (second room): %s (prefers %s)" % [Content.guest(second)["name"], Content.guest(second)["pref"]])
 	out.append("")
 	out.append("STRANGE ENTRIES")
 	if clues.has("clue_ledger"):

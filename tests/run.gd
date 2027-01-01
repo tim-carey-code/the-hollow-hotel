@@ -9,7 +9,7 @@ func _initialize() -> void:
 		"test_clock_jump_in_order", "test_clock_reload_no_refire", "test_clock_paused", "test_doze_off_no_loss",
 		"test_rest_same_as_wait", "test_daily_limits_hold", "test_migration_v3_v4", "test_economy_soak"]
 	for t: String in ["test_input_glyphs", "test_economy", "test_pay_once", "test_clues_once", "test_haunting_flow", "test_reload_no_duplicates",
-			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops", "test_dialogue_graph", "test_vivienne_cadence", "test_calendar_seasons", "test_festival_days", "test_candidate_defs_valid", "test_porter_after_refactor", "test_migration_v2_v3", "test_visit_collision", "test_season_end_pull", "test_seasonal_date_once", "test_wing_restore_once", "test_piano_parts", "test_piano_memory_once", "test_ballroom_event_once_per_day", "test_adrian_intro_and_cadence", "test_adrian_routes", "test_letter_delivery_once", "test_commit_gate", "test_commit_not_yet_and_as_we_are", "test_commit_flow_marriage", "test_commit_exclusive", "test_commit_reload", "test_commit_gate_friend_never", "test_ceremony_reschedule", "test_review_not_romance_adrian", "test_stars_never_affinity", "test_staff_rules", "test_concierge_holds_candidates", "test_second_arrival", "test_spirit_choice", "test_endgame_gate", "test_endgame_flow", "test_actions_vocabulary", "test_content_contract", "test_maps_build", "test_spawn_from", "test_spirits_have_art", "test_portraits_have_art", "test_full_game_loop"]:
+			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops", "test_dialogue_graph", "test_vivienne_cadence", "test_calendar_seasons", "test_festival_days", "test_candidate_defs_valid", "test_porter_after_refactor", "test_migration_v2_v3", "test_visit_collision", "test_season_end_pull", "test_seasonal_date_once", "test_wing_restore_once", "test_piano_parts", "test_piano_memory_once", "test_ballroom_event_once_per_day", "test_adrian_intro_and_cadence", "test_adrian_routes", "test_letter_delivery_once", "test_commit_gate", "test_commit_not_yet_and_as_we_are", "test_commit_flow_marriage", "test_commit_exclusive", "test_commit_reload", "test_commit_gate_friend_never", "test_ceremony_reschedule", "test_review_not_romance_adrian", "test_stars_never_affinity", "test_staff_rules", "test_concierge_holds_candidates", "test_second_arrival", "test_second_arrival_regulars", "test_spirit_choice", "test_endgame_gate", "test_endgame_flow", "test_actions_vocabulary", "test_content_contract", "test_maps_build", "test_spawn_from", "test_spirits_have_art", "test_portraits_have_art", "test_full_game_loop"]:
 		run_test(t)
 	for t: String in ["test_haunt_miss_keeps_progress", "test_haunt_resume_walked", "test_haunt_late_warning", "test_haunt_objective_tonight",
 			"test_room_103_occupied_waits", "test_concierge_skips_103", "test_sleep_reports_missed"]:
@@ -1085,6 +1085,45 @@ func test_second_arrival() -> bool:
 	eq(g.arrival2["status"], "waiting", "second arrival is waiting at the desk")
 	var h := fresh()
 	eq(h.arrival2["guest"], "", "no second arrival before Room 107")
+	return true
+
+## Once Room 107 is open, an ordinary day fills the second room with a returning regular:
+## slot 2 falls back to the away-longest pool instead of staying empty (playtest 2026-12-31).
+func test_second_arrival_regulars() -> bool:
+	var g := fresh()
+	GuestStory.st(g, "ivy_penhallow")["visit"] = 3       # her story is finished: no story guest due
+	g.guest_log = {"margaret_soames": 1, "oswin_tate": 1}
+	var first := Guests.for_day(g, 6, 1)
+	eq(first != "", true, "slot 1 still has a guest")
+	var second := Guests.for_day(g, 6, 2, first)
+	eq(second != "", true, "slot 2 takes a returning regular instead of staying empty")
+	eq(second != first, true, "the same guest is never sent twice in a day")
+	eq(second, Guests._away(g, 6, first), "slot 2 falls back to the away-longest pool")
+	# A day with a story and a rumour guest still fills the second place from step 3 first.
+	var k := fresh()
+	k.memory_stage = "resolved"                         # tells Eleanor's rumour: Dorothea is known
+	var s1 := Guests.for_day(k, 4, 1)
+	eq(s1, "ivy_penhallow", "the story guest leads slot 1 on her first day")
+	eq(Guests.for_day(k, 4, 2, s1), "dorothea_pembrook", "a rumour guest still takes slot 2 before the away pool")
+	# The morning start fills arrival2 once Room 107 is open, and leaves it empty before.
+	var h := fresh()
+	eq(h.arrival2["guest"], "", "no second arrival before Room 107")
+	h.rooms["room_107"]["condition"] = "dirty"
+	h.day = 6
+	h._start_day()
+	eq(h.arrival["guest"] != "", true, "first arrival filled")
+	eq(h.arrival2["guest"] != "", true, "second arrival filled once Room 107 is open")
+	eq(h.arrival2["guest"] != h.arrival["guest"], true, "two different guests arrive")
+	# The ledger explains how to earn a second guest, then names tomorrow's second guest.
+	var l := fresh()
+	eq("\n".join(l.ledger_lines()).contains("second guest a day needs the west wing"), true, "ledger says the second guest needs Room 107")
+	l.rooms["room_107"]["condition"] = "dirty"
+	l.day = 6
+	GuestStory.st(l, "ivy_penhallow")["visit"] = 3
+	l.guest_log = {"margaret_soames": 1, "oswin_tate": 1}
+	var opened := "\n".join(l.ledger_lines())
+	eq(opened.contains("second guest a day needs the west wing"), false, "goal line goes once Room 107 is open")
+	eq(opened.contains("(second room)"), true, "ledger names the second expected guest")
 	return true
 
 func test_spirit_choice() -> bool:
