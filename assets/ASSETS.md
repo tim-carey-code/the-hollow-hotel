@@ -145,6 +145,10 @@ Generated draft props: wooden lobby bench (`rest_bench`, 64×32) and upholstered
 ## Phase 6e additions: memories and the lighthouse
 Generated draft art in `assets/art` by `python3 tools/gen_art.py`: lighthouse interiors and memory backgrounds (`bg_lighthouse`, `bg_memory_lighthouse`, `bg_memory_107`, `bg_memory_111`), memory props (`lamp_desk`, `gallery_window`, `memory_quay`, `storm_boat`, `lead_hook`, `beatrice_book`, `lucien_poster`, `stage_trunk`, `dressing_table`, `silk`, `lantern`, `dove_cage`), the three memory cast sheets and drafts (`char_ned`, `char_lazenby`, `char_bramble`, `portrait_ned`, `portrait_lazenby`, `portrait_bramble`), keepsake pictures (`lamp_lens_lamp`, `picture_spaniel_portrait`, `picture_lazenby_hat`) and ambient animation frames (`rain_window_0..2`, `dust_motes_0..3`, `lighthouse_beam_0..7`, `fireplace_2..3`). All are project-owned, generated locally by the same stdlib-only pixel tool as the earlier draft art; no image generator or third-party source was used.
 
+
+## Playtest 2026-12-31 additions: Market Day and morning town life
+Generated draft art in `assets/art` by `python3 tools/gen_art.py`, project-owned and original (no image generator or third-party source): market stalls (`market_stall`, `market_stall_deal`, `market_stall_hotel`), tables (`cafe_table`, `town_table`), market vendors (`char_vendor_maud`, `char_vendor_otis`), cafe/square patrons (`char_patron_basket`, `char_patron_paper`, `char_patron_knitting`, `char_patron_seafarer`, `char_patron_farmer`) and morning villagers (`char_mira_todd`, `char_bram_cotter`, `char_june_hale`). The character sheets are generated drafts awaiting Aseprite redraw like the other draft casts.
+
 | Sound | Use |
 |---|---|
 | `lighthouse_turn` | Night cue at the lighthouse; the lamp turns without a keeper (captioned) |
