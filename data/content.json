@@ -514,6 +514,51 @@
    "speaker": "Tilly Penn",
    "text": "She slides a cup across the counter. \"Tea, if you are bringing it back to someone. Pastries for the ones who will not ask.\"",
    "next": ""
+  },
+  "cafe_talk_2": {
+   "speaker": "Tilly Penn",
+   "text": "Tilly wipes the counter and nods at the window. \"Morning regulars first, then the boat people. You can set your watch by it.\"",
+   "next": ""
+  },
+  "cafe_talk_3": {
+   "speaker": "Tilly Penn",
+   "text": "\"The pastries go quickest when it's grey,\" Tilly says, sliding the tray forward. \"Nobody wants to be seen wanting one.\"",
+   "next": ""
+  },
+  "cafe_talk_4": {
+   "speaker": "Tilly Penn",
+   "text": "Tilly leans on the counter. \"The square's lively on market mornings. You should walk down after your errands.\"",
+   "next": ""
+  },
+  "rowan_talk_2": {
+   "speaker": "Rowan",
+   "text": "Rowan squints at the hotel across the square. \"That gutter will want doing before the winter. I'll add it to the list.\"",
+   "next": ""
+  },
+  "rowan_talk_3": {
+   "speaker": "Rowan",
+   "text": "\"A hinge is just an argument between two bits of metal,\" says Rowan, fitting a washer. \"You make them agree.\"",
+   "next": ""
+  },
+  "rowan_talk_4": {
+   "speaker": "Rowan",
+   "text": "Rowan taps the bench. \"Some mornings the work is already done before breakfast. Those are the best mornings.\"",
+   "next": ""
+  },
+  "lucien_talk": {
+   "speaker": "Lucien Blackwood",
+   "text": "Lucien Blackwood is dusting a frame that does not look dusty. \"Good morning. I am closed in spirit until nine, but I am always open in person.\"",
+   "next": ""
+  },
+  "lucien_talk_2": {
+   "speaker": "Lucien Blackwood",
+   "text": "\"Everything in here has a story,\" says Lucien. \"Most of the stories are about overpaying for it.\"",
+   "next": ""
+  },
+  "lucien_talk_3": {
+   "speaker": "Lucien Blackwood",
+   "text": "Lucien considers you over his spectacles. \"If something in the window catches your eye, it is probably the price tag.\"",
+   "next": ""
   }
  },
  "gift_prefs": {
@@ -598,6 +643,30 @@
     "to": "01:00",
     "map": "courtyard",
     "spot": "well"
+   }
+  ],
+  "mira_todd": [
+   {
+    "from": "07:00",
+    "to": "13:00",
+    "map": "town",
+    "spot": "square"
+   }
+  ],
+  "bram_cotter": [
+   {
+    "from": "07:00",
+    "to": "13:00",
+    "map": "harbour",
+    "spot": "quay"
+   }
+  ],
+  "june_hale": [
+   {
+    "from": "07:00",
+    "to": "13:00",
+    "map": "seafront",
+    "spot": "path"
    }
   ]
  },
@@ -1357,5 +1426,101 @@
    "Sea glass sells on the mainland. Green's common, blue's nice, and if you ever find red, you bring it straight to me.",
    "Somebody's been leaving a lamp lit in the cave under the cliff. Nobody owns up to it, and nobody goes to look."
   ]
+ },
+ "market": {
+  "gossip": [
+   "Maud Teller has brought her jams up from the valley. She says the ferry has been busier than she has ever seen it.",
+   "Otis Fen sells mismatched china and swears every piece came out of the Hollow. Nobody has asked which room.",
+   "The stall keepers say the square used to fill on market day, right up until the hotel shut its doors.",
+   "A woman at the cheese stall says she saw a light in the Hollow's attic last night. Her husband says it was the lighthouse.",
+   "Otis Fen says the best bargains go before the boat comes in, when only the early risers are about.",
+   "Maud Teller is selling honey from the valley. She says it tastes different every year, and nobody knows why."
+  ]
+ },
+ "townsfolk": {
+  "patrons": [
+   {
+    "id": "patron_basket",
+    "name": "a woman with a shopping basket",
+    "tex": "char_patron_basket",
+    "lines": [
+     "She sets her basket down beside the chair. \"Market day or not, the square's the only place worth sitting in the morning.\"",
+     "She counts change into her palm twice, then a third time, and seems satisfied.",
+     "\"I come in for the window and stay for the quiet,\" she says. \"The tea is a bonus.\""
+    ]
+   },
+   {
+    "id": "patron_paper",
+    "name": "a man behind a newspaper",
+    "tex": "char_patron_paper",
+    "lines": [
+     "He lowers the newspaper an inch. \"Nothing in here about us, which is how a town stays pleasant.\"",
+     "\"The ferry's late again,\" he says, without looking up. \"Or early. I can never tell which from this side of the page.\"",
+     "He turns a page with great ceremony and says nothing more."
+    ]
+   },
+   {
+    "id": "patron_knitting",
+    "name": "an old woman knitting",
+    "tex": "char_patron_knitting",
+    "lines": [
+     "Her needles click steadily. \"Sit a moment. The morning goes better with someone else breathing in it.\"",
+     "\"Everyone in this town has one story,\" she says, counting stitches. \"The trick is not to ask for it.\"",
+     "She holds up her work, considers it, and unpicks the last row."
+    ]
+   },
+   {
+    "id": "patron_seafarer",
+    "name": "a retired sailor",
+    "tex": "char_patron_seafarer",
+    "lines": [
+     "The old sailor turns his cup by the handle. \"Weather's in the glass, not the knees. The knees are just for warning.\"",
+     "\"I keep an eye on the lighthouse for them,\" he says. \"Somebody ought to. It used to be a proper light.\"",
+     "He watches the door as if a boat might come through it."
+    ]
+   },
+   {
+    "id": "patron_farmer",
+    "name": "a farmer in from the valley",
+    "tex": "char_patron_farmer",
+    "lines": [
+     "The farmer has his cap on the table and his hands round the cup. \"Valley's wet. Town's drier. That's the whole report.\"",
+     "\"Still buying eggs from the mainland,\" he says. \"Nobody up there keeps a hen. Strange, for all that land.\"",
+     "He shakes his head at the price of tea and drinks it anyway."
+    ]
+   }
+  ],
+  "villagers": {
+   "mira_todd": {
+    "name": "Mira Todd",
+    "tex": "char_mira_todd",
+    "busy": "She nods and keeps sweeping.",
+    "lines": [
+     "Mira Todd is sweeping the step by the harbour stairs. \"Morning's the best part of the square. Everyone's still honest.\"",
+     "\"The ferry brings the day in,\" says Mira, leaning on her broom. \"You can set your clock by that horn.\"",
+     "\"When the Hollow had guests every week, the square was full by now.\" She smiles at the empty chairs."
+    ]
+   },
+   "bram_cotter": {
+    "name": "Bram Cotter",
+    "tex": "char_bram_cotter",
+    "rumour": true,
+    "busy": "He gives a slow nod, working the knot.",
+    "lines": [
+     "Bram Cotter is mending a net. \"Quiet morning. Good for the hands.\"",
+     "\"Sea's been kind this week,\" says Bram. \"That's the sort of thing you keep to yourself.\""
+    ]
+   },
+   "june_hale": {
+    "name": "June Hale",
+    "tex": "char_june_hale",
+    "busy": "She is watching the water and does not look away.",
+    "lines": [
+     "June Hale stands where the path turns, looking at the lighthouse. \"It used to blink all night. You could row home by it.\"",
+     "\"Grey mornings are the honest ones,\" says June. \"You know exactly what you're getting.\"",
+     "June turns her collar up. \"The boat'll be in at one. It always is.\""
+    ]
+   }
+  }
  }
 }

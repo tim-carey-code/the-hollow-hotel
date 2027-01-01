@@ -8,8 +8,8 @@ func _initialize() -> void:
 	var clock_tests: Array[String] = ["test_clock_phase_from_minute", "test_clock_event_once",
 		"test_clock_jump_in_order", "test_clock_reload_no_refire", "test_clock_paused", "test_doze_off_no_loss",
 		"test_rest_same_as_wait", "test_daily_limits_hold", "test_migration_v3_v4", "test_economy_soak"]
-	for t: String in ["test_economy", "test_pay_once", "test_clues_once", "test_haunting_flow", "test_reload_no_duplicates",
-			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops", "test_dialogue_graph", "test_vivienne_cadence", "test_calendar_seasons", "test_festival_days", "test_candidate_defs_valid", "test_porter_after_refactor", "test_migration_v2_v3", "test_visit_collision", "test_season_end_pull", "test_seasonal_date_once", "test_wing_restore_once", "test_piano_parts", "test_piano_memory_once", "test_ballroom_event_once_per_day", "test_adrian_intro_and_cadence", "test_adrian_routes", "test_letter_delivery_once", "test_commit_gate", "test_commit_not_yet_and_as_we_are", "test_commit_flow_marriage", "test_commit_exclusive", "test_commit_reload", "test_commit_gate_friend_never", "test_ceremony_reschedule", "test_review_not_romance_adrian", "test_stars_never_affinity", "test_staff_rules", "test_concierge_holds_candidates", "test_second_arrival", "test_spirit_choice", "test_endgame_gate", "test_endgame_flow", "test_actions_vocabulary", "test_content_contract", "test_maps_build", "test_spirits_have_art", "test_portraits_have_art", "test_full_game_loop"]:
+	for t: String in ["test_input_glyphs", "test_economy", "test_pay_once", "test_clues_once", "test_haunting_flow", "test_reload_no_duplicates",
+			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops", "test_dialogue_graph", "test_vivienne_cadence", "test_calendar_seasons", "test_festival_days", "test_market_days", "test_market_trade", "test_townsfolk_mornings", "test_shop_talk_rotation", "test_candidate_defs_valid", "test_porter_after_refactor", "test_migration_v2_v3", "test_visit_collision", "test_season_end_pull", "test_seasonal_date_once", "test_wing_restore_once", "test_piano_parts", "test_piano_memory_once", "test_ballroom_event_once_per_day", "test_adrian_intro_and_cadence", "test_adrian_routes", "test_letter_delivery_once", "test_commit_gate", "test_commit_not_yet_and_as_we_are", "test_commit_flow_marriage", "test_commit_exclusive", "test_commit_reload", "test_commit_gate_friend_never", "test_ceremony_reschedule", "test_review_not_romance_adrian", "test_stars_never_affinity", "test_staff_rules", "test_concierge_holds_candidates", "test_second_arrival", "test_second_arrival_regulars", "test_second_guest_income", "test_housekeeper_tidy_actor", "test_spirit_choice", "test_endgame_gate", "test_endgame_flow", "test_actions_vocabulary", "test_content_contract", "test_maps_build", "test_spawn_from", "test_spirits_have_art", "test_portraits_have_art", "test_full_game_loop"]:
 		run_test(t)
 	for t: String in ["test_haunt_miss_keeps_progress", "test_haunt_resume_walked", "test_haunt_late_warning", "test_haunt_objective_tonight",
 			"test_room_103_occupied_waits", "test_concierge_skips_103", "test_sleep_reports_missed"]:
@@ -21,7 +21,8 @@ func _initialize() -> void:
 			"test_tip_never_affinity", "test_older_saves_reach_v5", "test_migration_v5_v6", "test_lost_property",
 			"test_gift_only_giftable", "test_request_pay_once", "test_checkout_hands_over",
 			"test_request_kinds_pay_once", "test_satchel_fetch_delivery", "test_request_open_cap", "test_request_hours",
-			"test_request_unavailable", "test_wake_missed_no_penalty", "test_objective_order",
+			"test_request_unavailable", "test_wake_missed_no_penalty", "test_wake_blocks_checkout",
+			"test_lobby_leaving_actor_waits_for_the_knock", "test_wake_missed_line_played", "test_objective_order",
 			"test_word_unlocks", "test_no_guest_before_rumour", "test_nell_tells_once", "test_guest_pool_deterministic",
 			"test_story_beat_once", "test_story_missed_reschedule", "test_story_first_missed_waits_both_slots", "test_story_fixed_reservation_no_retry", "test_story_priority_after_candidates",
 			"test_away_pool_skips_unfinished_story", "test_visit_index_skips_story_stays",
@@ -328,6 +329,30 @@ func test_full_arc() -> bool:
 	g.sleep()
 	eq(g.day, 4, "three days played, continues")
 	eq(g.memory_stage, "resolved", "story state persists")
+	return true
+
+func test_input_glyphs() -> bool:
+	## Glyphs (Steam Deck work): device-aware prompt labels. Keyboard labels must stay
+	## byte-identical to the pre-gamepad strings (e2e ui_audit asserts "Requests 0 (R)").
+	Glyphs.last_device = Glyphs.KEYBOARD
+	eq(Glyphs.label(&"interact"), "E", "keyboard interact glyph is E")
+	eq(Glyphs.label(&"cancel"), "Esc", "keyboard cancel glyph is Esc")
+	eq(Glyphs.label(&"ledger"), "J", "keyboard ledger glyph is J")
+	eq(Glyphs.label(&"requests"), "R", "keyboard requests glyph is R")
+	eq(Glyphs.label(&"scroll"), "W/S or mouse wheel", "keyboard scroll hint text")
+	Glyphs.last_device = Glyphs.GAMEPAD
+	eq(Glyphs.label(&"interact"), "A", "pad interact glyph is A")
+	eq(Glyphs.label(&"cancel"), "B", "pad cancel glyph is B")
+	eq(Glyphs.label(&"ledger"), "R1", "pad ledger glyph is R1")
+	eq(Glyphs.label(&"requests"), "L1", "pad requests glyph is L1")
+	eq(Glyphs.label(&"scroll"), "stick or D-pad", "pad scroll hint text")
+	var pad := InputEventJoypadMotion.new()
+	Glyphs.note_device(pad)
+	eq(Glyphs.last_device, Glyphs.GAMEPAD, "joypad motion switches labels to pad")
+	var key := InputEventKey.new()
+	Glyphs.note_device(key)
+	eq(Glyphs.last_device, Glyphs.KEYBOARD, "key event switches labels back to keyboard")
+	Glyphs.last_device = Glyphs.KEYBOARD
 	return true
 
 func test_settings_and_ledger() -> bool:
@@ -662,6 +687,244 @@ func test_festival_days() -> bool:
 	eq(Calendar.festival(28 + 23), "", "winter 23 clear")
 	eq(Calendar.festival(56 + 7), "reopening", "spring reopening")
 	eq(Calendar.festival(84 + 15), "summer_visitors", "summer visitors")
+	return true
+
+## Market Day: every seventh day of a season (days 5, 12, 19, 26), chosen so it never
+## lands on the Lantern Festival, the Long Night or the Spring Reopening.
+func test_market_days() -> bool:
+	eq(Calendar.is_market_day(5), true, "autumn 5 is a market day")
+	eq(Calendar.is_market_day(4), false, "autumn 4 is not")
+	eq(Calendar.is_market_day(12), true, "autumn 12")
+	eq(Calendar.is_market_day(19), true, "autumn 19")
+	eq(Calendar.is_market_day(26), true, "autumn 26")
+	eq(Calendar.is_market_day(27), false, "autumn 27 is not")
+	eq(Calendar.is_market_day(28 + 5), true, "winter 5 is the next market day")
+	eq(Calendar.is_market_day(56 + 5), true, "spring 5 (day 61) is a market day")
+	eq(Calendar.is_market_day(56 + 7), false, "the spring reopening flea market (spring 7) is its own day")
+	var clash: Array = []
+	for d in range(1, 113):
+		if Calendar.is_market_day(d) and not (Calendar.festival(d) in ["", "summer_visitors"]):
+			clash.append(d)
+	eq(clash, [], "market days never land on the lantern, long night or reopening festivals")
+	var count := 0
+	for d in range(1, 29):
+		if Calendar.is_market_day(d):
+			count += 1
+	eq(count, 4, "four market days in a season")
+	return true
+
+## The market's trade rules: better find prices than Nell, a rotating half-price deal,
+## one line of gossip and one shift at the hotel's stall a market day (once-guards in flags).
+func test_market_trade() -> bool:
+	var g := fresh()
+	g.day = 5
+	g.minute = Balance.SHOP_OPEN + 30
+	eq(Market.is_open(g), true, "the market opens at 09:00 on a market day")
+	g.minute = Balance.SHOP_OPEN - 30
+	eq(Market.is_open(g), false, "closed before 09:00")
+	g.minute = Balance.SHOP_CLOSE
+	eq(Market.is_open(g), false, "closed at shop close")
+	g.day = 6
+	g.minute = Balance.SHOP_OPEN + 30
+	eq(Market.is_open(g), false, "no market on an ordinary day")
+	# Finds fetch twice Nell's price.
+	g.day = 5
+	g.minute = Balance.SHOP_OPEN + 30
+	g.satchel = {"sea_glass": 1, "driftwood": 1}
+	eq(Market.find_price("sea_glass") > Shore.find_value("sea_glass"), true, "the market pays more than Nell")
+	var c := g.cash
+	var r := Market.sell_find(g, "sea_glass")
+	eq(r.get("ok", false), true, "selling a find at the market works")
+	eq(g.cash, c + Market.find_price("sea_glass"), "the market price is paid")
+	eq(int(g.satchel.get("sea_glass", 0)), 0, "the find leaves the satchel")
+	eq(Market.sell_find(g, "sea_glass").get("ok", false), false, "cannot sell what you don't have")
+	g.day = 6
+	eq(Market.sell_find(g, "driftwood").get("ok", false), false, "no sales when the market is shut")
+	# Deal of the day: deterministic, from the antique shop stock, about half price.
+	g.day = 5
+	var deal := Market.deal_item(g)
+	eq(deal != "", true, "there is a deal of the day")
+	eq(Content.data()["shop"]["antique"].has(deal), true, "the deal comes from the antique shop stock: " + deal)
+	eq(Market.deal_item(g), deal, "the deal is stable through the day")
+	var cost: int = int(Content.data()["shop"]["antique"][deal])
+	eq(Market.deal_price(deal) * 2 <= cost + 1, true, "the deal is about half price")
+	eq(Market.deal_price(deal) > 0, true, "the deal costs something")
+	var other := fresh()
+	other.day = 6
+	eq(Market.deal_item(other) != deal, true, "the deal rotates from day to day")
+	var is_furniture: bool = Content.data()["furniture"].has(deal)
+	g.cash = 200
+	var before_owned := g.owned_furniture.duplicate()
+	var br := Market.buy_deal(g)
+	eq(br.get("ok", false), true, "buying the deal works: " + String(br.get("msg", "")))
+	eq(g.cash, 200 - Market.deal_price(deal), "the deal costs its discounted price")
+	if is_furniture:
+		eq(g.owned_furniture.has(deal), true, "the furniture deal joins the owned list")
+	else:
+		eq(g.carrying, deal, "the item deal goes into your hands")
+	eq(g.owned_furniture.size() >= before_owned.size(), true, "owned list is sane")
+	eq(Market.buy_deal(g).get("ok", false), false, "the deal can be bought once")
+	# Gossip once per market day; the hotel's stall pays a wage once a market day.
+	var gl := Market.gossip(g)
+	eq(gl != "", true, "a market day has a line of gossip")
+	eq(Market.gossip(g), "", "the gossip is told once a day")
+	g.cash = 100
+	var mr := Market.man_stall(g)
+	eq(mr.get("ok", false), true, "manning the hotel stall works")
+	eq(g.cash, 100 + Balance.MARKET_STALL_PAY, "the stall pays its wage")
+	eq(Market.man_stall(g).get("ok", false), false, "the stall is manned once a day")
+	var n := fresh()
+	n.day = 12
+	n.minute = Balance.SHOP_OPEN + 30
+	eq(Market.man_stall(n).get("ok", false), true, "a new market day can be manned again")
+	eq(Market.gossip(n) != gl, true, "the gossip moves on the next market day")
+	# The square has stalls and vendors only while the market is open.
+	var t := fresh()
+	t.day = 6
+	t.minute = Balance.SHOP_OPEN + 30
+	eq(_market_props(t) == 0, true, "no stalls on an ordinary day")
+	t.day = 5
+	eq(_market_props(t) >= 3, true, "stalls stand on a market day")
+	t.minute = Balance.SHOP_OPEN - 30
+	eq(_market_props(t) == 0, true, "stalls are gone before opening")
+	# Waking on a market day says so.
+	var w := fresh()
+	w.day = 4
+	var sr := w.sleep()
+	eq(sr.get("ok", false), true, "sleep advances the day")
+	eq(w.day, 5, "day 5 begins")
+	eq(String(sr.get("msg", "")).contains("market in the square"), true, "the day-start notes the market: " + String(sr.get("msg", "")))
+	var w2 := fresh()
+	w2.day = 5
+	w2.sleep()
+	eq(w2.day, 6, "day 6 begins")
+	return true
+
+func _market_props(s: GameState) -> int:
+	var n := 0
+	for p: Dictionary in Maps.props("town", s):
+		if String(p["id"]).begins_with("market_"):
+			n += 1
+	return n
+
+func _prop_ids(map_id: String, s: GameState) -> Array:
+	var out: Array = []
+	for p: Dictionary in Maps.props(map_id, s):
+		out.append(p["id"])
+	return out
+
+## Morning town life: tables and 1-3 seated patrons in the cafe and square 09:00-13:00
+## (derived from the day, nothing saved), villagers on their morning rounds, and a
+## once-a-day line from each of them.
+func test_townsfolk_mornings() -> bool:
+	var g := fresh()
+	g.minute = 8 * 60
+	eq(Townsfolk.morning_life(g), false, "no patrons before the cafe opens at 09:00")
+	eq(Townsfolk.patrons(g).is_empty(), true, "no patrons at 08:00")
+	var m := fresh()
+	m.minute = 10 * 60
+	eq(Townsfolk.morning_life(m), true, "morning life runs at 10:00")
+	var ps := Townsfolk.patrons(m)
+	eq(ps.size() >= 1 and ps.size() <= 4, true, "one to four patrons are out at 10:00")
+	var cafe_n := 0
+	var square_n := 0
+	var seen := {}
+	for p: Dictionary in ps:
+		seen[String(p["id"])] = true
+		if String(p["map"]) == "cafe":
+			cafe_n += 1
+		else:
+			eq(String(p["map"]), "town", "a patron sits in the cafe or the square")
+			square_n += 1
+	eq(cafe_n >= 1 and cafe_n <= 3, true, "1-3 patrons in the cafe")
+	eq(square_n <= 2, true, "0-2 patrons in the square")
+	eq(seen.size(), ps.size(), "each patron is in one seat only")
+	eq(JSON.stringify(Townsfolk.patrons(m)), JSON.stringify(ps), "the morning is deterministic")
+	m.minute = 13 * 60
+	eq(Townsfolk.patrons(m).is_empty(), true, "patrons are gone when the ferry docks at 13:00")
+	var saw_square := false
+	var counts := {}
+	for d in range(1, 15):
+		var day := fresh()
+		day.day = d
+		day.minute = 10 * 60
+		var list := Townsfolk.patrons(day)
+		counts[list.size()] = true
+		for p: Dictionary in list:
+			if String(p["map"]) == "town":
+				saw_square = true
+			eq(Townsfolk.patron_def(String(p["id"])).is_empty(), false, "patron def exists: " + String(p["id"]))
+	eq(saw_square, true, "some mornings put a patron at a square table")
+	eq(counts.size() > 1, true, "how many patrons come out varies by day")
+	# Map props: tables always, patrons only in the morning.
+	var cafe_props := _prop_ids("cafe", m)
+	var town_props := _prop_ids("town", m)
+	eq(cafe_props.has("cafe_table_a") and cafe_props.has("cafe_table_b") and cafe_props.has("cafe_table_c"), true, "the cafe has its tables")
+	eq(town_props.has("town_table_a") and town_props.has("town_table_b"), true, "the square has its tables")
+	var morning := fresh()
+	morning.minute = 10 * 60
+	var saw_patron_prop := false
+	for p: Dictionary in Townsfolk.patrons(morning):
+		if String(p["map"]) == "cafe":
+			saw_patron_prop = saw_patron_prop or _prop_ids("cafe", morning).has("patron_" + String(p["id"]))
+		if String(p["map"]) == "town":
+			saw_patron_prop = saw_patron_prop or _prop_ids("town", morning).has("patron_" + String(p["id"]))
+	eq(saw_patron_prop, true, "patrons show as actors on the map")
+	var evening := fresh()
+	evening.minute = 14 * 60
+	for id: Variant in _prop_ids("cafe", evening):
+		eq(String(id).begins_with("patron_"), false, "no patrons in the cafe after 13:00")
+	# Patron talk: a line once a day, then a nod.
+	var pstate := fresh()
+	pstate.minute = 10 * 60
+	var pid := String(ps[0]["id"])
+	var line := Townsfolk.patron_talk(pstate, pid)
+	eq(line != "", true, "a patron has a line to say")
+	eq(line != Townsfolk.patron_talk(pstate, pid), true, "the second talk of the day is a nod")
+	pstate.day = 2
+	eq(Townsfolk.patron_talk(pstate, pid) != Townsfolk.patron_talk(pstate, pid), true, "a new day brings a line again")
+	# Villagers keep their morning rounds.
+	var v := fresh()
+	v.minute = 8 * 60
+	eq(Clock.where(v, "mira_todd").get("map", ""), "town", "Mira is in the square at 08:00")
+	eq(Clock.where(v, "bram_cotter").get("map", ""), "harbour", "Bram is at the harbour at 08:00")
+	eq(Clock.where(v, "june_hale").get("map", ""), "seafront", "June is on the shore at 08:00")
+	eq(_prop_ids("town", v).has("mira_todd"), true, "Mira shows in the square")
+	eq(_prop_ids("harbour", v).has("bram_cotter"), true, "Bram shows at the harbour")
+	eq(_prop_ids("seafront", v).has("june_hale"), true, "June shows on the shore")
+	v.minute = 14 * 60
+	eq(_prop_ids("town", v).has("mira_todd"), false, "Mira is gone by 14:00")
+	eq(_prop_ids("harbour", v).has("bram_cotter"), false, "Bram is gone by 14:00")
+	eq(_prop_ids("seafront", v).has("june_hale"), false, "June is gone by 14:00")
+	# Villager talk: a line once a day, then busy; the gossipy one passes on today's rumour.
+	v.minute = 8 * 60
+	var mira_line := Townsfolk.villager_talk(v, "mira_todd")
+	eq(mira_line != "", true, "Mira has a morning line")
+	eq(Townsfolk.villager_talk(v, "mira_todd"), String(Townsfolk.villager_def("mira_todd").get("busy", "")), "Mira is busy on a second talk")
+	v.day = 2
+	eq(Townsfolk.villager_talk(v, "mira_todd") != String(Townsfolk.villager_def("mira_todd").get("busy", "")), true, "a new day brings a line again")
+	var r := fresh()
+	r.minute = 8 * 60
+	r.memory_stage = "resolved"
+	eq(Word.next(r).is_empty(), false, "Eleanor's rumour is going around")
+	eq(Townsfolk.villager_talk(r, "bram_cotter").contains("forty years"), true, "Bram passes on the day's rumour")
+	eq(Word.heard(r, "eleanor"), false, "the villager does not spend Nell's rumour")
+	eq(bool(Townsfolk.villager_def("bram_cotter").get("rumour", false)), true, "Bram is the gossipy villager")
+	return true
+
+## Shopkeepers rotate a few lines of small talk by day instead of one frozen line.
+func test_shop_talk_rotation() -> bool:
+	var g := fresh()
+	var d1 := Townsfolk.shop_talk_node(g, "cafe_talk")
+	eq(d1, "cafe_talk", "day 1 starts on the first line")
+	g.day = 2
+	var d2 := Townsfolk.shop_talk_node(g, "cafe_talk")
+	eq(d2 != d1, true, "day 2 brings another line")
+	eq(Content.dialogue(d2).is_empty(), false, "the picked node exists")
+	eq(Townsfolk.shop_talk_node(g, "rowan_talk") != "rowan_talk", true, "Rowan rotates too")
+	eq(Townsfolk.shop_talk_node(g, "lucien_talk") != "lucien_talk", true, "Lucien rotates too")
+	g.day = 1
+	eq(Townsfolk.shop_talk_node(g, "missing_talk"), "missing_talk", "a missing base falls back to itself")
 	return true
 
 func test_candidate_defs_valid() -> bool:
@@ -1064,6 +1327,124 @@ func test_second_arrival() -> bool:
 	eq(h.arrival2["guest"], "", "no second arrival before Room 107")
 	return true
 
+## Once Room 107 is open, an ordinary day fills the second room with a returning regular:
+## slot 2 falls back to the away-longest pool instead of staying empty (playtest 2026-12-31).
+func test_second_arrival_regulars() -> bool:
+	var g := fresh()
+	GuestStory.st(g, "ivy_penhallow")["visit"] = 3       # her story is finished: no story guest due
+	g.guest_log = {"margaret_soames": 1, "oswin_tate": 1}
+	var first := Guests.for_day(g, 6, 1)
+	eq(first != "", true, "slot 1 still has a guest")
+	var second := Guests.for_day(g, 6, 2, first)
+	eq(second != "", true, "slot 2 takes a returning regular instead of staying empty")
+	eq(second != first, true, "the same guest is never sent twice in a day")
+	eq(second, Guests._away(g, 6, first), "slot 2 falls back to the away-longest pool")
+	# A day with a story and a rumour guest still fills the second place from step 3 first.
+	var k := fresh()
+	k.memory_stage = "resolved"                         # tells Eleanor's rumour: Dorothea is known
+	var s1 := Guests.for_day(k, 4, 1)
+	eq(s1, "ivy_penhallow", "the story guest leads slot 1 on her first day")
+	eq(Guests.for_day(k, 4, 2, s1), "dorothea_pembrook", "a rumour guest still takes slot 2 before the away pool")
+	# The morning start fills arrival2 once Room 107 is open, and leaves it empty before.
+	var h := fresh()
+	eq(h.arrival2["guest"], "", "no second arrival before Room 107")
+	h.rooms["room_107"]["condition"] = "dirty"
+	h.day = 6
+	h._start_day()
+	eq(h.arrival["guest"] != "", true, "first arrival filled")
+	eq(h.arrival2["guest"] != "", true, "second arrival filled once Room 107 is open")
+	eq(h.arrival2["guest"] != h.arrival["guest"], true, "two different guests arrive")
+	# The ledger explains how to earn a second guest, then names tomorrow's second guest.
+	var l := fresh()
+	eq("\n".join(l.ledger_lines()).contains("second guest a day needs the west wing"), true, "ledger says the second guest needs Room 107")
+	l.rooms["room_107"]["condition"] = "dirty"
+	l.day = 6
+	GuestStory.st(l, "ivy_penhallow")["visit"] = 3
+	l.guest_log = {"margaret_soames": 1, "oswin_tate": 1}
+	var opened := "\n".join(l.ledger_lines())
+	eq(opened.contains("second guest a day needs the west wing"), false, "goal line goes once Room 107 is open")
+	eq(opened.contains("(second room)"), true, "ledger names the second expected guest")
+	return true
+
+## Slot 2's economy after the west wing: a week of ordinary two-guest days past day 35 fills
+## both rooms, and each second stay nets between 50 and the 65 coins PHASE5_PLAN budgets
+## for a second arrival (playtest follow-up balance check; no runaway late-game income).
+func test_second_guest_income() -> bool:
+	var g := fresh()
+	g.day = 36
+	for rid: String in ["room_101", "room_103", "room_105", "room_107"]:
+		g.rooms[rid]["condition"] = "ready"
+	g.guest_log = {"margaret_soames": 20, "oswin_tate": 21, "clara_dunn": 22,
+		"dorothea_pembrook": 30, "silas_wren": 31, "agnes_thrale": 32, "basil_crump": 33, "rosalind_kemp": 34}
+	g._start_day()
+	var low := Balance.STAY_REVENUE - Balance.PREP_COST
+	var high := low + Balance.TIP
+	eq(high, 65, "a matched stay nets the 65 coins PHASE5_PLAN budgets for the second arrival")
+	var two_days := 0
+	var week_second := 0
+	for _d in 7:
+		# Let the morning knock window pass (09:00) before settling yesterday's guests.
+		Clock.jump(g, Balance.WAKE_END)
+		for sid: String in g.pending_checkouts():
+			g.checkout(sid)
+		var second_guest := String(g.arrival2["guest"])
+		var first_guest := String(g.arrival["guest"])
+		eq(first_guest != "", true, "slot 1 filled on day %d" % g.day)
+		eq(second_guest != first_guest, true, "slot 2 differs from slot 1 when filled")
+		sim_tidy(g)
+		Clock.jump(g, Balance.ARRIVAL_TIME)
+		sim_arrivals(g)
+		var day_net := 0
+		var second_net := 0
+		var guests := 0
+		for sid: String in g.stays:
+			var st: Dictionary = g.stays[sid]
+			if int(st["checkin_day"]) != g.day:
+				continue
+			guests += 1
+			day_net += g.stay_net(sid)
+			if String(st["guest"]) == second_guest:
+				second_net += g.stay_net(sid)
+		if second_guest != "":
+			two_days += 1
+			eq(second_net >= low and second_net <= high, true, "second stay on day %d nets %d (budget %d-%d)" % [g.day, second_net, low, high])
+			week_second += second_net
+			eq(guests, 2, "two guests stay on day %d" % g.day)
+			eq(day_net >= low * 2 and day_net <= high * 2, true, "two-guest day %d nets %d" % [g.day, day_net])
+		else:
+			eq(guests, 1, "one guest stays on day %d" % g.day)
+		eq(g.cash >= 0, true, "cash stays out of debt on day %d" % g.day)
+		g.sleep()
+	eq(two_days >= 6, true, "ordinary days past day 35 carry two guests (%d of 7)" % two_days)
+	eq(week_second >= low * two_days, true, "the second arrival adds at least %d coins a day" % low)
+	return true
+
+## With Hettie hired, the rooms she tidied at day start show her tidying them 07:00-10:00,
+## so the hired-staff perk is something you watch.
+func test_housekeeper_tidy_actor() -> bool:
+	var g := fresh()
+	g.rooms["room_103"]["condition"] = "dirty"
+	g.rooms["room_105"]["condition"] = "dirty"
+	eq(Staff.hire(g, "housekeeper")["ok"], true, "Hettie is on the staff")
+	g.day = 2
+	g._start_day()
+	eq(g.room_condition("room_105"), "ready", "she cleans the dirty room at day start")
+	g.minute = Balance.DAY_START + 30
+	eq(_prop_ids("room_103", g).has("hettie"), true, "room 103 shows Hettie tidying it in the morning")
+	eq(_prop_ids("room_105", g).has("hettie"), true, "room 105 shows Hettie tidying it in the morning")
+	eq(_prop_ids("room_101", g).has("hettie"), false, "a room she did not tidy shows no Hettie")
+	g.minute = Balance.TIDY_END
+	eq(Staff.tidying(g, "room_105"), false, "Hettie is done by 10:00")
+	eq(_prop_ids("room_105", g).has("hettie"), false, "no Hettie actor from 10:00")
+	# Not hired: nothing to see.
+	var h := fresh()
+	h.rooms["room_105"]["condition"] = "dirty"
+	h.day = 2
+	h._start_day()
+	h.minute = Balance.DAY_START + 30
+	eq(_prop_ids("room_105", h).has("hettie"), false, "no Hettie when she is not hired")
+	return true
+
 func test_spirit_choice() -> bool:
 	var g := fresh()
 	g.memory_stage = "resolved"
@@ -1204,6 +1585,14 @@ func test_maps_build() -> bool:
 		eq(Maps.title(m) != m or m == "lobby", true, "map %s has a title" % m)
 	for p: Dictionary in Maps.props("lobby", g):
 		eq(Art.tex(p["tex"]) != null, true, "lobby texture %s" % p["tex"])
+	return true
+
+## A map with several doors puts you back at the door you came in by (spawn at the used
+## door's walk-up spot). The lighthouse is the far right of the shore; the harbour door is the far left.
+func test_spawn_from() -> bool:
+	eq(Maps.spawn_from("seafront", "lighthouse"), Vector2(532, 150), "leaving the lighthouse returns you to the lighthouse door")
+	eq(Maps.spawn_from("seafront", "harbour"), Vector2(42, 130), "leaving the harbour returns you to the harbour door")
+	eq(Maps.spawn_from("lobby", "room_101"), Vector2(487, 130), "lobby keeps its per-door spawns")
 	return true
 
 ## Every spirit has a 4x4 sheet of 32x48 cells whose edge pixels are transparent (the spectral shader's
@@ -2826,6 +3215,89 @@ func test_wake_missed_no_penalty() -> bool:
 	Requests.refresh(g, "asks_morning")
 	eq(Requests.entry(st, "har_wake").get("state", ""), "missed", "no knock by 09:00 is missed")
 	eq(g.cash, c, "a missed wake-up call costs no coins")
+	return true
+
+## The bill is settled after the knock, not at 07:00 while the guest is still asleep
+## waiting for it (playtest 2026-12-31: Theo checked out at 7, wanted knocking at 9).
+func test_wake_blocks_checkout() -> bool:
+	var g := fresh()
+	var st := req_stay(g, ["theo_wake"], "theo_lark")
+	st["status"] = "pending_checkout"
+	g.rooms["room_101"]["stay_id"] = "req_1"
+	g.day = st["checkout_day"]
+	g.minute = Balance.DAY_START
+	Requests.refresh(g, "asks_morning")
+	eq(Requests.entry(st, "theo_wake").get("state", ""), "open", "the wake opens at 07:00")
+	var r := g.checkout("req_1")
+	eq(r.get("ok", false), false, "the bill cannot be settled while the knock is still due")
+	eq(String(r.get("msg", "")).contains("knock"), true, "the refusal names the knock: " + String(r.get("msg", "")))
+	eq(st["paid"], false, "no money changes hands at 07:00")
+	eq(Requests.entry(st, "theo_wake").get("state", ""), "open", "the wake stays open after the refused checkout")
+	# Knocking first is allowed and then the desk can settle at once.
+	var kr := Requests.knock(g, st, "theo_wake")
+	eq(kr.get("ok", false), true, "the knock works at 07:00")
+	eq(g.checkout("req_1").get("ok", false), true, "after the knock the bill settles")
+	# Missing the knock: from 09:00 the wake is missed and the desk may settle.
+	var h := fresh()
+	var hs := req_stay(h, ["theo_wake"], "theo_lark")
+	hs["status"] = "pending_checkout"
+	h.rooms["room_101"]["stay_id"] = "req_1"
+	h.day = hs["checkout_day"]
+	h.minute = Balance.WAKE_END
+	Requests.refresh(h, "asks_morning")
+	eq(Requests.entry(hs, "theo_wake").get("state", ""), "missed", "the wake is missed at 09:00")
+	eq(h.checkout("req_1").get("ok", false), true, "the bill settles once the wake window has closed")
+	# End-of-day auto-settle is never blocked: by sleep the wake window is long closed.
+	var k := fresh()
+	var ks := req_stay(k, ["theo_wake"], "theo_lark")
+	ks["status"] = "pending_checkout"
+	k.rooms["room_101"]["stay_id"] = "req_1"
+	k.day = ks["checkout_day"]
+	k.minute = Balance.DAY_END
+	eq(k.sleep().get("ok", false), true, "sleep closes the day")
+	eq(ks["paid"], true, "sleep auto-settles the stay")
+	return true
+
+## The guest waiting for a morning knock is asleep in their room, not standing in the lobby.
+func test_lobby_leaving_actor_waits_for_the_knock() -> bool:
+	var g := fresh()
+	var st := req_stay(g, ["theo_wake"], "theo_lark")
+	st["status"] = "pending_checkout"
+	g.day = st["checkout_day"]
+	g.minute = Balance.DAY_START
+	Requests.refresh(g, "asks_morning")
+	var ids: Array = []
+	for p: Dictionary in Maps.props("lobby", g):
+		ids.append(p["id"])
+	eq(ids.has("guest_checkout"), false, "no (leaving) actor in the lobby while the knock is still due")
+	g.minute = Balance.WAKE_END
+	Requests.refresh(g)
+	ids.clear()
+	for p: Dictionary in Maps.props("lobby", g):
+		ids.append(p["id"])
+	eq(ids.has("guest_checkout"), true, "the guest appears in the lobby once the wake window closes")
+	return true
+
+## The guest's authored "missed" line (data/guests.json theo_wake.missed) is shown when
+## the knock goes unanswered, instead of the request flipping to missed in silence.
+func test_wake_missed_line_played() -> bool:
+	var g := fresh()
+	var st := req_stay(g, ["theo_wake"], "theo_lark")
+	g.day = 2
+	g.minute = Balance.WAKE_END
+	var notes := Requests.refresh(g, "asks_morning")
+	eq(Requests.entry(st, "theo_wake").get("state", ""), "missed", "missed at 09:00")
+	eq(" ".join(notes).contains("holding the boat"), true, "the missed line is announced: " + " ".join(notes))
+	eq(Requests.missed_wake_line(st).contains("holding the boat"), true, "the guest's missed line can be spoken in the room")
+	# Asked but never knocked: the same line at settle time.
+	var h := fresh()
+	var hs := req_stay(h, ["theo_wake"], "theo_lark")
+	hs["status"] = "pending_checkout"
+	h.rooms["room_101"]["stay_id"] = "req_1"
+	h.day = hs["checkout_day"]
+	h.minute = Balance.DAY_START + 10
+	var r := h.checkout("req_1")
+	eq(r.get("ok", true), false, "checkout still refused before nine")
 	return true
 
 

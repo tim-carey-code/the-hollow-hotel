@@ -2,7 +2,7 @@ class_name DialogueBox
 extends CanvasLayer
 ## One reusable box for dialogue, choices, menus and the ledger. `await ask(...)` returns
 ## the chosen option index. All options are focusable buttons: keyboard (W/S/arrows + E/Space/Enter),
-## mouse and touch all work.
+## gamepad (stick/D-pad + A/B) and mouse/touch all work.
 
 signal _done(index: int)
 
@@ -68,7 +68,6 @@ func _ready() -> void:
 	_text.custom_minimum_size = Vector2(490, 0)
 	_scroll.add_child(_text)
 	_hint = Label.new()
-	_hint.text = "(W/S or mouse wheel to scroll)"
 	_hint.add_theme_color_override("font_color", Color("#E6D6B6"))
 	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hint.visible = false
@@ -140,6 +139,7 @@ func _fit_text() -> void:
 	_scroll.custom_minimum_size.y = minf(h, MAX_TEXT_H)
 	var scrollable := h > MAX_TEXT_H
 	_speaker.text = _speaker_base
+	_hint.text = "(%s to scroll)" % Glyphs.label(&"scroll")
 	_hint.visible = scrollable
 	if Game.debug_world.has("dialog"):
 		Game.debug_world["dialog"]["scrollable"] = scrollable

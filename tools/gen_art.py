@@ -507,6 +507,49 @@ def stall():
     return im
 
 
+def market_stall(variant='finds'):
+    """Market Day stalls in the square: striped awning, trestle table, goods on top."""
+    im = Img(48, 30)
+    cloth, trim = {'finds': ('spec_dark', 'white'), 'deal': ('burgundy', 'parchment'), 'hotel': ('plum_dark', 'candle')}[variant]
+    im.rect(0, 0, 48, 8, cloth)
+    for x in range(0, 48, 8): im.rect(x, 0, 4, 8, trim)                       # awning stripes
+    im.rect(0, 8, 48, 2, 'wood_dark')                                          # awning bar
+    im.rect(2, 10, 2, 8, 'wood_dark'); im.rect(44, 10, 2, 8, 'wood_dark')      # posts
+    im.rect(2, 12, 44, 14, 'wood'); im.rect(2, 12, 44, 2, 'wood_light'); im.rect(2, 24, 44, 2, 'wood_dark')
+    im.rect(4, 26, 3, 4, 'wood_dark'); im.rect(41, 26, 3, 4, 'wood_dark')      # legs
+    for x in range(8, 44, 10): im.rect(x, 20, 1, 4, 'wood_dark')               # table slats
+    if variant == 'finds':
+        im.rect(6, 8, 12, 4, 'spec_dark'); im.rect(8, 7, 4, 1, 'spectral'); im.px(14, 9, 'candle'); im.px(10, 10, 'white')
+        im.rect(28, 8, 12, 4, 'fog_dark'); im.rect(30, 7, 3, 1, 'fog_light'); im.px(36, 9, 'candle'); im.px(32, 10, 'white')
+    elif variant == 'deal':
+        im.rect(11, 15, 26, 8, 'parchment'); im.frame(11, 15, 26, 8, 'wood_dark')
+        for x in range(14, 32, 5): im.rect(x, 17, 3, 4, 'burgundy')             # a bold price notice
+        im.rect(34, 17, 2, 4, 'candle_dark')
+    else:
+        im.rect(13, 15, 22, 8, 'burgundy'); im.frame(13, 15, 22, 8, 'candle')
+        im.rect(18, 16, 2, 6, 'candle'); im.rect(28, 16, 2, 6, 'candle'); im.rect(18, 18, 12, 2, 'candle')   # H
+    return im
+
+
+def cafe_table():
+    im = Img(44, 24)
+    im.rect(0, 2, 44, 8, 'wood_light'); im.rect(0, 2, 44, 1, 'wood_dark'); im.rect(0, 9, 44, 1, 'wood_dark')
+    im.rect(2, 10, 40, 10, 'wood'); im.rect(2, 10, 40, 2, 'wood_dark')
+    im.rect(4, 20, 4, 4, 'wood_dark'); im.rect(36, 20, 4, 4, 'wood_dark')
+    im.rect(11, 0, 7, 4, 'fog_light'); im.rect(12, 1, 5, 2, 'candle')        # a cup
+    im.rect(25, 2, 10, 4, 'parchment'); im.rect(26, 3, 8, 2, 'parch_dark')   # a plate
+    return im
+
+def town_table():
+    im = Img(36, 22)
+    im.rect(0, 2, 36, 8, 'wood_light'); im.rect(0, 2, 36, 1, 'wood_dark'); im.rect(0, 9, 36, 1, 'wood_dark')
+    im.rect(2, 10, 32, 8, 'wood'); im.rect(2, 10, 32, 2, 'wood_dark')
+    im.rect(3, 18, 4, 4, 'wood_dark'); im.rect(29, 18, 4, 4, 'wood_dark')
+    im.rect(13, 0, 8, 4, 'parchment'); im.rect(14, 1, 6, 2, 'parch_dark')    # a folded paper
+    im.rect(24, 1, 5, 4, 'spec_dark'); im.px(26, 2, 'candle')               # a jug
+    return im
+
+
 def character(skin, hair, coat, trim, dress=False, margin=False):
     sheet = Img(128, 192)
     dirs = ['down', 'left', 'right', 'up']
@@ -1101,6 +1144,18 @@ def main():
     save(character('skin_dark', 'fog_light', 'wood_dark', 'parchment', dress=True), 'char_hettie')
     save(character('skin', 'fog_light', 'plum_dark', 'candle_dark', dress=True), 'char_beatrice')
     save(cat(), 'char_pip')
+    save(market_stall('finds'), 'market_stall'); save(market_stall('deal'), 'market_stall_deal'); save(market_stall('hotel'), 'market_stall_hotel')
+    save(character('skin', 'wood_light', 'spec_dark', 'candle', dress=True), 'char_vendor_maud')
+    save(character('skin_dark', 'fog', 'wood', 'candle_dark'), 'char_vendor_otis')
+    save(cafe_table(), 'cafe_table'); save(town_table(), 'town_table')
+    save(character('skin', 'wood_dark', 'plum', 'candle_dark', dress=True), 'char_patron_basket')
+    save(character('skin_dark', 'black', 'fog_dark', 'parchment'), 'char_patron_paper')
+    save(character('parchment', 'fog', 'plum_dark', 'parchment', dress=True), 'char_patron_knitting')
+    save(character('skin_dark', 'wood_light', 'fog_dark', 'candle'), 'char_patron_seafarer')
+    save(character('skin', 'candle_dark', 'wood', 'parchment'), 'char_patron_farmer')
+    save(character('skin', 'wood', 'spec_dark', 'white', dress=True), 'char_mira_todd')
+    save(character('skin_dark', 'fog_light', 'wood_dark', 'candle'), 'char_bram_cotter')
+    save(character('skin', 'burgundy', 'plum_dark', 'spec_dark', dress=True), 'char_june_hale')
     print('art written to', os.path.abspath(OUT))
 
 if __name__ == '__main__':

@@ -10,6 +10,7 @@ trap 'rm -rf "$TEST_PROFILE"' EXIT
 export XDG_DATA_HOME="$TEST_PROFILE/data"
 export XDG_CONFIG_HOME="$TEST_PROFILE/config"
 godot --headless --path . --script res://tests/run.gd 2>&1 | grep -E "Results|FAIL" ; test ${PIPESTATUS[0]} -eq 0
+godot --headless --path . --script res://tools/audit_bindings.gd 2>&1 | grep -E "Binding audit|BINDING" ; test ${PIPESTATUS[0]} -eq 0
 godot --headless --path . --script res://tests/check_textures.gd 2>&1 | grep -E "texture check|missing" ; test ${PIPESTATUS[0]} -eq 0
 godot --headless --path . --script res://tests/check_maps_reachable.gd
 godot --headless --path . --script res://tests/check_spots.gd

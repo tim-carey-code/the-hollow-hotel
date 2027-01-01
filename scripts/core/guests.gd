@@ -111,8 +111,9 @@ static func _away(s: GameState, day: int, avoid: String) -> String:
 			best = id
 	return best
 
-## Slot 1 uses the whole order. Slot 2 (Room 107 open) uses the order from step 3,
-## but never takes an away-longest guest: if the story/rumour steps leave nobody, it stays empty.
+## Slot 1 uses the whole order. Slot 2 (Room 107 open) uses the order from step 3 and then
+## falls back to away-longest like slot 1: once the west wing is open, returning regulars
+## can fill the second room on an ordinary day.
 static func for_day(s: GameState, day: int, slot: int = 1, avoid: String = "") -> String:
 	var gid := ""
 	if slot <= 1:
@@ -127,6 +128,4 @@ static func for_day(s: GameState, day: int, slot: int = 1, avoid: String = "") -
 	gid = _rumour(s, day, avoid)
 	if gid != "":
 		return gid
-	if slot <= 1:
-		return _away(s, day, avoid)
-	return ""
+	return _away(s, day, avoid)

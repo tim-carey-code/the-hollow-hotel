@@ -462,7 +462,7 @@ func _physics_process(_delta: float) -> void:
 	var title := Maps.title(map_id)
 	if map_id in ["harbour", "seafront"]:
 		title += " | Tide: " + Shore.hud_label(Game.state.day, Game.state.minute)
-	hud.update_view(title, "" if not showing else "[E] " + String(nearest["label"]))
+	hud.update_view(title, "" if not showing else "[%s] %s" % [Glyphs.label(&"interact"), String(nearest["label"])])
 	hint.visible = showing
 	if showing:
 		hint.text = String(nearest["label"])
@@ -887,6 +887,9 @@ func _interact(p: Dictionary) -> void:
 	if String(p["id"]).begins_with("req_"):
 		await _request_prop(p)
 		return
+	if String(p["id"]).begins_with("patron_"):
+		await f6.patron_talk(String(p["id"]))
+		return
 	var looked := Requests.look_prop(s, map_id, String(p["id"]))
 	if bool(looked.get("handled", false)):
 		await _say(String(looked.get("look_text", looked.get("msg", ""))))
@@ -927,6 +930,15 @@ func _interact(p: Dictionary) -> void:
 		"nell": await f6.nell()
 		"theo": await f6.theo()
 		"stall": await f6.stall()
+		"market_stall": await f6.market_sell()
+		"market_stall_deal": await f6.market_deal()
+		"market_stall_hotel": await f6.market_stall()
+		"market_vendor_a": await f6.market_vendor("Maud Teller")
+		"market_vendor_b": await f6.market_vendor("Otis Fen")
+		"hettie": await _hettie()
+		"mira_todd": await f6.villager_talk("mira_todd")
+		"bram_cotter": await f6.villager_talk("bram_cotter")
+		"june_hale": await f6.villager_talk("june_hale")
 		"tide_a", "tide_b": await f6.take_find(String(p["id"]))
 		"rockpool": await f6.take_find(Shore.POOL_SPOT)
 		"bottle": await f6.bottle()
@@ -1190,8 +1202,11 @@ func _door_105() -> void:
 		return
 	_go("room_105")
 
+func _hettie() -> void:
+	await _say("Hettie Moss has the window open and the bed half made. \"Morning! Give me till ten and this room will be fit for a duke.\"", "Hettie Moss")
+
 func _shop_talk(shop: String, who: String, node: String) -> void:
-	await _play(node)
+	await _play(Townsfolk.shop_talk_node(Game.state, node))
 	await _shop(shop, who)
 
 func _shop(shop: String, who: String) -> void:
@@ -1221,6 +1236,8 @@ func _lucien() -> void:
 	if not bool(s.flags.get("lucien_met", false)):
 		s.flags["lucien_met"] = true
 		await _play("lucien_intro")
+	else:
+		await _play(Townsfolk.shop_talk_node(s, "lucien_talk"))
 	var opts: Array = ["Browse his stock"]
 	var buys: Array[String] = []
 	if Haunting.unlocked(s, "keeper") and not bool(s.flags.get("keeper_lens", false)):
@@ -1248,7 +1265,7 @@ func _lucien() -> void:
 
 func _rowan() -> void:
 	var s := Game.state
-	await _play("rowan_talk")
+	await _play(Townsfolk.shop_talk_node(s, "rowan_talk"))
 	var opts: Array = []
 	var rooms: Array = []
 	for rid: String in ["room_103", "room_105", "room_111"]:

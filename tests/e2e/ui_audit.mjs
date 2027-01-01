@@ -87,7 +87,9 @@ for (const [w, h] of sizes) {
     await sleep(500);
     await shot(p, `${size}_hud`);
     entry.states.hud = await stateOf(p);
-    assert(entry.states.hud.requests_label === 'Requests 0 (R)', `${size}: requests label shows key and count (${entry.states.hud.requests_label})`);
+    // The label follows the last input device ((R) keyboard, (L1) gamepad): a pad
+    // touched mid-run would legitimately flip it, so accept either binding.
+    assert(/^Requests 0 \((?:R|L1)\)$/.test(entry.states.hud.requests_label), `${size}: requests label shows binding and count (${entry.states.hud.requests_label})`);
     const hl = entry.states.hud.hud_layout;
     inside(hl.prompt, entry.states.hud.ui_size, 'prompt', size);
     inside(hl.carry, entry.states.hud.ui_size, 'carry', size);

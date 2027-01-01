@@ -67,3 +67,7 @@ const REQUEST_OPEN_CAP := 2
 const REQUESTS_AFTERNOON := 960   # 16:00, guests ask again
 const REQUESTS_EVENING := 1140    # 19:00, guests ask again
 const WAKE_END := 540             # 09:00, wake-ups and the morning boat
+
+# Market Day
+const MARKET_STALL_PAY := 20      # once per market day at the hotel's own stall
+const TIDY_END := 600             # 10:00: Hettie's visible morning tidy ends (07:00-10:00)

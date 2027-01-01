@@ -236,6 +236,10 @@ static func refresh(s: GameState, trigger: String = "") -> Array[String]:
 				continue
 			if e.get("state", "") in OPEN_STATES and _missed_now(s, stay, d):
 				e["state"] = "missed"
+				if d.get("kind", "") == "wake":
+					var line := String(d.get("missed", ""))
+					if line != "":
+						notes.append("%s: \"%s\"" % [_guest_name(stay["guest"]), line])
 	# 2. Waiting requests whose window closed before they were asked.
 	for sid: String in s.stays:
 		var stay: Dictionary = s.stays[sid]
@@ -833,6 +837,26 @@ static func tell_done(s: GameState, stay: Dictionary, id: String) -> Dictionary:
 		return {"ok": false, "msg": ""}
 	return _pay(s, e, d)
 
+## True while a stay's morning knock is still due: a wake request is open and the
+## clock has not yet reached the end of the knock window (09:00). A guest waiting
+## for the knock is still in their room, so the bill is not settled yet.
+static func wake_pending(s: GameState, stay: Dictionary) -> bool:
+	if s.minute >= Balance.WAKE_END:
+		return false
+	for e: Dictionary in stay.get("requests", []):
+		if e.get("state", "") in OPEN_STATES and def(e["id"]).get("kind", "") == "wake":
+			return true
+	return false
+
+## The guest's own line for a wake-up call that went unanswered.
+static func missed_wake_line(stay: Dictionary) -> String:
+	for e: Dictionary in stay.get("requests", []):
+		if e.get("state", "") == "missed":
+			var d := def(e["id"])
+			if d.get("kind", "") == "wake":
+				return String(d.get("missed", ""))
+	return ""
+
 ## A knock at their room door, 07:00-09:00.
 static func knock(s: GameState, stay: Dictionary, id: String) -> Dictionary:
 	var e := _live_entry(stay, id)
@@ -1113,6 +1137,10 @@ static func on_checkout(s: GameState, stay: Dictionary) -> Dictionary:
 			continue
 		if state in OPEN_STATES:
 			e["state"] = "missed"
+			if kind == "wake":
+				var line := String(d.get("missed", ""))
+				if line != "":
+					notes.append("%s: \"%s\"" % [nm, line])
 		else:
 			e["state"] = "dropped"
 	return {"paid": paid, "notes": notes}

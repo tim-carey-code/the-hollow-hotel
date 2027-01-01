@@ -390,7 +390,10 @@ func sleep(wake_message: String = "") -> Dictionary:
 	cash += Endgame.nightly_perk(self)
 	day += 1
 	_start_day()
-	return _ok("Day %d begins." % day if wake_message.is_empty() else wake_message, {"settled": settled, "wages": wages, "missed": missed, "scenes": GuestStory.owed_scenes(self)})
+	var msg := "Day %d begins." % day if wake_message.is_empty() else wake_message
+	if Calendar.is_market_day(day):
+		msg += " Today: market in the square."
+	return _ok(msg, {"settled": settled, "wages": wages, "missed": missed, "scenes": GuestStory.owed_scenes(self)})
 
 # ---------- guests and rooms ----------
 
@@ -492,6 +495,8 @@ func checkout(stay_id: String) -> Dictionary:
 		return _fail("That stay is already settled.")
 	if s["status"] != "pending_checkout":
 		return _fail("That guest isn't leaving yet.")
+	if Requests.wake_pending(self, s):
+		return _fail("%s asked for a knock before nine — they're not down yet." % Content.guest(s["guest"])["name"])
 	var net := stay_net(stay_id)
 	var handover := Requests.on_checkout(self, s)
 	var story := GuestStory.on_checkout(self, s)
@@ -698,6 +703,12 @@ func ledger_lines() -> Array[String]:
 	var tomorrow := Guests.for_day(self, day + 1, 1)
 	if tomorrow != "":
 		out.append("  Expected tomorrow: %s (prefers %s)" % [Content.guest(tomorrow)["name"], Content.guest(tomorrow)["pref"]])
+	if not (rooms.has("room_107") and rooms["room_107"]["condition"] != "locked"):
+		out.append("  The west wing has a second guest room: a second guest a day needs the west wing open (Room 107).")
+	elif tomorrow != "" and Ferry.boat_runs(day + 1):
+		var second := Guests.for_day(self, day + 1, 2, tomorrow)
+		if second != "":
+			out.append("  Expected tomorrow (second room): %s (prefers %s)" % [Content.guest(second)["name"], Content.guest(second)["pref"]])
 	out.append("")
 	out.append("STRANGE ENTRIES")
 	if clues.has("clue_ledger"):

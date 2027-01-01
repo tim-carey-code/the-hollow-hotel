@@ -53,6 +53,10 @@ static func spawn_from(map_id: String, from_map: String) -> Vector2:
 			return Vector2(60, 130)
 		"harbour":
 			return Vector2(597, 130) if from_map == "seafront" else Vector2(42, 130)
+		"seafront":
+			# The shore has two ways off it: the harbour stairs (far left) and the lighthouse (far right).
+			# Leave by the door you came in.
+			return Vector2(532, 150) if from_map == "lighthouse" else Vector2(42, 130)
 	return Vector2(42, 130)
 
 static func lights(map_id: String, s: GameState) -> Array[Dictionary]:
@@ -152,6 +156,8 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			out.append(_p("stall", "Fish stall" + ("" if Shore.stall_open(s) else " (shut)"), Rect2(190, 64, 80, 32), "nell_stall", true, Vector2(230, 118)))
 			if Maps._scheduled_at(s, "nell", "harbour", "stall"):
 				out.append(_p("nell", "Nell Gannet (fish)", Rect2(222, 92, 16, 26), "char_nell", false, Vector2(230, 140), "actor"))
+			if Maps._scheduled_at(s, "bram_cotter", "harbour", "quay"):
+				out.append(_p("bram_cotter", "Bram Cotter", Rect2(120, 170, 16, 26), "char_bram_cotter", false, Vector2(128, 216), "actor"))
 			if GuestStory.afterwards_open(s, "theo_lark"):
 				var theo_label := "Theo Lark (fish)" if GuestStory.afterwards_selling(s, "theo_lark") else "Theo Lark"
 				out.append(_p("theo", theo_label, Rect2(254, 92, 16, 26), "char_theo_lark", false, Vector2(262, 140), "actor"))
@@ -174,6 +180,8 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			if not Shore.is_low(s.day, s.minute):
 				out.append(_p("high_water", "", Rect2(0, 270, 640, 60), "", true))   # no sprite: the high-tide background already shows the water
 			out.append(_p("bench", "Ned's bench", Rect2(96, 104, 40, 20), "ned_bench", true, Vector2(116, 150)))
+			if Maps._scheduled_at(s, "june_hale", "seafront", "path"):
+				out.append(_p("june_hale", "June Hale", Rect2(150, 150, 16, 26), "char_june_hale", false, Vector2(158, 198), "actor"))
 			out.append(_p("tripod", "Morgan's tripod (a long exposure)", Rect2(200, 120, 50, 52), "tripod", false, Vector2(225, 190)))
 			var spots := Shore.spots_now(s)
 			for spot: String in Shore.TIDE_SPOTS:

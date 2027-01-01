@@ -237,7 +237,7 @@ Future checks: a returning guest remembers the player after checkout and reload;
 
 - Autumn lantern festival with candlelit decorations and ghost stories.
 - Winter holiday at the hotel with snowfall, warm rooms and stranded visitors.
-- Spring reopening of the courtyard and flea markets.
+- Spring reopening of the courtyard and flea markets. A recurring Market Day on the 5th, 12th, 19th and 26th day of every season is built as the weekly market in the town square (stalls, vendors, a half-price deal, market gossip and the hotel's own stall); the Spring Reopening flea market remains the season's big one.
 - Summer tourism and special guests.
 
 ## 6. Art and sound direction

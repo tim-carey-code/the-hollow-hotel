@@ -22,10 +22,36 @@ func _initialize() -> void:
 				state.rooms[room]["condition"] = "ready"
 		for map: String in INTERIORS:
 			bad += _check(map, state)
+	# Market Day: the square's stalls and vendors must leave every door and prompt reachable.
+	var market := GameState.new()
+	market.new_game()
+	market.day = 5
+	market.minute = 600
+	bad += _check("town", market, ["cafe", "antique", "repair", "harbour", "seafront"])
+	market.day = 6   # an ordinary morning: tables, patrons and Mira without the market
+	bad += _check("town", market, ["cafe", "antique", "repair", "harbour", "seafront"])
+	# Morning exterior: the villagers at the harbour and on the shore (07:00-13:00) must be reachable
+	# with every other prompt and both entrance threads.
+	var morning := GameState.new()
+	morning.new_game()
+	morning.minute = 480
+	bad += _check("harbour", morning, ["town", "seafront"])
+	bad += _check("seafront", morning, ["harbour", "lighthouse"])
+	# Hettie tidying a room in the morning (07:00-10:00) must be reachable with the room's prompts.
+	var tidy := GameState.new()
+	tidy.new_game()
+	tidy.rooms["room_103"]["condition"] = "dirty"
+	tidy.rooms["room_105"]["condition"] = "dirty"
+	Staff.st(tidy, "housekeeper")["hired"] = true
+	tidy.day = 2
+	tidy._start_day()
+	tidy.minute = 480
+	bad += _check("room_103", tidy)
+	bad += _check("room_105", tidy)
 	print("interior reachability: %s" % ("OK" if bad == 0 else "%d problems" % bad))
 	quit(int(bad > 0))
 
-func _check(map: String, state: GameState) -> int:
+func _check(map: String, state: GameState, extra_sources: Array = []) -> int:
 	var props := Maps.props(map, state)
 	props.append_array(Requests.props(state, map))
 	var solids := Maps.SOLIDS.duplicate()
@@ -52,7 +78,7 @@ func _check(map: String, state: GameState) -> int:
 				seen[next] = true
 				queue.append(next)
 	var bad := 0
-	for source: String in SOURCES:
+	for source: String in SOURCES + extra_sources:
 		if not seen.has(_cell(Maps.spawn_from(map, source))):
 			push_error("%s: entrance from %s disconnected" % [map, source])
 			bad += 1

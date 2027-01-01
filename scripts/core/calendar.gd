@@ -27,6 +27,11 @@ static func festival(day: int) -> String:
 		"summer": return "summer_visitors" if dos >= 15 and dos <= 21 else ""
 	return ""
 
+## Market day: every seventh day of a season (days 5, 12, 19, 26), chosen to avoid the festivals.
+## (Summer day 19 sits inside Summer Visitors: the market crowd is additive there.)
+static func is_market_day(day: int) -> bool:
+	return day_of_season(day) % 7 == 5
+
 static func festival_name(id: String) -> String:
 	return {"lantern": "Lantern Festival", "long_night": "The Long Night", "reopening": "Spring Reopening", "summer_visitors": "Summer Visitors"}.get(id, "")
 

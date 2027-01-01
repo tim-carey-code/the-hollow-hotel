@@ -39,18 +39,34 @@ static func dismiss(s: GameState, id: String) -> Dictionary:
 	return s._ok("%s goes back to their own affairs, with thanks." % def(id)["name"])
 
 ## Morning: the housekeeper cleans and restocks up to two dirty, unoccupied rooms.
+## The rooms she tidied are remembered for the day so the hotel can show her at work.
 static func morning(s: GameState) -> int:
 	if not on_duty(s, "housekeeper"):
 		return 0
 	var n := 0
+	var tidied: Array = []
 	for rid: String in s.rooms:
 		if n >= 2:
 			break
 		var c: String = s.rooms[rid]["condition"]
 		if c == "dirty" or c == "needs_prep":
 			s.rooms[rid]["condition"] = "ready"
+			tidied.append(rid)
 			n += 1
+	if not tidied.is_empty():
+		s.flags["hettie_tidy_day"] = s.day
+		s.flags["hettie_tidy_rooms"] = tidied
 	return n
+
+## Rooms the housekeeper tidied at day start.
+static func tidy_rooms(s: GameState) -> Array:
+	if int(s.flags.get("hettie_tidy_day", 0)) != s.day:
+		return []
+	return s.flags.get("hettie_tidy_rooms", [])
+
+## True while Hettie is tidying this room this morning (07:00-10:00).
+static func tidying(s: GameState, room_id: String) -> bool:
+	return on_duty(s, "housekeeper") and s.minute >= Balance.DAY_START and s.minute < Balance.TIDY_END and tidy_rooms(s).has(room_id)
 
 ## Evening: the concierge seats waiting POOL guests in the best ready room (never a romance candidate,
 ## and never Room 103 while Eleanor is due: haunt_ready()).

@@ -116,8 +116,7 @@ The four answers change order from day to day, so the right one moves. The journ
 4. A guest from a rumour who hasn't been before.
 5. Whoever has been away longest.
 
-- The same guest never returns within two days. The second place, once Room 107 is open, uses the same order from step 3.
-- If that leaves nobody, the second place stays empty, and the first goes to whoever has been away longest.
+- The same guest never returns within two days. The second place, once Room 107 is open, uses the same order from step 3, and then falls back to step 5 (away longest) like the first: returning regulars can fill it on ordinary days (playtest 2026-12-31).
 - Harold and Ivy join step 5 only after their stories end. Theo never does.
 - The choice depends only on the save, so reloading can't change it. The ledger's "Expected tomorrow" uses the same function (today it ignores candidates and can name the wrong guest).
 - Miss Finch holds story guests for you, as she does candidates. A story guest who gets no room that day tries again three days later.
