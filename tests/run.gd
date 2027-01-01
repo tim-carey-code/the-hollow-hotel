@@ -3287,8 +3287,16 @@ func test_wake_missed_line_played() -> bool:
 	g.minute = Balance.WAKE_END
 	var notes := Requests.refresh(g, "asks_morning")
 	eq(Requests.entry(st, "theo_wake").get("state", ""), "missed", "missed at 09:00")
-	eq(" ".join(notes).contains("holding the boat"), true, "the missed line is announced: " + " ".join(notes))
+	var toast := " ".join(notes)
+	eq(toast.contains("Theo Lark"), true, "the missed note names the guest: " + toast)
+	eq(toast.contains("I'd have slept through the end of the world"), true, "the missed note carries the guest's first line: " + toast)
+	eq(toast.length() <= 110, true, "the missed note fits the HUD's one-line toast (%d chars)" % toast.length())
+	eq(toast.contains("holding the boat"), false, "the toast keeps to the first sentence; the whole line is spoken in the room")
 	eq(Requests.missed_wake_line(st).contains("holding the boat"), true, "the guest's missed line can be spoken in the room")
+	for id: String in Requests.all_defs():
+		if String(Requests.def(id).get("kind", "")) == "wake":
+			var note := Requests.missed_toast("fennimore_gale", Requests.def(id))
+			eq(note.length() <= 110, true, "%s missed toast fits the one-line HUD (%d chars)" % [id, note.length()])
 	# Asked but never knocked: the same line at settle time.
 	var h := fresh()
 	var hs := req_stay(h, ["theo_wake"], "theo_lark")

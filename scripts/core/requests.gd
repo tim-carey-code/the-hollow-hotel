@@ -237,9 +237,9 @@ static func refresh(s: GameState, trigger: String = "") -> Array[String]:
 			if e.get("state", "") in OPEN_STATES and _missed_now(s, stay, d):
 				e["state"] = "missed"
 				if d.get("kind", "") == "wake":
-					var line := String(d.get("missed", ""))
-					if line != "":
-						notes.append("%s: \"%s\"" % [_guest_name(stay["guest"]), line])
+					var note := missed_toast(String(stay["guest"]), d)
+					if note != "":
+						notes.append(note)
 	# 2. Waiting requests whose window closed before they were asked.
 	for sid: String in s.stays:
 		var stay: Dictionary = s.stays[sid]
@@ -848,6 +848,17 @@ static func wake_pending(s: GameState, stay: Dictionary) -> bool:
 			return true
 	return false
 
+## The toast form of a missed wake-up call: the guest's first sentence, so it fits the HUD's
+## one-line toast. The whole line is spoken in the room (missed_wake_line).
+static func missed_toast(gid: String, d: Dictionary) -> String:
+	var line := String(d.get("missed", ""))
+	if line == "":
+		return ""
+	var cut := line.find(". ")
+	if cut > 0:
+		line = line.substr(0, cut + 1)
+	return "%s: \"%s\"" % [_guest_name(gid), line]
+
 ## The guest's own line for a wake-up call that went unanswered.
 static func missed_wake_line(stay: Dictionary) -> String:
 	for e: Dictionary in stay.get("requests", []):
@@ -1138,9 +1149,9 @@ static func on_checkout(s: GameState, stay: Dictionary) -> Dictionary:
 		if state in OPEN_STATES:
 			e["state"] = "missed"
 			if kind == "wake":
-				var line := String(d.get("missed", ""))
-				if line != "":
-					notes.append("%s: \"%s\"" % [nm, line])
+				var note := missed_toast(gid, d)
+				if note != "":
+					notes.append(note)
 		else:
 			e["state"] = "dropped"
 	return {"paid": paid, "notes": notes}
