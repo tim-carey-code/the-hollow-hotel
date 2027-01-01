@@ -15,20 +15,19 @@ static func title(id: String) -> String:
 const CORRIDOR_LAMPS := [150.0, 240.0, 330.0, 420.0, 510.0]
 const CELLAR_X := 600.0
 ## Morning-life tables (Townsfolk): solid, placed clear of the doors and the walking lane.
-const CAFE_TABLE_RECTS := {"cafe_table_a": Rect2(90, 150, 44, 24), "cafe_table_b": Rect2(500, 150, 44, 24), "cafe_table_c": Rect2(90, 246, 44, 24)}
-const TOWN_TABLE_RECTS := {"town_table_a": Rect2(212, 196, 36, 22), "town_table_b": Rect2(260, 196, 36, 22)}
+const CAFE_TABLE_RECTS := {"cafe_table_a": Rect2(90, 150, 44, 24), "cafe_table_b": Rect2(500, 150, 44, 24), "cafe_table_c": Rect2(180, 196, 44, 24)}
+const TOWN_TABLE_RECTS := {"town_table_a": Rect2(260, 196, 36, 22), "town_table_b": Rect2(596, 196, 36, 22)}
 
 static func table_rect(table_id: String) -> Rect2:
 	return CAFE_TABLE_RECTS.get(table_id, TOWN_TABLE_RECTS.get(table_id, Rect2()))
 
-## A seated patron behind a table: the actor box perched on the table's far side,
-## with the player's standing spot on the near side (above the table).
+## A seated patron at a table: the actor box perches on the table's far side and the
+## player's standing spot is beside the table (left of it, clear of its solid rect).
 static func _patron_prop(patron: Dictionary) -> Dictionary:
 	var tr := table_rect(String(patron["table"]))
 	var pid := String(patron["id"])
-	var cx := tr.position.x + tr.size.x / 2.0
-	return _p("patron_" + pid, Townsfolk.patron_label(pid), Rect2(cx - 8, tr.position.y - 24, 16, 26),
-		Townsfolk.patron_tex(pid), false, Vector2(cx, tr.position.y - 38), "actor")
+	return _p("patron_" + pid, Townsfolk.patron_label(pid), Rect2(tr.position.x + 8, tr.position.y - 24, 16, 26),
+		Townsfolk.patron_tex(pid), false, Vector2(tr.position.x - 10, tr.position.y + 12), "actor")
 
 static func _p(id: String, label: String, rect: Rect2, tex: String, solid := false, stand := Vector2.ZERO, kind := "prop") -> Dictionary:
 	var st := stand if stand != Vector2.ZERO else Vector2(rect.get_center().x, rect.end.y + 22)

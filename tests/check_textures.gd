@@ -58,7 +58,6 @@ func _initialize() -> void:
 	var gm := GameState.new()
 	gm.new_game()
 	gm.minute = 600
-	gm.phase = Clock.phase_at(gm.minute)
 	for day: int in [5, 6]:
 		gm.day = day
 		for m: String in ["town", "cafe"]:

@@ -27,7 +27,6 @@ func _initialize() -> void:
 	market.new_game()
 	market.day = 5
 	market.minute = 600
-	market.phase = Clock.phase_at(market.minute)
 	bad += _check("town", market, ["cafe", "antique", "repair", "harbour", "seafront"])
 	market.day = 6   # an ordinary morning: tables, patrons and Mira without the market
 	bad += _check("town", market, ["cafe", "antique", "repair", "harbour", "seafront"])
