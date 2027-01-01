@@ -9,7 +9,7 @@ func _initialize() -> void:
 		"test_clock_jump_in_order", "test_clock_reload_no_refire", "test_clock_paused", "test_doze_off_no_loss",
 		"test_rest_same_as_wait", "test_daily_limits_hold", "test_migration_v3_v4", "test_economy_soak"]
 	for t: String in ["test_input_glyphs", "test_economy", "test_pay_once", "test_clues_once", "test_haunting_flow", "test_reload_no_duplicates",
-			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops", "test_dialogue_graph", "test_vivienne_cadence", "test_calendar_seasons", "test_festival_days", "test_market_days", "test_market_trade", "test_candidate_defs_valid", "test_porter_after_refactor", "test_migration_v2_v3", "test_visit_collision", "test_season_end_pull", "test_seasonal_date_once", "test_wing_restore_once", "test_piano_parts", "test_piano_memory_once", "test_ballroom_event_once_per_day", "test_adrian_intro_and_cadence", "test_adrian_routes", "test_letter_delivery_once", "test_commit_gate", "test_commit_not_yet_and_as_we_are", "test_commit_flow_marriage", "test_commit_exclusive", "test_commit_reload", "test_commit_gate_friend_never", "test_ceremony_reschedule", "test_review_not_romance_adrian", "test_stars_never_affinity", "test_staff_rules", "test_concierge_holds_candidates", "test_second_arrival", "test_second_arrival_regulars", "test_spirit_choice", "test_endgame_gate", "test_endgame_flow", "test_actions_vocabulary", "test_content_contract", "test_maps_build", "test_spawn_from", "test_spirits_have_art", "test_portraits_have_art", "test_full_game_loop"]:
+			"test_day_close_once", "test_save_files", "test_corrupt_fallback", "test_no_softlock", "test_full_arc", "test_settings_and_ledger", "test_request_objective", "test_affinity_once", "test_missed_visit", "test_declined_date", "test_review_not_romance", "test_migration", "test_porter", "test_shops", "test_dialogue_graph", "test_vivienne_cadence", "test_calendar_seasons", "test_festival_days", "test_market_days", "test_market_trade", "test_townsfolk_mornings", "test_shop_talk_rotation", "test_candidate_defs_valid", "test_porter_after_refactor", "test_migration_v2_v3", "test_visit_collision", "test_season_end_pull", "test_seasonal_date_once", "test_wing_restore_once", "test_piano_parts", "test_piano_memory_once", "test_ballroom_event_once_per_day", "test_adrian_intro_and_cadence", "test_adrian_routes", "test_letter_delivery_once", "test_commit_gate", "test_commit_not_yet_and_as_we_are", "test_commit_flow_marriage", "test_commit_exclusive", "test_commit_reload", "test_commit_gate_friend_never", "test_ceremony_reschedule", "test_review_not_romance_adrian", "test_stars_never_affinity", "test_staff_rules", "test_concierge_holds_candidates", "test_second_arrival", "test_second_arrival_regulars", "test_spirit_choice", "test_endgame_gate", "test_endgame_flow", "test_actions_vocabulary", "test_content_contract", "test_maps_build", "test_spawn_from", "test_spirits_have_art", "test_portraits_have_art", "test_full_game_loop"]:
 		run_test(t)
 	for t: String in ["test_haunt_miss_keeps_progress", "test_haunt_resume_walked", "test_haunt_late_warning", "test_haunt_objective_tonight",
 			"test_room_103_occupied_waits", "test_concierge_skips_103", "test_sleep_reports_missed"]:
@@ -804,6 +804,126 @@ func _market_props(s: GameState) -> int:
 		if String(p["id"]).begins_with("market_"):
 			n += 1
 	return n
+
+func _prop_ids(map_id: String, s: GameState) -> Array:
+	var out: Array = []
+	for p: Dictionary in Maps.props(map_id, s):
+		out.append(p["id"])
+	return out
+
+## Morning town life: tables and 1-3 seated patrons in the cafe and square 09:00-13:00
+## (derived from the day, nothing saved), villagers on their morning rounds, and a
+## once-a-day line from each of them.
+func test_townsfolk_mornings() -> bool:
+	var g := fresh()
+	g.minute = 8 * 60
+	eq(Townsfolk.morning_life(g), false, "no patrons before the cafe opens at 09:00")
+	eq(Townsfolk.patrons(g).is_empty(), true, "no patrons at 08:00")
+	var m := fresh()
+	m.minute = 10 * 60
+	eq(Townsfolk.morning_life(m), true, "morning life runs at 10:00")
+	var ps := Townsfolk.patrons(m)
+	eq(ps.size() >= 1 and ps.size() <= 4, true, "one to four patrons are out at 10:00")
+	var cafe_n := 0
+	var square_n := 0
+	var seen := {}
+	for p: Dictionary in ps:
+		seen[String(p["id"])] = true
+		if String(p["map"]) == "cafe":
+			cafe_n += 1
+		else:
+			eq(String(p["map"]), "town", "a patron sits in the cafe or the square")
+			square_n += 1
+	eq(cafe_n >= 1 and cafe_n <= 3, true, "1-3 patrons in the cafe")
+	eq(square_n <= 2, true, "0-2 patrons in the square")
+	eq(seen.size(), ps.size(), "each patron is in one seat only")
+	eq(JSON.stringify(Townsfolk.patrons(m)), JSON.stringify(ps), "the morning is deterministic")
+	m.minute = 13 * 60
+	eq(Townsfolk.patrons(m).is_empty(), true, "patrons are gone when the ferry docks at 13:00")
+	var saw_square := false
+	var counts := {}
+	for d in range(1, 15):
+		var day := fresh()
+		day.day = d
+		day.minute = 10 * 60
+		var list := Townsfolk.patrons(day)
+		counts[list.size()] = true
+		for p: Dictionary in list:
+			if String(p["map"]) == "town":
+				saw_square = true
+			eq(Townsfolk.patron_def(String(p["id"])).is_empty(), false, "patron def exists: " + String(p["id"]))
+	eq(saw_square, true, "some mornings put a patron at a square table")
+	eq(counts.size() > 1, true, "how many patrons come out varies by day")
+	# Map props: tables always, patrons only in the morning.
+	var cafe_props := _prop_ids("cafe", m)
+	var town_props := _prop_ids("town", m)
+	eq(cafe_props.has("cafe_table_a") and cafe_props.has("cafe_table_b") and cafe_props.has("cafe_table_c"), true, "the cafe has its tables")
+	eq(town_props.has("town_table_a") and town_props.has("town_table_b"), true, "the square has its tables")
+	var morning := fresh()
+	morning.minute = 10 * 60
+	var saw_patron_prop := false
+	for p: Dictionary in Townsfolk.patrons(morning):
+		if String(p["map"]) == "cafe":
+			saw_patron_prop = saw_patron_prop or _prop_ids("cafe", morning).has("patron_" + String(p["id"]))
+		if String(p["map"]) == "town":
+			saw_patron_prop = saw_patron_prop or _prop_ids("town", morning).has("patron_" + String(p["id"]))
+	eq(saw_patron_prop, true, "patrons show as actors on the map")
+	var evening := fresh()
+	evening.minute = 14 * 60
+	for id: Variant in _prop_ids("cafe", evening):
+		eq(String(id).begins_with("patron_"), false, "no patrons in the cafe after 13:00")
+	# Patron talk: a line once a day, then a nod.
+	var pstate := fresh()
+	pstate.minute = 10 * 60
+	var pid := String(ps[0]["id"])
+	var line := Townsfolk.patron_talk(pstate, pid)
+	eq(line != "", true, "a patron has a line to say")
+	eq(line != Townsfolk.patron_talk(pstate, pid), true, "the second talk of the day is a nod")
+	pstate.day = 2
+	eq(Townsfolk.patron_talk(pstate, pid) != Townsfolk.patron_talk(pstate, pid), true, "a new day brings a line again")
+	# Villagers keep their morning rounds.
+	var v := fresh()
+	v.minute = 8 * 60
+	eq(Clock.where(v, "mira_todd").get("map", ""), "town", "Mira is in the square at 08:00")
+	eq(Clock.where(v, "bram_cotter").get("map", ""), "harbour", "Bram is at the harbour at 08:00")
+	eq(Clock.where(v, "june_hale").get("map", ""), "seafront", "June is on the shore at 08:00")
+	eq(_prop_ids("town", v).has("mira_todd"), true, "Mira shows in the square")
+	eq(_prop_ids("harbour", v).has("bram_cotter"), true, "Bram shows at the harbour")
+	eq(_prop_ids("seafront", v).has("june_hale"), true, "June shows on the shore")
+	v.minute = 14 * 60
+	eq(_prop_ids("town", v).has("mira_todd"), false, "Mira is gone by 14:00")
+	eq(_prop_ids("harbour", v).has("bram_cotter"), false, "Bram is gone by 14:00")
+	eq(_prop_ids("seafront", v).has("june_hale"), false, "June is gone by 14:00")
+	# Villager talk: a line once a day, then busy; the gossipy one passes on today's rumour.
+	v.minute = 8 * 60
+	var mira_line := Townsfolk.villager_talk(v, "mira_todd")
+	eq(mira_line != "", true, "Mira has a morning line")
+	eq(Townsfolk.villager_talk(v, "mira_todd"), String(Townsfolk.villager_def("mira_todd").get("busy", "")), "Mira is busy on a second talk")
+	v.day = 2
+	eq(Townsfolk.villager_talk(v, "mira_todd") != String(Townsfolk.villager_def("mira_todd").get("busy", "")), true, "a new day brings a line again")
+	var r := fresh()
+	r.minute = 8 * 60
+	r.memory_stage = "resolved"
+	eq(Word.next(r).is_empty(), false, "Eleanor's rumour is going around")
+	eq(Townsfolk.villager_talk(r, "bram_cotter").contains("forty years"), true, "Bram passes on the day's rumour")
+	eq(Word.heard(r, "eleanor"), false, "the villager does not spend Nell's rumour")
+	eq(bool(Townsfolk.villager_def("bram_cotter").get("rumour", false)), true, "Bram is the gossipy villager")
+	return true
+
+## Shopkeepers rotate a few lines of small talk by day instead of one frozen line.
+func test_shop_talk_rotation() -> bool:
+	var g := fresh()
+	var d1 := Townsfolk.shop_talk_node(g, "cafe_talk")
+	eq(d1, "cafe_talk", "day 1 starts on the first line")
+	g.day = 2
+	var d2 := Townsfolk.shop_talk_node(g, "cafe_talk")
+	eq(d2 != d1, true, "day 2 brings another line")
+	eq(Content.dialogue(d2).is_empty(), false, "the picked node exists")
+	eq(Townsfolk.shop_talk_node(g, "rowan_talk") != "rowan_talk", true, "Rowan rotates too")
+	eq(Townsfolk.shop_talk_node(g, "lucien_talk") != "lucien_talk", true, "Lucien rotates too")
+	g.day = 1
+	eq(Townsfolk.shop_talk_node(g, "missing_talk"), "missing_talk", "a missing base falls back to itself")
+	return true
 
 func test_candidate_defs_valid() -> bool:
 	for id: String in Rel.ids():

@@ -14,6 +14,21 @@ static func title(id: String) -> String:
 	return Maps5.TITLES.get(id, TITLES.get(id, id))
 const CORRIDOR_LAMPS := [150.0, 240.0, 330.0, 420.0, 510.0]
 const CELLAR_X := 600.0
+## Morning-life tables (Townsfolk): solid, placed clear of the doors and the walking lane.
+const CAFE_TABLE_RECTS := {"cafe_table_a": Rect2(90, 150, 44, 24), "cafe_table_b": Rect2(500, 150, 44, 24), "cafe_table_c": Rect2(90, 246, 44, 24)}
+const TOWN_TABLE_RECTS := {"town_table_a": Rect2(212, 196, 36, 22), "town_table_b": Rect2(260, 196, 36, 22)}
+
+static func table_rect(table_id: String) -> Rect2:
+	return CAFE_TABLE_RECTS.get(table_id, TOWN_TABLE_RECTS.get(table_id, Rect2()))
+
+## A seated patron behind a table: the actor box perched on the table's far side,
+## with the player's standing spot on the near side (above the table).
+static func _patron_prop(patron: Dictionary) -> Dictionary:
+	var tr := table_rect(String(patron["table"]))
+	var pid := String(patron["id"])
+	var cx := tr.position.x + tr.size.x / 2.0
+	return _p("patron_" + pid, Townsfolk.patron_label(pid), Rect2(cx - 8, tr.position.y - 24, 16, 26),
+		Townsfolk.patron_tex(pid), false, Vector2(cx, tr.position.y - 38), "actor")
 
 static func _p(id: String, label: String, rect: Rect2, tex: String, solid := false, stand := Vector2.ZERO, kind := "prop") -> Dictionary:
 	var st := stand if stand != Vector2.ZERO else Vector2(rect.get_center().x, rect.end.y + 22)
@@ -152,6 +167,13 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			out.append(_p("door_harbour", "The Harbour", Rect2(180, 60, 34, 36), "harbour_sign"))
 			out.append(_p("door_hotel", "Back to the Hollow Hotel", Rect2(560, 60, 34, 36), "door_normal"))
 			out.append(_p("lamp_post", "", Rect2(120, 118, 26, 10), "lamp_post", true))
+			for tid: String in Townsfolk.SQUARE_TABLES:
+				out.append(_p(tid, "A square table", TOWN_TABLE_RECTS[tid], "town_table", true))
+			for pt: Dictionary in Townsfolk.patrons(s):
+				if String(pt["map"]) == map_id:
+					out.append(_patron_prop(pt))
+			if _scheduled_at(s, "mira_todd", map_id, "square"):
+				out.append(_p("mira_todd", "Mira Todd", Rect2(150, 196, 16, 26), "char_mira_todd", false, Vector2(158, 244), "actor"))
 			if Market.is_open(s):
 				# Market Day: stalls and vendors stand in the gaps between the shop doors 09:00 to close.
 				out.append(_p("market_stall_deal", "Market stall — today's deal", Rect2(116, 146, 48, 30), "market_stall_deal", true))
@@ -164,6 +186,11 @@ static func props(map_id: String, s: GameState) -> Array[Dictionary]:
 			out.append(_p("counter", "", Rect2(250, 100, 110, 26), "counter", true))
 			if _scheduled_at(s, "barista", map_id, "counter"):
 				out.append(_p("barista", "Tilly Penn (barista)", Rect2(297, 94, 16, 26), "char_barista", false, Vector2(305, 140), "actor"))
+			for tid: String in Townsfolk.CAFE_TABLES:
+				out.append(_p(tid, "A cafe table", CAFE_TABLE_RECTS[tid], "cafe_table", true))
+			for pt: Dictionary in Townsfolk.patrons(s):
+				if String(pt["map"]) == map_id:
+					out.append(_patron_prop(pt))
 		"antique":
 			out.append(_p("door_out", "Back to the square", Rect2(24, 60, 36, 36), "door_normal"))
 			out.append(_p("counter", "", Rect2(250, 100, 110, 26), "counter", true))

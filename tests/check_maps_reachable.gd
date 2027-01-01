@@ -29,6 +29,8 @@ func _initialize() -> void:
 	market.minute = 600
 	market.phase = Clock.phase_at(market.minute)
 	bad += _check("town", market, ["cafe", "antique", "repair", "harbour", "seafront"])
+	market.day = 6   # an ordinary morning: tables, patrons and Mira without the market
+	bad += _check("town", market, ["cafe", "antique", "repair", "harbour", "seafront"])
 	print("interior reachability: %s" % ("OK" if bad == 0 else "%d problems" % bad))
 	quit(int(bad > 0))
 

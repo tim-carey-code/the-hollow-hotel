@@ -248,3 +248,15 @@ func market_vendor(who: String) -> void:
 	else:
 		await h._say(line, who)
 	h._refresh_state()
+
+# ---------- morning life (Townsfolk) ----------
+
+## A seated patron at a cafe or square table: a line once a day, then a nod.
+func patron_talk(prop_id: String) -> void:
+	var pid := prop_id.substr("patron_".length())
+	await h._say(Townsfolk.patron_talk(s(), pid), Townsfolk.patron_label(pid))
+
+## A named villager on their morning round.
+func villager_talk(id: String) -> void:
+	var d := Townsfolk.villager_def(id)
+	await h._say(Townsfolk.villager_talk(s(), id), String(d.get("name", id)))

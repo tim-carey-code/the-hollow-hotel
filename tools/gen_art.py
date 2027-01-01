@@ -531,6 +531,25 @@ def market_stall(variant='finds'):
     return im
 
 
+def cafe_table():
+    im = Img(44, 24)
+    im.rect(0, 2, 44, 8, 'wood_light'); im.rect(0, 2, 44, 1, 'wood_dark'); im.rect(0, 9, 44, 1, 'wood_dark')
+    im.rect(2, 10, 40, 10, 'wood'); im.rect(2, 10, 40, 2, 'wood_dark')
+    im.rect(4, 20, 4, 4, 'wood_dark'); im.rect(36, 20, 4, 4, 'wood_dark')
+    im.rect(11, 0, 7, 4, 'fog_light'); im.rect(12, 1, 5, 2, 'candle')        # a cup
+    im.rect(25, 2, 10, 4, 'parchment'); im.rect(26, 3, 8, 2, 'parch_dark')   # a plate
+    return im
+
+def town_table():
+    im = Img(36, 22)
+    im.rect(0, 2, 36, 8, 'wood_light'); im.rect(0, 2, 36, 1, 'wood_dark'); im.rect(0, 9, 36, 1, 'wood_dark')
+    im.rect(2, 10, 32, 8, 'wood'); im.rect(2, 10, 32, 2, 'wood_dark')
+    im.rect(3, 18, 4, 4, 'wood_dark'); im.rect(29, 18, 4, 4, 'wood_dark')
+    im.rect(13, 0, 8, 4, 'parchment'); im.rect(14, 1, 6, 2, 'parch_dark')    # a folded paper
+    im.rect(24, 1, 5, 4, 'spec_dark'); im.px(26, 2, 'candle')               # a jug
+    return im
+
+
 def character(skin, hair, coat, trim, dress=False, margin=False):
     sheet = Img(128, 192)
     dirs = ['down', 'left', 'right', 'up']
@@ -1128,6 +1147,15 @@ def main():
     save(market_stall('finds'), 'market_stall'); save(market_stall('deal'), 'market_stall_deal'); save(market_stall('hotel'), 'market_stall_hotel')
     save(character('skin', 'wood_light', 'spec_dark', 'candle', dress=True), 'char_vendor_maud')
     save(character('skin_dark', 'fog', 'wood', 'candle_dark'), 'char_vendor_otis')
+    save(cafe_table(), 'cafe_table'); save(town_table(), 'town_table')
+    save(character('skin', 'wood_dark', 'plum', 'candle_dark', dress=True), 'char_patron_basket')
+    save(character('skin_dark', 'black', 'fog_dark', 'parchment'), 'char_patron_paper')
+    save(character('parchment', 'fog', 'plum_dark', 'parchment', dress=True), 'char_patron_knitting')
+    save(character('skin_dark', 'wood_light', 'fog_dark', 'candle'), 'char_patron_seafarer')
+    save(character('skin', 'candle_dark', 'wood', 'parchment'), 'char_patron_farmer')
+    save(character('skin', 'wood', 'spec_dark', 'white', dress=True), 'char_mira_todd')
+    save(character('skin_dark', 'fog_light', 'wood_dark', 'candle'), 'char_bram_cotter')
+    save(character('skin', 'burgundy', 'plum_dark', 'spec_dark', dress=True), 'char_june_hale')
     print('art written to', os.path.abspath(OUT))
 
 if __name__ == '__main__':
