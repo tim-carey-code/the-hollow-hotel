@@ -2,7 +2,7 @@
 // Run after: godot --headless --export-release Web build/web/index.html
 import { chromium } from 'playwright';
 import http from 'http'; import fs from 'fs'; import path from 'path'; import assert from 'assert';
-const root = path.resolve('build/web');
+const root = path.resolve(process.env.HH_WEB_ROOT || 'build/web-test');
 const types = { '.html':'text/html','.js':'text/javascript','.wasm':'application/wasm','.png':'image/png' };
 const srv = http.createServer((q,r)=>{
   const u = decodeURIComponent(q.url.split('?')[0]);
